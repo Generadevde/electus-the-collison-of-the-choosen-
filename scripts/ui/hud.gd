@@ -207,6 +207,11 @@ static func tempo_txt(s: float) -> String:
 
 
 func _ao_terminar(v: Combatente) -> void:
+	if partida.jogador and not partida.em_ciclo and DisplayServer.get_name() != "headless":
+		var r := partida.rodada
+		await get_tree().create_timer(MatchController.LENTA_S, true, false, true).timeout
+		if partida.rodada != r or not partida.terminou:
+			return
 	var titulo := "Empate"
 	var cor := Color(1, 0.85, 0.5)
 	if v and v == partida.jogador:
@@ -261,6 +266,7 @@ func _tabela() -> Control:
 
 
 func _ir_menu() -> void:
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file("res://scenes/Menu.tscn")

@@ -88,25 +88,25 @@ Design: seções 04, 14, 20.
 ### Marco 2 — Battle Royale
 
 **Sessão 1 — Dados e arena grande**
-- [ ] Esquema versão 2 (tipos de arma, itens, módulos, tabelas de loot, zona, perfis e dificuldades de bot) e migração da versão 1
-- [ ] Modelos de natureza e itens feitos no Blender
-- [ ] Vale das Ruínas, 300 × 300 m, montado por módulos com áreas de interesse
+- [x] Esquema versão 2 (tipos de arma, itens, módulos, tabelas de loot, zona, perfis e dificuldades de bot) e migração da versão 1
+- [x] Modelos de natureza e itens feitos no Blender
+- [x] Vale das Ruínas, 300 × 300 m, montado por módulos com áreas de interesse
 
 **Sessão 2 — Inventário, loot e armas novas**
-- [ ] Duas armas e dois utilitários, `E` apanha e troca, descarte, cura e proteção
-- [ ] Arma de projétil, escudo e adaga pelo mesmo `CombatResolver`
-- [ ] Teste: nenhum item duplica
+- [x] Duas armas e dois utilitários, `E` apanha e troca, descarte, cura e proteção
+- [x] Arma de projétil, escudo e adaga pelo mesmo `CombatResolver`
+- [x] Teste: nenhum item duplica
 
 **Sessão 3 — Zona e partida**
-- [ ] Zona com aviso, limite visível e dano; partida de 2 a 16 participantes
-- [ ] Partida automática por linha de comando
+- [x] Zona com aviso, limite visível e dano; partida de 2 a 16 participantes
+- [x] Partida automática por linha de comando
 
 **Sessão 4 — Bots completos**
-- [ ] Percepção limitada (visão, ruído, memória), perfis e dificuldades
-- [ ] Procurar item, equipar, combater, recuar, curar, fugir da zona
+- [x] Percepção limitada (visão, ruído, memória), perfis e dificuldades
+- [x] Procurar item, equipar, combater, recuar, curar, fugir da zona
 
 **Sessão 5 — Interface**
-- [ ] Menu inicial, nova partida, HUD completo, minimapa, resultado e espectador
+- [x] Menu inicial, nova partida, HUD completo, minimapa, resultado e espectador
 
 **Sessão 6 — Aprovação**
-- [ ] Partidas automáticas com 8 e 16, medição de desempenho, relatório e etiqueta
+- [x] Partidas automáticas com 8 e 16, medição de desempenho, relatório e etiqueta

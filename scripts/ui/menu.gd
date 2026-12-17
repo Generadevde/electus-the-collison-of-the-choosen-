@@ -164,5 +164,6 @@ func configuracoes() -> void:
 		Estilo.deslizador("Volume", 0.0, 1.0, 0.05, Preferencias.obter("volume"), func(x): Preferencias.definir("volume", x)),
 		Estilo.deslizador("Mouse", 0.2, 3.0, 0.05, Preferencias.obter("sensibilidade"), func(x): Preferencias.definir("sensibilidade", x)),
 		Estilo.marcar("Minimapa", Preferencias.obter("minimapa"), func(x): Preferencias.definir("minimapa", x)),
+		Estilo.marcar("Efeitos de cinema", Preferencias.obter("cinema"), func(x): Preferencias.definir("cinema", x)),
 		Estilo.marcar("Tela cheia", Preferencias.obter("tela_cheia"), func(x): Preferencias.definir("tela_cheia", x)),
 		Estilo.marcar("Sincronia vertical", Preferencias.obter("vsync"), func(x): Preferencias.definir("vsync", x))])

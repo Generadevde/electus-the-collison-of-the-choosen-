@@ -134,6 +134,9 @@ func _pontos_de_inicio(n: int, rng: RandomNumberGenerator) -> Array:
 	return r
 
 
+const LENTA_S := 0.9  ## duração real da câmera lenta
+
+
 func _physics_process(delta: float) -> void:
 	if terminou or resolver.participantes.is_empty():
 		return
@@ -171,6 +174,10 @@ func _ao_cairem(lista: Array) -> void:
 	if vencedor and vencedor.visual:
 		vencedor.visual.comemorar()
 	rodada_terminada.emit(vencedor)
+	if jogador and not em_ciclo and DisplayServer.get_name() != "headless":
+		# Golpe final em câmera lenta.
+		Engine.time_scale = 0.22
+		get_tree().create_timer(LENTA_S, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
 	if em_ciclo:
 		await get_tree().create_timer(2.0).timeout
 		iniciar_rodada()

@@ -4,7 +4,7 @@ extends Node
 signal mudou
 
 const ARQUIVO := "user://config.cfg"
-var valores := {"minimapa": true, "minimapa_zoom": 60.0, "sensibilidade": 1.0, "tela_cheia": false, "vsync": true, "volume": 0.8}
+var valores := {"minimapa": true, "minimapa_zoom": 60.0, "sensibilidade": 1.0, "tela_cheia": false, "vsync": true, "volume": 0.8, "cinema": true}
 
 
 func _ready() -> void:

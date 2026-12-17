@@ -340,7 +340,7 @@ func reagir(dano: int, guardado: bool) -> void:
 	_brilho.albedo_color = Color(0.4, 0.7, 1.0) if guardado else Color(1.0, 0.45, 0.35)
 	for m in _malhas:
 		m.material_overlay = _brilho
-	Efeitos.impacto(corpo, guardado)
+	Efeitos.impacto(corpo, guardado, dano)
 	Efeitos.numero(corpo, dano, guardado)
 	Sons.tocar(corpo, "bloqueio" if guardado else "impacto")
 	var e := corpo.estado

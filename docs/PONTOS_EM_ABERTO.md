@@ -31,6 +31,15 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Depois de ver um preparo, o bot não começa outro ataque** enquanto espera a hora de guardar.
 - **Alt no Linux Mint:** o Cinnamon usa Alt + arrastar para mover janelas. Conferir se Alt + clique atrapalha em janela; se sim, mudar a tecla da esquiva ou a opção do Cinnamon.
 
+### Marco 2 (17/12/2026)
+
+- **Besta no lugar do arco:** o pacote de personagens tem animação de besta, mas não de arco. Sem munição, e arma de projétil não guarda.
+- **Terceira arma nova: adaga**, rápida e curta. Números novos (adaga, escudo, besta, punhos, zona, itens) são primeira tentativa; espada e martelo não mudaram.
+- **Visão dos bots limitada** (distância de engajamento de 14 a 38 m conforme o perfil), para a partida não acabar em um minuto.
+- **Primeira fase da zona em 90 s**, pelo mesmo motivo.
+- **Efeitos visuais próprios, não plugin.** O autor pediu para pesquisar plugins. Candidatos gratuitos: "Free Godot 4 VFX" (gennai, MIT, github.com/kai777123/godot-4-free-vfx) e Kenney Particle Pack (CC0). A instalação foi bloqueada pela proteção automática do Claude Code, então clarão, anel, onda de poeira e raios de sol foram escritos em `scripts/visual/`. O "Compositor Lens Effects" (ARez, MIT) foi descartado sem teste: parte do código dele usa dados do renderizador Forward+, e o jogo usa o Mobile.
+- **Modelos mais realistas pelo Tripo:** o autor escreveu "pelo clique"; entendido como Tripo. Nada foi gerado: cada operação paga precisa de autorização com o custo informado.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

@@ -75,19 +75,51 @@ static func rajada(no: Node, pos: Vector3, op: Dictionary) -> void:
 	# A posição vem antes de entrar na árvore: a emissão usa a transformação daquele instante.
 	p.emitting = false
 	p.position = pos
-	var pai: Node = no.get_tree().current_scene if no.get_tree().current_scene else no.get_tree().root
-	pai.add_child(p)
+	_palco(no).add_child(p)
 	p.emitting = true
 
 
-static func impacto(c: Combatente, guardado: bool) -> void:
-	var pos := c.torso() + c.frente * 0.35
-	if guardado:
-		rajada(c, pos + c.frente * 0.4, {"n": 22, "cor": Color(0.5, 0.8, 1.0), "vel": 6.0, "tam": 0.12})
-		rajada(c, pos + c.frente * 0.4, {"n": 1, "cor": Color(0.5, 0.8, 1.0, 0.8), "vel": 0.0, "tam": 1.5, "vida": 0.12})
-	else:
-		rajada(c, pos, {"n": 26, "cor": Color(1.0, 0.65, 0.25), "vel": 7.5, "tam": 0.15, "grav": 12.0})
-		rajada(c, pos, {"n": 1, "cor": Color(1.0, 0.85, 0.6, 0.9), "vel": 0.0, "tam": 2.0, "vida": 0.12})
+static func _palco(no: Node) -> Node:
+	var t := no.get_tree()
+	return t.current_scene if t.current_scene else t.root
+
+
+## Plano com um dos shaders de tempo (t de 0 a 1); some ao terminar.
+static func _plano(no: Node, shader: Shader, pos: Vector3, tam: float, vida: float, cor: Color, deitado := false) -> void:
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE
+	if deitado:
+		q.orientation = PlaneMesh.FACE_Y
+	m.mesh = q
+	m.scale = Vector3.ONE * tam
+	m.position = pos
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("cor", cor)
+	mat.set_shader_parameter("semente", randf() * 50.0)
+	m.material_override = mat
+	_palco(no).add_child(m)
+	var tw := m.create_tween()
+	tw.tween_method(func(x: float): mat.set_shader_parameter("t", x), 0.0, 1.0, vida)
+	tw.tween_callback(m.queue_free)
+
+
+## Clarão, anel e faíscas; golpe pesado levanta uma onda de poeira.
+static func impacto(c: Combatente, guardado: bool, dano := 25) -> void:
+	if sem_tela() or not c.is_inside_tree():
+		return
+	var pesado := dano >= 35 and not guardado
+	var cor := Color(0.3, 0.7, 1.0) if guardado else Color(1.0, 0.5, 0.15)
+	var pos := c.torso() + c.frente * (0.75 if guardado else 0.35)
+	_plano(c, preload("res://scripts/visual/clarao.gdshader"), pos, 3.4 if pesado else 2.2, 0.34 if pesado else 0.26, cor)
+	rajada(c, pos, {"n": 34 if pesado else 20, "cor": cor.lightened(0.3), "vel": 10.0 if pesado else 7.0, "tam": 0.1, "grav": 12.0, "vida": 0.5})
+	if pesado:
+		_plano(c, preload("res://scripts/visual/onda.gdshader"), c.global_position + Vector3.UP * 0.08, 6.0, 0.6, Color(0.80, 0.68, 0.52), true)
+	if not guardado:
+		rajada(c, pos, {"aditiva": false, "n": 5, "cor": Color(0.85, 0.74, 0.62, 0.35), "vel": 1.6, "grav": -0.4,
+			"tam": 0.8, "tam_ini": 0.4, "tam_fim": 1.0, "vida": 0.45, "freio": 4.0})
 
 
 static func poeira(c: Combatente) -> void:

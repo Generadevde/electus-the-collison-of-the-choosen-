@@ -107,6 +107,7 @@ func test_jogar_com_teclado_e_mouse() -> void:
 	botao(MOUSE_BUTTON_LEFT, false)
 	await passos(60)
 	certo(m.partida.terminou and m.partida.vencedor == j, "vitória no soco")
+	await arvore.create_timer(1.2, true, false, true).timeout
 	await foto("resultado")
 	await toque(KEY_ENTER)
 	await passos(5)

@@ -15,3 +15,10 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Resultado: 30 testes, 95 verificações, 0 falhas. Versão exportada, 1600 × 900, 60 s após aquecimento: mediana 2,49 ms, p95 3,46 ms.
 - O autor pediu, no meio do caminho, modelos e animações de verdade: entraram os pacotes KayKit (CC0) e um martelo feito no Blender.
 - Pendente para o autor: jogar três duelos com cada arma.
+
+### Marco 2, sessões 1 a 6
+
+- Battle Royale completo: catálogo versão 2, Vale das Ruínas, loot, três armas novas, zona, bots com percepção limitada, menus, HUD, minimapa e espectador.
+- Efeitos próprios: clarão, anel, onda de poeira, raios de sol, gradação de cor e câmera lenta no golpe final.
+- Testes: 40 automáticos e 17 verificações com janela, 0 falhas; 10 partidas automáticas terminadas. Exportado com 16 bots: p95 de 7,0 a 7,3 ms.
+- As sessões foram feitas em bloco, com dois commits em vez de um por sessão. Pendente: o autor jogar e ouvir os sons.

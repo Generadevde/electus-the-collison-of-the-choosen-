@@ -17,5 +17,7 @@ O texto da licença está em cada pasta (`LICENSE.txt`).
 | Arquivo | Como foi feito |
 |---|---|
 | `assets/electus/martelo.glb` | Blender, por `tools/blender/modelar_martelo.py` |
+| `assets/electus/natureza/` (árvores, pedras, capim, poção, cristal) | Blender, por `tools/blender/modelar_natureza.py` |
+| `assets/electus/icones/` | Imagens dos próprios modelos, por `tools/gerar_icones.gd` |
 | Sons do combate | Sintetizados por código em `scripts/visual/sons.gd` |
 | Céu, marcas de alcance, guarda, rastros e partículas | Shaders e código em `scripts/visual/` |
