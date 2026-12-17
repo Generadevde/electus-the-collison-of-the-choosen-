@@ -59,6 +59,7 @@ func montar(a: Arena, c: Node3D, r: CombatResolver, cfg := {}) -> void:
 	resolver = r
 	resolver.relevo = a.relevo
 	resolver.clima = a.clima
+	resolver.objetos = a.objetos
 	config = Sessao.PADRAO.duplicate()
 	config.merge(cfg, true)
 	tema = Tema.da_partida(Dados.catalogo, config)
@@ -134,6 +135,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 	duracao = 0.0
 	placar.clear()
 	resolver.limpar()
+	arena.objetos.restaurar()
 	if espectador:
 		espectador.desativar()
 	for c in combatentes.get_children():

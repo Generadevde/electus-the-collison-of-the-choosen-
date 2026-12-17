@@ -113,3 +113,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Exportado, p95 em 40 s: Vastidão com 24, magias e tempestade 15,80 ms (3,92% dos quadros acima de 16,7); Vale 10,84; Estação 10,34; Sobrevivência 8,75; Duelo à noite 6,88. A Vastidão está perto do limite: não cabe muito mais nela.
 - Linha de comando: `--clima=chuva` (ou limpo, neblina, nevoa, nublado, tempestade, neve, noite, noite_chuva, dinamico).
 - Pendente para o autor: conferir visibilidade na névoa e à noite, e a quantidade de itens.
+
+## 17/12/2026 — Objetos que quebram
+
+- `scripts/jogo/objetos.gd`: golpes, tiros e explosões ferem, arrastam e quebram os objetos leves, com pedaços físicos, poeira e som. Catálogo na versão 12, com conversão.
+- Testes: 109 (751 verificações) e 9 de janela, sem falhas; 12 de 12 partidas automáticas terminam.
+- Exportado, p95 em 40 s: Vastidão com 24, magias e tempestade 16,39 ms (antes 15,80; 4,41% acima de 16,7); Vale com magias 12,18. A Vastidão está no limite: aliviar antes de acrescentar mais.

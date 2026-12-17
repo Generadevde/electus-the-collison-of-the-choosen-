@@ -117,6 +117,9 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Clima (17/12/2026, a pedido do autor).** Dez climas em `weathers`, ajustáveis no menu, no editor de arenas e na pausa. Padrões: Pátio limpo, Vale neblina leve, Estação chuva, Vastidão dinâmico. Névoa, chuva e noite encurtam a visão de todos os bots e a do minimapa do jogador (`combat.sight_loss_*`; valores escolhidos por mim, a conferir jogando). Chuva não apaga fogo nem deixa ninguém escorregar. A neve cobre o chão e o capim, mas não as árvores nem os telhados. Raios piscam a tela: quem tem sensibilidade pode zerar "Raios".
 - **Formato 11 do catálogo.** Criações antigas ganham peças, climas e limites novos ao abrir; o arquivo original não muda.
 
+- **Objetos que quebram (17/12/2026, a pedido do autor).** Só os leves têm `hp` no catálogo: caixotes, barris, baú, feno, cerca, banca, mesa, cama, tonel, carga, carroça e tenda. Árvores, casas, muros, pedras e poços ficam firmes. Um golpe que não quebra arrasta o objeto, se houver lugar. Voltam inteiros a cada rodada. Os pedaços são enfeite: não barram ninguém. Vidas (30 a 110) e `combat.object_push_damage` (8 por metro de empurrão) escolhidos por mim, a conferir jogando. Quebrar o baú não solta item, e os bots não quebram de propósito. O caminho dos bots não é refeito: continuam dando a volta onde havia um objeto.
+- **Próximos sistemas, à espera do autor:** nova criação de magias, aba de armas e armaduras, mundo principal e sistema de pontos. Nada começa antes de o autor explicar a ideia.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

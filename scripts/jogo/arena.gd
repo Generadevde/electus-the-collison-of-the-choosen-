@@ -17,6 +17,7 @@ var _categoria := {}
 var clima: Clima
 var _tochas := []           ## tochas do muro: acendem à noite
 var _clima_pedido := {}
+var objetos: Objetos         ## os que quebram
 var _corpos_mod: Array[Node] = []
 var _pecas_mod: Node3D
 var _rng := RandomNumberGenerator.new()
@@ -35,6 +36,7 @@ func montar(m: Dictionary, t_visual: Tema = null, clima_pedido := {}) -> void:
 	_chao = null
 	_corpo_relevo = null
 	_tochas = []
+	objetos = null
 	relevo = Relevo.de_dados(m.terrain) if m.has("terrain") else null
 	var t: float = m.size_m
 	_ambiente()
@@ -80,6 +82,11 @@ func atualizar_modulos() -> void:
 	for c in _corpos_mod:
 		c.free()
 	_corpos_mod.clear()
+	if objetos:
+		objetos.free()
+	objetos = Objetos.new()
+	objetos.arena = self
+	add_child(objetos)
 	for i in mapa.modules.size():
 		_colisor_modulo(mapa.modules[i], _caixas.get(mapa.modules[i].module, []), i)
 	if _pecas_mod:
@@ -175,6 +182,9 @@ func _colisor_modulo(k: Dictionary, caixas: Array, indice := -1) -> void:
 		f.rotation.x = deg_to_rad(b.get("tilt_deg", 0.0))
 		corpo.add_child(f)
 	regiao_nav.add_child(corpo)
+	var hp: float = Dados.catalogo.item(k.module).get("hp", 0.0)
+	if hp > 0.0:
+		objetos.registrar(indice, corpo, hp)
 
 
 func _decorar_modulos() -> void:
@@ -182,7 +192,8 @@ func _decorar_modulos() -> void:
 	var miudo := LotePecas.new()
 	var medio := LotePecas.new()
 	var mato := LotePecas.new()
-	for k in mapa.modules:
+	for i in mapa.modules.size():
+		var k: Dictionary = mapa.modules[i]
 		var esc: float = k.get("scale", 1.0)
 		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], k.get("y_m", 0.0) + altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1]))
 		for p in Aparencia.pecas(k.module, tema.pele, Vector2(k.pos_xz[0], k.pos_xz[1])):
@@ -196,7 +207,7 @@ func _decorar_modulos() -> void:
 				onde = mato
 			elif _categoria.get(k.module) != "estrutura":
 				onde = medio
-			onde.por(p[0], t)
+			onde.por(p[0], t, i if objetos.vida.has(i) else -1)
 	for c in mapa.cover:
 		_vestir_cobertura(lote, Vector3(c.center_xz[0], 0, c.center_xz[1]), Vector3(c.size_xyz[0], c.size_xyz[1], c.size_xyz[2]))
 	var fogos := _tochas.duplicate()
@@ -208,6 +219,7 @@ func _decorar_modulos() -> void:
 	clima.por_fogos(fogos)
 	lote.construir(_pecas_mod)
 	medio.construir(_pecas_mod, true, 130.0)
+	objetos.por_pecas(medio.donos)
 	mato.construir(_pecas_mod, true, 260.0)
 	miudo.construir(_pecas_mod, true, 90.0)
 

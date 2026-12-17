@@ -179,3 +179,52 @@ func test_duelo_de_bots_termina() -> void:
 		passos += 1
 	certo(m.partida.terminou, "duelo de bots termina em 90 s (durou %.1f s)" % (passos / 60.0))
 	await _fechar(m)
+
+
+func _com_objeto(mod: String, z := -1.8) -> Node:
+	var m: Node = await _abrir()
+	_roteirizar(m, Vector3(0, 0, 14), Vector3(12, 0, 14))
+	var a: Arena = m.arena
+	a.mapa = a.mapa.duplicate(true)
+	a.mapa.modules.append({"module": "module." + mod, "pos_xz": [0, 14.0 + z], "rot_deg": 0})
+	a.atualizar_modulos()
+	m.resolver.objetos = a.objetos
+	await esperar_fisica(3)
+	return m
+
+
+func test_caixote_quebra_muro_nao_e_rodada_restaura() -> void:
+	for caso in [["caixote", true], ["muro", false], ["arvore_a", false]]:
+		var m: Node = await _com_objeto(caso[0])
+		var c: Combatente = m.resolver.participantes[0]
+		var i: int = m.arena.mapa.modules.size() - 1
+		c.olhar_para(Vector3.FORWARD)
+		var vida_antes: float = m.arena.objetos.vida.get(i, 0.0)
+		for n in 5:
+			c.estado.atacar(Vector3.FORWARD)
+			await esperar_fisica(8)
+			await esperar_fisica(100)
+			if n == 0 and caso[1]:
+				perto(vida_antes - m.arena.objetos.vida[i], c.estado.arma_atual().damage, 0.01, "um golpe fere uma vez só")
+		igual(m.arena.objetos.vida.has(i), caso[1], "%s registrado como quebrável" % caso[0])
+		var q := PhysicsRayQueryParameters3D.create(Vector3(0, 0.5, 14), Vector3(0, 0.5, 9), 1)
+		igual(c.get_world_3d().direct_space_state.intersect_ray(q).is_empty(), caso[1], "%s: passagem" % caso[0])
+		if caso[1]:
+			m.arena.objetos.restaurar()
+			await esperar_fisica(2)
+			certo(m.arena.objetos.inteiro(i) and not c.get_world_3d().direct_space_state.intersect_ray(q).is_empty(), "rodada nova devolve o caixote")
+		await _fechar(m)
+
+
+func test_tiro_e_explosao_quebram_caixote() -> void:
+	var m: Node = await _com_objeto("caixote", -5.0)
+	var c: Combatente = m.resolver.participantes[0]
+	var i: int = m.arena.mapa.modules.size() - 1
+	c.olhar_para(Vector3.FORWARD)
+	c.intencao.mira = Vector3(0, 0.8, 9)
+	m.resolver._disparar(c, catalogo().arma("weapon.besta"))
+	await esperar_fisica(30)
+	certo(m.arena.objetos.vida[i] < 45.0, "a flecha feriu o caixote")
+	m.arena.objetos.explodir(Vector3(0, 0.8, 11), 4.0, 100.0)
+	certo(not m.arena.objetos.inteiro(i), "a explosão quebrou")
+	await _fechar(m)

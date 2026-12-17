@@ -1,5 +1,5 @@
 {
- "schema_version": 11,
+ "schema_version": 12,
  "combat": {
   "guard_arc_deg": 120,
   "guard_damage_factor": 0.5,
@@ -27,7 +27,8 @@
   "pickup_height_m": 1.8,
   "sight_loss_fog": 0.55,
   "sight_loss_rain": 0.15,
-  "sight_loss_night": 0.2
+  "sight_loss_night": 0.2,
+  "object_push_damage": 8
  },
  "weapons": [
   {
@@ -585,7 +586,9 @@
      "center_xyz": [0, 1, 0],
      "size_xyz": [2.1, 2, 2.1]
     }
-   ]
+   ],
+   "hp": 70,
+   "debris": "madeira"
   },
   {
    "id": "module.caixote",
@@ -596,7 +599,9 @@
      "center_xyz": [0, 0.75, 0],
      "size_xyz": [1.5, 1.5, 1.5]
     }
-   ]
+   ],
+   "hp": 45,
+   "debris": "madeira"
   },
   {
    "id": "module.barril",
@@ -607,7 +612,9 @@
      "center_xyz": [0, 1, 0],
      "size_xyz": [1.6, 2, 1.6]
     }
-   ]
+   ],
+   "hp": 45,
+   "debris": "madeira"
   },
   {
    "id": "module.barris",
@@ -618,7 +625,9 @@
      "center_xyz": [0, 0.9, 0],
      "size_xyz": [1.9, 1.8, 1]
     }
-   ]
+   ],
+   "hp": 70,
+   "debris": "madeira"
   },
   {
    "id": "module.entulho",
@@ -799,7 +808,9 @@
      "center_xyz": [0, 1.05, 0],
      "size_xyz": [3.6, 2.1, 3]
     }
-   ]
+   ],
+   "hp": 45,
+   "debris": "pano"
   },
   {
    "id": "module.banca",
@@ -814,7 +825,9 @@
      "center_xyz": [0, 2.5, 0.1],
      "size_xyz": [3.4, 0.2, 2]
     }
-   ]
+   ],
+   "hp": 60,
+   "debris": "madeira"
   },
   {
    "id": "module.carroca",
@@ -825,7 +838,9 @@
      "center_xyz": [0, 0.7, 0],
      "size_xyz": [1.9, 1.4, 3]
     }
-   ]
+   ],
+   "hp": 90,
+   "debris": "madeira"
   },
   {
    "id": "module.fogueira",
@@ -847,7 +862,9 @@
      "center_xyz": [0, 0.55, 0],
      "size_xyz": [4, 1.1, 0.2]
     }
-   ]
+   ],
+   "hp": 30,
+   "debris": "madeira"
   },
   {
    "id": "module.tronco",
@@ -880,7 +897,9 @@
      "center_xyz": [0, 0.75, 0],
      "size_xyz": [1.4, 1.5, 1.5]
     }
-   ]
+   ],
+   "hp": 40,
+   "debris": "palha"
   },
   {
    "id": "module.trigo",
@@ -897,7 +916,9 @@
      "center_xyz": [0, 0.5, 0],
      "size_xyz": [2.1, 1, 4]
     }
-   ]
+   ],
+   "hp": 50,
+   "debris": "madeira"
   },
   {
    "id": "module.cama",
@@ -908,7 +929,9 @@
      "center_xyz": [0, 0.5, 0],
      "size_xyz": [2.6, 1, 3]
     }
-   ]
+   ],
+   "hp": 55,
+   "debris": "madeira"
   },
   {
    "id": "module.bau",
@@ -919,7 +942,9 @@
      "center_xyz": [0, 0.6, 0],
      "size_xyz": [1.7, 1.2, 1.4]
     }
-   ]
+   ],
+   "hp": 60,
+   "debris": "madeira"
   },
   {
    "id": "module.tonel",
@@ -930,7 +955,9 @@
      "center_xyz": [0, 0.95, 0],
      "size_xyz": [3.5, 1.9, 2]
     }
-   ]
+   ],
+   "hp": 80,
+   "debris": "madeira"
   },
   {
    "id": "module.caixotes",
@@ -941,7 +968,9 @@
      "center_xyz": [0, 1.05, 0],
      "size_xyz": [2.1, 2.1, 2.2]
     }
-   ]
+   ],
+   "hp": 75,
+   "debris": "madeira"
   },
   {
    "id": "module.carga",
@@ -952,7 +981,9 @@
      "center_xyz": [0, 1.2, 0],
      "size_xyz": [3.4, 2.4, 3.4]
     }
-   ]
+   ],
+   "hp": 110,
+   "debris": "madeira"
   }
  ],
  "loot_tables": [

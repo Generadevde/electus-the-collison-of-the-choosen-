@@ -25,7 +25,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 11
+      "const": 12
     },
     "combat": {
       "type": "object",
@@ -56,7 +56,8 @@
         "pickup_height_m",
         "sight_loss_fog",
         "sight_loss_rain",
-        "sight_loss_night"
+        "sight_loss_night",
+        "object_push_damage"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -183,6 +184,11 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "object_push_damage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
         }
       },
       "additionalProperties": false
@@ -563,6 +569,18 @@
             },
             "minItems": 0,
             "maxItems": 12
+          },
+          "hp": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "debris": {
+            "enum": [
+              "madeira",
+              "palha",
+              "pano"
+            ]
           }
         },
         "additionalProperties": false

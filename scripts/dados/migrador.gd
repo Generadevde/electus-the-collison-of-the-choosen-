@@ -74,6 +74,16 @@ static func migrar(d: Dictionary) -> Dictionary:
 			tem_mod[x.id] = true
 		d.modules.append_array(novo.modules.filter(func(x): return not tem_mod.has(x.id)))
 		d.schema_version = 11
+	if int(d.get("schema_version", 0)) == 11:
+		# Objetos leves passam a quebrar.
+		var novo := _padrao()
+		d.combat = novo.combat.merged(d.get("combat", {}), true)
+		for x in d.modules:
+			for y in novo.modules:
+				if y.id == x.id and y.has("hp") and not x.has("hp"):
+					x.hp = y.hp
+					x.debris = y.debris
+		d.schema_version = 12
 	return d
 
 

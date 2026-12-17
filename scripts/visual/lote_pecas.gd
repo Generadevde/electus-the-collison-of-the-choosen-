@@ -5,6 +5,8 @@ extends RefCounted
 const BLOCO := 40.0
 static var _malhas := {}  ## caminho -> Array de [Mesh, Transform3D]
 var _itens := {}          ## [caminho, bloco] -> Array[Transform3D]
+var _de := {}             ## [caminho, bloco] -> dono de cada transformação (-1: ninguém)
+var donos := {}           ## dono -> [[MultiMesh, instância, Transform3D], ...], preenchido por construir()
 
 
 static func malhas(caminho: String) -> Array:
@@ -27,11 +29,13 @@ static func _coletar(n: Node, t: Transform3D, r: Array) -> void:
 		_coletar(f, t, r)
 
 
-func por(caminho: String, t: Transform3D) -> void:
+func por(caminho: String, t: Transform3D, dono := -1) -> void:
 	var chave := [caminho, Vector2i(floori(t.origin.x / BLOCO), floori(t.origin.z / BLOCO))]
 	if not _itens.has(chave):
 		_itens[chave] = []
+		_de[chave] = PackedInt32Array()
 	_itens[chave].append(t)
+	_de[chave].append(dono)
 
 
 ## Atalho: posição, giro em graus no Y e escala.
@@ -49,6 +53,10 @@ func construir(pai: Node3D, sombra := true, ate := 0.0, material: Material = nul
 			mm.instance_count = ts.size()
 			for i in ts.size():
 				mm.set_instance_transform(i, ts[i] * par[1])
+				if _de[chave][i] >= 0:
+					if not donos.has(_de[chave][i]):
+						donos[_de[chave][i]] = []
+					donos[_de[chave][i]].append([mm, i, ts[i] * par[1]])
 			var mi := MultiMeshInstance3D.new()
 			mi.multimesh = mm
 			if not sombra:
@@ -59,3 +67,4 @@ func construir(pai: Node3D, sombra := true, ate := 0.0, material: Material = nul
 				mi.material_override = material
 			pai.add_child(mi)
 	_itens.clear()
+	_de.clear()

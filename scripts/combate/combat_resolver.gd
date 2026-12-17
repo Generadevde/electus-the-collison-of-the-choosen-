@@ -14,6 +14,8 @@ var loot: Loot
 var zona: Zona
 var relevo: Relevo  ## altura do chão para os bots; null = plano
 var clima: Clima     ## nulo = visibilidade cheia
+var objetos: Objetos ## nulo = nada quebra
+var _batidos := {}   ## uid -> [golpe, objetos já atingidos por ele]
 var ativo := true
 var tempo := 0.0
 
@@ -32,6 +34,7 @@ func limpar() -> void:
 	for p in projeteis:
 		p.queue_free()
 	projeteis.clear()
+	_batidos.clear()
 	tempo = 0.0
 
 
@@ -60,6 +63,9 @@ func passo(delta: float) -> void:
 			_disparar(c)
 		dados.append({"estado": c.estado, "pos": c.global_position, "frente": c.frente})
 	var impactos := Regras.impactos_do_passo(dados, func(_a, _b, i, j): return tem_visao(lista[i], lista[j]))
+	if objetos:
+		for c in lista:
+			_bater_em_objetos(c)
 	for c in lista:
 		if c.estado.conjurou >= 0:
 			impactos.append_array(_conjurar(c, c.estado.magias[c.estado.conjurou], lista))
@@ -85,6 +91,26 @@ func passo(delta: float) -> void:
 		quem_caiu.append(lista[i])
 		eliminado.emit(lista[i], autor)
 	caidos.emit(quem_caiu)
+
+
+## O golpe corpo a corpo também pega nos objetos: mesmo alcance e arco, uma vez por golpe.
+func _bater_em_objetos(c: Combatente) -> void:
+	var e := c.estado
+	if e.fase != EstadoCombate.Fase.ATIVA or e.a_distancia():
+		return
+	var b: Array = _batidos.get(e.uid, [-1, []])
+	if b[0] != e.golpes:
+		b = [e.golpes, []]
+		_batidos[e.uid] = b
+	var arma := e.arma_atual()
+	for i in objetos.em_volta(c.torso(), arma.reach_m):
+		if b[1].has(i):
+			continue
+		var p := objetos.ponto(i, c.torso())
+		if Regras.no_alcance(c.global_position, e.dir_golpe, p, arma.reach_m, arma.arc_deg) and objetos.exposto(i, c.torso()):
+			b[1].append(i)
+			Efeitos.faisca_parede(self, p)
+			objetos.ferir(i, arma.damage, e.dir_golpe)
 
 
 ## Aplica a operação da magia. Devolve os impactos de dano, que seguem o mesmo caminho dos golpes.
@@ -116,6 +142,8 @@ func _conjurar(c: Combatente, m: Dictionary, lista: Array[Combatente]) -> Array:
 				if bloco.damage > 0:
 					impactos.append({"atacante": lista.find(c), "alvo": j, "guardado": g, "arma": m.id,
 						"dano": Regras.dano_final(bloco.damage, g, b.estado.guarda().damage_factor)})
+	if objetos and m.operation == "pulse":
+		objetos.explodir(c.torso(), bloco.radius_m, bloco.damage + bloco.push_m * objetos_por_metro())
 	impactos.append_array(_encadear(c, m, alvos, lista, m.operation != "projectile"))
 	magia.emit(c, m)
 	if c.visual:
@@ -159,6 +187,8 @@ func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]
 	var raio: float = p.arma.projectile.get("splash_m", 0.0)
 	var fx := Efeitos.vfx(p.arma, "impacto")
 	Efeitos.explosao(self, onde, fx.cor, maxf(raio, 1.0) * fx.tam, fx.dur)
+	if objetos and raio > 0.0:
+		objetos.explodir(onde - p.velocidade.normalized() * 0.15, raio, p.arma.damage * p.arma.projectile.splash_factor)
 	var atingidos := [lista[direto]] if direto >= 0 else []
 	for j in lista.size():
 		var b := lista[j]
@@ -176,6 +206,11 @@ func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]
 	if p.arma.has("magia"):
 		r.append_array(_encadear(p.dono, p.arma.magia, atingidos, lista, true, true))
 	return r
+
+
+## Um pulso que só empurra também danifica: dano em objetos por metro de empurrão.
+func objetos_por_metro() -> float:
+	return Dados.catalogo.dados.combat.object_push_damage
 
 
 func _disparar(c: Combatente, arma: Dictionary = c.estado.arma_atual()) -> void:
@@ -217,6 +252,8 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 			var guardado := Regras.esta_guardado(b.estado, b.global_position, b.frente, b.global_position - p.velocidade)
 			impactos.append({"atacante": lista.find(p.dono), "alvo": atingido, "guardado": guardado, "arma": p.arma.id,
 				"dano": Regras.dano_final(p.arma.damage * b.estado.fator_dano_recebido(), guardado, b.estado.guarda().damage_factor)})
+		if objetos and parede and atingido < 0:
+			objetos.ferir(parede.collider.get_meta("modulo", -1), p.arma.damage, p.velocidade)
 		if (atingido >= 0 or parede) and p.arma.projectile.has("splash_m"):
 			impactos.append_array(_explodir(p, de.lerp(ate, melhor) if atingido >= 0 else ate, atingido, lista))
 		p.percorrido += de.distance_to(ate)
