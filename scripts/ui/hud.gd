@@ -280,6 +280,16 @@ func _ao_terminar(v: Combatente) -> void:
 		cx.add_child(sub)
 	if partida.placar.size() > 2:
 		cx.add_child(_tabela())
+	var g := partida.recompensa
+	if not g.is_empty():
+		var txt := "+%d XP   ·   Nível %d" % [g.xp, g.nivel]
+		if g.subiu:
+			txt = "Subiu para o nível %d!   +%d XP" % [g.nivel, g.xp]
+		for c in g.conquistas:
+			txt += "\nConquista: " + c
+		var rx := Estilo.rotulo(txt, 22, Estilo.DESTAQUE)
+		rx.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cx.add_child(rx)
 	var linha := HBoxContainer.new()
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha.add_theme_constant_override("separation", 14)
@@ -342,6 +352,7 @@ func _tabela() -> Control:
 
 
 func _ir_menu() -> void:
+	partida.registrar()
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

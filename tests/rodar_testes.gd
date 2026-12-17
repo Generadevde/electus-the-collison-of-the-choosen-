@@ -4,6 +4,8 @@ extends SceneTree
 
 func _initialize() -> void:
 	await process_frame
+	# Nunca tocar no perfil de verdade de quem joga nesta máquina.
+	load("res://scripts/util/perfil.gd").pasta = "user://teste_perfil"
 	var so := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--so="):

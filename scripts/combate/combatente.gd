@@ -110,9 +110,9 @@ func ao_apanhar() -> void:
 	apanhou.emit()
 
 
-func ao_ser_atingido(dano: int, guardado: bool, por: Combatente = null) -> void:
+func ao_ser_atingido(dano: int, guardado: bool, por: Combatente = null, com := "") -> void:
 	if visual:
-		visual.reagir(dano, guardado)
+		visual.reagir(dano, guardado, Dados.catalogo.item(com))
 	atingido.emit(dano, guardado, por)
 
 

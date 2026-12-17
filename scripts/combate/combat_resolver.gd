@@ -68,7 +68,7 @@ func passo(delta: float) -> void:
 	for imp in impactos:
 		var alvo: Combatente = lista[imp.alvo]
 		var quem: Combatente = lista[imp.atacante] if imp.atacante >= 0 else null
-		alvo.ao_ser_atingido(imp.dano, imp.guardado, quem)
+		alvo.ao_ser_atingido(imp.dano, imp.guardado, quem, imp.get("arma", ""))
 		impacto.emit(quem, alvo, imp.dano, imp.guardado)
 	if idx_caidos.is_empty():
 		return
@@ -88,16 +88,18 @@ func passo(delta: float) -> void:
 ## Aplica a operação da magia. Devolve os impactos de dano, que seguem o mesmo caminho dos golpes.
 func _conjurar(c: Combatente, m: Dictionary, lista: Array[Combatente]) -> Array:
 	var impactos := []
+	var alvos := []
 	var bloco: Dictionary = m[m.operation]
 	match m.operation:
 		"projectile":
-			var tiro := {"id": m.id, "model": "cajado", "color": m.color, "damage": bloco.damage, "reach_m": bloco.reach_m, "projectile": bloco}
+			var tiro := {"id": m.id, "model": "cajado", "color": m.color, "damage": bloco.damage, "reach_m": bloco.reach_m, "projectile": bloco, "magia": m, "vfx": m.get("vfx", [])}
 			_disparar(c, tiro)
 		"shield":
 			for b in lista:
 				var aliado: bool = b == c or (c.estado.equipe >= 0 and b.estado.equipe == c.estado.equipe)
 				if aliado and b.estado.vivo() and Regras.distancia_h(c.global_position, b.global_position) <= bloco.radius_m:
 					b.estado.receber_escudo(int(bloco.amount), bloco.duration_s)
+					alvos.append(b)
 		"pulse":
 			for j in lista.size():
 				var b := lista[j]
@@ -108,23 +110,57 @@ func _conjurar(c: Combatente, m: Dictionary, lista: Array[Combatente]) -> Array:
 				var g := Regras.esta_guardado(b.estado, b.global_position, b.frente, c.global_position)
 				var dir := b.global_position - c.global_position
 				b.estado.empurrar(dir if Regras.horizontal(dir).length() > 0.01 else c.frente, bloco.push_m * (0.5 if g else 1.0), not g)
+				alvos.append(b)
 				if bloco.damage > 0:
 					impactos.append({"atacante": lista.find(c), "alvo": j, "guardado": g, "arma": m.id,
 						"dano": Regras.dano_final(bloco.damage, g, b.estado.guarda().damage_factor)})
+	impactos.append_array(_encadear(c, m, alvos, lista, m.operation != "projectile"))
 	magia.emit(c, m)
 	if c.visual:
 		c.visual.conjurou(m)
 	return impactos
 
 
+## Efeitos extras da magia, na ordem em que foram montados: um estado aplicado por um serve de condição ao seguinte.
+## Os de `self` valem ao conjurar; os de `hit`, em quem foi atingido (no projétil, só quando ele acerta).
+func _encadear(c: Combatente, m: Dictionary, alvos: Array, lista: Array[Combatente], atingiu: bool, so_alvos := false) -> Array:
+	var r := []
+	for ef in m.get("effects", []):
+		if ef.target == "self" and so_alvos or ef.target == "hit" and not atingiu:
+			continue
+		for b in [c] if ef.target == "self" else alvos:
+			if ef.requires == "slow" and b.estado.lento_s <= 0.0:
+				continue
+			match ef.type:
+				"damage":
+					if b != c and c.estado.pode_atingir(b.estado):
+						r.append({"atacante": lista.find(c), "alvo": lista.find(b), "guardado": false, "arma": m.id, "dano": int(ef.value)})
+				"heal":
+					b.estado.curar(ef.value)
+					Efeitos.cura(b, true)
+				"shield":
+					b.estado.receber_escudo(int(ef.value), ef.duration_s)
+				"push":
+					var dir: Vector3 = b.global_position - c.global_position
+					b.estado.empurrar(dir if b != c and Regras.horizontal(dir).length() > 0.01 else c.frente, ef.value, b != c)
+				"dash":
+					var quer := Regras.horizontal(c.intencao.mover)
+					c.estado.empurrar(quer if quer.length() > 0.1 else c.frente, ef.value, false)
+				"slow":
+					b.estado.deixar_lento(ef.value, ef.duration_s)
+	return r
+
+
 ## Dano em volta do ponto onde o projétil explodiu, com linha de visão.
 func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]) -> Array:
 	var r := []
 	var raio: float = p.arma.projectile.get("splash_m", 0.0)
-	Efeitos.explosao(self, onde, Color(p.arma.get("color", "#ffffff")), maxf(raio, 1.0))
+	var fx := Efeitos.vfx(p.arma, "impacto")
+	Efeitos.explosao(self, onde, fx.cor, maxf(raio, 1.0) * fx.tam, fx.dur)
+	var atingidos := [lista[direto]] if direto >= 0 else []
 	for j in lista.size():
 		var b := lista[j]
-		if j == direto or b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado):
+		if raio <= 0.0 or j == direto or b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado):
 			continue
 		if b.torso().distance_to(onde) > raio + b.estado.combate.capsule_radius_m:
 			continue
@@ -134,6 +170,9 @@ func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]
 		var g := Regras.esta_guardado(b.estado, b.global_position, b.frente, onde)
 		r.append({"atacante": lista.find(p.dono), "alvo": j, "guardado": g, "arma": p.arma.id,
 			"dano": Regras.dano_final(p.arma.damage * p.arma.projectile.splash_factor, g, b.estado.guarda().damage_factor)})
+		atingidos.append(b)
+	if p.arma.has("magia"):
+		r.append_array(_encadear(p.dono, p.arma.magia, atingidos, lista, true, true))
 	return r
 
 

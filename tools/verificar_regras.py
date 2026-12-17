@@ -1,7 +1,7 @@
 """Regras do catálogo que o JSON Schema não expressa: IDs únicos, referências e mapas."""
 import math
 
-GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes', 'match_modes', 'themes')
+GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes', 'match_modes', 'themes', 'vfx')
 
 
 def regras(d):
@@ -35,6 +35,14 @@ def regras(d):
                     erros.append(f'{w["id"]}.{k}: fora do modo equilibrado ({a} a {b})')
             if w['damage'] / (w['windup_s'] + w['active_s'] + w['recovery_s']) > c['dps_max'] + 1e-6:
                 erros.append(f'{w["id"]}: dano por segundo acima de {c["dps_max"]}')
+    bases = {v['id']: v['base'] for v in d['vfx']}
+    for m in d['spells'] + d['weapons']:
+        usadas = []
+        for r in m.get('vfx', []):
+            ref(m['id'], 'vfx', r)
+            usadas.append(bases.get(r))
+        if len(usadas) != len(set(usadas)):
+            erros.append(f'{m["id"]}: dois efeitos visuais da mesma base')
     for m in d['spells']:
         if m['operation'] not in m:
             erros.append(f'{m["id"]}: falta o bloco {m["operation"]}')
@@ -90,7 +98,7 @@ def regras(d):
     caixas = {m['id']: m['boxes'] for m in d['modules']}
     if 'creation' in d:
         alvo = d['creation']['target']
-        ref('creation', {'map': 'maps', 'weapon': 'weapons', 'mode': 'match_modes', 'actor': 'actors'}[alvo.split('.')[0]], alvo)
+        ref('creation', {'map': 'maps', 'weapon': 'weapons', 'mode': 'match_modes', 'actor': 'actors', 'spell': 'spells', 'vfx': 'vfx'}[alvo.split('.')[0]], alvo)
     for m in d['maps']:
         meio = m['size_m'] / 2
         if 'terrain' in m and len(m['terrain']['heights']) != m['terrain']['size'] ** 2:

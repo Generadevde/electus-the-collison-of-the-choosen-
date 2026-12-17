@@ -3,10 +3,10 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 8
+const VERSAO := 9
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
-const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes", "themes"]
+const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes", "themes", "vfx"]
 
 var dados: Dictionary = {}
 var erros: PackedStringArray = []
@@ -79,7 +79,16 @@ func _validar_e_indexar(d: Dictionary) -> void:
 			_ref(w["id"], w["class"])
 			if _por_id.has(w["class"]):
 				erros.append_array(EdicaoArma.problemas(w, _por_id[w["class"]]))
+	for x in d["spells"] + d["weapons"]:
+		var bases := {}
+		for r in x.get("vfx", []):
+			_ref(x["id"], r)
+			if bases.has(item(r).get("base")):
+				erros.append("%s: dois efeitos visuais da mesma base" % x["id"])
+			bases[item(r).get("base")] = true
 	for s in d["spells"]:
+		if s.has(s["operation"]):
+			erros.append_array(EdicaoMagia.problemas(s, d["spell_rules"]))
 		if not s.has(s["operation"]):
 			erros.append("%s: falta o bloco %s" % [s["id"], s["operation"]])
 	for t in d["themes"]:

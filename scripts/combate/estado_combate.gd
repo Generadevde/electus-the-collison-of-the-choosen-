@@ -28,6 +28,8 @@ var escudo := 0                  ## domo temporário: absorve antes da proteçã
 var escudo_s := 0.0
 var empurrao := Vector3.ZERO
 var empurrao_s := 0.0
+var lento_s := 0.0               ## estado temporário: anda mais devagar
+var lento_fator := 1.0
 var desarmado: Dictionary        ## arma usada quando o espaço está vazio
 var espaco := 0
 var fase := Fase.LIVRE
@@ -118,6 +120,18 @@ func receber_escudo(quanto: int, segundos: float) -> void:
 	escudo_s = maxf(escudo_s, segundos)
 
 
+## `quanto`: porcentagem de velocidade perdida. Vale o mais forte; a duração não soma.
+func deixar_lento(quanto: float, segundos: float) -> void:
+	var f := clampf(1.0 - quanto / 100.0, 0.1, 1.0)
+	lento_fator = minf(lento_fator, f) if lento_s > 0.0 else f
+	lento_s = maxf(lento_s, segundos)
+
+
+func curar(quanto: float) -> void:
+	if vivo():
+		vida = mini(vida + int(quanto), vida_max)
+
+
 ## Empurra por `metros`. Sem guarda, interrompe preparo, uso e conjuração.
 func empurrar(dir: Vector3, metros: float, interrompe: bool) -> void:
 	empurrao_s = combate.push_s
@@ -133,6 +147,7 @@ func reviver() -> void:
 	escudo = 0
 	escudo_s = 0.0
 	empurrao_s = 0.0
+	lento_s = 0.0
 	conjurando = -1
 	recargas = [0.0, 0.0, 0.0]
 	energia = combate.energy_max
@@ -246,6 +261,7 @@ func avancar(delta: float) -> bool:
 	if not vivo():
 		return false
 	empurrao_s = maxf(empurrao_s - delta, 0.0)
+	lento_s = maxf(lento_s - delta, 0.0)
 	if not magias.is_empty():
 		energia = minf(energia + combate.energy_regen * delta, combate.energy_max)
 		for i in 3:
@@ -295,6 +311,8 @@ func avancar(delta: float) -> bool:
 
 ## Velocidade horizontal que o corpo deve ter neste passo.
 func velocidade_desejada(mover: Vector3) -> Vector3:
+	if lento_s > 0.0 and fase != Fase.ESQUIVA and empurrao_s <= 0.0 and not planando:
+		mover = mover.limit_length(1.0) * lento_fator
 	if planando and vivo():
 		return mover.limit_length(1.0) * combate.drop_glide_mps
 	if empurrao_s > 0.0 and vivo():

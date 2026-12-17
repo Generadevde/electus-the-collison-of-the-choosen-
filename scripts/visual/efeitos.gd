@@ -107,13 +107,14 @@ static func _plano(no: Node, shader: Shader, pos: Vector3, tam: float, vida: flo
 
 
 ## Clarão, anel e faíscas; golpe pesado levanta uma onda de poeira.
-static func impacto(c: Combatente, guardado: bool, dano := 25) -> void:
+static func impacto(c: Combatente, guardado: bool, dano := 25, arma := {}) -> void:
 	if sem_tela() or not c.is_inside_tree():
 		return
 	var pesado := dano >= 35 and not guardado
-	var cor := Color(0.3, 0.7, 1.0) if guardado else Color(1.0, 0.5, 0.15)
+	var fx := vfx(arma, "impacto")
+	var cor: Color = Color(0.3, 0.7, 1.0) if guardado else fx.cor if fx.tem else Color(1.0, 0.5, 0.15)
 	var pos := c.torso() + c.frente * (0.75 if guardado else 0.35)
-	_plano(c, preload("res://scripts/visual/clarao.gdshader"), pos, 3.4 if pesado else 2.2, 0.34 if pesado else 0.26, cor)
+	_plano(c, preload("res://scripts/visual/clarao.gdshader"), pos, (3.4 if pesado else 2.2) * fx.tam, (0.34 if pesado else 0.26) * fx.dur, cor)
 	rajada(c, pos, {"n": 34 if pesado else 20, "cor": cor.lightened(0.3), "vel": 10.0 if pesado else 7.0, "tam": 0.1, "grav": 12.0, "vida": 0.5})
 	if pesado:
 		_plano(c, preload("res://scripts/visual/onda.gdshader"), c.global_position + Vector3.UP * 0.08, 6.0, 0.6, Color(0.80, 0.68, 0.52), true)
@@ -139,8 +140,11 @@ static func numero(c: Combatente, dano: int, guardado: bool) -> void:
 	r.modulate = Color(1, 0.86, 0.35) if not guardado else Color(0.6, 0.85, 1.0)
 	r.no_depth_test = true
 	r.top_level = true
+	# Números do mesmo instante sobem em alturas diferentes, para não se juntarem.
+	var junto := c.get_children().filter(func(x): return x.has_meta("dano") and Time.get_ticks_msec() - x.get_meta("dano") < 250).size()
+	r.set_meta("dano", Time.get_ticks_msec())
 	c.add_child(r)
-	r.global_position = c.global_position + Vector3(randf_range(-0.35, 0.35), 2.0, 0)
+	r.global_position = c.global_position + Vector3(randf_range(-0.35, 0.35), 2.0 + 0.42 * junto, 0)
 	var tw := r.create_tween()
 	tw.tween_property(r, "global_position:y", r.global_position.y + 0.9, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.parallel().tween_property(r, "modulate:a", 0.0, 0.3).set_delay(0.45)
@@ -166,7 +170,17 @@ static func material_feixe(cor: Color) -> ShaderMaterial:
 
 
 ## Corpo visual do projétil, apontando para -Z.
+## Ajuste visual de uma arma ou magia para uma base (projetil, impacto, area, aura): cor, tamanho e duração.
+static func vfx(reg: Dictionary, base: String, cor_padrao := Color.WHITE) -> Dictionary:
+	for v in reg.get("vfx", []):
+		var x: Dictionary = Dados.catalogo.item(v)
+		if x.get("base", "") == base:
+			return {"cor": Color(x.color), "tam": float(x.size), "dur": float(x.duration), "tem": true}
+	return {"cor": Color(reg.color) if reg.has("color") else cor_padrao, "tam": 1.0, "dur": 1.0, "tem": false}
+
+
 static func corpo_projetil(arma: Dictionary) -> Node3D:
+	var fx := vfx(arma, "projetil")
 	var n := Node3D.new()
 	var tipo: String = Aparencia.ARMAS.get(arma.model, {}).get("projetil", "flecha")
 	if tipo == "flecha":
@@ -174,7 +188,10 @@ static func corpo_projetil(arma: Dictionary) -> Node3D:
 		f.rotation_degrees.x = -90
 		f.scale = Vector3.ONE * 1.1
 		n.add_child(f)
-	var cor := Color(arma.color) if arma.has("color") else Color(0.35, 0.9, 1.0) if tipo == "energia" else Color(1.0, 0.85, 0.6)
+	if fx.tem and tipo == "flecha":
+		tipo = "energia"
+	n.scale = Vector3.ONE * fx.tam
+	var cor: Color = fx.cor if fx.tem or arma.has("color") else Color(0.35, 0.9, 1.0) if tipo == "energia" else Color(1.0, 0.85, 0.6)
 	if tipo == "raio":
 		for par in [[0.035, 1.0, cor.lerp(Color.WHITE, 0.7) * 1.6], [0.09, 1.15, Color(cor, 0.45)]]:
 			var r := MeshInstance3D.new()
@@ -215,7 +232,7 @@ static func corpo_projetil(arma: Dictionary) -> Node3D:
 		mh.albedo_color = Color(cor, 0.55)
 		h.material_override = mh
 		n.add_child(h)
-	n.add_child(_cauda(Color(cor, 0.6), 2.2 if tipo == "energia" else 1.6, 0.13 if tipo == "energia" else 0.05))
+	n.add_child(_cauda(Color(cor, 0.6), (2.2 if tipo == "energia" else 1.6) * fx.dur, 0.13 if tipo == "energia" else 0.05))
 	return n
 
 
@@ -241,35 +258,40 @@ static func _cauda(cor: Color, comprimento: float, largura: float) -> MeshInstan
 
 
 ## Explosão de energia no ponto de impacto.
-static func explosao(no: Node, pos: Vector3, cor: Color, raio: float) -> void:
+static func explosao(no: Node, pos: Vector3, cor: Color, raio: float, dur := 1.0) -> void:
 	if sem_tela():
 		return
-	_plano(no, preload("res://scripts/visual/clarao.gdshader"), pos, raio * 2.4, 0.45, cor)
-	rajada(no, pos, {"n": 40, "cor": cor.lightened(0.35), "vel": 7.0, "tam": 0.16, "grav": 4.0, "vida": 0.6})
-	rajada(no, pos, {"n": 14, "cor": Color(cor, 0.5), "vel": 2.0, "tam": 0.9, "grav": -0.6, "vida": 0.55, "tam_ini": 0.5, "tam_fim": 1.0, "freio": 4.0})
+	_plano(no, preload("res://scripts/visual/clarao.gdshader"), pos, raio * 2.4, 0.45 * dur, cor)
+	rajada(no, pos, {"n": 40, "cor": cor.lightened(0.35), "vel": 7.0, "tam": 0.16, "grav": 4.0, "vida": 0.6 * dur})
+	rajada(no, pos, {"n": 14, "cor": Color(cor, 0.5), "vel": 2.0, "tam": 0.9, "grav": -0.6, "vida": 0.55 * dur, "tam_ini": 0.5, "tam_fim": 1.0, "freio": 4.0})
 
 
 ## Onda do pulso: anel no chão até o raio da magia, clarão e faíscas para fora.
-static func pulso(c: Combatente, cor: Color, raio: float) -> void:
-	if sem_tela():
-		return
-	var pe := c.global_position + Vector3.UP * 0.12
-	_plano(c, preload("res://scripts/visual/pulso.gdshader"), pe, raio * 2.0, 0.45, cor, true)
-	_plano(c, preload("res://scripts/visual/clarao.gdshader"), c.torso(), raio * 1.1, 0.3, cor)
-	_plano(c, preload("res://scripts/visual/onda.gdshader"), pe, raio * 2.2, 0.6, Color(0.8, 0.72, 0.6), true)
-	rajada(c, pe, {"n": 36, "cor": cor.lightened(0.3), "vel": 11.0, "tam": 0.12, "grav": 3.0, "vida": 0.4, "abertura": 85.0, "raio": 0.4})
+static func pulso(c: Combatente, cor: Color, raio: float, tam := 1.0, dur := 1.0) -> void:
+	if not sem_tela():
+		area(c, c.global_position, cor, raio, tam, dur)
 
 
-static func domo() -> MeshInstance3D:
+## O anel mostra o raio real. `tam` muda só o clarão e as faíscas.
+static func area(no: Node, onde: Vector3, cor: Color, raio: float, tam := 1.0, dur := 1.0) -> void:
+	var pe := onde + Vector3.UP * 0.12
+	_plano(no, preload("res://scripts/visual/pulso.gdshader"), pe, raio * 2.0, 0.45 * dur, cor, true)
+	_plano(no, preload("res://scripts/visual/clarao.gdshader"), onde + Vector3.UP, raio * 1.1 * tam, 0.3 * dur, cor)
+	_plano(no, preload("res://scripts/visual/onda.gdshader"), pe, raio * 2.2, 0.6 * dur, Color(0.8, 0.72, 0.6), true)
+	rajada(no, pe, {"n": 36, "cor": cor.lightened(0.3), "vel": 11.0 / dur, "tam": 0.12 * tam, "grav": 3.0, "vida": 0.4 * dur, "abertura": 85.0, "raio": 0.4})
+
+
+static func domo(cor := Color(0.22, 0.48, 1.0), tam := 1.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var e := SphereMesh.new()
-	e.radius = 1.25
-	e.height = 2.5
+	e.radius = 1.25 * tam
+	e.height = 2.5 * tam
 	m.mesh = e
 	m.position.y = 0.85
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/visual/domo.gdshader")
+	mat.set_shader_parameter("cor", cor)
 	m.material_override = mat
 	return m
 

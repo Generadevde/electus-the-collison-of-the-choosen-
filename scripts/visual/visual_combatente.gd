@@ -42,6 +42,7 @@ var _domo: MeshInstance3D
 var _forca_domo := 0.0
 var _marcas_equipe: Array = []
 var _feixe: MeshInstance3D
+var _gelo := 0.0
 var _barra: MeshInstance3D
 var _mat_barra: ShaderMaterial
 var _passo := 0.0
@@ -260,6 +261,11 @@ func atualizar(delta: float) -> void:
 	_caindo = e.planando
 	for m in _marcas_equipe:
 		m.visible = e.vivo()
+	if e.lento_s > 0.0 and e.vivo():
+		_gelo += delta
+		if _gelo > 0.15:
+			_gelo = 0.0
+			Efeitos.rajada(corpo, corpo.global_position + Vector3.UP * 0.4, {"n": 5, "cor": Color(0.55, 0.85, 1.0), "vel": 0.8, "grav": -0.6, "tam": 0.12, "vida": 0.6, "raio": 0.45})
 	_forca_domo = move_toward(_forca_domo, 1.0 if e.escudo > 0 and e.vivo() else 0.0, delta * 5.0)
 	if _forca_domo > 0.0 and _domo == null:
 		_domo = Efeitos.domo()
@@ -406,9 +412,15 @@ func marcar_equipe(cor: Color, aliado: bool) -> void:
 func conjurou(m: Dictionary) -> void:
 	match m.operation:
 		"pulse":
-			Efeitos.pulso(corpo, Color(m.color), m.pulse.radius_m)
+			var fx := Efeitos.vfx(m, "area")
+			Efeitos.pulso(corpo, fx.cor, m.pulse.radius_m, fx.tam, fx.dur)
 			Sons.tocar(corpo, "sopro_pesado")
 		"shield":
+			var fa := Efeitos.vfx(m, "aura")
+			if _domo:
+				_domo.queue_free()
+			_domo = Efeitos.domo(fa.cor if fa.tem else Color(0.22, 0.48, 1.0).lerp(Color(m.color), 0.5), fa.tam)
+			add_child(_domo)
 			Sons.tocar(corpo, "cura")
 		_:
 			Sons.tocar(corpo, "disparo")
@@ -440,12 +452,12 @@ func _marcar_chao(e: EstadoCombate, c: Color, p: float) -> void:
 	_mat_setor.set_shader_parameter("progresso", p)
 
 
-func reagir(dano: int, guardado: bool) -> void:
+func reagir(dano: int, guardado: bool, arma := {}) -> void:
 	_piscar = 0.16
 	_brilho.albedo_color = Color(0.4, 0.7, 1.0) if guardado else Color(1.0, 0.45, 0.35)
 	for m in _malhas:
 		m.material_overlay = _brilho
-	Efeitos.impacto(corpo, guardado, dano)
+	Efeitos.impacto(corpo, guardado, dano, arma)
 	Efeitos.numero(corpo, dano, guardado)
 	Sons.tocar(corpo, "bloqueio" if guardado else "impacto")
 	var e := corpo.estado

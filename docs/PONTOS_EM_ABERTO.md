@@ -79,6 +79,13 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Catálogo versão 8:** `character_rules` e campos opcionais em `actors` (modelo, cores, perfil, ficha). Ficha equilibrada: 100 de vida, 5 m/s e 0 de proteção; ganhar num atributo custa em outro (10 de vida = 0,25 m/s = 10 de proteção).
 - **Regime de fichas na nova partida:** em "Equilibradas", um personagem de ficha livre joga com os atributos do modo e mantém só a aparência.
 - **Armas do personagem** valem nos modos que dão arma inicial. No Battle Royale todos começam sem arma, como antes.
+- **Catálogo versão 9:** `vfx`, `spell_rules`, `progression` e, nas magias, `effects`.
+- **Magia = forma mais até dois efeitos**, aplicados em ordem. O "Só se: alvo lento" olha o estado naquele instante, então a ordem importa. Os efeitos em "Atingidos" de um projétil só valem se ele acertar.
+- **Dano de efeito extra ignora a guarda**; o dano da forma respeita. Rever se ficar injusto.
+- **Magia equilibrada:** a força (soma ponderada do que ela faz) não pode passar do que o custo e a recarga pagam. Os pesos são um primeiro palpite, em `spell_rules`.
+- **O anel da magia de área mostra o raio real.** O tamanho do efeito visual muda só clarão e faíscas, para não enganar quem desvia.
+- **Perfil:** nível e título não dão vantagem. Conta partida terminada, ou em que o jogador já caiu. Sair em pé, treinamento e partida só de bots não contam.
+- **Conquista retroativa:** criações salvas antes do perfil existir não dão "Primeira criação"; a próxima que for salva dá.
 
 ## Anotações de jogo
 

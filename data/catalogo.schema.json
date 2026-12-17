@@ -17,11 +17,14 @@
     "weapon_classes",
     "match_modes",
     "themes",
-    "character_rules"
+    "character_rules",
+    "vfx",
+    "spell_rules",
+    "progression"
   ],
   "properties": {
     "schema_version": {
-      "const": 8
+      "const": 9
     },
     "combat": {
       "type": "object",
@@ -272,6 +275,15 @@
               "equilibrado",
               "livre"
             ]
+          },
+          "vfx": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^vfx[.][a-z0-9_]+$"
+            }
           }
         },
         "additionalProperties": false
@@ -1134,6 +1146,71 @@
               }
             },
             "additionalProperties": false
+          },
+          "balance": {
+            "enum": [
+              "equilibrado",
+              "livre"
+            ]
+          },
+          "vfx": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^vfx[.][a-z0-9_]+$"
+            }
+          },
+          "effects": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "value",
+                "duration_s",
+                "target",
+                "requires"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "damage",
+                    "heal",
+                    "shield",
+                    "push",
+                    "dash",
+                    "slow"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 500
+                },
+                "duration_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 30
+                },
+                "target": {
+                  "enum": [
+                    "hit",
+                    "self"
+                  ]
+                },
+                "requires": {
+                  "enum": [
+                    "",
+                    "slow"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
           }
         }
       },
@@ -1162,12 +1239,14 @@
             "arena",
             "arma",
             "regras",
-            "personagem"
+            "personagem",
+            "magia",
+            "efeito"
           ]
         },
         "target": {
           "type": "string",
-          "pattern": "^(map|weapon|mode|actor)[.][a-z0-9_]+$"
+          "pattern": "^(map|weapon|mode|actor|spell|vfx)[.][a-z0-9_]+$"
         }
       },
       "additionalProperties": false
@@ -1620,6 +1699,221 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "vfx": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "base",
+          "color",
+          "size",
+          "duration"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^vfx[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "base": {
+            "enum": [
+              "projetil",
+              "impacto",
+              "area",
+              "aura"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$"
+          },
+          "size": {
+            "type": "number",
+            "minimum": 0.4,
+            "maximum": 2.5
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 3
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "spell_rules": {
+      "type": "object",
+      "required": [
+        "cost",
+        "cooldown_s",
+        "cast_s",
+        "per_cost",
+        "per_cooldown",
+        "weights"
+      ],
+      "properties": {
+        "cost": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "cooldown_s": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "cast_s": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "per_cost": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "per_cooldown": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "weights": {
+          "type": "object",
+          "required": [
+            "damage",
+            "splash",
+            "radius",
+            "push",
+            "shield",
+            "heal",
+            "dash",
+            "slow",
+            "speed"
+          ],
+          "properties": {
+            "damage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "splash": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "push": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "shield": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "heal": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dash": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "slow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "progression": {
+      "type": "object",
+      "required": [
+        "xp_match",
+        "xp_win",
+        "xp_kill",
+        "xp_minute",
+        "minutes_max",
+        "min_seconds",
+        "level_base",
+        "level_step"
+      ],
+      "properties": {
+        "xp_match": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "xp_win": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "xp_kill": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "xp_minute": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "minutes_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "min_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "level_base": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "level_step": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
         }
       },
       "additionalProperties": false

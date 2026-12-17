@@ -27,6 +27,11 @@ var placar := {}               ## uid -> {nome, eliminacoes, dano, tempo, posica
 var duracao := 0.0
 var _prox_percepcao := 0.0
 var _escolhido := Vector2.INF
+var _id := ""                  ## identifica a partida no perfil: a recompensa vale uma vez só
+var _eu: Combatente            ## corpo original do jogador, mesmo que depois assuma um bot
+var _acum := {"eliminacoes": 0, "dano": 0, "tempo": 0.0}
+var _armas_do_jogador := {}    ## arma -> eliminações
+var recompensa := {}           ## o que o perfil ganhou nesta partida
 var tema: Tema
 var fichas := {}               ## uid -> registro do personagem criado, quando há
 var lado_de := {}              ## uid -> equipe, ou o próprio índice quando é cada um por si
@@ -91,6 +96,10 @@ func iniciar_rodada(nova_serie := true) -> void:
 		pedir_inicio.emit()
 		return
 	if nova_serie:
+		registrar()
+		_id = "%d_%d" % [int(Time.get_unix_time_from_system()), randi()]
+		_acum = {"eliminacoes": 0, "dano": 0, "tempo": 0.0}
+		recompensa = {}
 		serie.clear()
 		if config.rodadas > 0:
 			rodada = 0
@@ -135,7 +144,11 @@ func iniciar_rodada(nova_serie := true) -> void:
 		lado_de[est.uid] = est.equipe if est.equipe >= 0 else i
 		pontos[lado_de[est.uid]] = 0
 		if config.magias:
-			est.equipar_magias(ficha.spells.map(func(m): return cat.item(m)) if not ficha.get("spells", []).is_empty() else cat.lista("spells"))
+			var lista: Array = ficha.get("spells", [])
+			if i == 0 and not config.magias_do_jogador.is_empty():
+				lista = config.magias_do_jogador
+			lista = lista.map(func(m): return cat.item(m)).filter(func(m): return config.regime == "livre" or m.get("balance", "") != "livre")
+			est.equipar_magias(lista if not lista.is_empty() else cat.lista("spells"))
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
 		c.name = "Jogador" if i == 0 else ("Bot" if i == 1 else "Bot%d" % i)
@@ -152,6 +165,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 		if humano:
 			est.nome = "Você"
 			jogador = c
+			_eu = c
 			var pi := PlayerInput.new()
 			pi.montar(c)
 			c.controlador = pi
@@ -319,6 +333,9 @@ func _ao_eliminar(quem: Combatente, por: Combatente) -> void:
 	q.posicao = vivos().size() + 1
 	if por and por != quem:
 		placar[por.estado.uid].eliminacoes += 1
+		if por == _eu:
+			var a: String = por.estado.arma_atual().name
+			_armas_do_jogador[a] = _armas_do_jogador.get(a, 0) + 1
 		pontos[lado(por)] = pontos.get(lado(por), 0) + 1
 	if resolver.participantes.size() > 2:
 		aviso.emit("%s eliminou %s" % [por.estado.nome, quem.estado.nome] if por else "%s ficou fora da zona" % quem.estado.nome)
@@ -376,6 +393,11 @@ func _terminar(l: int) -> void:
 	if l >= 0:
 		serie[l] = serie.get(l, 0) + 1
 	fim_da_serie = config.rodadas <= 0 or serie.get(l, 0) >= config.rodadas
+	if fim_da_serie:
+		registrar()
+	elif is_instance_valid(_eu):
+		for k in _acum:
+			_acum[k] += placar[_eu.estado.uid][k]
 	rodada_terminada.emit(vencedor)
 	if jogador and not em_ciclo and DisplayServer.get_name() != "headless":
 		# Golpe final em câmera lenta.
@@ -386,6 +408,21 @@ func _terminar(l: int) -> void:
 		await get_tree().create_timer(2.0 if em_ciclo else 3.5).timeout
 		if terminou and rodada == r:
 			iniciar_rodada(fim_da_serie)
+
+
+## Guarda no perfil uma partida concluída ou em que o jogador já caiu. Abandono em pé não conta.
+func registrar() -> void:
+	if _id == "" or so_bots or em_ciclo or config.modo == "treino" or not is_instance_valid(_eu) or not placar.has(_eu.estado.uid):
+		return
+	if not terminou and (_eu.estado.vivo() or config.retorno > 0.0):
+		return
+	var p: Dictionary = placar[_eu.estado.uid]
+	recompensa = Perfil.registrar({"id": _id, "modo": config.get("nome_modo", "Duelo" if config.modo == "duelo" else "Battle Royale"), "mapa": arena.mapa.name, "tema": tema.id,
+		"venceu": terminou and venceu(_eu), "empate": terminou and lado_vencedor < 0, "posicao": int(p.posicao), "participantes": int(config.participantes),
+		"eliminacoes": int(p.eliminacoes + _acum.eliminacoes), "dano": int(p.dano + _acum.dano), "tempo": float(p.tempo + _acum.tempo),
+		"armas": _armas_do_jogador, "personagem": config.personagem, "personagem_nome": fichas.get(_eu.estado.uid, {}).get("name", "")}, Dados.catalogo.dados.progression)
+	_id = ""
+	_armas_do_jogador = {}
 
 
 ## Posições finais quando não vale a ordem de queda: pontos, ou a equipe vencedora primeiro.

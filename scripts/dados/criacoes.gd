@@ -52,7 +52,20 @@ static func salvar(dados: Dictionary) -> PackedStringArray:
 			return ["arquivo: não foi possível guardar o backup; a versão anterior foi mantida"]
 	if DirAccess.rename_absolute(tmp, alvo) != OK:
 		return ["arquivo: não foi possível substituir a versão anterior"]
+	Perfil.conquistar("criador")
 	return []
+
+
+## Traz para um arquivo aberto as armas, magias e efeitos criados ou alterados depois dele.
+static func atualizar(d: Dictionary) -> Dictionary:
+	var novo := catalogo_com("", true, false)
+	for g in ["vfx", "weapons", "spells"]:
+		for reg in novo.dados[g]:
+			if reg.id == d.creation.target:
+				continue
+			d[g] = d[g].filter(func(x): return x.id != reg.id)
+			d[g].append(reg.duplicate(true))
+	return d
 
 
 static func versao_do_arquivo(c: String) -> int:
@@ -122,8 +135,8 @@ static func apagar(id: String) -> void:
 
 ## Catálogo-base da sessão mais o bloco da criação, pronto para editar.
 static func nova(tipo: String, nome: String, registro: Dictionary) -> Dictionary:
-	var d: Dictionary = (Catalogo.carregar() if tipo != "personagem" else catalogo_com("", true, false)).dados.duplicate(true)
-	d[{"arena": "maps", "arma": "weapons", "regras": "match_modes", "personagem": "actors"}[tipo]].append(registro)
+	var d: Dictionary = (Catalogo.carregar() if tipo in ["arena", "regras"] else catalogo_com("", true, false)).dados.duplicate(true)
+	d[{"arena": "maps", "arma": "weapons", "regras": "match_modes", "personagem": "actors", "magia": "spells", "efeito": "vfx"}[tipo]].append(registro)
 	d.creation = {"id": novo_id(tipo), "name": nome, "kind": tipo, "target": registro.id}
 	return d
 
@@ -132,7 +145,11 @@ static func nova(tipo: String, nome: String, registro: Dictionary) -> Dictionary
 ## e, se quiser, todas as armas criadas no arsenal do loot. Criação com erro fica de fora; o resultado é validado.
 static func catalogo_com(arena_id: String, com_armas: bool, no_loot := true) -> Catalogo:
 	var d: Dictionary = Catalogo.carregar().dados.duplicate(true)
-	for c in listar():
+	# O registro próprio vem antes da cópia que outra criação carrega: assim vale a versão mais nova.
+	var ordem := ["efeito", "magia", "arma", "arena", "personagem", "regras", ""]
+	var todas := listar()
+	todas.sort_custom(func(a, b): return ordem.find(a.tipo) < ordem.find(b.tipo))
+	for c in todas:
 		if not c.erros.is_empty() or c.tipo == "regras" or (c.tipo == "arena" and c.id != arena_id) or (c.tipo == "arma" and not com_armas):
 			continue
 		var fonte := abrir(c.id)
@@ -141,17 +158,27 @@ static func catalogo_com(arena_id: String, com_armas: bool, no_loot := true) -> 
 			"arena":
 				_juntar(d, "maps", reg)
 			"arma":
-				_juntar(d, "weapons", reg)
+				_com_vfx(d, "weapons", fonte, reg)
 				for t in d.loot_tables if no_loot else []:
 					if t.id in ["loot.armas", "loot.f_armas"]:
 						t.entries.append({"ref": reg.id, "weight": 3, "qty": 1})
+			"magia":
+				_com_vfx(d, "spells", fonte, reg)
+			"efeito":
+				_juntar(d, "vfx", reg)
 			"personagem":
 				for w in reg.weapons:
-					_juntar(d, "weapons", fonte.arma(w))
+					_com_vfx(d, "weapons", fonte, fonte.arma(w))
 				for m in reg.spells:
-					_juntar(d, "spells", fonte.item(m))
+					_com_vfx(d, "spells", fonte, fonte.item(m))
 				_juntar(d, "actors", reg)
 	return Catalogo.de_dicionario(d)
+
+
+static func _com_vfx(d: Dictionary, grupo: String, fonte: Catalogo, reg: Dictionary) -> void:
+	for v in reg.get("vfx", []):
+		_juntar(d, "vfx", fonte.item(v))
+	_juntar(d, grupo, reg)
 
 
 static func _juntar(d: Dictionary, grupo: String, reg: Dictionary) -> void:

@@ -66,3 +66,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Editor de personagens: 11 corpos, cores de roupa e metal, atributos por pontos, armas, magias e perfil. O jogador e os bots usam a mesma ficha.
 - Testes: 83 sem janela e 7 com janela, 0 falhas.
 - Pendente para o autor: dizer se os limites da ficha equilibrada fazem sentido.
+
+### Marco 5, sessões 3 a 5
+
+- Perfil local (nível, histórico, estatísticas, conquistas, vários perfis), editor de magias e editor de efeitos visuais. Números de dano simultâneos não se juntam mais.
+- Testes: 91 sem janela e 8 com janela, 0 falhas; 20 de 20 partidas de bots terminam nos três temas. Exportado: p95 de 8,2 a 9,0 ms.
+- Pendente para o autor: lista no `RELATORIO_MARCO_5.md`.

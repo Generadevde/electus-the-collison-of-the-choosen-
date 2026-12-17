@@ -54,6 +54,11 @@ static func migrar(d: Dictionary) -> Dictionary:
 		if not d.has("character_rules"):
 			d.character_rules = _padrao().character_rules
 		d.schema_version = 8
+	if int(d.get("schema_version", 0)) == 8:
+		for g in ["vfx", "spell_rules", "progression"]:
+			if not d.has(g):
+				d[g] = _padrao()[g]
+		d.schema_version = 9
 	return d
 
 

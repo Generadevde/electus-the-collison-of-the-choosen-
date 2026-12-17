@@ -87,6 +87,14 @@ func _montar_ui() -> void:
 		b.pressed.connect(_por_cor.bind(c))
 		cores.add_child(b)
 	v.add_child(cores)
+	var ops := [["Padrão", ""]]
+	var atual := ""
+	for x in ed.doc.vfx:
+		if x.base == "impacto":
+			ops.append([x.name, x.id])
+			if ed.arma.get("vfx", []).has(x.id):
+				atual = x.id
+	v.add_child(Estilo.escolha("Impacto", ops, atual, func(x): EdicaoMagia.trocar_vfx(ed.arma, ed.doc, "impacto", x); ed.salvo = false))
 	_fixar(Estilo.painel([v]), Control.PRESET_CENTER_LEFT)
 	var d := VBoxContainer.new()
 	d.add_theme_constant_override("separation", 10)

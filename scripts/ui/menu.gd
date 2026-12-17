@@ -98,7 +98,7 @@ func _montar_interface() -> void:
 
 
 func _itens_do_menu() -> Array:
-	return [["▶   Jogar", nova_partida], ["⚔   Duelo rápido", _duelo], ["⚒   Criações", criacoes], ["◎   Treinamento", _treinar], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
+	return [["▶   Jogar", nova_partida], ["⚔   Duelo rápido", _duelo], ["⚒   Criações", criacoes], ["◎   Treinamento", _treinar], ["★   Perfil", perfil], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
 
 
 func _abrir_painel(titulo: String, filhos: Array, largura := 640) -> void:
@@ -317,6 +317,83 @@ func _criar_arma() -> void:
 	get_tree().change_scene_to_file("res://scenes/EditorArma.tscn")
 
 
+func _criar_magia() -> void:
+	Sessao.magia = EdicaoMagia.nova("Minha magia")
+	get_tree().change_scene_to_file("res://scenes/EditorMagia.tscn")
+
+
+func _criar_efeito() -> void:
+	Sessao.efeito = EdicaoEfeito.novo("Meu efeito")
+	get_tree().change_scene_to_file("res://scenes/EditorEfeito.tscn")
+
+
+func perfil() -> void:
+	var d := Perfil.dados()
+	var n := Perfil.nivel(d.xp, Dados.catalogo.dados.progression)
+	var cinza := Color(0.65, 0.72, 0.74)
+	var topo := HBoxContainer.new()
+	topo.add_theme_constant_override("separation", 14)
+	var nome := LineEdit.new()
+	nome.text = d.nome
+	nome.max_length = 20
+	nome.custom_minimum_size.x = 240
+	nome.text_submitted.connect(func(x): Perfil.renomear(x); nome.release_focus())
+	nome.focus_exited.connect(func(): Perfil.renomear(nome.text))
+	topo.add_child(nome)
+	topo.add_child(Estilo.rotulo("Nível %d  ·  %s" % [n.nivel, Perfil.titulo(n.nivel)], 22, Estilo.DESTAQUE))
+	var barra := Estilo.barra(Estilo.DESTAQUE, Vector2(180, 14))
+	barra.max_value = n.falta
+	barra.value = n.tem
+	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	topo.add_child(barra)
+	topo.add_child(Estilo.rotulo("%d / %d XP" % [n.tem, n.falta], 17, cinza))
+	var resumo := Estilo.rotulo("%d partidas   ·   %d vitórias   ·   %d eliminações   ·   %d de dano   ·   %d min" % [d.partidas, d.vitorias, d.eliminacoes, d.dano, d.tempo / 60.0], 19)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 34)
+	var temas := {}
+	for t in d.temas:
+		temas[Dados.catalogo.item(t).get("name", t)] = d.temas[t]
+	var pers := {}
+	for p in d.personagens:
+		pers[d.personagens[p].get("nome", p)] = d.personagens[p]
+	for g in [["Por modo", d.modos], ["Por tema", temas], ["Personagens", pers]]:
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(Estilo.rotulo(g[0], 18, cinza))
+		for k in g[1].keys().slice(0, 6):
+			v.add_child(Estilo.rotulo("%s: %d de %d" % [k, g[1][k].vitorias, g[1][k].partidas], 17))
+		if g[1].is_empty():
+			v.add_child(Estilo.rotulo("—", 17))
+		cols.add_child(v)
+	var feitas := PackedStringArray()
+	for c in Perfil.CONQUISTAS:
+		feitas.append(("★ " if d.conquistas.has(c) else "☆ ") + Perfil.CONQUISTAS[c])
+	var conq := Estilo.rotulo("   ".join(feitas), 16)
+	conq.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var hist := VBoxContainer.new()
+	hist.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for h in d.historico.slice(0, 30):
+		hist.add_child(Estilo.rotulo("%s   %s, %s   ·   %s   ·   %d elim.   ·   +%d XP" % [h.quando, h.modo, h.mapa,
+			"Vitória" if h.venceu else "Empate" if h.empate else "%dº de %d" % [h.posicao, h.participantes], h.eliminacoes, h.xp], 16, Color.WHITE if h.venceu else cinza))
+	if d.historico.is_empty():
+		hist.add_child(Estilo.rotulo("Nenhuma partida concluída ainda.", 17, cinza))
+	var rol := ScrollContainer.new()
+	rol.custom_minimum_size.y = 190
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rol.add_child(hist)
+	var pe := HBoxContainer.new()
+	pe.add_theme_constant_override("separation", 10)
+	pe.add_child(Estilo.botao("Novo perfil", func(): Perfil.trocar("", "Jogador"); perfil.call_deferred(), 150))
+	var outros := Perfil.outros()
+	if not outros.is_empty():
+		pe.add_child(Estilo.escolha("Trocar para", [["Escolha", ""]] + outros, "", func(x):
+			if x != "":
+				Perfil.trocar(x)
+				perfil.call_deferred()))
+	pe.add_child(Estilo.rotulo("O perfil atual fica guardado.", 16, cinza))
+	_abrir_painel("Perfil", [topo, resumo, cols, conq, Estilo.rotulo("Últimas partidas", 18, cinza), rol, pe], 860)
+
+
 func _criar_personagem() -> void:
 	Sessao.personagem = EdicaoPersonagem.nova("Meu personagem")
 	get_tree().change_scene_to_file("res://scenes/EditorPersonagem.tscn")
@@ -331,9 +408,9 @@ func _treinar() -> void:
 func criacoes() -> void:
 	var novas := HBoxContainer.new()
 	novas.alignment = BoxContainer.ALIGNMENT_CENTER
-	novas.add_child(Estilo.principal("+  Nova arena", _criar_arena, 220))
-	novas.add_child(Estilo.principal("+  Nova arma", _criar_arma, 220))
-	novas.add_child(Estilo.principal("+  Novo personagem", _criar_personagem, 250))
+	novas.add_theme_constant_override("separation", 8)
+	for n in [["+ Arena", _criar_arena], ["+ Arma", _criar_arma], ["+ Personagem", _criar_personagem], ["+ Magia", _criar_magia], ["+ Efeito visual", _criar_efeito]]:
+		novas.add_child(Estilo.principal(n[0], n[1], 140))
 	var lista := VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var todas := Criacoes.listar()
@@ -351,7 +428,7 @@ func criacoes() -> void:
 func _linha_criacao(c: Dictionary) -> Control:
 	var l := HBoxContainer.new()
 	var ok: bool = c.erros.is_empty()
-	var t := Estilo.rotulo("%s  %s" % ["▦" if c.tipo == "arena" else "⚔" if c.tipo == "arma" else "☰" if c.tipo == "regras" else "♟" if c.tipo == "personagem" else "⚠", c.nome], 20, Color.WHITE if ok else Color(1, 0.6, 0.5))
+	var t := Estilo.rotulo("%s  %s" % [{"arena": "▦", "arma": "⚔", "regras": "☰", "personagem": "♟", "magia": "✦", "efeito": "✺"}.get(c.tipo, "⚠"), c.nome], 20, Color.WHITE if ok else Color(1, 0.6, 0.5))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.clip_text = true
 	t.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -378,13 +455,19 @@ func _abrir_criacao(c: Dictionary) -> void:
 	if c.tipo == "regras":
 		_escolher_modo(c.alvo, Criacoes.abrir(c.id).item(c.alvo))
 	elif c.tipo == "personagem":
-		Sessao.personagem = EdicaoPersonagem.de_doc(d)
+		Sessao.personagem = EdicaoPersonagem.de_doc(Criacoes.atualizar(d))
 		get_tree().change_scene_to_file("res://scenes/EditorPersonagem.tscn")
+	elif c.tipo == "magia":
+		Sessao.magia = EdicaoMagia.de_doc(Criacoes.atualizar(d))
+		get_tree().change_scene_to_file("res://scenes/EditorMagia.tscn")
+	elif c.tipo == "efeito":
+		Sessao.efeito = EdicaoEfeito.de_doc(d)
+		get_tree().change_scene_to_file("res://scenes/EditorEfeito.tscn")
 	elif c.tipo == "arena":
 		Sessao.edicao = EdicaoArena.de_doc(d)
 		get_tree().change_scene_to_file("res://scenes/EditorArena.tscn")
 	else:
-		Sessao.arma = EdicaoArma.de_doc(d)
+		Sessao.arma = EdicaoArma.de_doc(Criacoes.atualizar(d))
 		get_tree().change_scene_to_file("res://scenes/EditorArma.tscn")
 
 

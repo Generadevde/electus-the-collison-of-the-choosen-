@@ -168,10 +168,27 @@ Design: seções 04, 14, 20.
 - [x] Editor, uso pelo jogador e pelos bots
 
 **Sessão 3 — Perfil local**
-- [ ] Nível, XP, histórico e estatísticas, sem recompensa duplicada
+- [x] Nível, XP, histórico e estatísticas, sem recompensa duplicada
 
 **Sessão 4 — Magias e efeitos**
-- [ ] Editor de magias com até três efeitos encadeados e editor de efeitos visuais
+- [x] Editor de magias com até três efeitos encadeados e editor de efeitos visuais
 
 **Sessão 5 — Aprovação**
-- [ ] Partidas em cada tema, medição, relatório e etiqueta
+- [x] Partidas em cada tema, medição, relatório e etiqueta
+
+### Marco 6 — Expansão
+
+**Sessão 1 — Sobrevivência e chefe**
+- [ ] Ondas de inimigos como dados do modo, solo ou em equipe, com resultado válido
+- [ ] Chefe grande com três ataques telegrafados, modelo e animação próprios
+
+**Sessão 2 — Áudio**
+- [ ] Volumes por categoria, ambiente, trilha por estado da partida, sons dos golpes novos
+- [ ] Editor simples: importar arquivo próprio, ouvir, categoria, volume, repetição e ligação
+
+**Sessão 3 — Arquivos e arena grande**
+- [ ] Exportar e importar criações com verificação
+- [ ] Arena de 600 × 600 m, se a medição deixar
+
+**Sessão 4 — Aprovação**
+- [ ] Partidas em todos os modos, medição, relatório final e etiqueta

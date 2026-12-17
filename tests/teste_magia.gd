@@ -119,3 +119,96 @@ func test_bots_usam_as_tres_magias() -> void:
 		n += 1
 	igual(usos.size(), 3, "bots usaram as três: %s" % usos)
 	await _fechar(m)
+
+
+func test_editor_de_magia_limita_e_migra() -> void:
+	var e := EdicaoMagia.nova("Teste")
+	igual(Array(Catalogo.de_dicionario(e.doc).erros), [], "nova é válida")
+	e.definir("damage", 60)
+	e.efeito(0, "damage")
+	e.efeito(1, "slow")
+	igual(e.magia.effects.size(), 2, "dois efeitos além da forma")
+	certo(not Catalogo.de_dicionario(e.doc).valido(), "forte demais no equilibrado")
+	e.modo_livre(true)
+	igual(Array(Catalogo.de_dicionario(e.doc).erros), [], "livre aceita")
+	e.efeito(0, "")
+	igual(e.magia.effects[0].type, "slow", "remover o primeiro sobe o segundo")
+	e.visual("projetil", "vfx.brasa")
+	e.visual("impacto", "vfx.estouro_gelo")
+	e.visual("projetil", "")
+	igual(e.magia.vfx, ["vfx.estouro_gelo"], "um visual por base")
+	var d: Dictionary = catalogo().dados.duplicate(true)
+	for g in ["vfx", "spell_rules", "progression"]:
+		d.erase(g)
+	d.schema_version = 8
+	igual(Array(Catalogo.de_dicionario(d).erros), [], "versão 8 migra")
+
+
+## Critério do design: lentidão primeiro, e o dano extra só em quem está lento.
+func test_efeitos_encadeados_com_condicao() -> void:
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	p[0].global_position = Vector3(0, 0, 20)
+	p[1].global_position = Vector3(0, 0, 17)
+	p[0].estado.vida = 50
+	var magia := {"id": "spell.teste", "name": "T", "text": "", "operation": "pulse", "cost": 10, "cooldown_s": 5, "cast_s": 0.2, "color": "#ffffff",
+		"pulse": {"radius_m": 5, "push_m": 0.1, "damage": 10}, "vfx": [],
+		"effects": [{"type": "damage", "value": 20, "duration_s": 0, "target": "hit", "requires": "slow"}, {"type": "slow", "value": 50, "duration_s": 3, "target": "hit", "requires": ""}]}
+	p[0].estado.equipar_magias([magia])
+	await esperar_fisica(2)
+	p[0].estado.conjurar(0)
+	await esperar_fisica(30)
+	igual(p[1].estado.vida, 90, "não estava lento: só o dano da forma")
+	certo(p[1].estado.lento_s > 0.0, "ficou lento")
+	igual(p[1].estado.velocidade_desejada(Vector3.FORWARD).length(), p[1].estado.velocidade * 0.5, "metade da velocidade")
+	magia.effects.reverse()
+	magia.effects.append({"type": "heal", "value": 15, "duration_s": 0, "target": "self", "requires": ""})
+	p[1].estado.lento_s = 0.0
+	p[0].estado.recargas[0] = 0.0
+	p[0].estado.conjurar(0)
+	await esperar_fisica(30)
+	igual(p[1].estado.vida, 60, "lento antes do dano: 10 mais 20")
+	igual(p[0].estado.vida, 65, "curou quem conjurou")
+	certo(p[3].estado.vida == 100 and p[3].estado.lento_s <= 0.0, "longe não é afetado")
+	await _fechar(m)
+
+
+func test_projetil_leva_os_efeitos_so_se_acertar() -> void:
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	p[0].global_position = Vector3(0, 0, 20)
+	p[1].global_position = Vector3(0, 0, 12)
+	p[0].olhar_para(Vector3.FORWARD)
+	var magia := {"id": "spell.teste", "name": "T", "text": "", "operation": "projectile", "cost": 10, "cooldown_s": 5, "cast_s": 0.2, "color": "#ffffff", "vfx": [],
+		"projectile": EdicaoMagia.PADRAO.projectile.duplicate(), "effects": [{"type": "slow", "value": 40, "duration_s": 3, "target": "hit", "requires": ""}]}
+	magia.projectile.splash_m = 0
+	p[0].estado.equipar_magias([magia])
+	await esperar_fisica(2)
+	p[0].estado.conjurar(0)
+	p[0].intencao.mira = p[1].torso()
+	await esperar_fisica(14)
+	certo(p[1].estado.lento_s <= 0.0, "nada antes de chegar")
+	await esperar_fisica(40)
+	igual(p[1].estado.vida, 80, "dano direto")
+	certo(p[1].estado.lento_s > 0.0, "lento ao ser atingido")
+	await _fechar(m)
+
+
+func test_efeito_visual_nao_muda_combate() -> void:
+	Criacoes.pasta = "user://teste_efeito"
+	var f := EdicaoEfeito.novo("Neve")
+	igual(Array(f.salvar()), [], "efeito salvo")
+	var e := EdicaoMagia.nova("Nevasca")
+	var antes: Dictionary = e.magia.projectile.duplicate()
+	e.visual("impacto", f.fx.id)
+	igual(Array(e.salvar()), [], "magia salva com o efeito")
+	igual(e.magia.projectile, antes, "números iguais")
+	f.definir("color", "#112233")
+	f.salvar()
+	var d := Criacoes.atualizar(Criacoes.abrir(e.doc.creation.id).dados)
+	igual(Catalogo.de_dicionario(d).item(f.fx.id).color, "#112233", "efeito alterado chega à magia")
+	igual(Criacoes.catalogo_com("", true).item(f.fx.id).color, "#112233", "e à partida")
+	for c in Criacoes.listar():
+		Criacoes.apagar(c.id)
+	DirAccess.remove_absolute(Criacoes.pasta)
+	Criacoes.pasta = Criacoes.PASTA_PADRAO
