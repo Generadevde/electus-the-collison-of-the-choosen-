@@ -43,6 +43,8 @@ func _physics_process(delta: float) -> void:
 func _fim(v: Combatente) -> void:
 	await get_tree().physics_frame
 	var r := main.partida as MatchController
+	if not r.fim_da_serie:
+		return
 	if main.resolver.loot:
 		var p: PackedStringArray = main.resolver.loot.auditar(main.resolver.participantes)
 		if not p.is_empty():
@@ -52,7 +54,7 @@ func _fim(v: Combatente) -> void:
 	for x in r.placar.values():
 		elim += x.eliminacoes
 	_sair("%s | %d participantes | %.0f s | %d eliminações por golpe | %d itens apanhados | %d acertos" % [
-		("vencedor: " + v.estado.nome) if v else "empate", r.placar.size(), _t, elim, apanhados, entre_bots], 0)
+		("vencedor: " + r.nome_lado(r.lado_vencedor)) if v else "empate", r.placar.size(), _t, elim, apanhados, entre_bots], 0)
 
 
 func _sair(txt: String, codigo: int) -> void:

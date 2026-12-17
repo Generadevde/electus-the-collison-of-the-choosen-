@@ -1,5 +1,5 @@
 {
- "schema_version": 5,
+ "schema_version": 6,
  "combat": {
   "guard_arc_deg": 120,
   "guard_damage_factor": 0.5,
@@ -799,6 +799,15 @@
    "engage_m": 38,
    "loot_m": 20,
    "pursue": 1
+  },
+  {
+   "id": "profile.suporte",
+   "name": "Suporte",
+   "retreat_hp": 0.35,
+   "engage_m": 24,
+   "loot_m": 20,
+   "pursue": 0.3,
+   "support": 1
   }
  ],
  "maps": [
@@ -8893,6 +8902,93 @@
     ]
    },
    "dps_max": 24
+  }
+ ],
+ "match_modes": [
+  {
+   "id": "mode.battle_royale",
+   "name": "Battle Royale",
+   "text": "Todos contra todos. O último de pé vence.",
+   "map": "map.vale",
+   "actor": "actor.sobrevivente",
+   "participants": 16,
+   "teams": 0,
+   "rounds_to_win": 0,
+   "time_s": 0,
+   "respawn_s": 0,
+   "victory": "last",
+   "score_to_win": 0,
+   "weapons": [],
+   "loot": true,
+   "items": [],
+   "zone": "zone.padrao",
+   "spells": true,
+   "start": "aleatorio"
+  },
+  {
+   "id": "mode.duelo",
+   "name": "Duelo",
+   "text": "Um contra um. Vence quem ganhar duas rodadas.",
+   "map": "map.patio",
+   "actor": "actor.duelista",
+   "participants": 2,
+   "teams": 0,
+   "rounds_to_win": 2,
+   "time_s": 0,
+   "respawn_s": 0,
+   "victory": "last",
+   "score_to_win": 0,
+   "weapons": [],
+   "loot": false,
+   "items": [],
+   "zone": "",
+   "spells": false,
+   "start": "predefinido"
+  },
+  {
+   "id": "mode.mata_mata",
+   "name": "Mata-mata",
+   "text": "Quem cai volta em 4 segundos. Vence quem chegar a 15 eliminações ou estiver na frente aos 5 minutos.",
+   "map": "map.patio",
+   "actor": "actor.duelista",
+   "participants": 8,
+   "teams": 0,
+   "rounds_to_win": 0,
+   "time_s": 300,
+   "respawn_s": 4,
+   "victory": "score",
+   "score_to_win": 15,
+   "weapons": [
+    "weapon.espada",
+    "weapon.besta"
+   ],
+   "loot": false,
+   "items": [],
+   "zone": "",
+   "spells": true,
+   "start": "aleatorio"
+  },
+  {
+   "id": "mode.equipes",
+   "name": "Equipes",
+   "text": "Duas equipes com saque e zona. Vence a última com alguém de pé.",
+   "map": "map.vale",
+   "actor": "actor.sobrevivente",
+   "participants": 12,
+   "teams": 2,
+   "rounds_to_win": 0,
+   "time_s": 0,
+   "respawn_s": 0,
+   "victory": "last",
+   "score_to_win": 0,
+   "weapons": [
+    "weapon.espada"
+   ],
+   "loot": true,
+   "items": [],
+   "zone": "zone.padrao",
+   "spells": true,
+   "start": "equipes"
   }
  ]
 }

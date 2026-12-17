@@ -3,7 +3,7 @@ extends RefCounted
 ## Distribui os participantes no começo da partida. Sem cena: devolve posições XZ; a altura vem da arena.
 
 const MODOS := [["Aleatório inteligente", "aleatorio"], ["Pontos predefinidos", "predefinido"], ["Livre: escolho no mapa", "livre"],
-	["Queda aérea", "queda"], ["Centralizado", "centralizado"]]
+	["Queda aérea", "queda"], ["Centralizado", "centralizado"], ["Por equipes", "equipes"]]
 const FOLGA := 0.9
 
 var cat: Catalogo
@@ -39,10 +39,10 @@ func _sorteio() -> Vector2:
 
 
 ## Ponto livre mais perto do desejado, em espiral.
-func livre_perto(p: Vector2, outros: Array = [], dist := 0.0) -> Vector2:
+func livre_perto(p: Vector2, outros: Array = [], dist := 0.0, folga := FOLGA) -> Vector2:
 	for i in 400:
 		var q := p + Vector2.from_angle(i * 2.4) * 0.45 * sqrt(i)
-		if livre(q) and _menor(q, outros) >= dist:
+		if livre(q, folga) and _menor(q, outros) >= dist:
 			return q
 	return Vector2.INF
 
@@ -102,8 +102,27 @@ func equipes(equipe_de: Array) -> Array:
 	var r := []
 	for e in equipe_de:
 		var base: Vector2 = Vector2.from_angle(giro + TAU * nomes[e] / nomes.size()) * mapa.size_m * 0.38
-		r.append(livre_perto(base, r, 2.0))
+		# Primeiro com espaço para a câmera atrás do jogador; sem lugar assim, vale a folga normal.
+		var p := livre_perto(base, r, 2.0, 3.0)
+		r.append(p if p != Vector2.INF else livre_perto(base, r, 2.0))
 	return r
+
+
+## Onde quem caiu volta: longe dos adversários e, com equipes, de preferência perto de um aliado.
+func retorno(inimigos: Array, aliados: Array, aceita: Callable) -> Vector2:
+	var melhor := Vector2.INF
+	var nota := -INF
+	for i in 60:
+		var p := _sorteio()
+		if not livre(p) or not aceita.call(p):
+			continue
+		var v := minf(_menor(p, inimigos), 40.0)
+		if not aliados.is_empty():
+			v -= minf(_menor(p, aliados), 60.0) * 0.4
+		if v > nota:
+			nota = v
+			melhor = p
+	return melhor if melhor != Vector2.INF else livre_perto(Vector2.ZERO)
 
 
 ## Centro com mais espaço livre em volta, perto do meio do mapa.

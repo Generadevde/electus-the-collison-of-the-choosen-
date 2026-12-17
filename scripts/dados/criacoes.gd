@@ -117,7 +117,7 @@ static func apagar(id: String) -> void:
 ## Catálogo-base da sessão mais o bloco da criação, pronto para editar.
 static func nova(tipo: String, nome: String, registro: Dictionary) -> Dictionary:
 	var d: Dictionary = Catalogo.carregar().dados.duplicate(true)
-	d["maps" if tipo == "arena" else "weapons"].append(registro)
+	d[{"arena": "maps", "arma": "weapons", "regras": "match_modes"}[tipo]].append(registro)
 	d.creation = {"id": novo_id(tipo), "name": nome, "kind": tipo, "target": registro.id}
 	return d
 

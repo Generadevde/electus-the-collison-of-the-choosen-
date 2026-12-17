@@ -43,6 +43,7 @@ var _t_ref := 0.0
 var _desvio_ate := 0.0
 var _desvio := Vector3.ZERO
 var _pouso := Vector3.INF
+var arma_fixa := true        ## no duelo a arma é a da rodada
 var _itens_ruins := {}       ## uid -> até quando ignorar
 
 
@@ -62,6 +63,44 @@ func montar(c: Combatente, r: CombatResolver, semente := 0, dificuldade := {}, p
 	_lado = 1.0 if rng.randf() < 0.5 else -1.0
 	c.atingido.connect(_ao_ser_atingido)
 	c.add_child(self)
+
+
+## Esquece tudo ao voltar ao jogo em outro lugar.
+func reiniciar() -> void:
+	percepcao.conhecidos.clear()
+	alvo = null
+	ve_alvo = false
+	sem_ver = 999.0
+	_caminho = PackedVector3Array()
+	_destino = Vector3.INF
+	_explorar = Vector3.INF
+	_guardar_em = -1.0
+	_recuo_ate = 0.0
+	_quer_atacar = false
+	_parado_em_alcance = false
+
+
+func _aliados() -> Array:
+	if corpo.estado.equipe < 0:
+		return []
+	return resolver.participantes.filter(func(c): return c != corpo and c.estado.equipe == corpo.estado.equipe and c.estado.vivo())
+
+
+## Quem a equipe segue: o primeiro vivo da lista, que é o jogador quando ele está nela. null se for este bot.
+func _lider() -> Combatente:
+	for c in resolver.participantes:
+		if c.estado.vivo() and c.estado.equipe == corpo.estado.equipe:
+			return null if c == corpo else c
+	return null
+
+
+func _seguir(lider: Combatente) -> void:
+	estado_txt = "seguir"
+	var folga := 6.0 if perfil.get("support", 0.0) > 0.0 else 12.0
+	var p := lider.global_position
+	if _explorar == Vector3.INF or Regras.distancia_h(_explorar, p) > folga or Regras.distancia_h(corpo.global_position, _explorar) < 1.5 or _caminho.is_empty():
+		_explorar = _dentro(p + Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU) * rng.randf_range(2.5, folga * 0.8))
+	_ir_para(_explorar)
 
 
 func _ao_ser_atingido(_d: int, _g: bool, por: Combatente) -> void:
@@ -185,6 +224,11 @@ func _decidir() -> void:
 		estado_txt = "procura"
 		_ir_para(ultima_pos)
 		return
+	if corpo.estado.equipe >= 0:
+		var lider := _lider()
+		if lider:
+			_seguir(lider)
+			return
 	estado_txt = "explorar"
 	if _explorar == Vector3.INF or Regras.distancia_h(corpo.global_position, _explorar) < 2.5 or _caminho.is_empty():
 		_explorar = _novo_lugar()
@@ -203,7 +247,8 @@ func _pensar_magia(d: float) -> void:
 		var ataque := alvo.estado.em_golpe() and d < 4.0
 		match m.operation:
 			"shield":
-				if e.escudo == 0 and (ataque or e.vida < e.vida_max * 0.6) and d < 12.0 and rng.randf() < 0.5:
+				var socorro: bool = perfil.get("support", 0.0) > 0.0 and _aliados().any(func(a): return a.estado.vida < a.estado.vida_max * 0.7 and a.estado.escudo == 0 and Regras.distancia_h(a.global_position, corpo.global_position) < m.shield.radius_m)
+				if socorro or e.escudo == 0 and (ataque or e.vida < e.vida_max * 0.6) and d < 12.0 and rng.randf() < 0.5:
 					_conjurar = i
 			"pulse":
 				if d < m.pulse.radius_m * 0.85 and (ataque or e.vida < e.vida_max * 0.4) and rng.randf() < 0.45:
@@ -247,7 +292,7 @@ func _combater(d: float) -> void:
 ## No duelo mantém a arma da rodada; com loot escolhe pela distância.
 func _melhor_espaco(d: float) -> int:
 	var e := corpo.estado
-	if resolver.loot == null:
+	if resolver.loot == null and arma_fixa:
 		return e.espaco
 	var melhor := e.espaco
 	var nota := -1.0
@@ -386,12 +431,17 @@ func _zona_apertando(z: Zona) -> bool:
 func _escolher_alvo() -> void:
 	var melhor := {}
 	var nota := INF
+	var amigos := _aliados()
 	for k in percepcao.inimigos():
 		var d := Regras.distancia_h(corpo.global_position, k.pos)
 		if not k.visto:
 			d += 25.0
 		if k.quem == alvo:
 			d *= 0.75  # evita trocar de alvo a toda hora
+		# Divide os alvos: cada aliado já ocupado com ele o torna menos interessante.
+		for a in amigos:
+			if a.controlador is BotBrain and a.controlador.alvo == k.quem and a.controlador.ve_alvo:
+				d += 5.0
 		if d < nota:
 			nota = d
 			melhor = k

@@ -3,6 +3,7 @@ extends RefCounted
 ## O que um participante sabe dos outros: vê, ouve ou lembra. Vale igual para bots e para o minimapa do jogador.
 
 const CAMPO_GRAUS := 220.0
+const VOZ := 30.0        ## aliados a esta distância avisam o que veem
 const PERTO := 3.0        ## a esta distância percebe mesmo pelas costas
 
 var corpo: Combatente
@@ -47,6 +48,17 @@ func atualizar() -> void:
 			k.visto = false
 			if agora - k.quando > memoria:
 				conhecidos.erase(c.estado.uid)
+	if corpo.estado.equipe < 0:
+		return
+	for a in resolver.participantes:
+		if a == corpo or a.percepcao == null or a.estado.equipe != corpo.estado.equipe or not a.estado.vivo():
+			continue
+		if Regras.distancia_h(corpo.global_position, a.global_position) > VOZ:
+			continue
+		for k in a.percepcao.conhecidos.values():
+			var uid: int = k.quem.estado.uid
+			if k.visto and k.quem.estado.vivo() and corpo.estado.pode_atingir(k.quem.estado) and (not conhecidos.has(uid) or conhecidos[uid].quando < k.quando):
+				conhecidos[uid] = {"quem": k.quem, "pos": k.pos, "quando": k.quando, "visto": false}
 
 
 ## Levar dano revela de onde veio.

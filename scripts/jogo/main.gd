@@ -17,6 +17,10 @@ func _ready() -> void:
 	var cfg: Dictionary = Sessao.config.duplicate()
 	if op.has("br"):
 		cfg = Sessao.battle_royale(int(op.br) - 1, "difficulty." + op.get("dificuldade", "normal"), op.get("zona", "1") == "1", "map." + op.get("mapa", "vale"))
+	if op.has("modo"):
+		cfg = Sessao.de_modo(Dados.catalogo.item("mode." + op.modo))
+		if op.has("dificuldade"):
+			cfg.dificuldade = "difficulty." + op.dificuldade
 	if op.has("inicio"):
 		cfg.inicio = op.inicio
 	if op.has("magias"):

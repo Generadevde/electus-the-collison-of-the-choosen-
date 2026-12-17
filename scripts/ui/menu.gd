@@ -3,13 +3,15 @@ extends Node3D
 
 var _ui: Control
 var _painel: Control
-var _cfg := {"modo": "battle_royale", "mapa": "map.vale", "bots": 15, "dificuldade": "difficulty.normal", "zona": true, "inicio": "aleatorio", "armas": true, "magias": true, "arenas": {}, "modelo": "cavaleiro"}
+var _cfg := {"modo": "mode.battle_royale", "dificuldade": "difficulty.normal", "armas": true, "assistir": false, "arenas": {}, "modelo": "cavaleiro"}
+var _regras := {}            ## cópia editável do modo escolhido (mesmo formato de match_modes)
 var _heroi: Node3D
+var _erro: Label
 
 
 func _ready() -> void:
 	var op := Opcoes.ler()
-	for k in ["br", "auto", "so-bots", "duelo", "catalogo"]:
+	for k in ["br", "modo", "auto", "so-bots", "duelo", "catalogo"]:
 		if op.has(k):
 			get_tree().change_scene_to_file.call_deferred("res://scenes/Main.tscn")
 			return
@@ -131,44 +133,168 @@ func _abrir_painel(titulo: String, filhos: Array, largura := 640) -> void:
 	_painel = p
 
 
+func _escolher_modo(id: String, reg: Dictionary) -> void:
+	_cfg.modo = id
+	_regras = reg.duplicate(true)
+	nova_partida.call_deferred()
+
+
 func nova_partida() -> void:
 	var cat: Catalogo = Dados.catalogo
-	var mapas := cat.lista("maps").filter(func(m): return m.spawns.size() > 2).map(func(m): return [m.name, m.id])
-	var arenas := {}
+	if _regras.is_empty():
+		_regras = cat.item(_cfg.modo).duplicate(true)
+	var r := _regras
+	var modos := cat.lista("match_modes").map(func(m): return [m.name, m.id])
+	var registros := {}
+	for m in cat.lista("match_modes"):
+		registros[m.id] = m
+	var mapas := cat.lista("maps").filter(func(m): return not m.loot_points.is_empty() or not r.loot or not r.weapons.is_empty()).map(func(m): return [m.name, m.id])
+	_cfg.arenas = {}
 	for c in Criacoes.listar():
-		if c.erros.is_empty() and c.tipo == "arena":
+		if not c.erros.is_empty():
+			continue
+		if c.tipo == "arena":
 			mapas.append(["★ " + c.nome, c.alvo])
-			arenas[c.alvo] = c.id
-	_cfg.arenas = arenas
+			_cfg.arenas[c.alvo] = c.id
+		elif c.tipo == "regras":
+			modos.append(["★ " + c.nome, c.alvo])
+			registros[c.alvo] = Criacoes.abrir(c.id).item(c.alvo)
+	if not mapas.any(func(m): return m[1] == r.map):
+		r.map = mapas[0][1]
+	var refaz := func(campo: String, x): r[campo] = x; nova_partida.call_deferred()
 	var pers := Aparencia.PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize(), k])
-	var ini := Estilo.botao("▶   Iniciar partida", _iniciar)
-	ini.add_theme_stylebox_override("normal", Estilo.caixa(Color(0.12, 0.45, 0.40), Estilo.DESTAQUE, 1))
-	ini.custom_minimum_size.y = 58
-	_abrir_painel("Nova partida", [
-		Estilo.escolha("Mapa", mapas, _cfg.mapa, func(x): _cfg.mapa = x),
-		Estilo.escolha("Bots", [["3", 3], ["7", 7], ["11", 11], ["15", 15]], _cfg.bots, func(x): _cfg.bots = x),
+	var inicios := Inicios.MODOS.filter(func(x): return x[1] != "equipes" or r.teams > 0)
+	if r.teams == 0 and r.start == "equipes":
+		r.start = "aleatorio"
+	var numeros := [1, 3, 5, 7, 9, 11, 15].filter(func(n): return n + 1 >= r.teams)
+	if not numeros.has(int(r.participants) - 1):
+		numeros.append(int(r.participants) - 1)
+	numeros.sort()
+	var esq := [
+		Estilo.escolha("Modo", modos, _cfg.modo, func(x): _escolher_modo(x, registros[x])),
+		Estilo.escolha("Mapa", mapas, r.map, func(x): r.map = x),
+		Estilo.escolha("Bots", numeros.map(func(n): return [str(n), n]), int(r.participants) - 1, func(x): r.participants = x + 1),
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
-		Estilo.escolha("Início", Inicios.MODOS, _cfg.inicio, func(x): _cfg.inicio = x),
-		Estilo.marcar("Magias (Q, F, G)", _cfg.magias, func(x): _cfg.magias = x),
-		Estilo.marcar("Minhas armas no loot", _cfg.armas, func(x): _cfg.armas = x),
-		Estilo.marcar("Zona que fecha", _cfg.zona, func(x): _cfg.zona = x),
-		ini])
+		Estilo.escolha("Início", inicios, r.start, func(x): r.start = x),
+		Estilo.marcar("Magias (Q, F, G)", r.spells, func(x): r.spells = x),
+		Estilo.marcar("Só assistir", _cfg.assistir, func(x): _cfg.assistir = x)]
+	var dir := [
+		Estilo.escolha("Equipes", [["Cada um por si", 0], ["2", 2], ["3", 3], ["4", 4]], int(r.teams), func(x): refaz.call("teams", x)),
+		Estilo.escolha("Vitória", [["Último de pé", "last"], ["Eliminações", "score"]], r.victory, _mudar_vitoria),
+		Estilo.escolha("Quem cai", [["Fica fora", 0.0], ["Volta em 4 s", 4.0], ["Volta em 8 s", 8.0]], float(r.respawn_s), _mudar_retorno),
+		Estilo.escolha("Duração", [["Sem limite", 0.0], ["3 min", 180.0], ["5 min", 300.0], ["10 min", 600.0]], float(r.time_s), func(x): r.time_s = x),
+		Estilo.escolha("Rodadas para vencer", [["Partida única", 0], ["2", 2], ["3", 3]], int(r.rounds_to_win), func(x): r.rounds_to_win = x)]
+	if r.victory == "score":
+		dir.insert(2, Estilo.escolha("Limite", [["Só o tempo", 0], ["10", 10], ["15", 15], ["25", 25], ["40", 40]], int(r.score_to_win), func(x): r.score_to_win = x))
+	dir.append(Estilo.marcar("Itens pelo mapa", r.loot, func(x): refaz.call("loot", x)))
+	if r.loot:
+		var tipos := HBoxContainer.new()
+		for t in [["Corpo a corpo", "corpo"], ["À distância", "distancia"], ["Cura", "cura"], ["Proteção", "protecao"]]:
+			var b := CheckBox.new()
+			b.text = t[0]
+			b.add_theme_font_size_override("font_size", 15)
+			b.button_pressed = r.items.is_empty() or r.items.has(t[1])
+			b.toggled.connect(_permitir.bind(t[1]))
+			tipos.add_child(b)
+		dir.append(tipos)
+		dir.append(Estilo.marcar("Minhas armas entre os itens", _cfg.armas, func(x): _cfg.armas = x))
+	dir.append(Estilo.marcar("Zona que fecha", r.zone != "", func(x): r.zone = "zone.padrao" if x else ""))
+	var colunas := HBoxContainer.new()
+	colunas.add_theme_constant_override("separation", 26)
+	for lista in [esq, dir]:
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 10)
+		for x in lista:
+			v.add_child(x)
+		colunas.add_child(v)
+	var desc := Estilo.rotulo(r.text, 17, Color(0.65, 0.72, 0.74))
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_erro = Estilo.rotulo("", 17, Color(1, 0.6, 0.5))
+	var baixo := HBoxContainer.new()
+	var nome := LineEdit.new()
+	nome.placeholder_text = "Nome destas regras"
+	nome.max_length = 30
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	baixo.add_child(nome)
+	baixo.add_child(Estilo.botao("Salvar regras", func(): salvar_regras(nome.text)))
+	var ini := Estilo.principal("▶   Iniciar partida", _iniciar, 280)
+	baixo.add_child(ini)
+	_abrir_painel("Nova partida", [desc, colunas, _erro, baixo], 1080)
+
+
+func _mudar_vitoria(x: String) -> void:
+	_regras.victory = x
+	if x == "score" and _regras.score_to_win == 0:
+		_regras.score_to_win = 15
+	_coerente()
+
+
+func _mudar_retorno(x: float) -> void:
+	_regras.respawn_s = x
+	_coerente()
+
+
+## Último de pé com retorno não acaba nunca sem tempo: liga 5 minutos.
+func _coerente() -> void:
+	if _regras.victory == "last" and _regras.respawn_s > 0 and _regras.time_s == 0:
+		_regras.time_s = 300.0
+	nova_partida.call_deferred()
+
+
+func _permitir(sim: bool, t: String) -> void:
+	var l: Array = _regras["items"] if not _regras["items"].is_empty() else ["corpo", "distancia", "cura", "protecao"]
+	l = l.filter(func(x): return x != t)
+	if sim:
+		l.append(t)
+	if l.is_empty():
+		_erro.text = "Deixe pelo menos um tipo de item, ou desligue os itens."
+		nova_partida.call_deferred()
+		return
+	_regras["items"] = l if l.size() < 4 else []
+
+
+func salvar_regras(nome: String) -> bool:
+	nome = nome.strip_edges()
+	if nome == "":
+		_erro.text = "Dê um nome às regras antes de salvar."
+		return false
+	var reg := _regras.duplicate(true)
+	reg.id = "mode." + Criacoes.novo_id("regras")
+	reg.name = nome
+	reg.text = "Regras salvas por você."
+	# A arena criada não existe dentro do arquivo das regras: fica o mapa do modo base.
+	if _cfg.arenas.has(reg.map):
+		reg.map = "map.vale"
+	var e := Criacoes.salvar(Criacoes.nova("regras", nome, reg))
+	if not e.is_empty():
+		_erro.text = e[0]
+		return false
+	_escolher_modo(reg.id, reg)
+	return true
 
 
 func _iniciar() -> void:
-	Sessao.config = Sessao.battle_royale(_cfg.bots, _cfg.dificuldade, _cfg.zona, _cfg.mapa)
-	Sessao.config.modelo = _cfg.modelo
-	Sessao.config.inicio = _cfg.inicio
-	Sessao.config.magias = _cfg.magias
-	Dados.catalogo = Criacoes.catalogo_com(_cfg.arenas.get(_cfg.mapa, ""), _cfg.armas)
-	if not Dados.catalogo.valido():
-		Dados.recarregar()
+	var c := Criacoes.catalogo_com(_cfg.arenas.get(_regras.map, ""), _cfg.armas)
+	var teste := c.dados.duplicate(true)
+	if not teste.is_empty():
+		var reg := _regras.duplicate(true)
+		reg.id = "mode.em_uso"
+		teste.match_modes.append(reg)
+		c = Catalogo.de_dicionario(teste)
+	if not c.valido():
+		_erro.text = c.erros[0].trim_prefix("mode.em_uso: ")
+		return
+	Dados.catalogo = c
+	Sessao.config = Sessao.de_modo(_regras)
+	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir}, true)
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
 func _duelo() -> void:
-	Sessao.config = Sessao.PADRAO.duplicate()
+	Sessao.config = Sessao.de_modo(Dados.catalogo.item("mode.duelo"))
+	Sessao.config.dificuldade = ""
 	Sessao.config.modelo = _cfg.modelo
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
@@ -211,7 +337,7 @@ func criacoes() -> void:
 func _linha_criacao(c: Dictionary) -> Control:
 	var l := HBoxContainer.new()
 	var ok: bool = c.erros.is_empty()
-	var t := Estilo.rotulo("%s  %s" % ["▦" if c.tipo == "arena" else "⚔" if c.tipo == "arma" else "⚠", c.nome], 20, Color.WHITE if ok else Color(1, 0.6, 0.5))
+	var t := Estilo.rotulo("%s  %s" % ["▦" if c.tipo == "arena" else "⚔" if c.tipo == "arma" else "☰" if c.tipo == "regras" else "⚠", c.nome], 20, Color.WHITE if ok else Color(1, 0.6, 0.5))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.clip_text = true
 	t.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -235,7 +361,9 @@ func _linha_criacao(c: Dictionary) -> Control:
 
 func _abrir_criacao(c: Dictionary) -> void:
 	var d := Criacoes.abrir(c.id).dados
-	if c.tipo == "arena":
+	if c.tipo == "regras":
+		_escolher_modo(c.alvo, Criacoes.abrir(c.id).item(c.alvo))
+	elif c.tipo == "arena":
 		Sessao.edicao = EdicaoArena.de_doc(d)
 		get_tree().change_scene_to_file("res://scenes/EditorArena.tscn")
 	else:

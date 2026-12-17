@@ -47,3 +47,10 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Magias Q, F e G: orbe, égide e pulso, com energia, recarga, efeitos próprios e quadro na tela. Bots usam as mesmas.
 - Testes: 66 sem janela, 0 falhas; partidas com 16 bots e magias terminam.
 - Pendente para o autor: sentir se as recargas e a energia estão boas.
+
+### Marco 4, sessões 2 a 4
+
+- Modos como dados: Battle Royale, Duelo em rodadas, Mata-mata com retorno e Equipes. Regras salvas como preset.
+- Bots seguem, avisam e dividem alvos; perfil Suporte. Câmera livre, assumir e devolver um bot. Aliados e objetivos no minimapa.
+- Testes: 74 sem janela e 6 com janela, 0 falhas. Exportado: p95 entre 6,5 e 9,1 ms.
+- Pendente para o autor: jogar cada modo e dizer se duração e magias agradam.

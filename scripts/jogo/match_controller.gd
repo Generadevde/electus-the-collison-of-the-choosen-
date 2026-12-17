@@ -27,13 +27,25 @@ var placar := {}               ## uid -> {nome, eliminacoes, dano, tempo, posica
 var duracao := 0.0
 var _prox_percepcao := 0.0
 var _escolhido := Vector2.INF
+var lado_de := {}              ## uid -> equipe, ou o próprio índice quando é cada um por si
+var pontos := {}               ## lado -> eliminações válidas
+var serie := {}                ## lado -> rodadas vencidas
+var lado_vencedor := -1
+var fim_da_serie := true
+var _voltam := {}              ## Combatente -> instante do retorno
+var _nova_serie := true
+var _assumido: BotBrain        ## IA guardada enquanto o jogador controla o corpo dela
+
+const CORES_EQUIPE := [Color(0.30, 0.62, 1.0), Color(1.0, 0.36, 0.28), Color(1.0, 0.80, 0.25), Color(0.45, 0.88, 0.40)]
+const NOMES_EQUIPE := ["Azul", "Vermelha", "Amarela", "Verde"]
 
 
 func montar(a: Arena, c: Node3D, r: CombatResolver, cfg := {}) -> void:
 	arena = a
 	combatentes = c
 	resolver = r
-	config = cfg if not cfg.is_empty() else Sessao.PADRAO.duplicate()
+	config = Sessao.PADRAO.duplicate()
+	config.merge(cfg, true)
 	resolver.caidos.connect(_ao_cairem)
 	resolver.impacto.connect(_ao_impactar)
 	resolver.eliminado.connect(_ao_eliminar)
@@ -53,14 +65,39 @@ func vivos() -> Array:
 ## Modo Livre: começa com o jogador no ponto escolhido.
 func comecar_em(p: Vector2) -> void:
 	_escolhido = p
-	iniciar_rodada()
+	iniciar_rodada(_nova_serie)
 
 
-func iniciar_rodada() -> void:
+func lado(c: Combatente) -> int:
+	return lado_de.get(c.estado.uid, -1)
+
+
+func venceu(c: Combatente) -> bool:
+	return is_instance_valid(c) and lado_vencedor >= 0 and lado(c) == lado_vencedor
+
+
+func nome_lado(l: int) -> String:
+	if config.equipes > 0:
+		return "Equipe " + NOMES_EQUIPE[l]
+	return resolver.participantes[l].estado.nome if l >= 0 and l < resolver.participantes.size() else ""
+
+
+func iniciar_rodada(nova_serie := true) -> void:
+	_nova_serie = nova_serie
 	if config.inicio == "livre" and not so_bots and _escolhido == Vector2.INF:
 		pedir_inicio.emit()
 		return
+	if nova_serie:
+		serie.clear()
+		if config.rodadas > 0:
+			rodada = 0
 	rodada += 1
+	lado_de.clear()
+	pontos.clear()
+	_voltam.clear()
+	_assumido = null
+	lado_vencedor = -1
+	fim_da_serie = false
 	terminou = false
 	vencedor = null
 	jogador = null
@@ -80,16 +117,18 @@ func iniciar_rodada() -> void:
 	_preparar_itens_e_zona(cat, rng)
 	var ator := cat.ator(config.ator)
 	var n := int(config.participantes)
-	var pontos := _pontos_de_inicio(n, rng)
+	var inicio := _pontos_de_inicio(n, rng)
 	var elenco := Aparencia.PERSONAGENS.keys()
 	var nomes := NOMES.duplicate()
 	var duelo: bool = config.modo == "duelo"
 	for i in n:
 		var est := EstadoCombate.new(ator, cat)
-		var escolhidas: Array = config.get("armas", [])
-		for k in mini(escolhidas.size(), 2):
-			est.armas[k] = cat.arma(escolhidas[k])
-		if config.get("magias", false):
+		_armar(est)
+		if config.equipes > 0:
+			est.equipe = i % int(config.equipes)
+		lado_de[est.uid] = est.equipe if est.equipe >= 0 else i
+		pontos[lado_de[est.uid]] = 0
+		if config.magias:
 			est.equipar_magias(cat.lista("spells"))
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
@@ -97,10 +136,10 @@ func iniciar_rodada() -> void:
 		var modelo: String = config.modelo if i == 0 else ("esqueleto_guerreiro" if duelo else elenco[rng.randi() % elenco.size()])
 		c.configurar(est, modelo)
 		combatentes.add_child(c)
-		c.global_position = pontos[i]
+		c.global_position = inicio[i]
 		c.meio_mapa = arena.mapa.size_m / 2.0 - 1.5
 		est.planando = config.inicio == "queda"
-		c.olhar_para((pontos[1 - i] if n == 2 else Vector3.ZERO) - pontos[i])
+		c.olhar_para((inicio[1 - i] if n == 2 else Vector3.ZERO) - inicio[i])
 		resolver.registrar(c)
 		if humano:
 			est.nome = "Você"
@@ -109,6 +148,7 @@ func iniciar_rodada() -> void:
 			pi.montar(c)
 			c.controlador = pi
 			percepcao_jogador = Percepcao.new(c, resolver, 4.0)
+			c.percepcao = percepcao_jogador
 			c.atingido.connect(func(_d, _g, por): if percepcao_jogador: percepcao_jogador.avisar(por))
 		else:
 			est.nome = ("Esqueleto" if i == 1 else "Cavaleiro") if duelo else nomes.pop_at(rng.randi() % nomes.size()) if not nomes.is_empty() else "Bot %d" % i
@@ -116,14 +156,31 @@ func iniciar_rodada() -> void:
 				# Espada nas rodadas ímpares, martelo nas pares, antes de liberar o controle.
 				est.trocar_arma((rodada + 1) % 2)
 			var bot := BotBrain.new()
-			var perfis := cat.lista("bot_profiles")
+			var perfis := cat.lista("bot_profiles").filter(func(x): return x.get("support", 0) == 0)
+			# Cada equipe tem um suporte, se houver três ou mais nela.
+			if est.equipe >= 0 and n / int(config.equipes) >= 3 and i / int(config.equipes) == 1:
+				perfis = cat.lista("bot_profiles").filter(func(x): return x.get("support", 0) > 0)
 			bot.montar(c, resolver, rng.randi(), cat.item(config.dificuldade), {} if duelo else perfis[rng.randi() % perfis.size()], [] if duelo else arena.mapa.areas)
+			bot.arma_fixa = duelo
 			c.controlador = bot
-		placar[est.uid] = {"nome": est.nome, "eliminacoes": 0, "dano": 0, "tempo": 0.0, "posicao": 0}
+			c.percepcao = bot.percepcao
+		if est.equipe >= 0 and c.visual:
+			c.visual.marcar_equipe(CORES_EQUIPE[est.equipe], i > 0 and is_instance_valid(jogador) and jogador.estado.equipe == est.equipe)
+		placar[est.uid] = {"uid": est.uid, "nome": est.nome, "eliminacoes": 0, "quedas": 0, "dano": 0, "tempo": 0.0, "posicao": 0, "equipe": est.equipe}
 	if espectador and jogador == null:
 		espectador.ativar()
 	_escolhido = Vector2.INF
 	rodada_iniciada.emit(rodada)
+
+
+## Armas com que se começa e se volta: as do modo ou, sem elas, as do ator.
+func _armar(est: EstadoCombate) -> void:
+	var cat: Catalogo = Dados.catalogo
+	var lista: Array = config.armas if not config.armas.is_empty() else cat.ator(config.ator).weapons
+	for k in 2:
+		est.armas[k] = cat.arma(lista[k]) if k < lista.size() else {}
+		est.armas_uid[k] = 0
+	est.espaco = 0
 
 
 func _preparar_itens_e_zona(cat: Catalogo, rng: RandomNumberGenerator) -> void:
@@ -134,6 +191,8 @@ func _preparar_itens_e_zona(cat: Catalogo, rng: RandomNumberGenerator) -> void:
 			resolver.loot = Loot.new()
 			resolver.loot.catalogo = cat
 			add_child(resolver.loot)
+		resolver.loot.permitidos = config.itens
+		resolver.loot.some_inicial = config.retorno > 0.0
 		resolver.loot.distribuir(arena.mapa, rng)
 		if config.inicio == "centralizado":
 			var n := int(config.participantes)
@@ -154,6 +213,10 @@ func _pontos_de_inicio(n: int, _rng: RandomNumberGenerator) -> Array:
 	var xz := []
 	match config.inicio:
 		"aleatorio":
+			xz = _distribuidor.aleatorio(n)
+		"equipes" when config.equipes > 0:
+			xz = _distribuidor.equipes(range(n).map(func(i): return i % int(config.equipes)))
+		"equipes":
 			xz = _distribuidor.aleatorio(n)
 		"livre":
 			if _escolhido == Vector2.INF:
@@ -179,16 +242,48 @@ func _physics_process(delta: float) -> void:
 	if terminou or resolver.participantes.is_empty():
 		return
 	duracao += delta
+	for c in _voltam.keys():
+		if duracao >= _voltam[c]:
+			_voltam.erase(c)
+			_devolver_ao_jogo(c)
+	if config.tempo > 0.0 and duracao >= config.tempo:
+		_terminar(_lado_na_frente())
+		return
 	if percepcao_jogador and is_instance_valid(jogador) and jogador.estado.vivo() and duracao >= _prox_percepcao:
 		_prox_percepcao = duracao + 0.2
 		percepcao_jogador.atualizar()
 
 
+## Quem caiu volta no mesmo corpo, longe dos adversários, com as armas iniciais.
+func _devolver_ao_jogo(c: Combatente) -> void:
+	var xz := func(x): return Vector2(x.global_position.x, x.global_position.z)
+	var inimigos := vivos().filter(func(o): return lado(o) != lado(c)).map(xz)
+	var aliados := vivos().filter(func(o): return lado(o) == lado(c)).map(xz)
+	var z := resolver.zona
+	var p := _distribuidor.retorno(inimigos, aliados, func(q): return z == null or not z.fora(Vector3(q.x, 0, q.y), 3.0))
+	_armar(c.estado)
+	c.estado.protecao = int(Dados.catalogo.ator(config.ator).armor)
+	c.reviver(Vector3(p.x, arena.altura(p), p.y))
+	c.olhar_para(-c.global_position)
+	if c.controlador is BotBrain:
+		c.controlador.reiniciar()
+	elif c.controlador is PlayerInput:
+		c.controlador.yaw = c.rotation.y
+
+
+## Segundos até `c` voltar, ou -1.
+func volta_em(c: Combatente) -> float:
+	return maxf(_voltam[c] - duracao, 0.0) if _voltam.has(c) else -1.0
+
+
 func _ao_eliminar(quem: Combatente, por: Combatente) -> void:
-	placar[quem.estado.uid].tempo = duracao
-	placar[quem.estado.uid].posicao = vivos().size() + 1
+	var q: Dictionary = placar[quem.estado.uid]
+	q.tempo = duracao
+	q.quedas += 1
+	q.posicao = vivos().size() + 1
 	if por and por != quem:
 		placar[por.estado.uid].eliminacoes += 1
+		pontos[lado(por)] = pontos.get(lado(por), 0) + 1
 	if resolver.participantes.size() > 2:
 		aviso.emit("%s eliminou %s" % [por.estado.nome, quem.estado.nome] if por else "%s ficou fora da zona" % quem.estado.nome)
 
@@ -196,29 +291,123 @@ func _ao_eliminar(quem: Combatente, por: Combatente) -> void:
 func _ao_cairem(lista: Array) -> void:
 	if terminou or config.modo == "treino":
 		return
-	var restam := vivos()
+	if config.vitoria == "score" and config.pontos > 0 and pontos.values().max() >= config.pontos:
+		_terminar(_lado_na_frente())
+		return
+	if config.retorno > 0.0:
+		for c in lista:
+			_voltam[c] = duracao + config.retorno
+		return
+	var restam := {}
+	for c in vivos():
+		restam[lado(c)] = true
 	if restam.size() > 1:
 		if jogador and lista.has(jogador) and espectador:
 			espectador.alvo = null
 			get_tree().create_timer(1.6).timeout.connect(func(): if not terminou and is_instance_valid(jogador) and not jogador.estado.vivo(): espectador.ativar())
 		return
+	_terminar(restam.keys()[0] if restam.size() == 1 else -1)
+
+
+## Lado com mais pontos ou, no último de pé, com mais gente viva e mais vida. Igualdade = empate (-1).
+func _lado_na_frente() -> int:
+	var nota := {}
+	for l in pontos:
+		nota[l] = pontos[l] if config.vitoria == "score" else 0
+	if config.vitoria == "last":
+		for c in vivos():
+			nota[lado(c)] += 100000 + c.estado.vida + c.estado.protecao
+	var maior: int = nota.values().max()
+	var na_frente := nota.keys().filter(func(l): return nota[l] == maior)
+	return na_frente[0] if na_frente.size() == 1 else -1
+
+
+func _terminar(l: int) -> void:
 	terminou = true
-	vencedor = restam[0] if restam.size() == 1 else null
+	lado_vencedor = l
+	vencedor = null
 	for c in resolver.participantes:
 		c.controles_ativos = false
 		if c.estado.vivo():
 			placar[c.estado.uid].tempo = duracao
 			placar[c.estado.uid].posicao = 1
-	if vencedor and vencedor.visual:
-		vencedor.visual.comemorar()
+		if lado(c) == l:
+			if vencedor == null or placar[c.estado.uid].eliminacoes > placar[vencedor.estado.uid].eliminacoes:
+				vencedor = c
+			if c.estado.vivo() and c.visual:
+				c.visual.comemorar()
+	_classificar()
+	if l >= 0:
+		serie[l] = serie.get(l, 0) + 1
+	fim_da_serie = config.rodadas <= 0 or serie.get(l, 0) >= config.rodadas
 	rodada_terminada.emit(vencedor)
 	if jogador and not em_ciclo and DisplayServer.get_name() != "headless":
 		# Golpe final em câmera lenta.
 		Engine.time_scale = 0.22
 		get_tree().create_timer(LENTA_S, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
-	if em_ciclo:
-		await get_tree().create_timer(2.0).timeout
-		iniciar_rodada()
+	if em_ciclo or not fim_da_serie:
+		var r := rodada
+		await get_tree().create_timer(2.0 if em_ciclo else 3.5).timeout
+		if terminou and rodada == r:
+			iniciar_rodada(fim_da_serie)
+
+
+## Posições finais quando não vale a ordem de queda: pontos, ou a equipe vencedora primeiro.
+func _classificar() -> void:
+	if config.vitoria != "score" and config.equipes == 0:
+		return
+	var l := placar.values()
+	l.sort_custom(func(a, b):
+		var va: bool = lado_de[a.uid] == lado_vencedor
+		var vb: bool = lado_de[b.uid] == lado_vencedor
+		if config.equipes > 0 and va != vb:
+			return va
+		return a.eliminacoes > b.eliminacoes if a.eliminacoes != b.eliminacoes else a.dano > b.dano)
+	for i in l.size():
+		l[i].posicao = i + 1
+
+
+## Pontos de interesse do modo, para o minimapa: [{pos, nome}].
+func objetivos() -> Array:
+	var r := []
+	if config.inicio == "centralizado" and config.loot and duracao < 60.0:
+		r.append({"pos": _centro, "nome": "Equipamento"})
+	var z := resolver.zona
+	var c := em_foco()
+	if z and c and not z.terminou() and z.fora_do_alvo(c.global_position):
+		r.append({"pos": z.centro_alvo, "nome": "Zona segura"})
+	return r
+
+
+## O jogador passa a controlar um bot. A IA fica guardada como está.
+func assumir(c: Combatente) -> bool:
+	if not config.assumir or terminou or not is_instance_valid(c) or not c.estado.vivo() or not c.controlador is BotBrain:
+		return false
+	_assumido = c.controlador
+	var pi := PlayerInput.new()
+	pi.montar(c)
+	c.controlador = pi
+	jogador = c
+	percepcao_jogador = _assumido.percepcao
+	if espectador:
+		espectador.desativar()
+	return true
+
+
+## Devolve o corpo à IA, que continua de onde está.
+func devolver() -> bool:
+	if _assumido == null or not is_instance_valid(jogador) or not jogador.estado.vivo():
+		return false
+	var c := jogador
+	c.controlador.queue_free()
+	c.controlador = _assumido
+	_assumido = null
+	jogador = null
+	percepcao_jogador = null
+	if espectador:
+		espectador.alvo = c
+		espectador.ativar()
+	return true
 
 
 func _ao_impactar(a: Combatente, b: Combatente, dano: int, _guardado: bool) -> void:
@@ -230,6 +419,11 @@ func _ao_impactar(a: Combatente, b: Combatente, dano: int, _guardado: bool) -> v
 
 ## Enter reinicia o duelo a qualquer momento; nos outros modos só depois de cair ou acabar.
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev.is_action_pressed("assumir"):
+		if espectador and espectador.ativa:
+			assumir(espectador.alvo)
+		else:
+			devolver()
 	if ev.is_action_pressed("reiniciar"):
 		if config.modo == "duelo" or terminou or (jogador and not jogador.estado.vivo()):
-			iniciar_rodada()
+			iniciar_rodada(not terminou or fim_da_serie)

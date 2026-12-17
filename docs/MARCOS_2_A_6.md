@@ -146,12 +146,12 @@ Design: seções 04, 14, 20.
 - [x] Q, F e G para o jogador; bots usam as mesmas; visual, HUD e testes
 
 **Sessão 2 — Regras como dados**
-- [ ] Modos no catálogo: equipes, duração, retorno, vitória, loot, zona, itens permitidos
-- [ ] Duelo melhor de rodadas, Mata-mata e Equipes; início "Por equipes" no menu
+- [x] Modos no catálogo: equipes, duração, retorno, vitória, loot, zona, itens permitidos
+- [x] Duelo melhor de rodadas, Mata-mata e Equipes; início "Por equipes" no menu
 
 **Sessão 3 — Bots em equipe e minimapa**
-- [ ] Seguir aliado, dividir alvos, perfil suporte; aliados e objetivos no minimapa
+- [x] Seguir aliado, dividir alvos, perfil suporte; aliados e objetivos no minimapa
 
 **Sessão 4 — Espectador, presets e aprovação**
-- [ ] Câmera livre, assumir e devolver um bot; salvar regras como preset
-- [ ] Partidas automáticas em cada modo, medição, relatório e etiqueta
+- [x] Câmera livre, assumir e devolver um bot; salvar regras como preset
+- [x] Partidas automáticas em cada modo, medição, relatório e etiqueta

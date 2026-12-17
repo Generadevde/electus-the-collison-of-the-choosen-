@@ -40,6 +40,7 @@ var _piscar := 0.0
 var _caindo := false
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
+var _marcas_equipe: Array = []
 var _barra: MeshInstance3D
 var _mat_barra: ShaderMaterial
 var _passo := 0.0
@@ -248,6 +249,8 @@ func atualizar(delta: float) -> void:
 	if e.planando and not _caindo:
 		tocar("Jump_Idle", 0.6)
 	_caindo = e.planando
+	for m in _marcas_equipe:
+		m.visible = e.vivo()
 	_forca_domo = move_toward(_forca_domo, 1.0 if e.escudo > 0 and e.vivo() else 0.0, delta * 5.0)
 	if _forca_domo > 0.0 and _domo == null:
 		_domo = Efeitos.domo()
@@ -341,6 +344,36 @@ func apanhar() -> void:
 ## Câmera colada no corpo (parede atrás): some com o modelo em vez de mostrar por dentro.
 func esconder_de_perto(distancia: float) -> void:
 	_modelo.visible = distancia > 1.3
+
+
+## Anel da cor da equipe nos pés e, nos aliados do jogador, uma seta que aparece através das paredes.
+func marcar_equipe(cor: Color, aliado: bool) -> void:
+	var anel := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * 1.7
+	q.orientation = PlaneMesh.FACE_Y
+	anel.mesh = q
+	anel.position.y = 0.06
+	anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/visual/anel_equipe.gdshader")
+	mat.set_shader_parameter("cor", cor)
+	anel.material_override = mat
+	add_child(anel)
+	_marcas_equipe.append(anel)
+	if aliado:
+		var seta := Label3D.new()
+		seta.text = "▼"
+		seta.modulate = cor
+		seta.font_size = 40
+		seta.outline_size = 10
+		seta.pixel_size = 0.0007
+		seta.fixed_size = true
+		seta.no_depth_test = true
+		seta.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		seta.position.y = 2.6
+		add_child(seta)
+		_marcas_equipe.append(seta)
 
 
 func conjurou(m: Dictionary) -> void:

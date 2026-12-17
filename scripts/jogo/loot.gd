@@ -7,6 +7,8 @@ const ALCANCE_VER := 25.0
 var catalogo: Catalogo
 var itens: Dictionary = {}   ## uid -> {uid, ref, qtd, pos, no}
 var criados := {}            ## ref -> quantidade criada na partida (para conferir duplicação)
+var permitidos: Array = []    ## tipos aceitos nesta partida; vazio = todos
+var some_inicial := false    ## com retorno, a arma inicial de quem cai não fica no chão
 var _prox := 1
 
 
@@ -20,11 +22,27 @@ func limpar() -> void:
 ## Sorteia um item por ponto, sempre igual para a mesma semente.
 func distribuir(mapa: Dictionary, rng: RandomNumberGenerator) -> void:
 	for p in mapa.loot_points:
-		var e := sortear(catalogo.item(p.table), rng)
+		var e := sortear(_filtrar(catalogo.item(p.table)), rng)
+		if e.is_empty():
+			continue
 		criar(e.ref, int(e.qty), Vector3(p.pos_xz[0], Arena.altura_no_mapa(mapa, Vector2(p.pos_xz[0], p.pos_xz[1])), p.pos_xz[1]))
 
 
+static func tipo(reg: Dictionary) -> String:
+	if reg.has("kind"):
+		return "distancia" if reg.kind == "projectile" else "corpo"
+	return "cura" if reg.effect == "heal" else "protecao"
+
+
+func _filtrar(tabela: Dictionary) -> Dictionary:
+	if permitidos.is_empty():
+		return tabela
+	return {"entries": tabela.entries.filter(func(e): return permitidos.has(tipo(catalogo.item(e.ref))))}
+
+
 static func sortear(tabela: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	if tabela.entries.is_empty():
+		return {}
 	var total := 0.0
 	for e in tabela.entries:
 		total += e.weight
@@ -142,7 +160,10 @@ func largar_tudo(c: Combatente) -> void:
 	var e := c.estado
 	for i in 2:
 		if not e.armas[i].is_empty():
-			_largar_arma(c, i)
+			if some_inicial and e.armas_uid[i] == 0:
+				e.armas[i] = {}
+			else:
+				_largar_arma(c, i)
 		if not e.utils[i].is_empty():
 			var u: Dictionary = e.utils[i]
 			e.utils[i] = {}

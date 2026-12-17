@@ -31,7 +31,27 @@ static func migrar(d: Dictionary) -> Dictionary:
 				novas.append(s)
 		d.spells = novas
 		d.schema_version = 5
+	if int(d.get("schema_version", 0)) == 5:
+		if not d.has("match_modes"):
+			d.match_modes = _modos_para(d, _padrao().match_modes)
+		if not d.bot_profiles.any(func(x): return x.id == "profile.suporte"):
+			d.bot_profiles.append_array(_padrao().bot_profiles.filter(func(x): return x.id == "profile.suporte"))
+		d.schema_version = 6
 	return d
+
+
+## Modos padrão apontando só para o que o catálogo antigo tem.
+static func _modos_para(d: Dictionary, modos: Array) -> Array:
+	var tem := func(grupo: String, id: String) -> bool: return d.get(grupo, []).any(func(x): return x.id == id)
+	for m in modos:
+		if not tem.call("maps", m.map):
+			m.map = d.maps[0].id
+		if not tem.call("actors", m.actor):
+			m.actor = d.actors[0].id
+		if not tem.call("zones", m.zone):
+			m.zone = ""
+		m.weapons = m.weapons.filter(func(w): return tem.call("weapons", w))
+	return modos
 
 
 ## Copia do catálogo padrão os grupos que a versão antiga não tinha.

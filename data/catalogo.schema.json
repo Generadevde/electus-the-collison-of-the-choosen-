@@ -14,11 +14,12 @@
     "bot_profiles",
     "maps",
     "spells",
-    "weapon_classes"
+    "weapon_classes",
+    "match_modes"
   ],
   "properties": {
     "schema_version": {
-      "const": 5
+      "const": 6
     },
     "combat": {
       "type": "object",
@@ -662,6 +663,11 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1
+          },
+          "support": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           }
         },
         "additionalProperties": false
@@ -1112,12 +1118,13 @@
         "kind": {
           "enum": [
             "arena",
-            "arma"
+            "arma",
+            "regras"
           ]
         },
         "target": {
           "type": "string",
-          "pattern": "^(map|weapon)[.][a-z0-9_]+$"
+          "pattern": "^(map|weapon|mode)[.][a-z0-9_]+$"
         }
       },
       "additionalProperties": false
@@ -1242,6 +1249,134 @@
             "minimum": 1
           }
         }
+      }
+    },
+    "match_modes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "text",
+          "map",
+          "actor",
+          "participants",
+          "teams",
+          "rounds_to_win",
+          "time_s",
+          "respawn_s",
+          "victory",
+          "score_to_win",
+          "weapons",
+          "loot",
+          "items",
+          "zone",
+          "spells",
+          "start"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mode[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string",
+            "pattern": "^map[.][a-z0-9_]+$"
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "^actor[.][a-z0-9_]+$"
+          },
+          "participants": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 24
+          },
+          "teams": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "rounds_to_win": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "time_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "respawn_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "victory": {
+            "enum": [
+              "last",
+              "score"
+            ]
+          },
+          "score_to_win": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "weapons": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "pattern": "^weapon[.][a-z0-9_]+$"
+            }
+          },
+          "loot": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 4,
+            "items": {
+              "enum": [
+                "corpo",
+                "distancia",
+                "cura",
+                "protecao"
+              ]
+            }
+          },
+          "zone": {
+            "type": "string",
+            "pattern": "^(zone[.][a-z0-9_]+)?$"
+          },
+          "spells": {
+            "type": "boolean"
+          },
+          "start": {
+            "enum": [
+              "aleatorio",
+              "predefinido",
+              "livre",
+              "queda",
+              "centralizado",
+              "equipes"
+            ]
+          }
+        },
+        "additionalProperties": false
       }
     }
   },

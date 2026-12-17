@@ -1,6 +1,6 @@
 class_name Espectador
 extends Node3D
-## Câmera que segue um participante por trás. Clique troca de participante.
+## Câmera que segue um participante ou voa livre. Clique troca de participante; C alterna.
 
 var resolver: CombatResolver
 var alvo: Combatente
@@ -9,6 +9,7 @@ var ativa := false
 var _braco: SpringArm3D
 var yaw := 0.6
 var pitch := -0.35
+var livre := false
 
 
 func montar(r: CombatResolver) -> void:
@@ -26,10 +27,20 @@ func montar(r: CombatResolver) -> void:
 
 func ativar() -> void:
 	ativa = true
+	_modo_livre(false)
 	_garantir_alvo()
 	if is_instance_valid(alvo):
 		global_position = alvo.global_position + Vector3.UP * 1.6
 	camera.current = true
+
+
+func _modo_livre(sim: bool) -> void:
+	livre = sim
+	if sim:
+		global_position = camera.global_position
+		if is_instance_valid(alvo) and alvo.visual:
+			alvo.visual.esconder_de_perto(9.0)
+	_braco.spring_length = 0.0 if sim else 6.0
 
 
 func desativar() -> void:
@@ -61,9 +72,17 @@ func mudar(passo: int) -> void:
 func _unhandled_input(ev: InputEvent) -> void:
 	if not ativa:
 		return
-	if ev.is_action_pressed("atacar"):
+	if ev is InputEventMouseButton and ev.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if not PlayerInput.mouse_livre:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	if ev.is_action_pressed("camera_livre"):
+		_modo_livre(not livre)
+	elif ev.is_action_pressed("atacar"):
+		_modo_livre(false)
 		mudar(1)
 	elif ev.is_action_pressed("guardar"):
+		_modo_livre(false)
 		mudar(-1)
 	elif ev is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= ev.relative.x * 0.003
@@ -72,6 +91,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if not ativa:
+		return
+	if livre:
+		rotation = Vector3(pitch, yaw, 0)
+		var e := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
+		var sobe := float(Input.is_physical_key_pressed(KEY_SPACE)) - float(Input.is_physical_key_pressed(KEY_CTRL))
+		var v := (global_basis * Vector3(e.x, 0, e.y) + Vector3.UP * sobe) * (40.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 14.0)
+		global_position += v * delta
+		global_position.y = clampf(global_position.y, 0.5, 120.0)
 		return
 	_garantir_alvo()
 	if not is_instance_valid(alvo):

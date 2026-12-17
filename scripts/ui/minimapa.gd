@@ -99,6 +99,9 @@ func _draw() -> void:
 		if not z.terminou():
 			draw_arc(pt.call(z.centro_alvo), maxf(z.raio_alvo * esc, 2.0), 0, TAU, 72, Color(1, 1, 1, 0.8), 1.5)
 	_marcas(c, pt)
+	for o in partida.objetivos():
+		var p := _preso(pt.call(o.pos))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -7), p + Vector2(6, 0), p + Vector2(0, 7), p + Vector2(-6, 0)]), Color(1.0, 0.84, 0.3))
 	var d := Vector2(c.frente.x, c.frente.z)
 	var lado := Vector2(-d.y, d.x)
 	var o := Vector2.ONE * TAM / 2.0
@@ -106,10 +109,18 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, TAM, TAM), Color(0.25, 0.85, 0.76, 0.6), false, 2.0)
 
 
+## Fora do quadro, a marca fica na borda e indica a direção.
+func _preso(p: Vector2) -> Vector2:
+	return p.clamp(Vector2.ONE * 8, Vector2.ONE * (TAM - 8))
+
+
 func _marcas(c: Combatente, pt: Callable) -> void:
 	var percep: Percepcao = partida.percepcao_jogador if c == partida.jogador else (c.controlador.percepcao if c.controlador is BotBrain else null)
 	if percep == null:
 		return
+	for a in partida.resolver.participantes:
+		if a != c and c.estado.equipe >= 0 and a.estado.equipe == c.estado.equipe and a.estado.vivo():
+			draw_circle(_preso(pt.call(Vector2(a.global_position.x, a.global_position.z))), 4.5, Color(0.35, 0.68, 1.0))
 	for k in percep.inimigos():
 		if is_instance_valid(k.quem) and k.quem.estado.vivo():
 			var p: Vector2 = pt.call(Vector2(k.pos.x, k.pos.z))

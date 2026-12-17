@@ -20,6 +20,7 @@ var modelo := "cavaleiro"
 var controles_ativos := true
 var meio_mapa := INF           ## limite usado na queda, acima das paredes da arena
 var visual: VisualCombatente
+var percepcao: Percepcao
 
 
 func configurar(est: EstadoCombate, modelo_visual: String) -> void:

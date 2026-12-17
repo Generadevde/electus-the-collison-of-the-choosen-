@@ -3,10 +3,10 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 5
+const VERSAO := 6
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
-const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes"]
+const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes"]
 
 var dados: Dictionary = {}
 var erros: PackedStringArray = []
@@ -82,6 +82,15 @@ func _validar_e_indexar(d: Dictionary) -> void:
 	for s in d["spells"]:
 		if not s.has(s["operation"]):
 			erros.append("%s: falta o bloco %s" % [s["id"], s["operation"]])
+	for m in d["match_modes"]:
+		for r in [m["map"], m["actor"]] + m["weapons"] + ([m["zone"]] if m["zone"] != "" else []):
+			_ref(m["id"], r)
+		if m["victory"] == "score" and int(m["score_to_win"]) == 0 and m["time_s"] == 0:
+			erros.append("%s: vitória por pontos sem limite de pontos nem de tempo" % m["id"])
+		if m["victory"] == "last" and m["respawn_s"] > 0 and m["time_s"] == 0:
+			erros.append("%s: com retorno e último de pé, precisa de tempo" % m["id"])
+		if m["teams"] > m["participants"]:
+			erros.append("%s: mais equipes do que participantes" % m["id"])
 	for a in d["actors"]:
 		for ref in a["weapons"] + a["spells"]:
 			_ref(a["id"], ref)

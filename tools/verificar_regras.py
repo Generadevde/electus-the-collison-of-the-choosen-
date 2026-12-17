@@ -1,7 +1,7 @@
 """Regras do catálogo que o JSON Schema não expressa: IDs únicos, referências e mapas."""
 import math
 
-GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes')
+GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes', 'match_modes')
 
 
 def regras(d):
@@ -38,6 +38,19 @@ def regras(d):
     for m in d['spells']:
         if m['operation'] not in m:
             erros.append(f'{m["id"]}: falta o bloco {m["operation"]}')
+    for m in d['match_modes']:
+        ref(m['id'], 'maps', m['map'])
+        ref(m['id'], 'actors', m['actor'])
+        if m['zone']:
+            ref(m['id'], 'zones', m['zone'])
+        for r in m['weapons']:
+            ref(m['id'], 'weapons', r)
+        if m['victory'] == 'score' and not (m['score_to_win'] or m['time_s']):
+            erros.append(f'{m["id"]}: vitória por pontos sem limite de pontos nem de tempo')
+        if m['victory'] == 'last' and m['respawn_s'] and not m['time_s']:
+            erros.append(f'{m["id"]}: com retorno e último de pé, precisa de tempo')
+        if m['teams'] > m['participants']:
+            erros.append(f'{m["id"]}: mais equipes do que participantes')
     for a in d['actors']:
         for r in a['weapons']:
             ref(a['id'], 'weapons', r)
@@ -49,7 +62,7 @@ def regras(d):
     caixas = {m['id']: m['boxes'] for m in d['modules']}
     if 'creation' in d:
         alvo = d['creation']['target']
-        ref('creation', 'maps' if alvo.startswith('map.') else 'weapons', alvo)
+        ref('creation', {'map': 'maps', 'weapon': 'weapons', 'mode': 'match_modes'}[alvo.split('.')[0]], alvo)
     for m in d['maps']:
         meio = m['size_m'] / 2
         if 'terrain' in m and len(m['terrain']['heights']) != m['terrain']['size'] ** 2:

@@ -239,6 +239,8 @@ func _ao_iniciar(_n: int) -> void:
 		_resultado = null
 	PlayerInput.mouse_livre = false
 	var c := partida.jogador
+	if c == null and Sessao.config.so_bots and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if c:
 		if DisplayServer.get_name() != "headless":
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -257,25 +259,31 @@ func _ao_terminar(v: Combatente) -> void:
 			return
 	var titulo := "Empate"
 	var cor := Color(1, 0.85, 0.5)
-	if v and v == partida.jogador:
+	if v and partida.venceu(partida.jogador):
 		titulo = "Vitória"
 		cor = Color(0.45, 0.95, 0.65)
 	elif v and partida.jogador:
 		titulo = "Derrota"
 		cor = Color(1.0, 0.5, 0.42)
 	elif v:
-		titulo = v.estado.nome + " venceu"
+		titulo = partida.nome_lado(partida.lado_vencedor) + " venceu"
+	if not partida.fim_da_serie:
+		titulo += " na rodada %d" % partida.rodada
 	var cx := VBoxContainer.new()
 	cx.add_theme_constant_override("separation", 12)
 	var t := Estilo.rotulo(titulo, 56, cor)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cx.add_child(t)
+	if partida.config.equipes > 0 or partida.config.rodadas > 0:
+		var sub := Estilo.rotulo(_placar_txt(), 24)
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cx.add_child(sub)
 	if partida.placar.size() > 2:
 		cx.add_child(_tabela())
 	var linha := HBoxContainer.new()
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha.add_theme_constant_override("separation", 14)
-	linha.add_child(Estilo.botao("Jogar de novo  (Enter)", partida.iniciar_rodada))
+	linha.add_child(Estilo.botao("Jogar de novo  (Enter)" if partida.fim_da_serie else "Próxima rodada  (Enter)", func(): partida.iniciar_rodada(partida.fim_da_serie)))
 	linha.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Menu", _ir_menu))
 	cx.add_child(linha)
 	_resultado = Estilo.painel([cx])
@@ -286,24 +294,49 @@ func _ao_terminar(v: Combatente) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Placar em uma linha: rodadas da série, pontos por lado ou líder e tempo.
+func _placar_txt() -> String:
+	var c := partida.config
+	var t := PackedStringArray()
+	var conta := func(d: Dictionary, l: int) -> int: return d.get(l, 0)
+	if c.equipes > 0 or c.participantes == 2:
+		var fonte: Dictionary = partida.pontos if c.vitoria == "score" else partida.serie
+		if c.vitoria == "score" or c.rodadas > 0:
+			var lados: int = c.equipes if c.equipes > 0 else 2
+			t.append(" × ".join(range(lados).map(func(l): return "%s %d" % [partida.nome_lado(l).trim_prefix("Equipe "), conta.call(fonte, l)])))
+	elif c.vitoria == "score":
+		var eu := partida.em_foco()
+		var lider: int = partida.pontos.values().max() if not partida.pontos.is_empty() else 0
+		if eu:
+			t.append("%s  %d" % [eu.estado.nome, conta.call(partida.pontos, partida.lado(eu))])
+		t.append("Líder  %d" % lider)
+	if c.vitoria == "score" and c.pontos > 0:
+		t.append("até %d" % c.pontos)
+	if c.rodadas > 0:
+		t.insert(0, "Rodada %d" % partida.rodada)
+	if c.tempo > 0.0:
+		t.append(tempo_txt(maxf(c.tempo - partida.duracao, 0.0)))
+	return "   ·   ".join(t)
+
+
 func _tabela() -> Control:
 	var g := GridContainer.new()
 	g.columns = 5
 	g.add_theme_constant_override("h_separation", 34)
 	g.add_theme_constant_override("v_separation", 4)
 	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	for x in ["", "Nome", "Eliminações", "Dano", "Tempo"]:
+	for x in ["", "Nome", "Eliminações", "Dano", "Quedas" if partida.config.retorno > 0.0 else "Tempo"]:
 		g.add_child(Estilo.rotulo(x, 16, Color(0.6, 0.68, 0.7)))
 	var linhas := partida.placar.values()
 	linhas.sort_custom(func(a, b): return a.posicao < b.posicao)
 	var n := 0
 	for l in linhas:
 		n += 1
-		var eu: bool = l.nome == "Você"
+		var eu: bool = partida.jogador != null and l.uid == partida.jogador.estado.uid
 		if n > 8 and not eu:
 			continue
-		var cor := Estilo.DESTAQUE if eu else Color(0.93, 0.95, 0.95)
-		for x in ["%dº" % l.posicao, l.nome, str(l.eliminacoes), str(l.dano), tempo_txt(l.tempo)]:
+		var cor: Color = Estilo.DESTAQUE if eu else MatchController.CORES_EQUIPE[l.equipe].lightened(0.35) if l.equipe >= 0 else Color(0.93, 0.95, 0.95)
+		for x in ["%dº" % l.posicao, l.nome, str(l.eliminacoes), str(l.dano), str(l.quedas) if partida.config.retorno > 0.0 else tempo_txt(l.tempo)]:
 			g.add_child(Estilo.rotulo(x, 19, cor))
 	return g
 
@@ -335,7 +368,7 @@ func pausar(sim: bool) -> void:
 	v.add_child(Estilo.botao("Continuar", pausar.bind(false)))
 	v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
 	v.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Sair para o menu", _ir_menu))
-	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom", 16, Color(0.65, 0.72, 0.74))
+	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
 	_pausa = Estilo.painel([v])
@@ -372,7 +405,11 @@ func _process(delta: float) -> void:
 	if c == null:
 		return
 	if _obs.visible:
-		_obs_txt.text = "Observando %s  ·  clique para trocar%s" % [c.estado.nome, "  ·  Enter: nova partida" if partida.jogador else ""]
+		_obs_txt.text = "%s\nclique troca  ·  C câmera livre%s%s" % ["Câmera livre (WASD, Espaço, Ctrl)" if partida.espectador.livre else "Observando " + c.estado.nome, "  ·  B assumir" if partida.config.assumir else "", "  ·  Enter: nova partida" if partida.jogador else ""]
+	var falta := partida.volta_em(c)
+	if falta >= 0.0 and not partida.terminou:
+		_obs.visible = true
+		_obs_txt.text = "Você volta em %d" % ceili(falta)
 	var e := c.estado
 	_vida.max_value = e.vida_max
 	_vida.value = lerpf(_vida.value, e.vida, 1.0 - exp(-14.0 * delta))
@@ -415,8 +452,19 @@ func _atualizar_topo(duelo: bool) -> void:
 	_sobrev.visible = not duelo and not treino
 	if treino:
 		_topo_txt.text = "Campo de treinamento  ·  T: opções"
-	_sobrev_txt.text = "Sobreviventes: %d" % partida.vivos().size()
-	if duelo:
+	var pl := _placar_txt()
+	_sobrev.visible = _sobrev.visible and partida.config.retorno == 0.0
+	if partida.config.equipes > 0:
+		var n := {}
+		for v in partida.vivos():
+			n[partida.lado(v)] = n.get(partida.lado(v), 0) + 1
+		_sobrev_txt.text = "  ·  ".join(range(partida.config.equipes).map(func(l): return "%s %d" % [MatchController.NOMES_EQUIPE[l], n.get(l, 0)]))
+	else:
+		_sobrev_txt.text = "Sobreviventes: %d" % partida.vivos().size()
+	if pl != "" and z == null:
+		_topo.visible = true
+		_topo_txt.text = pl
+	elif duelo:
 		_topo_txt.text = "Rodada %d" % partida.rodada
 	elif z:
 		if z.terminou():
@@ -426,6 +474,8 @@ func _atualizar_topo(duelo: bool) -> void:
 			var f: Dictionary = z.dados.phases[z.fase]
 			_topo_barra.max_value = f.shrink_s if z.encolhendo else f.wait_s
 			_topo_barra.value = z.restante()
+		if pl != "":
+			_topo_txt.text += "\n" + pl
 		var c := partida.em_foco()
 		_topo_txt.modulate = Color(1.0, 0.45, 0.35) if c and c.estado.vivo() and z.fora(c.global_position) else Color.WHITE
 

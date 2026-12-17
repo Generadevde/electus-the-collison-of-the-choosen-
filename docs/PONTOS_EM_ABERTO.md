@@ -59,6 +59,13 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Pulso:** o número de empurrão passou de 2 m para 4 m. O de 2 m vinha do catálogo inicial, mas a magia só entra neste marco e nunca tinha sido usada. Também ganhou 8 de dano.
 - **Guarda contra magia:** guarda o orbe e o pulso como qualquer golpe; no pulso, reduz o empurrão à metade e evita a interrupção.
 - **Égide cobre aliados** a até 5 m. O domo não soma: vale o maior.
+- **Catálogo versão 6:** grupo `match_modes`. Um modo que nunca terminaria (pontos sem limite nem tempo, ou retorno com "último de pé" sem tempo) é recusado.
+- **Retorno:** quem cai volta longe dos adversários, com vida cheia e as armas iniciais. O que tinha saqueado fica no chão. Não há invulnerabilidade ao voltar.
+- **Empate:** tempo esgotado com pontos iguais, ou queda simultânea. No duelo, rodada empatada não conta para ninguém.
+- **Equipe avisa:** aliados a até 30 m contam o que estão vendo, tanto para os bots quanto para o minimapa do jogador.
+- **Bots seguem o primeiro vivo da equipe**, que é o jogador enquanto ele estiver de pé. Se o jogador ficar parado, os aliados ficam por perto.
+- **Objetivos no minimapa:** centro da zona segura quando você está fora dela e o centro de equipamentos no início centralizado.
+- **Regras salvas sobre uma arena criada** guardam o Vale como mapa, porque a arena vive em outro arquivo. Basta escolher a arena de novo ao jogar.
 
 ## Anotações de jogo
 
