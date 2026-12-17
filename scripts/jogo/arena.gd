@@ -380,7 +380,7 @@ func _decorar_montanhas(t: float) -> void:
 		var lado := int(u)
 		var x := (u - lado - 0.5) * t
 		var p := Basis(Vector3.UP, lado * PI / 2) * Vector3(x, -0.4, -(t / 2 + _rng.randf_range(2.2, 4.0)))
-		lote.peca("res://assets/electus/natureza/pedra_b.glb", p, _rng.randf() * 360.0, Vector3(1.5, _rng.randf_range(1.6, 3.2), 1.5))
+		lote.peca("res://assets/electus/objetos/pedra_b.glb", p, _rng.randf() * 360.0, Vector3(1.5, _rng.randf_range(1.6, 3.2), 1.5))
 	for i in int(t * 0.9):
 		var a := _rng.randf() * TAU
 		var r := t * _rng.randf_range(0.74, 0.95)
@@ -434,9 +434,12 @@ func _vestir_cobertura(lote: LotePecas, pos: Vector3, tam: Vector3) -> void:
 			lote.peca(M + "floor_foundation_allsides.gltf.glb", p, 0.0, Vector3(cel.x / 2.2, cel.y / 2.0, cel.z / 2.2))
 	if tam.y <= 2.5 and tam.x >= 1.5 and tam.z >= 1.5:
 		var topo := pos + Vector3.UP * tam.y
-		var objs := ["barrel_small", "box_small", "trunk_small_A", "candle_triple", "box_small"]
-		lote.peca(M + objs[_rng.randi() % objs.size()] + ".gltf.glb", topo + Vector3(-tam.x * 0.25, 0, _rng.randf_range(-0.2, 0.2)), _rng.randf_range(0, 360))
-		lote.peca(M + objs[_rng.randi() % objs.size()] + ".gltf.glb", topo + Vector3(tam.x * 0.22, 0, _rng.randf_range(-0.2, 0.2)), _rng.randf_range(0, 360))
+		for lado in [-0.25, 0.22]:
+			var onde := topo + Vector3(tam.x * lado, 0, _rng.randf_range(-0.2, 0.2))
+			if _rng.randf() < 0.5:
+				lote.peca(Aparencia.O + "barril.glb", onde, _rng.randf_range(0, 360), Vector3(0.48, 0.45, 0.48))
+			else:
+				lote.peca(Aparencia.O + "caixote.glb", onde, _rng.randf_range(0, 360), Vector3.ONE * _rng.randf_range(0.42, 0.56))
 
 
 func cozer_navegacao() -> void:

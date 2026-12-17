@@ -104,6 +104,13 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Importar** nunca substitui uma criação existente: se o ID já estiver em uso, entra como cópia.
 - **Vastidão, 600 × 600 m:** entrou porque a medição deixou folga. Tem zona própria (`zone.vasta`), usada quando o modo pede a zona padrão.
 
+## Modelos realistas
+
+- **Elenco.** Medieval: cavaleiro, aventureiro, exploradora e feiticeira. Futurista: androide, lutador, aventureiro e exploradora. Misto: todos. No duelo, cavaleiro contra aventureiro, ou androide contra lutador.
+- **Corpos antigos** continuam no fim das listas, marcados "(estilo antigo)", porque criações salvas podem usá-los.
+- **Inimigos das ondas** usam um só corpo de esqueleto; a arma e a cor da armadura dizem quem é quem. Os números não mudaram.
+- **Cenário.** Muros, pisos e árvores continuam nos pacotes anteriores: precisam de medida exata. O contraste de estilo com os personagens fica para o autor julgar.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

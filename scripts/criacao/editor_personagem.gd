@@ -122,7 +122,7 @@ func _mostrar_aba() -> void:
 
 
 func _aba_aparencia() -> void:
-	var nomes := Aparencia.PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize(), k])
+	var nomes := Aparencia.escolhas()
 	_direita.add_child(Estilo.escolha("Corpo", nomes, ed.ficha.model, func(x): ed.ficha.model = x; ed.salvo = false; _mostrar_modelo()))
 	for parte in [["Roupa", "cloth"], ["Armadura e metal", "metal"]]:
 		_direita.add_child(Estilo.rotulo(parte[0], 18, Color(0.65, 0.72, 0.74)))

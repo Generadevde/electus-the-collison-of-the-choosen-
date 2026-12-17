@@ -254,7 +254,7 @@
    "spells": [],
    "armor": 0,
    "armor_max": 100,
-   "model": "esqueleto_lacaio",
+   "model": "esqueleto",
    "profile": "profile.agressivo",
    "reserved": true,
    "guard": 0
@@ -270,7 +270,10 @@
    "spells": [],
    "armor": 0,
    "armor_max": 100,
-   "model": "esqueleto_guerreiro",
+   "model": "esqueleto",
+   "colors": {
+    "metal": "#8a3b2e"
+   },
    "profile": "profile.agressivo",
    "reserved": true,
    "guard": 0.5
@@ -286,7 +289,10 @@
    "spells": [],
    "armor": 0,
    "armor_max": 100,
-   "model": "esqueleto_ladino",
+   "model": "esqueleto",
+   "colors": {
+    "metal": "#4f7a4a"
+   },
    "profile": "profile.agressivo",
    "reserved": true,
    "guard": 0.4
@@ -302,7 +308,10 @@
    "spells": [],
    "armor": 0,
    "armor_max": 100,
-   "model": "esqueleto_mago",
+   "model": "esqueleto",
+   "colors": {
+    "metal": "#6a4aa0"
+   },
    "profile": "profile.agressivo",
    "reserved": true,
    "guard": 0.4
@@ -21311,14 +21320,9 @@
    ],
    "characters": [
     "cavaleiro",
-    "barbaro",
-    "ladina",
-    "encapuzado",
-    "mago",
-    "esqueleto_guerreiro",
-    "esqueleto_ladino",
-    "esqueleto_mago",
-    "esqueleto_lacaio"
+    "aventureiro",
+    "exploradora",
+    "feiticeira"
    ],
    "loot": [],
    "palette": {
@@ -21348,7 +21352,9 @@
    ],
    "characters": [
     "androide",
-    "sentinela"
+    "lutador",
+    "aventureiro",
+    "exploradora"
    ],
    "loot": [
     {
@@ -21384,7 +21390,14 @@
    ],
    "weapons": [],
    "items": [],
-   "characters": [],
+   "characters": [
+    "cavaleiro",
+    "aventureiro",
+    "exploradora",
+    "feiticeira",
+    "androide",
+    "lutador"
+   ],
    "loot": [],
    "palette": {
     "sun": "#ffe0c8",

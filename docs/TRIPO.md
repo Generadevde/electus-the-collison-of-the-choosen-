@@ -32,6 +32,8 @@ Custos consultados em 17/12/2026 (conferir no painel antes de gerar):
 | Segmentação em partes | 40 por modelo |
 | Texturização | varia |
 
+Medido na prática em 17/12/2026: 30 por modelo HD v3.1 com textura, 20 por esqueleto, exportação grátis.
+
 Fonte: https://www.tripo3d.ai/pt/product-doc/studio/getting-started/pricing-credits
 
 ## O que gerar e o que não gerar

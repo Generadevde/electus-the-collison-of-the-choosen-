@@ -159,7 +159,7 @@ func nova_partida() -> void:
 		r.map = mapas[0][1]
 	var refaz := func(campo: String, x): r[campo] = x; nova_partida.call_deferred()
 	var temas := [["Do mapa", ""]] + cat.lista("themes").map(func(t): return [t.name, t.id])
-	var pers := Aparencia.PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize(), k])
+	var pers := Aparencia.escolhas()
 	for f in _fichas.values():
 		pers.push_front(["★ " + f.name, f.id])
 	var inicios := Inicios.MODOS.filter(func(x): return x[1] != "equipes" or r.teams > 0 or r.has("waves"))

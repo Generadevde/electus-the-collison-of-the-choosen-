@@ -47,6 +47,8 @@ var _prox_onda := -1.0         ## instante da próxima onda; -1 = há luta
 var _rng_ondas := RandomNumberGenerator.new()
 var _assumido: BotBrain        ## IA guardada enquanto o jogador controla o corpo dela
 
+## Quem aparece no duelo: [medieval, futurista] -> [primeiro, adversário].
+const DUELISTAS := {false: ["cavaleiro", "aventureiro"], true: ["androide", "lutador"]}
 const CORES_EQUIPE := [Color(0.30, 0.62, 1.0), Color(1.0, 0.36, 0.28), Color(1.0, 0.80, 0.25), Color(0.45, 0.88, 0.40)]
 const NOMES_EQUIPE := ["Azul", "Vermelha", "Amarela", "Verde"]
 
@@ -165,9 +167,11 @@ func iniciar_rodada(nova_serie := true) -> void:
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
 		c.name = "Jogador" if i == 0 else ("Bot" if i == 1 else "Bot%d" % i)
-		var modelo: String = config.modelo if i == 0 and not so_bots else ("esqueleto_guerreiro" if duelo and tema.pele == "medieval" else elenco[rng.randi() % elenco.size()])
+		var modelo: String = config.modelo if i == 0 and not so_bots else (DUELISTAS[tema.pele == "futurista"][i % 2] if duelo else elenco[rng.randi() % elenco.size()])
 		modelo = ficha.get("model", modelo)
 		c.cores = ficha.get("colors", {})
+		if ficha.is_empty() and i > 0 and modelo in Aparencia.REALISTAS:
+			c.cores = {"cloth": CORES_EQUIPE[est.equipe].darkened(0.25).to_html(false) if est.equipe >= 0 else Aparencia.TECIDOS[i % Aparencia.TECIDOS.size()]}
 		c.configurar(est, modelo)
 		combatentes.add_child(c)
 		c.global_position = inicio[i]
@@ -186,7 +190,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 			c.percepcao = percepcao_jogador
 			c.atingido.connect(func(_d, _g, por): if percepcao_jogador: percepcao_jogador.avisar(por))
 		else:
-			est.nome = (("Esqueleto" if i == 1 else "Cavaleiro") if tema.pele == "medieval" else ("Sentinela" if i == 1 else "Androide")) if duelo else nomes.pop_at(rng.randi() % nomes.size()) if not nomes.is_empty() else "Bot %d" % i
+			est.nome = modelo.capitalize() if duelo else nomes.pop_at(rng.randi() % nomes.size()) if not nomes.is_empty() else "Bot %d" % i
 			if duelo:
 				# Espada nas rodadas ímpares, martelo nas pares, antes de liberar o controle.
 				est.trocar_arma((rodada + 1) % 2)
@@ -368,7 +372,7 @@ func _entrar_inimigo(ator: Dictionary, p: Vector2) -> void:
 	var c := Combatente.new()
 	c.name = "Inimigo%d" % est.uid
 	c.cores = ator.get("colors", {})
-	c.configurar(est, ator.get("model", "esqueleto_guerreiro"))
+	c.configurar(est, ator.get("model", "esqueleto"))
 	combatentes.add_child(c)
 	c.global_position = Vector3(p.x, arena.altura(p), p.y)
 	c.meio_mapa = arena.mapa.size_m / 2.0 - 1.5

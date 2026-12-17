@@ -89,3 +89,10 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 
 - 27 de 27 partidas de bots terminam, em todos os modos. Exportado: p95 de 6,2 a 12,0 ms. 23 bots liberados só na Vastidão.
 - Os seis marcos estão fechados. O que falta depende de alguém jogar e ouvir: lista no `RELATORIO_MARCO_6.md`.
+
+### Depois do Marco 6: modelos realistas (17/12/2026)
+
+- Oito personagens, nove armas, quatro itens e quatro objetos do Tripo, com as 76 animações adaptadas (95 no esqueleto e no Guardião). 940 créditos.
+- Para trazer um modelo novo: `adaptar_tripo.py` ou `adaptar_objetos.py`, importar, `python3 tools/comprimir_texturas.py`, importar de novo.
+- Testes: 100 sem janela e 9 com janela, 0 falhas; 12 de 12 partidas terminam. Exportado, 40 s: p95 de 5,7 a 13,3 ms (o pior é a Vastidão com 24 e magias).
+- Pendente para o autor: confirmar o plano do Tripo (licença) e dizer se gosta do visual.

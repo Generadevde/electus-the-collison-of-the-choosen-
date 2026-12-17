@@ -38,3 +38,7 @@ O autor pediu que a nova partida permita escolher como os participantes começam
 | Centralizado | Todos começam ao redor de uma área central cheia de equipamentos. |
 
 **Quando entra:** o pedido chegou durante o Marco 3 e entra nele, como sessão própria. "Por equipes" depende das equipes do Marco 4: a distribuição dos pontos fica pronta agora e a opção aparece no menu quando houver equipes.
+
+## Modelos realistas e reforma dos mapas
+
+Em 17/12/2026, depois do Marco 6, o autor pediu personagens mais realistas pelo Tripo, com animação e variações, e autorizou até 1.000 créditos no total. Pediu também nova tentativa com os plugins de efeitos visuais e uma reforma dos mapas, com relevo e escadas.

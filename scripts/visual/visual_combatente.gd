@@ -210,6 +210,7 @@ func _trocar_arma(arma: Dictionary) -> void:
 	_arma = (load(_info_arma.cena) as PackedScene).instantiate() if _info_arma.cena != "" else Node3D.new()
 	(_mao_e if _info_arma.get("mao", "d") == "e" else _mao_d).add_child(_arma)
 	Aparencia.tingir(_arma, arma)
+	_arma.scale *= Aparencia.escala_da_arma(corpo.modelo, _info_arma)
 	_rastro.cor = Color(arma.color) if arma.has("color") else Color(1.0, 0.5, 0.18)
 	for m in _arma.find_children("*", "MeshInstance3D", true, false):
 		m.material_overlay = _brilho_arma

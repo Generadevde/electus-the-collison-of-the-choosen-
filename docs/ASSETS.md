@@ -9,8 +9,17 @@ Todo modelo, textura, som ou animação que não foi feito dentro do projeto ent
 | `assets/kaykit/armas/`, `armas_esqueleto/` | Armas | Medieval | Mesmos dois pacotes | 0 | CC0 |
 | `assets/kaykit/masmorra/` (203 peças) | Cenário | Medieval | KayKit Dungeon Remastered 1.0, Kay Lousberg | 0 | CC0 |
 | `assets/kaykit/espaco/` (57 peças) | Cenário | Futurista | KayKit Space Base Bits 1.0, Kay Lousberg | 0 | CC0 |
+| `assets/electus/personagens/` (cavaleiro, aventureiro, exploradora, androide, lutador) | Personagens | Os três | Tripo HD v3.1, de recortes em `docs/referencias/tripo/`; esqueleto do Tripo; animações do KayKit (CC0) passadas por `tools/blender/adaptar_tripo.py` | 250 | Tripo, ver abaixo |
+| `assets/electus/personagens/` (feiticeira, esqueleto, guardiao) | Personagens e inimigos | Medieval | Tripo HD v3.1, por descrição em texto; resto igual | 150 | Tripo, ver abaixo |
+| `assets/electus/armas/` (espada, martelo, escudo, cajado, adaga, rifle, feixe) | Armas | Os três | Tripo HD v3.1, dos recortes; medidas por `tools/blender/adaptar_objetos.py` | 210 | Tripo, ver abaixo |
+| `assets/electus/armas/` (besta, machado) | Armas | Medieval | Tripo HD v3.1, por texto. A primeira besta veio malformada e foi refeita | 90 | Tripo, ver abaixo |
+| `assets/electus/itens/` e `objetos/` (poção, cristal, célula, kit, caixote, barril, barreira, pedra) | Itens e cenário | Os três | Tripo HD v3.1, dos recortes | 240 | Tripo, ver abaixo |
 
-O texto da licença está em cada pasta (`LICENSE.txt`).
+**Tripo, em 17/12/2026:** 940 créditos no total (saldo de 2280 para 1340, conferido no site); o autor autorizou até 1.000. Variações feitas sem custo a partir das mesmas peças: espada larga, escudo-torre, machado de duas mãos, besta leve, três tamanhos de pedra, poção vermelha e as cores dos inimigos.
+
+**Licença a confirmar pelo autor:** o plano da conta não foi identificado. No gratuito, o uso exige citar a Tripo e o modelo é dela; no pago, com o modelo privado, é do autor. Até confirmar, trate como gratuito e cite: "Modelos 3D gerados com Tripo AI".
+
+O texto da licença do KayKit está em cada pasta (`LICENSE.txt`).
 
 ## Feito dentro do projeto
 

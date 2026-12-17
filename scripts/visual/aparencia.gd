@@ -3,11 +3,18 @@ extends RefCounted
 ## Liga IDs do catálogo a modelos e animações. Só apresentação: nenhum número de equilíbrio aqui.
 
 const KIT := "res://assets/kaykit/"
+const R := "res://assets/electus/personagens/"
 const F := "res://assets/electus/futurista/"
 ## Corpos só de adversários: não aparecem nas escolhas do jogador.
-const INIMIGOS := {"guardiao": "res://assets/electus/guardiao/guardiao.glb"}
+const INIMIGOS := {"guardiao": R + "guardiao.glb"}
 const PERSONAGENS := {
-	"cavaleiro": KIT + "personagens/Knight.glb",
+	"cavaleiro": R + "cavaleiro.glb",
+	"aventureiro": R + "aventureiro.glb",
+	"exploradora": R + "exploradora.glb",
+	"androide": R + "androide.glb",
+	"lutador": R + "lutador.glb",
+	"feiticeira": R + "feiticeira.glb",
+	"esqueleto": R + "esqueleto.glb",
 	"barbaro": KIT + "personagens/Barbarian.glb",
 	"ladina": KIT + "personagens/Rogue.glb",
 	"encapuzado": KIT + "personagens/Rogue_Hooded.glb",
@@ -16,10 +23,17 @@ const PERSONAGENS := {
 	"esqueleto_ladino": KIT + "esqueletos/Skeleton_Rogue.glb",
 	"esqueleto_mago": KIT + "esqueletos/Skeleton_Mage.glb",
 	"esqueleto_lacaio": KIT + "esqueletos/Skeleton_Minion.glb",
-	"androide": F + "androide.glb",
 	"sentinela": F + "sentinela.glb",
 }
 const ESCALA_PERSONAGEM := 0.75
+## Corpos de proporção adulta. Só as armas do kit foram feitas para mãos grandes, então entram um pouco menores.
+const A := "res://assets/electus/armas/"
+const I := "res://assets/electus/itens/"
+const O := "res://assets/electus/objetos/"
+const REALISTAS := ["cavaleiro", "aventureiro", "exploradora", "androide", "lutador", "feiticeira", "esqueleto", "guardiao"]
+const ESCALA_ARMA_REALISTA := 0.85
+## Cores de tecido sorteadas para os bots não saírem iguais.
+const TECIDOS := ["#2f6f6a", "#8c2f2a", "#2d4f94", "#5c3a86", "#a8741f", "#3f6b34", "#8a8f98", "#23262d"]
 
 ## Instantes medidos nos arquivos de animação: [início da batida, fim da batida, fim].
 ## O visual estica cada trecho para durar o preparo, a janela ativa e a recuperação do catálogo.
@@ -44,41 +58,41 @@ const GOLPES := {
 
 ## modelo da arma -> cena, golpes (alternados), ponta da lâmina (Y local), duas mãos
 const ARMAS := {
-	"espada": {"cena": KIT + "armas/sword_1handed.gltf", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal"],
-		"ponta": 1.35, "base": 0.35, "guarda": "Blocking", "repouso": "Idle"},
-	"martelo": {"cena": "res://assets/electus/martelo.glb", "golpes": ["2H_Melee_Attack_Chop"],
-		"ponta": 1.75, "base": 1.1, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
+	"espada": {"cena": A + "espada.glb", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal"],
+		"ponta": 1.2, "base": 0.3, "guarda": "Blocking", "repouso": "Idle"},
+	"martelo": {"cena": A + "martelo.glb", "golpes": ["2H_Melee_Attack_Chop"],
+		"ponta": 1.3, "base": 0.7, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
 	"punhos": {"cena": "", "golpes": ["Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Kick"],
 		"ponta": 0.2, "base": 0.0, "repouso": "Unarmed_Idle"},
-	"adaga": {"cena": KIT + "armas/dagger.gltf", "golpes": ["1H_Melee_Attack_Stab", "1H_Melee_Attack_Slice_Horizontal"],
-		"ponta": 0.95, "base": 0.2, "repouso": "Idle"},
-	"escudo": {"cena": KIT + "armas/shield_round_color.gltf", "golpes": ["Block_Attack"], "mao": "e",
+	"adaga": {"cena": A + "adaga.glb", "golpes": ["1H_Melee_Attack_Stab", "1H_Melee_Attack_Slice_Horizontal"],
+		"ponta": 0.63, "base": 0.12, "repouso": "Idle"},
+	"escudo": {"cena": A + "escudo.glb", "golpes": ["Block_Attack"], "mao": "e",
 		"ponta": 0.4, "base": -0.4, "repouso": "Idle"},
-	"besta": {"cena": KIT + "armas/crossbow_2handed.gltf", "golpes": ["2H_Ranged_Shoot"],
+	"besta": {"cena": A + "besta.glb", "golpes": ["2H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "flecha"},
-	"espada_larga": {"cena": KIT + "armas/sword_2handed_color.gltf", "golpes": ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Chop"],
-		"ponta": 1.9, "base": 0.5, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
-	"espada_osso": {"cena": KIT + "armas_esqueleto/Skeleton_Blade.gltf", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Chop"],
-		"ponta": 1.1, "base": 0.3, "repouso": "Idle"},
-	"machado": {"cena": KIT + "armas/axe_1handed.gltf", "golpes": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"],
-		"ponta": 0.95, "base": 0.4, "repouso": "Idle"},
-	"machado_duplo": {"cena": KIT + "armas/axe_2handed.gltf", "golpes": ["2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice"],
-		"ponta": 1.25, "base": 0.6, "repouso": "2H_Melee_Idle"},
-	"faca": {"cena": KIT + "armas_esqueleto/Skeleton_Axe.gltf", "golpes": ["1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop"],
-		"ponta": 0.95, "base": 0.4, "repouso": "Idle"},
-	"escudo_torre": {"cena": KIT + "armas/shield_square_color.gltf", "golpes": ["Block_Attack"], "mao": "e",
+	"espada_larga": {"cena": A + "espada_larga.glb", "golpes": ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Chop"],
+		"ponta": 1.65, "base": 0.4, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
+	"espada_osso": {"cena": A + "espada.glb", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Chop"],
+		"ponta": 1.2, "base": 0.3, "repouso": "Idle"},
+	"machado": {"cena": A + "machado.glb", "golpes": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"],
+		"ponta": 0.8, "base": 0.4, "repouso": "Idle"},
+	"machado_duplo": {"cena": A + "machado_duplo.glb", "golpes": ["2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice"],
+		"ponta": 1.1, "base": 0.6, "repouso": "2H_Melee_Idle"},
+	"faca": {"cena": A + "machado.glb", "golpes": ["1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop"],
+		"ponta": 0.8, "base": 0.4, "repouso": "Idle"},
+	"escudo_torre": {"cena": A + "escudo_torre.glb", "golpes": ["Block_Attack"], "mao": "e",
 		"ponta": 0.5, "base": -0.5, "repouso": "Idle"},
 	"escudo_espinhos": {"cena": KIT + "armas/shield_spikes_color.gltf", "golpes": ["Block_Attack"], "mao": "e",
 		"ponta": 0.45, "base": -0.45, "repouso": "Idle"},
-	"besta_leve": {"cena": KIT + "armas/crossbow_1handed.gltf", "golpes": ["1H_Ranged_Shoot"],
+	"besta_leve": {"cena": A + "besta_leve.glb", "golpes": ["1H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "1H_Ranged_Aiming", "projetil": "flecha"},
-	"cajado": {"cena": KIT + "armas/staff.gltf", "golpes": ["Spellcast_Shoot"],
+	"cajado": {"cena": A + "cajado.glb", "golpes": ["Spellcast_Shoot"],
 		"ponta": 1.2, "base": 0.0, "repouso": "Idle", "projetil": "energia"},
-	"marreta_pedra": {"cena": "res://assets/electus/guardiao/marreta_pedra.glb", "golpes": ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Chop"],
-		"ponta": 1.7, "base": 0.9, "repouso": "2H_Melee_Idle"},
-	"rifle": {"cena": F + "rifle.glb", "golpes": ["2H_Ranged_Shoot"],
+	"marreta_pedra": {"cena": A + "martelo.glb", "golpes": ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Chop"],
+		"ponta": 1.3, "base": 0.7, "repouso": "2H_Melee_Idle"},
+	"rifle": {"cena": A + "rifle.glb", "golpes": ["2H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "raio", "som": "laser"},
-	"feixe": {"cena": F + "feixe.glb", "golpes": ["2H_Ranged_Shoot"],
+	"feixe": {"cena": A + "feixe.glb", "golpes": ["2H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "feixe": Vector3(0, 0.1, 1.0), "som": "feixe"},
 	"lamina_energia": {"cena": F + "lamina_energia.glb", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal"],
 		"ponta": 1.4, "base": 0.35, "guarda": "Blocking", "repouso": "Idle"},
@@ -97,31 +111,35 @@ const MODULOS := {
 	"coluna": [[M + "column.gltf.glb"]],
 	"plataforma": [[M + "floor_foundation_allsides.gltf.glb"]],
 	"barricada": [[M + "barrier.gltf.glb"]],
-	"caixas": [[M + "crates_stacked.gltf.glb"]],
-	"caixote": [[M + "box_large.gltf.glb"]],
-	"barril": [[M + "barrel_large.gltf.glb"]],
-	"barris": [[M + "barrel_small_stack.gltf.glb"]],
+	"caixas": [[O + "caixote.glb", Vector3(-0.5, 0, 0.5), 4.0, Vector3.ONE * 0.68], [O + "caixote.glb", Vector3(0.48, 0, -0.42), 93.0, Vector3.ONE * 0.68],
+		[O + "caixote.glb", Vector3(-0.05, 1.02, 0.05), 20.0, Vector3.ONE * 0.74]],
+	"caixote": [[O + "caixote.glb"]],
+	"barril": [[O + "barril.glb"]],
+	"barris": [[O + "barril.glb", Vector3(-0.46, 0, 0), 0.0, Vector3(0.55, 0.45, 0.6)], [O + "barril.glb", Vector3(0.46, 0, 0), 70.0, Vector3(0.6, 0.45, 0.55)],
+		[O + "barril.glb", Vector3(0, 0.88, 0), 140.0, Vector3(0.55, 0.44, 0.55)]],
 	"entulho": [[M + "rubble_large.gltf.glb", Vector3.ZERO, 0.0, Vector3(0.86, 0.75, 0.75)]],
 	"arvore_a": [[N + "arvore_a.glb"]],
 	"arvore_b": [[N + "arvore_b.glb"]],
 	"pinheiro": [[N + "pinheiro.glb"]],
-	"pedra_a": [[N + "pedra_a.glb"]],
-	"pedra_b": [[N + "pedra_b.glb"]],
-	"pedra_c": [[N + "pedra_c.glb"]],
+	"pedra_a": [[O + "pedra_a.glb"]],
+	"pedra_b": [[O + "pedra_b.glb"]],
+	"pedra_c": [[O + "pedra_c.glb"]],
 	"arbusto": [[N + "arbusto.glb"]],
 	"tocha": [[M + "torch_lit.gltf.glb", Vector3(0, 1.2, 0), 0.0, Vector3.ONE * 1.6]],
 	"estandarte": [[M + "banner_patternB_red.gltf.glb", Vector3.ZERO, 0.0, Vector3.ONE * 0.9]],
 }
 const FUTURISTA := {"tocha": "poste", "estandarte": "painel_holo"}   ## nomes diferentes; os demais têm o mesmo do módulo
-const ITENS := {"pocao": N + "pocao.glb", "cristal": N + "cristal_protecao.glb", "kit_medico": F + "kit_medico.glb", "celula": F + "celula.glb"}
+const ITENS := {"pocao": I + "pocao.glb", "cristal": I + "cristal.glb", "kit_medico": I + "kit_medico.glb", "celula": I + "celula.glb"}
 
 
 ## Peças de um módulo na pele do tema. A colisão é a mesma em todas. No misto, cada quarteirão de 24 m sorteia a sua.
 static func pecas(modulo: String, pele: String, onde: Vector2) -> Array:
 	var nome := modulo.trim_prefix("module.")
 	var base: Array = MODULOS.get(nome, [])
-	if base.is_empty() or String(base[0][0]).begins_with(N) or pele_em(pele, onde) == "medieval":
+	if base.is_empty() or String(base[0][0]).begins_with(N) or nome.begins_with("pedra_") or pele_em(pele, onde) == "medieval":
 		return base
+	if nome == "barricada":
+		return [[O + "barreira.glb", Vector3(-1, 0, 0), 0.0, Vector3.ONE], [O + "barreira.glb", Vector3(1, 0, 0), 180.0, Vector3.ONE]]
 	return [[F + FUTURISTA.get(nome, nome) + ".glb"]]
 
 
@@ -161,11 +179,24 @@ static func tingir(no: Node, arma: Dictionary) -> void:
 					mat.emission = cor
 					m.set_surface_override_material(i, mat)
 					continue
+				if mat.resource_name.begins_with("r_"):
+					# Peças com textura própria: tinge de leve e recolore só o que já brilha.
+					mat.albedo_color = Color.WHITE.lerp(cor, 0.55)
+					if mat.emission_enabled:
+						mat.emission = cor
+						mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+						m.set_surface_override_material(i, mat)
+						continue
 				mat.albedo_color = Color.WHITE.lerp(cor, 0.65)
 				mat.emission_enabled = true
 				mat.emission = cor
 				mat.emission_energy_multiplier = 0.25
 				m.set_surface_override_material(i, mat)
+
+
+## Corpos para as listas, com os realistas primeiro. Os do kit antigo continuam por causa das criações salvas.
+static func escolhas() -> Array:
+	return PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize() + ("" if k in REALISTAS else " (estilo antigo)"), k])
 
 
 static func corpo(modelo: String) -> String:
@@ -193,6 +224,7 @@ static func boneco(modelo: String, cores := {}, arma := {}) -> Node3D:
 	if info.get("cena", "") != "":
 		var a: Node3D = (load(info.cena) as PackedScene).instantiate()
 		tingir(a, arma)
+		a.scale *= escala_da_arma(modelo, info)
 		mao.add_child(a)
 	var ap: AnimationPlayer = b.find_children("*", "AnimationPlayer", true, false)[0]
 	var pose: String = info.get("repouso", "Idle")
@@ -203,13 +235,11 @@ static func boneco(modelo: String, cores := {}, arma := {}) -> Node3D:
 
 ## Pinta o personagem: `cloth` troca a cor do tecido e `metal` tinge o que é cinza. Pele e couro não mudam.
 static func pintar(no: Node, cores: Dictionary) -> void:
-	if cores.is_empty():
-		return
 	var feitos := {}
 	for m in no.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count() if m.mesh else 0:
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
-			if mat == null:
+			if mat == null or (cores.is_empty() and not mat.resource_name.begins_with("r_")):
 				continue
 			if not feitos.has(mat):
 				feitos[mat] = _pintado(mat, cores)
@@ -225,13 +255,29 @@ static func _pintado(mat: BaseMaterial3D, cores: Dictionary) -> Material:
 		c.albedo_color = Color(cores[chave]).lerp(mat.albedo_color, 0.25)
 		return c
 	var s := ShaderMaterial.new()
-	s.shader = preload("res://scripts/visual/pintura.gdshader")
+	if mat.resource_name.begins_with("r_"):
+		s.shader = preload("res://scripts/visual/pintura_real.gdshader")
+		s.set_shader_parameter("relevo", mat.normal_texture)
+		s.set_shader_parameter("orm", mat.metallic_texture)
+		if mat.emission_enabled:
+			s.set_shader_parameter("luz", mat.emission_texture)
+			s.set_shader_parameter("forca_luz", mat.emission_energy_multiplier)
+	else:
+		s.shader = preload("res://scripts/visual/pintura.gdshader")
 	s.set_shader_parameter("textura", mat.albedo_texture)
 	s.set_shader_parameter("rugosidade", mat.roughness)
 	for k in ["cloth", "metal"]:
 		s.set_shader_parameter("usa_" + k, cores.has(k))
 		s.set_shader_parameter(k, Color(cores.get(k, "#ffffff")))
 	return s
+
+
+## As peças novas já saem na medida de uma mão adulta; nas mãos grandes do kit, crescem na mesma proporção.
+static func escala_da_arma(modelo: String, info: Dictionary) -> float:
+	var nova := String(info.cena).begins_with(A)
+	if modelo in REALISTAS:
+		return 1.0 if nova else ESCALA_ARMA_REALISTA
+	return 1.0 / ESCALA_ARMA_REALISTA if nova else 1.0
 
 
 static func modelo_da_arma(arma: Dictionary) -> Dictionary:

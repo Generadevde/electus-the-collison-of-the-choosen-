@@ -20,7 +20,7 @@ func montar_palco() -> void:
 		var a := Arena.new()
 		add_child(a)
 		a.montar(Dados.catalogo.mapa("map.patio"))
-		boneco = Aparencia.boneco("mago")
+		boneco = Aparencia.boneco("feiticeira")
 		boneco.position = Vector3(-1.3, 0, 14)
 		boneco.rotation_degrees.y = 75
 		palco.add_child(boneco)
