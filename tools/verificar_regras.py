@@ -35,6 +35,9 @@ def regras(d):
                     erros.append(f'{w["id"]}.{k}: fora do modo equilibrado ({a} a {b})')
             if w['damage'] / (w['windup_s'] + w['active_s'] + w['recovery_s']) > c['dps_max'] + 1e-6:
                 erros.append(f'{w["id"]}: dano por segundo acima de {c["dps_max"]}')
+    for m in d['spells']:
+        if m['operation'] not in m:
+            erros.append(f'{m["id"]}: falta o bloco {m["operation"]}')
     for a in d['actors']:
         for r in a['weapons']:
             ref(a['id'], 'weapons', r)

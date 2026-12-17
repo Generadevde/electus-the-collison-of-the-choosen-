@@ -20,6 +20,7 @@ var _trocar := -1
 var _apanhar := false
 var _descartar := false
 var _usar := -1
+var _conjurar := -1
 var _ponto_mira := Vector3.ZERO
 
 
@@ -70,6 +71,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_usar = 0
 	if ev.is_action_pressed("util_2"):
 		_usar = 1
+	for k in 3:
+		if ev.is_action_pressed("magia_%d" % (k + 1)):
+			_conjurar = k
 	if ev.is_action_pressed("arma_1"):
 		_trocar = 0
 	if ev.is_action_pressed("arma_2"):
@@ -130,6 +134,8 @@ func ler_intencao() -> Intencao:
 	i.apanhar = _apanhar
 	i.descartar = _descartar
 	i.usar = _usar
+	i.conjurar = _conjurar
+	_conjurar = -1
 	_apanhar = false
 	_descartar = false
 	_usar = -1

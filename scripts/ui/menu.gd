@@ -3,7 +3,7 @@ extends Node3D
 
 var _ui: Control
 var _painel: Control
-var _cfg := {"modo": "battle_royale", "mapa": "map.vale", "bots": 15, "dificuldade": "difficulty.normal", "zona": true, "inicio": "aleatorio", "armas": true, "arenas": {}, "modelo": "cavaleiro"}
+var _cfg := {"modo": "battle_royale", "mapa": "map.vale", "bots": 15, "dificuldade": "difficulty.normal", "zona": true, "inicio": "aleatorio", "armas": true, "magias": true, "arenas": {}, "modelo": "cavaleiro"}
 var _heroi: Node3D
 
 
@@ -150,6 +150,7 @@ func nova_partida() -> void:
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
 		Estilo.escolha("Início", Inicios.MODOS, _cfg.inicio, func(x): _cfg.inicio = x),
+		Estilo.marcar("Magias (Q, F, G)", _cfg.magias, func(x): _cfg.magias = x),
 		Estilo.marcar("Minhas armas no loot", _cfg.armas, func(x): _cfg.armas = x),
 		Estilo.marcar("Zona que fecha", _cfg.zona, func(x): _cfg.zona = x),
 		ini])
@@ -159,6 +160,7 @@ func _iniciar() -> void:
 	Sessao.config = Sessao.battle_royale(_cfg.bots, _cfg.dificuldade, _cfg.zona, _cfg.mapa)
 	Sessao.config.modelo = _cfg.modelo
 	Sessao.config.inicio = _cfg.inicio
+	Sessao.config.magias = _cfg.magias
 	Dados.catalogo = Criacoes.catalogo_com(_cfg.arenas.get(_cfg.mapa, ""), _cfg.armas)
 	if not Dados.catalogo.valido():
 		Dados.recarregar()

@@ -15,6 +15,22 @@ static func migrar(d: Dictionary) -> Dictionary:
 			d.weapon_classes = _padrao().weapon_classes
 		d.combat = _padrao().combat.merged(d.get("combat", {}), true)
 		d.schema_version = 4
+	if int(d.get("schema_version", 0)) == 4:
+		d.combat = _padrao().combat.merged(d.get("combat", {}), true)
+		var novas := []
+		for s in d.get("spells", []):
+			if s.has("operation"):
+				novas.append(s)
+				continue
+			# A versão 4 só tinha o empurrão.
+			novas.append({"id": s.id, "name": s.name, "text": "", "operation": "pulse", "cost": 35, "cooldown_s": s.cooldown_s, "cast_s": 0.25,
+				"color": "#3fd9c2", "pulse": {"radius_m": s.radius_m, "push_m": s.push_m, "damage": 0}})
+		var tem := novas.map(func(x): return x.id)
+		for s in _padrao().spells:
+			if not tem.has(s.id):
+				novas.append(s)
+		d.spells = novas
+		d.schema_version = 5
 	return d
 
 

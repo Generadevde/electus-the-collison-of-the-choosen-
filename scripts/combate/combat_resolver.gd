@@ -4,6 +4,7 @@ extends Node
 ## intenções → itens → movimento → tempos → projéteis → acertos → zona → dano → mortes.
 
 signal impacto(atacante: Combatente, alvo: Combatente, dano: int, guardado: bool)
+signal magia(quem: Combatente, reg: Dictionary)
 signal caidos(lista: Array)          ## Combatentes que caíram neste passo (empate se mais de um)
 signal eliminado(quem: Combatente, por: Combatente)  ## por = null: zona
 
@@ -57,6 +58,9 @@ func passo(delta: float) -> void:
 			_disparar(c)
 		dados.append({"estado": c.estado, "pos": c.global_position, "frente": c.frente})
 	var impactos := Regras.impactos_do_passo(dados, func(_a, _b, i, j): return tem_visao(lista[i], lista[j]))
+	for c in lista:
+		if c.estado.conjurou >= 0:
+			impactos.append_array(_conjurar(c, c.estado.magias[c.estado.conjurou], lista))
 	impactos.append_array(_mover_projeteis(delta, lista))
 	if zona:
 		impactos.append_array(zona.passo(delta, lista))
@@ -81,8 +85,59 @@ func passo(delta: float) -> void:
 	caidos.emit(quem_caiu)
 
 
-func _disparar(c: Combatente) -> void:
-	var arma := c.estado.arma_atual()
+## Aplica a operação da magia. Devolve os impactos de dano, que seguem o mesmo caminho dos golpes.
+func _conjurar(c: Combatente, m: Dictionary, lista: Array[Combatente]) -> Array:
+	var impactos := []
+	var bloco: Dictionary = m[m.operation]
+	match m.operation:
+		"projectile":
+			var tiro := {"id": m.id, "model": "cajado", "color": m.color, "damage": bloco.damage, "reach_m": bloco.reach_m, "projectile": bloco}
+			_disparar(c, tiro)
+		"shield":
+			for b in lista:
+				var aliado: bool = b == c or (c.estado.equipe >= 0 and b.estado.equipe == c.estado.equipe)
+				if aliado and b.estado.vivo() and Regras.distancia_h(c.global_position, b.global_position) <= bloco.radius_m:
+					b.estado.receber_escudo(int(bloco.amount), bloco.duration_s)
+		"pulse":
+			for j in lista.size():
+				var b := lista[j]
+				if b == c or not b.estado.vivo() or not c.estado.pode_atingir(b.estado):
+					continue
+				if Regras.distancia_h(c.global_position, b.global_position) > bloco.radius_m or not tem_visao(c, b):
+					continue
+				var g := Regras.esta_guardado(b.estado, b.global_position, b.frente, c.global_position)
+				var dir := b.global_position - c.global_position
+				b.estado.empurrar(dir if Regras.horizontal(dir).length() > 0.01 else c.frente, bloco.push_m * (0.5 if g else 1.0), not g)
+				if bloco.damage > 0:
+					impactos.append({"atacante": lista.find(c), "alvo": j, "guardado": g, "arma": m.id,
+						"dano": Regras.dano_final(bloco.damage, g, b.estado.guarda().damage_factor)})
+	magia.emit(c, m)
+	if c.visual:
+		c.visual.conjurou(m)
+	return impactos
+
+
+## Dano em volta do ponto onde o projétil explodiu, com linha de visão.
+func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]) -> Array:
+	var r := []
+	var raio: float = p.arma.projectile.get("splash_m", 0.0)
+	Efeitos.explosao(self, onde, Color(p.arma.get("color", "#ffffff")), maxf(raio, 1.0))
+	for j in lista.size():
+		var b := lista[j]
+		if j == direto or b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado):
+			continue
+		if b.torso().distance_to(onde) > raio + b.estado.combate.capsule_radius_m:
+			continue
+		var de := onde - p.velocidade.normalized() * 0.15
+		if not get_viewport().world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(de, b.torso(), 1)).is_empty():
+			continue
+		var g := Regras.esta_guardado(b.estado, b.global_position, b.frente, onde)
+		r.append({"atacante": lista.find(p.dono), "alvo": j, "guardado": g, "arma": p.arma.id,
+			"dano": Regras.dano_final(p.arma.damage * p.arma.projectile.splash_factor, g, b.estado.guarda().damage_factor)})
+	return r
+
+
+func _disparar(c: Combatente, arma: Dictionary = c.estado.arma_atual()) -> void:
 	var de := c.torso()
 	var alvo: Vector3 = c.intencao.mira if c.intencao.mira != Vector3.ZERO else de + c.frente * 10.0
 	var dir := (alvo - de).normalized()
@@ -121,6 +176,8 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 			var guardado := Regras.esta_guardado(b.estado, b.global_position, b.frente, b.global_position - p.velocidade)
 			impactos.append({"atacante": lista.find(p.dono), "alvo": atingido, "guardado": guardado, "arma": p.arma.id,
 				"dano": Regras.dano_final(p.arma.damage * b.estado.fator_dano_recebido(), guardado, b.estado.guarda().damage_factor)})
+		if (atingido >= 0 or parede) and p.arma.projectile.has("splash_m"):
+			impactos.append_array(_explodir(p, de.lerp(ate, melhor) if atingido >= 0 else ate, atingido, lista))
 		p.percorrido += de.distance_to(ate)
 		p.global_position = ate
 		if parede and atingido < 0:

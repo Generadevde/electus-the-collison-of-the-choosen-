@@ -13,6 +13,8 @@ var apanhar := false           ## apanhar o item mais próximo neste passo
 var descartar := false         ## largar a arma ativa
 var usar := -1                 ## utilitário a usar (0 ou 1)
 
+var conjurar := -1             ## magia pedida (0, 1 ou 2)
+
 
 func limpar_gatilhos() -> void:
 	atacar = false
@@ -21,3 +23,4 @@ func limpar_gatilhos() -> void:
 	apanhar = false
 	descartar = false
 	usar = -1
+	conjurar = -1

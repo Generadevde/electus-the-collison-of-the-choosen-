@@ -53,6 +53,13 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Armas criadas entram no loot "Arsenal"** com o mesmo peso da espada.
 - **Arena criada tem 50 × 50 m**, o tamanho da grade de relevo que o guia pede para começar.
 
+### Marco 4
+
+- **Catálogo versão 5:** magias com operação (projétil, escudo, pulso), custo, recarga, tempo de conjuração e cor. Migração automática da versão 4.
+- **Pulso:** o número de empurrão passou de 2 m para 4 m. O de 2 m vinha do catálogo inicial, mas a magia só entra neste marco e nunca tinha sido usada. Também ganhou 8 de dano.
+- **Guarda contra magia:** guarda o orbe e o pulso como qualquer golpe; no pulso, reduz o empurrão à metade e evita a interrupção.
+- **Égide cobre aliados** a até 5 m. O domo não soma: vale o maior.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

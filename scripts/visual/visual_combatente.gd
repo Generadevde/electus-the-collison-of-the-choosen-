@@ -38,6 +38,8 @@ var _guarda := 0.0
 var _loco := Vector2.ZERO
 var _piscar := 0.0
 var _caindo := false
+var _domo: MeshInstance3D
+var _forca_domo := 0.0
 var _barra: MeshInstance3D
 var _mat_barra: ShaderMaterial
 var _passo := 0.0
@@ -246,6 +248,14 @@ func atualizar(delta: float) -> void:
 	if e.planando and not _caindo:
 		tocar("Jump_Idle", 0.6)
 	_caindo = e.planando
+	_forca_domo = move_toward(_forca_domo, 1.0 if e.escudo > 0 and e.vivo() else 0.0, delta * 5.0)
+	if _forca_domo > 0.0 and _domo == null:
+		_domo = Efeitos.domo()
+		add_child(_domo)
+	if _domo:
+		_domo.visible = _forca_domo > 0.0
+		_domo.scale = Vector3.ONE * (0.6 + 0.4 * _forca_domo)
+		_domo.material_override.set_shader_parameter("forca", _forca_domo)
 	# Leitura do golpe: arma acende no preparo, marca no chão, rastro na janela ativa.
 	var p := e.progresso_fase()
 	var cor := Color(0, 0, 0, 0)
@@ -303,6 +313,11 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 		EstadoCombate.Fase.USO:
 			tocar("Use_Item", 1.6 / maxf(e.utils[e.util_em_uso].reg.use_s, 0.1), true)
 			Sons.tocar(corpo, "usar")
+		EstadoCombate.Fase.CONJURA:
+			var m: Dictionary = e.magias[e.conjurando]
+			tocar("Spellcast_Shoot" if m.operation == "projectile" else "Spellcast_Raise", (0.36 if m.operation == "projectile" else 0.5) / m.cast_s, corpo.velocity.length() > 0.6)
+			Efeitos.rajada(corpo, _mao_d.global_position, {"n": 18, "cor": Color(m.color), "vel": 1.2, "grav": -1.0, "tam": 0.13, "vida": m.cast_s + 0.15, "raio": 0.18, "explosao": 0.3})
+			Sons.tocar(corpo, "usar")
 		EstadoCombate.Fase.GUARDA:
 			var g := e.guarda()
 			if g.arc_deg != _arco_atual:
@@ -313,7 +328,7 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 			if antes == EstadoCombate.Fase.USO:
 				Efeitos.cura(corpo, e.ultimo_uso == "heal")
 				Sons.tocar(corpo, "cura")
-			if antes >= 0 and antes != EstadoCombate.Fase.GUARDA:
+			if antes >= 0 and antes != EstadoCombate.Fase.GUARDA and antes != EstadoCombate.Fase.CONJURA:
 				parar_acao()
 
 
@@ -326,6 +341,17 @@ func apanhar() -> void:
 ## Câmera colada no corpo (parede atrás): some com o modelo em vez de mostrar por dentro.
 func esconder_de_perto(distancia: float) -> void:
 	_modelo.visible = distancia > 1.3
+
+
+func conjurou(m: Dictionary) -> void:
+	match m.operation:
+		"pulse":
+			Efeitos.pulso(corpo, Color(m.color), m.pulse.radius_m)
+			Sons.tocar(corpo, "sopro_pesado")
+		"shield":
+			Sons.tocar(corpo, "cura")
+		_:
+			Sons.tocar(corpo, "disparo")
 
 
 func pousar() -> void:

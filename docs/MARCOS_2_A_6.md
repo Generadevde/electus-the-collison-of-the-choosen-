@@ -138,3 +138,20 @@ Design: seções 04, 14, 20.
 **Sessão 6 — Tela Criações e aprovação**
 - [x] Listar, abrir, duplicar e apagar
 - [x] Teste completo (criar, salvar, reabrir, jogar), medição, relatório e etiqueta
+
+### Marco 4 — Modos
+
+**Sessão 1 — Magias**
+- [x] Esquema versão 5: três operações (projétil, escudo, pulso), custo, recarga e energia; migração
+- [x] Q, F e G para o jogador; bots usam as mesmas; visual, HUD e testes
+
+**Sessão 2 — Regras como dados**
+- [ ] Modos no catálogo: equipes, duração, retorno, vitória, loot, zona, itens permitidos
+- [ ] Duelo melhor de rodadas, Mata-mata e Equipes; início "Por equipes" no menu
+
+**Sessão 3 — Bots em equipe e minimapa**
+- [ ] Seguir aliado, dividir alvos, perfil suporte; aliados e objetivos no minimapa
+
+**Sessão 4 — Espectador, presets e aprovação**
+- [ ] Câmera livre, assumir e devolver um bot; salvar regras como preset
+- [ ] Partidas automáticas em cada modo, medição, relatório e etiqueta

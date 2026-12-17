@@ -1,5 +1,5 @@
 {
- "schema_version": 4,
+ "schema_version": 5,
  "combat": {
   "guard_arc_deg": 120,
   "guard_damage_factor": 0.5,
@@ -19,7 +19,10 @@
   "player_hear_m": 14,
   "drop_height_m": 60,
   "drop_fall_mps": 7,
-  "drop_glide_mps": 13
+  "drop_glide_mps": 13,
+  "energy_max": 100,
+  "energy_regen": 7,
+  "push_s": 0.2
  },
  "weapons": [
   {
@@ -8652,12 +8655,53 @@
  ],
  "spells": [
   {
+   "id": "spell.orbe",
+   "name": "Orbe",
+   "text": "Esfera de energia que explode ao acertar.",
+   "operation": "projectile",
+   "cost": 30,
+   "cooldown_s": 3,
+   "cast_s": 0.35,
+   "color": "#a25bff",
+   "projectile": {
+    "damage": 22,
+    "speed_mps": 24,
+    "radius_m": 0.25,
+    "gravity": 0,
+    "reach_m": 40,
+    "splash_m": 2.2,
+    "splash_factor": 0.5
+   }
+  },
+  {
+   "id": "spell.egide",
+   "name": "Égide",
+   "text": "Domo que absorve dano por alguns segundos, seu e dos aliados próximos.",
+   "operation": "shield",
+   "cost": 40,
+   "cooldown_s": 12,
+   "cast_s": 0.25,
+   "color": "#5aa8ff",
+   "shield": {
+    "amount": 40,
+    "duration_s": 5,
+    "radius_m": 5
+   }
+  },
+  {
    "id": "spell.pulso",
    "name": "Pulso",
-   "effect": "push",
-   "radius_m": 4,
-   "push_m": 2,
-   "cooldown_s": 8
+   "text": "Empurra quem está perto e interrompe golpes.",
+   "operation": "pulse",
+   "cost": 35,
+   "cooldown_s": 8,
+   "cast_s": 0.25,
+   "color": "#3fd9c2",
+   "pulse": {
+    "radius_m": 4,
+    "push_m": 4,
+    "damage": 8
+   }
   }
  ],
  "weapon_classes": [

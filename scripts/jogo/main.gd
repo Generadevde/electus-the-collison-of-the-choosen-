@@ -19,6 +19,8 @@ func _ready() -> void:
 		cfg = Sessao.battle_royale(int(op.br) - 1, "difficulty." + op.get("dificuldade", "normal"), op.get("zona", "1") == "1", "map." + op.get("mapa", "vale"))
 	if op.has("inicio"):
 		cfg.inicio = op.inicio
+	if op.has("magias"):
+		cfg.magias = true
 	if op.has("semente"):
 		cfg.semente = int(op.semente)
 	var t0 := Time.get_ticks_msec()

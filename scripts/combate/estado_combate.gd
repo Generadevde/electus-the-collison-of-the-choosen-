@@ -2,8 +2,8 @@ class_name EstadoCombate
 extends RefCounted
 ## Estado de combate de um participante. Criado a partir do registro do ator; o registro não muda.
 
-enum Fase { LIVRE, GUARDA, PREPARO, ATIVA, RECUPERACAO, ESQUIVA, MORTO, USO }
-const NOMES_FASE := ["livre", "guarda", "preparo", "ativa", "recuperação", "esquiva", "morto", "uso"]
+enum Fase { LIVRE, GUARDA, PREPARO, ATIVA, RECUPERACAO, ESQUIVA, MORTO, USO, CONJURA }
+const NOMES_FASE := ["livre", "guarda", "preparo", "ativa", "recuperação", "esquiva", "morto", "uso", "conjuração"]
 
 static var _proximo_uid := 1
 
@@ -19,6 +19,15 @@ var armas: Array = [{}, {}]      ## registros do catálogo, um por espaço; {} =
 var armas_uid: Array = [0, 0]    ## identidade do item apanhado (para nunca duplicar)
 var utils: Array = [{}, {}]      ## {uid, ref, qtd, reg} por espaço; {} = vazio
 var util_em_uso := -1
+var magias: Array = []           ## registros das magias equipadas (até 3); vazio = partida sem magia
+var recargas: Array = [0.0, 0.0, 0.0]
+var energia := 0.0
+var conjurando := -1
+var conjurou := -1               ## magia que terminou neste passo; o CombatResolver aplica o efeito
+var escudo := 0                  ## domo temporário: absorve antes da proteção
+var escudo_s := 0.0
+var empurrao := Vector3.ZERO
+var empurrao_s := 0.0
 var desarmado: Dictionary        ## arma usada quando o espaço está vazio
 var espaco := 0
 var fase := Fase.LIVRE
@@ -83,7 +92,50 @@ func guarda() -> Dictionary:
 	return arma_atual().get("guard", {"arc_deg": combate.guard_arc_deg, "damage_factor": combate.guard_damage_factor})
 
 
+func equipar_magias(lista: Array) -> void:
+	magias = lista.slice(0, 3)
+	energia = combate.energy_max
+
+
+func conjurar(i: int) -> bool:
+	if not livre():
+		ultima_recusa = "magia fora do estado livre (%s)" % NOMES_FASE[fase]
+		return false
+	if i < 0 or i >= magias.size() or recargas[i] > 0.0:
+		ultima_recusa = "magia em recarga ou espaço vazio"
+		return false
+	if energia < magias[i].cost:
+		ultima_recusa = "energia insuficiente"
+		return false
+	fase = Fase.CONJURA
+	tempo_fase = 0.0
+	conjurando = i
+	return true
+
+
+func receber_escudo(quanto: int, segundos: float) -> void:
+	escudo = maxi(escudo, quanto)
+	escudo_s = maxf(escudo_s, segundos)
+
+
+## Empurra por `metros`. Sem guarda, interrompe preparo, uso e conjuração.
+func empurrar(dir: Vector3, metros: float, interrompe: bool) -> void:
+	empurrao_s = combate.push_s
+	empurrao = Regras.horizontal(dir).normalized() * metros / empurrao_s
+	if interrompe and fase in [Fase.PREPARO, Fase.USO, Fase.CONJURA]:
+		fase = Fase.LIVRE
+		tempo_fase = 0.0
+		util_em_uso = -1
+		conjurando = -1
+
+
 func reviver() -> void:
+	escudo = 0
+	escudo_s = 0.0
+	empurrao_s = 0.0
+	conjurando = -1
+	recargas = [0.0, 0.0, 0.0]
+	energia = combate.energy_max
 	vida = vida_max
 	fase = Fase.LIVRE
 	tempo_fase = 0.0
@@ -108,6 +160,8 @@ func aplicar(intencao: Intencao, frente: Vector3) -> void:
 		atacar(frente)
 	if intencao.usar >= 0:
 		usar_util(intencao.usar)
+	if intencao.conjurar >= 0:
+		conjurar(intencao.conjurar)
 	if intencao.guardar and fase == Fase.LIVRE and not a_distancia():
 		fase = Fase.GUARDA
 		tempo_fase = 0.0
@@ -188,8 +242,18 @@ func esquivar(direcao: Vector3) -> bool:
 ## Avança os tempos. Devolve true se a janela ativa começou neste passo.
 func avancar(delta: float) -> bool:
 	desde_esquiva += delta
+	conjurou = -1
 	if not vivo():
 		return false
+	empurrao_s = maxf(empurrao_s - delta, 0.0)
+	if not magias.is_empty():
+		energia = minf(energia + combate.energy_regen * delta, combate.energy_max)
+		for i in 3:
+			recargas[i] = maxf(recargas[i] - delta, 0.0)
+	if escudo_s > 0.0:
+		escudo_s = maxf(escudo_s - delta, 0.0)
+		if escudo_s == 0.0:
+			escudo = 0
 	tempo_fase += delta
 	var arma := arma_atual()
 	var comecou_ativa := false
@@ -214,6 +278,14 @@ func avancar(delta: float) -> bool:
 				_concluir_uso()
 				fase = Fase.LIVRE
 				tempo_fase = 0.0
+		Fase.CONJURA:
+			if tempo_fase >= magias[conjurando].cast_s - EPS:
+				conjurou = conjurando
+				energia -= magias[conjurando].cost
+				recargas[conjurando] = magias[conjurando].cooldown_s
+				conjurando = -1
+				fase = Fase.LIVRE
+				tempo_fase = 0.0
 		Fase.ESQUIVA:
 			if tempo_fase >= combate.dodge_s - EPS:
 				fase = Fase.LIVRE
@@ -225,6 +297,8 @@ func avancar(delta: float) -> bool:
 func velocidade_desejada(mover: Vector3) -> Vector3:
 	if planando and vivo():
 		return mover.limit_length(1.0) * combate.drop_glide_mps
+	if empurrao_s > 0.0 and vivo():
+		return empurrao
 	match fase:
 		Fase.MORTO:
 			return Vector3.ZERO
@@ -232,7 +306,7 @@ func velocidade_desejada(mover: Vector3) -> Vector3:
 			return dir_esquiva * (combate.dodge_m / combate.dodge_s)
 		Fase.PREPARO, Fase.ATIVA, Fase.RECUPERACAO:
 			return mover.limit_length(1.0) * velocidade * combate.attack_move_factor
-		Fase.USO:
+		Fase.USO, Fase.CONJURA:
 			return mover.limit_length(1.0) * velocidade * combate.use_move_factor
 	return mover.limit_length(1.0) * velocidade
 
@@ -247,6 +321,7 @@ func progresso_fase() -> float:
 		Fase.RECUPERACAO: dur = arma.recovery_s
 		Fase.ESQUIVA: dur = combate.dodge_s
 		Fase.USO: dur = utils[util_em_uso].reg.use_s
+		Fase.CONJURA: dur = magias[conjurando].cast_s
 	return clampf(tempo_fase / maxf(dur, 0.001), 0.0, 1.0)
 
 
@@ -259,6 +334,11 @@ func marcar_atingido(alvo_uid: int) -> void:
 
 
 func receber_dano(d: int) -> void:
+	var no_domo := mini(escudo, d)
+	escudo -= no_domo
+	if escudo == 0:
+		escudo_s = 0.0
+	d -= no_domo
 	var absorvido := mini(protecao, d)
 	protecao -= absorvido
 	vida = maxi(vida - (d - absorvido), 0)

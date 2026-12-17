@@ -8,7 +8,7 @@ const TECLAS := {
 	"arma_1": [KEY_1], "arma_2": [KEY_2],
 	"util_1": [KEY_3], "util_2": [KEY_4],
 	"apanhar": [KEY_E], "descartar": [KEY_X],
-	"treino": [KEY_T], "mapa": [KEY_M], "zoom_mais": [KEY_EQUAL, KEY_KP_ADD], "zoom_menos": [KEY_MINUS, KEY_KP_SUBTRACT],
+	"magia_1": [KEY_Q], "magia_2": [KEY_F], "magia_3": [KEY_G], "treino": [KEY_T], "mapa": [KEY_M], "zoom_mais": [KEY_EQUAL, KEY_KP_ADD], "zoom_menos": [KEY_MINUS, KEY_KP_SUBTRACT],
 	"reiniciar": [KEY_ENTER, KEY_KP_ENTER],
 	"soltar_mouse": [KEY_ESCAPE],
 }

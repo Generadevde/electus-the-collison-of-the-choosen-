@@ -41,3 +41,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Editor de armas com cinco classes e 14 modelos, campo de treinamento e tela Criações. Arenas e armas criadas entram na nova partida.
 - Testes: 60 sem janela e 4 com janela, 0 falhas. Exportado com 16 bots: p95 de 7,1 a 7,2 ms.
 - Pendente para o autor: usar os editores com a mão e dizer se os limites agradam.
+
+### Marco 4, sessão 1
+
+- Magias Q, F e G: orbe, égide e pulso, com energia, recarga, efeitos próprios e quadro na tela. Bots usam as mesmas.
+- Testes: 66 sem janela, 0 falhas; partidas com 16 bots e magias terminam.
+- Pendente para o autor: sentir se as recargas e a energia estão boas.

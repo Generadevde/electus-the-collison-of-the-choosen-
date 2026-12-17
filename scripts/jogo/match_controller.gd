@@ -89,6 +89,8 @@ func iniciar_rodada() -> void:
 		var escolhidas: Array = config.get("armas", [])
 		for k in mini(escolhidas.size(), 2):
 			est.armas[k] = cat.arma(escolhidas[k])
+		if config.get("magias", false):
+			est.equipar_magias(cat.lista("spells"))
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
 		c.name = "Jogador" if i == 0 else ("Bot" if i == 1 else "Bot%d" % i)

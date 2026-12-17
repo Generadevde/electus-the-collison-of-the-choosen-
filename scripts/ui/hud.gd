@@ -50,6 +50,7 @@ func montar(p: MatchController) -> void:
 	_raiz.add_child(_dano)
 	_montar_vida()
 	_montar_equipamento()
+	_montar_magias()
 	_mira = Mira.new()
 	_mira.set_anchors_preset(Control.PRESET_CENTER)
 	_raiz.add_child(_mira)
@@ -133,6 +134,10 @@ func _espaco(tecla: String) -> Dictionary:
 
 
 var _nome_arma: Label
+var _magias: Array = []
+var _caixa_magias: PanelContainer
+var _energia: ProgressBar
+var _energia_txt: Label
 
 
 func _montar_equipamento() -> void:
@@ -157,6 +162,28 @@ func _montar_equipamento() -> void:
 	linha.add_child(lu)
 	v.add_child(linha)
 	_ancorar(Estilo.painel([v]), Control.PRESET_BOTTOM_RIGHT)
+
+
+## Q, F e G com recarga, e a energia. Fica acima do equipamento.
+func _montar_magias() -> void:
+	var l := HBoxContainer.new()
+	l.add_theme_constant_override("separation", 8)
+	for i in 3:
+		var ic := IconeMagia.new()
+		ic.tecla = ["Q", "F", "G"][i]
+		l.add_child(ic)
+		_magias.append(ic)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	_energia_txt = Estilo.rotulo("", 18)
+	v.add_child(_energia_txt)
+	_energia = Estilo.barra(Estilo.DESTAQUE, Vector2(120, 10))
+	v.add_child(_energia)
+	l.add_child(v)
+	_caixa_magias = Estilo.painel([l])
+	_ancorar(_caixa_magias, Control.PRESET_BOTTOM_RIGHT)
+	_caixa_magias.offset_bottom = -180
+	_caixa_magias.offset_top = -180
 
 
 func _montar_topo() -> void:
@@ -308,7 +335,7 @@ func pausar(sim: bool) -> void:
 	v.add_child(Estilo.botao("Continuar", pausar.bind(false)))
 	v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
 	v.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Sair para o menu", _ir_menu))
-	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\n1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom", 16, Color(0.65, 0.72, 0.74))
+	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom", 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
 	_pausa = Estilo.painel([v])
@@ -362,6 +389,13 @@ func _process(delta: float) -> void:
 	_uso.visible = e.fase == EstadoCombate.Fase.USO
 	if _uso.visible:
 		_uso.value = e.progresso_fase()
+	_caixa_magias.visible = not e.magias.is_empty()
+	if _caixa_magias.visible:
+		_energia.max_value = e.combate.energy_max
+		_energia.value = e.energia
+		_energia_txt.text = "%d / %d" % [e.energia, e.combate.energy_max]
+		for i in 3:
+			_magias[i].mostrar(e, i)
 	_atualizar_dica(c)
 
 

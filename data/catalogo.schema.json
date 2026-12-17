@@ -18,7 +18,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 4
+      "const": 5
     },
     "combat": {
       "type": "object",
@@ -41,7 +41,10 @@
         "player_hear_m",
         "drop_height_m",
         "drop_fall_mps",
-        "drop_glide_mps"
+        "drop_glide_mps",
+        "energy_max",
+        "energy_regen",
+        "push_s"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -128,6 +131,21 @@
           "type": "number",
           "minimum": 1,
           "maximum": 40
+        },
+        "energy_max": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "energy_regen": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "push_s": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
         }
       },
       "additionalProperties": false
@@ -921,11 +939,14 @@
         "required": [
           "id",
           "name",
-          "effect",
-          "radius_m",
-          "push_m",
-          "cooldown_s"
+          "text",
+          "operation",
+          "cost",
+          "cooldown_s",
+          "cast_s",
+          "color"
         ],
+        "additionalProperties": false,
         "properties": {
           "id": {
             "type": "string",
@@ -935,23 +956,138 @@
             "type": "string",
             "minLength": 1
           },
-          "effect": {
-            "const": "push"
+          "text": {
+            "type": "string"
           },
-          "radius_m": {
-            "type": "number",
-            "minimum": 0.1
+          "operation": {
+            "enum": [
+              "projectile",
+              "shield",
+              "pulse"
+            ]
           },
-          "push_m": {
+          "cost": {
             "type": "number",
-            "minimum": 0.1
+            "minimum": 0,
+            "maximum": 1000
           },
           "cooldown_s": {
             "type": "number",
-            "minimum": 0.1
+            "minimum": 0.1,
+            "maximum": 300
+          },
+          "cast_s": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 5
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$"
+          },
+          "projectile": {
+            "type": "object",
+            "required": [
+              "damage",
+              "speed_mps",
+              "radius_m",
+              "gravity",
+              "reach_m",
+              "splash_m",
+              "splash_factor"
+            ],
+            "properties": {
+              "damage": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "speed_mps": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "radius_m": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 3
+              },
+              "gravity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "reach_m": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "splash_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "splash_factor": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "shield": {
+            "type": "object",
+            "required": [
+              "amount",
+              "duration_s",
+              "radius_m"
+            ],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "duration_s": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 60
+              },
+              "radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30
+              }
+            },
+            "additionalProperties": false
+          },
+          "pulse": {
+            "type": "object",
+            "required": [
+              "radius_m",
+              "push_m",
+              "damage"
+            ],
+            "properties": {
+              "radius_m": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 30
+              },
+              "push_m": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 20
+              },
+              "damage": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              }
+            },
+            "additionalProperties": false
           }
-        },
-        "additionalProperties": false
+        }
       },
       "minItems": 0,
       "maxItems": 100

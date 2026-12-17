@@ -33,6 +33,7 @@ var _lado := 1.0
 var _erro := Vector3.ZERO
 var _trocar := -1
 var _usar := -1
+var _conjurar := -1
 var _apanhar := false
 var _item_alvo := 0
 var _esquivar := false
@@ -80,6 +81,8 @@ func ler_intencao() -> Intencao:
 	i.olhar = corpo.frente
 	i.trocar = _trocar
 	i.usar = _usar
+	i.conjurar = _conjurar
+	_conjurar = -1
 	i.apanhar = _apanhar
 	_trocar = -1
 	_usar = -1
@@ -94,8 +97,9 @@ func ler_intencao() -> Intencao:
 				i.mover = i.olhar.normalized().cross(Vector3.UP) * _lado * 0.7
 	elif i.mover.length_squared() > 0.01:
 		i.olhar = i.mover
-	if corpo.estado.a_distancia() and alvo_ok:
-		i.mira = _mirar()
+	var tiro: Dictionary = corpo.estado.magias[corpo.estado.conjurando] if corpo.estado.conjurando >= 0 else corpo.estado.arma_atual()
+	if tiro.has("projectile") and alvo_ok and ve_alvo:
+		i.mira = _mirar(tiro.projectile)
 	if _esquivar:
 		_esquivar = false
 		i.esquivar = true
@@ -127,8 +131,7 @@ func _planar() -> Intencao:
 
 
 ## Ponto de mira: antecipa o movimento visto, compensa a queda e erra conforme a dificuldade.
-func _mirar() -> Vector3:
-	var p: Dictionary = corpo.estado.arma_atual().projectile
+func _mirar(p: Dictionary) -> Vector3:
 	var de := corpo.torso()
 	var ate := alvo.torso()
 	var t: float = de.distance_to(ate) / p.speed_mps
@@ -188,9 +191,36 @@ func _decidir() -> void:
 	_ir_para(_explorar)
 
 
+## Escolhe a magia pela situação: domo sob ataque, pulso com alguém colado, orbe a média distância.
+func _pensar_magia(d: float) -> void:
+	var e := corpo.estado
+	if e.magias.is_empty() or not e.livre():
+		return
+	for i in e.magias.size():
+		var m: Dictionary = e.magias[i]
+		if e.recargas[i] > 0.0 or e.energia < m.cost:
+			continue
+		var ataque := alvo.estado.em_golpe() and d < 4.0
+		match m.operation:
+			"shield":
+				if e.escudo == 0 and (ataque or e.vida < e.vida_max * 0.6) and d < 12.0 and rng.randf() < 0.5:
+					_conjurar = i
+			"pulse":
+				if d < m.pulse.radius_m * 0.85 and (ataque or e.vida < e.vida_max * 0.4) and rng.randf() < 0.45:
+					_conjurar = i
+			"projectile":
+				if d > 4.0 and d < 24.0 and rng.randf() < 0.5:
+					_conjurar = i
+					var er := deg_to_rad(dif.aim_error_deg)
+					_erro = Vector3(rng.randfn(0, er), rng.randfn(0, er * 0.5), rng.randfn(0, er))
+		if _conjurar >= 0:
+			return
+
+
 func _combater(d: float) -> void:
 	estado_txt = "combate"
 	var e := corpo.estado
+	_pensar_magia(d)
 	var melhor := _melhor_espaco(d)
 	if melhor != e.espaco and e.livre():
 		_trocar = melhor

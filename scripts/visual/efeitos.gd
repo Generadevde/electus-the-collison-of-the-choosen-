@@ -184,9 +184,22 @@ static func corpo_projetil(arma: Dictionary) -> Node3D:
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mb := StandardMaterial3D.new()
 		mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mb.albedo_color = cor.lerp(Color.WHITE, 0.55) * 1.6
+		mb.albedo_color = cor.lerp(Color.WHITE, 0.35) * 1.3
 		b.material_override = mb
 		n.add_child(b)
+		# Halo colorido em volta do núcleo claro.
+		var h := MeshInstance3D.new()
+		var eh := SphereMesh.new()
+		eh.radius = 0.3
+		eh.height = 0.6
+		h.mesh = eh
+		h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mh := StandardMaterial3D.new()
+		mh.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mh.albedo_color = Color(cor, 0.55)
+		h.material_override = mh
+		n.add_child(h)
 	n.add_child(_cauda(Color(cor, 0.6), 2.2 if tipo == "energia" else 1.6, 0.13 if tipo == "energia" else 0.05))
 	return n
 
@@ -208,5 +221,39 @@ static func _cauda(cor: Color, comprimento: float, largura: float) -> MeshInstan
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.albedo_color = cor
+	m.material_override = mat
+	return m
+
+
+## Explosão de energia no ponto de impacto.
+static func explosao(no: Node, pos: Vector3, cor: Color, raio: float) -> void:
+	if sem_tela():
+		return
+	_plano(no, preload("res://scripts/visual/clarao.gdshader"), pos, raio * 2.4, 0.45, cor)
+	rajada(no, pos, {"n": 40, "cor": cor.lightened(0.35), "vel": 7.0, "tam": 0.16, "grav": 4.0, "vida": 0.6})
+	rajada(no, pos, {"n": 14, "cor": Color(cor, 0.5), "vel": 2.0, "tam": 0.9, "grav": -0.6, "vida": 0.55, "tam_ini": 0.5, "tam_fim": 1.0, "freio": 4.0})
+
+
+## Onda do pulso: anel no chão até o raio da magia, clarão e faíscas para fora.
+static func pulso(c: Combatente, cor: Color, raio: float) -> void:
+	if sem_tela():
+		return
+	var pe := c.global_position + Vector3.UP * 0.12
+	_plano(c, preload("res://scripts/visual/pulso.gdshader"), pe, raio * 2.0, 0.45, cor, true)
+	_plano(c, preload("res://scripts/visual/clarao.gdshader"), c.torso(), raio * 1.1, 0.3, cor)
+	_plano(c, preload("res://scripts/visual/onda.gdshader"), pe, raio * 2.2, 0.6, Color(0.8, 0.72, 0.6), true)
+	rajada(c, pe, {"n": 36, "cor": cor.lightened(0.3), "vel": 11.0, "tam": 0.12, "grav": 3.0, "vida": 0.4, "abertura": 85.0, "raio": 0.4})
+
+
+static func domo() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var e := SphereMesh.new()
+	e.radius = 1.25
+	e.height = 2.5
+	m.mesh = e
+	m.position.y = 0.85
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/visual/domo.gdshader")
 	m.material_override = mat
 	return m

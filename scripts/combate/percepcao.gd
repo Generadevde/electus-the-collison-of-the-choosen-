@@ -20,7 +20,7 @@ func _init(c: Combatente, r: CombatResolver, memoria_s: float) -> void:
 
 ## Quanto barulho alguém faz agora, em metros.
 static func ruido(c: Combatente) -> float:
-	if c.estado.em_golpe():
+	if c.estado.em_golpe() or c.estado.fase == EstadoCombate.Fase.CONJURA:
 		return 22.0
 	if Regras.horizontal(c.velocity).length() > 3.0:
 		return 8.0
