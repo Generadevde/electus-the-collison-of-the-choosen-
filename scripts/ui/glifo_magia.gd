@@ -85,6 +85,24 @@ static func forma(t: CanvasItem, op: String, c: Vector2, r: float, cor: Color) -
 			for k in 5:
 				var x := -.6 + k * .3
 				t.draw_colored_polygon(_pts(c, r, [[x - .12, .35], [x, -.45 - .15 * (k % 2)], [x + .12, .35]]), cor)
+		"summon":
+			t.draw_circle(c + Vector2(0, .3) * r, r * .46, cor)
+			for p in [[-.72, -.1], [-.28, -.55], [.28, -.55], [.72, -.1]]:
+				t.draw_circle(c + Vector2(p[0], p[1]) * r, r * .21, cor)
+		"turret":
+			for x in [-.6, 0, .6]:
+				t.draw_line(c + Vector2(0, .05) * r, c + Vector2(x, .95) * r, cor, l, true)
+			t.draw_line(c + Vector2(-.25, .05) * r, c + Vector2(.95, -.55) * r, cor, r * .3, true)
+			t.draw_circle(c + Vector2(-.1, 0) * r, r * .36, cor)
+		"totem":
+			t.draw_colored_polygon(_pts(c, r, [[-.38, .95], [-.2, -.4], [.2, -.4], [.38, .95]]), cor)
+			t.draw_colored_polygon(_pts(c, r, [[0, -1], [.24, -.72], [0, -.48], [-.24, -.72]]), cor)
+			for s in [-1, 1]:
+				t.draw_arc(c + Vector2(0, -.6) * r, r * .62, -.6 if s > 0 else PI - .6, .6 if s > 0 else PI + .6, 10, cor, l, true)
+		"passive":
+			t.draw_circle(c + Vector2(0, -.38) * r, r * .22, cor)
+			t.draw_colored_polygon(_pts(c, r, [[-.34, .55], [-.26, 0], [.26, 0], [.34, .55]]), cor)
+			t.draw_arc(c, r * .92, 0, TAU, 36, cor, l, true)
 		"shield":
 			var p := _pts(c, r, [[0, -1], [.82, -.65], [.74, .25], [0, 1], [-.74, .25], [-.82, -.65]])
 			t.draw_colored_polygon(p, Color(cor, .35))
@@ -112,7 +130,7 @@ class Botao extends Button:
 	var ativo := false
 	var cor := Color.WHITE
 
-	static func novo(nome: String, dica: String, c: Color, sim: bool, d: Callable, acao: Callable, tam := Vector2(94, 88)) -> Botao:
+	static func novo(nome: String, dica: String, c: Color, sim: bool, d: Callable, acao: Callable, tam := Vector2(94, 77)) -> Botao:
 		var b := Botao.new()
 		b.desenho = d
 		b.ativo = sim

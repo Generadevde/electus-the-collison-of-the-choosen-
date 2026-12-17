@@ -1158,6 +1158,8 @@ static func no_corpo(qual: String) -> Node3D:
 	var n := Node3D.new()
 	var ts := []
 	match qual:
+		"paralisia":
+			n.add_child(AjudanteVisual.paralisia())
 		"fogo":
 			for i in 6:
 				var a := TAU * i / 6.0
@@ -1205,7 +1207,7 @@ static func marca(m: Dictionary) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.orientation = PlaneMesh.FACE_Y
-	q.size = Vector2(m.wall.length_m, 0.7) if m.operation == "wall" else Vector2.ONE * m[m.operation].radius_m * 2.0
+	q.size = Vector2(m.wall.length_m, 0.7) if m.operation == "wall" else Vector2.ONE * maxf(m[m.operation].radius_m, 0.6) * 2.0
 	n.mesh = q
 	n.top_level = true
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

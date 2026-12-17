@@ -4,7 +4,7 @@ extends EditorBase
 
 const ROTULOS := {"damage": ["Dano", "%.0f"], "reach_m": ["Alcance", "%.1f m"], "radius_m": ["Tamanho", "%.1f m"], "duration_s": ["Duração", "%.1f s"], "splash_m": ["Explosão", "%.1f m"],
 	"arc_deg": ["Abertura", "%.0f°"], "push_m": ["Empurrão", "%.1f m"], "length_m": ["Comprimento", "%.1f m"], "height_m": ["Altura", "%.1f m"], "hp": ["Resistência", "%.0f"], "dist_m": ["Distância", "%.1f m"],
-	"count": ["Quantas", "%.0f"], "blast_m": ["Explosão", "%.1f m"], "amount": ["Absorve", "%.0f"], "retort": ["Troco", "%.0f"], "speed_mps": ["Velocidade", "%.0f m/s"]}
+	"count": ["Quantas", "%.0f"], "blast_m": ["Explosão", "%.1f m"], "amount": ["Absorve", "%.0f"], "retort": ["Troco", "%.0f"], "speed_mps": ["Velocidade", "%.0f m/s"], "strength": ["Força do bônus", "%.2f"], "tick_s": ["Intervalo", "%.1f s"]}
 
 
 var ed: EdicaoMagia
@@ -41,6 +41,7 @@ func _montar() -> void:
 		_montar_receita()
 		return
 	var m := ed.magia
+	_esq.add_child(Estilo.botao("Refazer com elementos e formas", func(): ed.refazer(); Sessao.magia = ed; get_tree().reload_current_scene.call_deferred()))
 	_esq.add_child(Estilo.escolha("Forma", EdicaoMagia.FORMAS, m.operation, func(x): ed.forma(x); _montar.call_deferred()))
 	_esq.add_child(cores(func(c): m.color = c; ed.salvo = false; _relogio = 99.0))
 	_esq.add_child(Estilo.rotulo("Efeitos visuais", 18, Color(0.65, 0.72, 0.74)))
@@ -153,7 +154,8 @@ func _resumir_receita() -> void:
 	for k in ["damage", "count", "amount", "retort", "radius_m", "reach_m", "blast_m", "duration_s", "hp", "dist_m"]:
 		if b.has(k):
 			l.append("%s %s" % [ROTULOS[k][0], ROTULOS[k][1] % b[k]] + (" a cada %.1f s" % b.tick_s if k == "damage" and b.has("tick_s") else ""))
-	_resumo.text = "%s\n\n%s\n\nEnergia %.0f  ·  Recarga %.1f s  ·  Preparo %.2f s" % [Magia.explicar(m, ed.doc.magic), "  ·  ".join(l), m.cost, m.cooldown_s, m.cast_s]
+	var custo := "Reserva %.0f de energia  ·  Sempre ligada" % m.cost if m.operation == "passive" else "Energia %.0f  ·  Recarga %.1f s  ·  Preparo %.2f s" % [m.cost, m.cooldown_s, m.cast_s]
+	_resumo.text = "%s\n\n%s%s" % [Magia.explicar(m, ed.doc.magic), "  ·  ".join(l) + "\n\n" if not l.is_empty() else "", custo]
 
 
 func _montar_efeito(i: int) -> void:
@@ -220,7 +222,7 @@ func _process(d: float) -> void:
 
 ## Mostra a magia de verdade, com um boneco de treino levando. São as mesmas regras e o mesmo visual da partida.
 func _demonstrar_receita() -> void:
-	if boneco == null or _relogio < 3.6:
+	if boneco == null or _relogio < (8.0 if ed.magia.operation in ["summon", "turret", "totem"] else 3.6):
 		return
 	_relogio = 0.0
 	if _ator == null:

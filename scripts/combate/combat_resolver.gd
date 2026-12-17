@@ -59,6 +59,7 @@ func passo(delta: float) -> void:
 				loot.descartar_arma(c)
 			if c.intencao.apanhar:
 				loot.apanhar(c)
+	campo.ajudas.dar_bonus(lista)
 	# Mover antes de avançar os tempos: a esquiva de 0,25 s ocupa 15 passos inteiros (2,5 m).
 	for c in lista:
 		c.mover(delta)
@@ -74,6 +75,12 @@ func passo(delta: float) -> void:
 	for c in lista:
 		if c.estado.conjurou >= 0:
 			impactos.append_array(_conjurar(c, Magia.carregada(c.estado.magias[c.estado.conjurou], c.estado.carga), lista))
+	for c in lista:
+		var i := campo.ajudas.automatica(c, lista)
+		if i >= 0:
+			c.estado.energia -= c.estado.magias[i].cost
+			c.estado.recargas[i] = c.estado.magias[i].cooldown_s
+			impactos.append_array(_conjurar(c, c.estado.magias[i], lista))
 	impactos.append_array(_mover_projeteis(delta, lista))
 	for c in lista:
 		campo.bater(c)
@@ -81,6 +88,7 @@ func passo(delta: float) -> void:
 	if zona:
 		impactos.append_array(zona.passo(delta, lista))
 	impactos.append_array(campo.troco(impactos, lista))
+	campo.ajudas.pesar(impactos, lista)
 	var idx_caidos := Regras.aplicar_impactos(dados, impactos)
 	for imp in impactos:
 		var alvo: Combatente = lista[imp.alvo]
@@ -211,6 +219,8 @@ func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]
 		Efeitos.explosao(self, onde, fx.cor, maxf(raio, 1.0) * fx.tam, fx.dur)
 	if objetos and raio > 0.0:
 		objetos.explodir(onde - p.velocidade.normalized() * 0.15, raio, p.arma.damage * p.arma.projectile.splash_factor * campo.fator_madeira(mg))
+	if raio > 0.0:
+		campo.ajudas.em_volta(p.dono, onde, raio, p.arma.damage * p.arma.projectile.splash_factor)
 	var atingidos := [lista[direto]] if direto >= 0 else []
 	for j in lista.size():
 		var b := lista[j]
@@ -231,7 +241,6 @@ func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]
 	return r
 
 
-## Um pulso que só empurra também danifica: dano em objetos por metro de empurrão.
 ## A guarda vale contra magia, menos as de terra.
 func _guardado(b: Combatente, de: Vector3, m: Dictionary) -> bool:
 	return not Magia.elemento(m).get("params", {}).has("guard_break") and Regras.esta_guardado(b.estado, b.global_position, b.frente, de)
@@ -241,6 +250,7 @@ func altura_golpe() -> float:
 	return Dados.catalogo.dados.combat.melee_height_m
 
 
+## Um pulso que só empurra também danifica: dano em objetos por metro de empurrão.
 func objetos_por_metro() -> float:
 	return Dados.catalogo.dados.combat.object_push_damage
 
@@ -252,7 +262,10 @@ func _disparar(c: Combatente, arma: Dictionary = c.estado.arma_atual(), giro_gra
 	# O tiro não pode sair para trás do corpo.
 	if Regras.horizontal(dir).dot(c.frente) < 0.2:
 		dir = c.frente
-	dir = dir.rotated(Vector3.UP, deg_to_rad(giro_graus))
+	lancar(c, arma, de, dir.rotated(Vector3.UP, deg_to_rad(giro_graus)))
+
+
+func lancar(c: Combatente, arma: Dictionary, de: Vector3, dir: Vector3) -> void:
 	var p := Projetil.new()
 	p.montar(c, arma, de, dir)
 	add_child(p)
@@ -282,13 +295,21 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 			if t >= 0.0 and t < melhor:
 				melhor = t
 				atingido = j
+		var aj := campo.ajudas.no_trecho(p.dono, de, ate, p.arma.projectile.radius_m)
+		if not aj.is_empty() and aj.t < melhor:
+			campo.ajudas.ferir(aj.a, p.arma.damage)
+			atingido = -1
+			parede = {}
+			ate = de.lerp(ate, aj.t)
+		else:
+			aj = {}
 		if atingido >= 0:
 			var b := lista[atingido]
 			var guardado := _guardado(b, b.global_position - p.velocidade, p.arma.get("magia", {}))
 			impactos.append({"atacante": lista.find(p.dono), "alvo": atingido, "guardado": guardado, "arma": p.arma.id,
 				"dano": Regras.dano_final(p.arma.damage * b.estado.fator_dano_recebido(), guardado, b.estado.guarda().damage_factor)})
 		if atingido >= 0 and p.arma.has("magia"):
-			impactos.append_array(campo.tocar_elemento(p.dono, p.arma.magia, lista[atingido], p.arma.damage, impactos[-1].guardado, lista))
+			impactos.append_array(campo.tocar_elemento(p.dono, p.arma.magia, lista[atingido], p.arma.damage, impactos[-1].guardado, lista, p.arma.get("peso", 1.0)))
 		if parede and atingido < 0:
 			if objetos:
 				objetos.ferir(parede.collider.get_meta("modulo", -1), p.arma.damage * campo.fator_madeira(p.arma.get("magia", {})), p.velocidade)
@@ -301,13 +322,13 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 				p.percorrido += de.distance_to(ate)
 				MagiaVisual.impacto(self, ate, 0.6, p.arma.magia)
 				continue
-		if (atingido >= 0 or parede) and p.arma.projectile.has("splash_m"):
+		if (atingido >= 0 or parede or aj) and p.arma.projectile.has("splash_m"):
 			impactos.append_array(_explodir(p, de.lerp(ate, melhor) if atingido >= 0 else ate, atingido, lista))
 		p.percorrido += de.distance_to(ate)
 		p.global_position = ate
 		if parede and atingido < 0:
 			Efeitos.faisca_parede(self, ate)
-		if atingido >= 0 or parede or p.percorrido > p.arma.reach_m:
+		if atingido >= 0 or parede or aj or p.percorrido > p.arma.reach_m:
 			projeteis.erase(p)
 			p.queue_free()
 	return impactos

@@ -49,6 +49,11 @@ var revelado_s := 0.0            ## luz: os adversários sabem onde está
 var escudo_magia := {}           ## escudo com elemento: quem bate leva de volta
 var segurando := false           ## mantém o botão da magia: carrega as que têm esse toque
 var carga := 0.0                 ## quanto carregou a magia que acabou de sair (0 a 1)
+var bonus := {}                  ## das passivas e das torres: recalculado a cada passo
+var _sobra_vida := 0.0
+var _sobra_prot := 0.0
+var _prox_escudo := 0.0
+var paralisado_cor := ""         ## parado por um toque, e não pelo gelo
 var firme := false               ## não é empurrado nem interrompido
 var raio := 0.4                  ## metade da largura do corpo
 var escala := 1.0
@@ -121,7 +126,16 @@ func guarda() -> Dictionary:
 
 func equipar_magias(lista: Array) -> void:
 	magias = lista.slice(0, 3)
-	energia = combate.energy_max
+	energia = energia_max()
+
+
+## As passivas reservam energia enquanto estão equipadas.
+func energia_max() -> float:
+	var r: float = combate.energy_max
+	for m in magias:
+		if m.operation == "passive":
+			r -= m.cost
+	return maxf(r, 0.0)
 
 
 func conjurar(i: int) -> bool:
@@ -130,6 +144,9 @@ func conjurar(i: int) -> bool:
 		return false
 	if i < 0 or i >= magias.size() or recargas[i] > 0.0:
 		ultima_recusa = "magia em recarga ou espaço vazio"
+		return false
+	if magias[i].operation == "passive":
+		ultima_recusa = "passiva: já está ligada"
 		return false
 	if energia < magias[i].cost:
 		ultima_recusa = "energia insuficiente"
@@ -156,8 +173,8 @@ func deixar_lento(quanto: float, segundos: float) -> void:
 func queimar(dps: float, segundos: float, por: Node3D, magia: String) -> void:
 	if segundos <= 0.0:
 		return
-	if congelado_s > 0.0 or lento_s > 0.0:
-		congelado_s = 0.0  # o calor derrete o gelo
+	if congelado_s > 0.0 and paralisado_cor == "" or lento_s > 0.0:
+		congelado_s = 0.0 if paralisado_cor == "" else congelado_s  # o calor derrete o gelo
 		lento_s = 0.0
 		_frio = 0.0
 	queima = {"dps": maxf(dps, queima.get("dps", 0.0)) if queima_s > 0.0 else dps, "por": por, "magia": magia}
@@ -185,8 +202,42 @@ func esfriar(quanto: float, segundos: float, congela_s: float, imune_s: float, p
 	if _frio >= 2.0 and _imune_gelo_s <= 0.0 and not firme:
 		_frio = 0.0
 		congelado_s = congela_s
+		paralisado_cor = ""
 		_imune_gelo_s = congela_s + imune_s
 		_interromper()
+
+
+## Toque "paralisar": para na hora. Divide a imunidade com o gelo, para ninguém ficar preso sem fim.
+func paralisar(segundos: float, imune_s: float, cor: String) -> void:
+	if firme or _imune_gelo_s > 0.0:
+		return
+	paralisado_cor = cor
+	congelado_s = segundos
+	_imune_gelo_s = segundos + imune_s
+	_interromper()
+
+
+func roubar(quanto: float) -> void:
+	_sobra_vida += quanto
+	if _sobra_vida >= 1.0:
+		curar(floorf(_sobra_vida))
+		_sobra_vida -= floorf(_sobra_vida)
+
+
+## Bônus que agem com o tempo: vida, proteção e escudo.
+func _passo_bonus(delta: float) -> void:
+	if bonus.has("regen_hps"):
+		roubar(bonus.regen_hps * delta)
+	if bonus.has("armor_hps") and protecao < minf(bonus.armor_cap, protecao_max):
+		_sobra_prot += bonus.armor_hps * delta
+		if _sobra_prot >= 1.0:
+			protecao += 1
+			_sobra_prot -= 1.0
+	if bonus.has("shield"):
+		_prox_escudo -= delta
+		if _prox_escudo <= 0.0:
+			_prox_escudo = bonus.shield_every_s
+			receber_escudo(roundi(bonus.shield), bonus.shield_every_s * 0.7, bonus.cor)
 
 
 func prender(segundos: float, imune_s: float, peso: float) -> void:
@@ -232,6 +283,7 @@ func curar(quanto: float) -> void:
 func empurrar(dir: Vector3, metros: float, interrompe: bool) -> void:
 	if firme:
 		return
+	metros *= 1.0 - minf(bonus.get("steady_pct", 0.0), 90.0) / 100.0
 	empurrao_s = combate.push_s
 	empurrao = Regras.horizontal(dir).normalized() * metros / empurrao_s
 	if interrompe:
@@ -262,7 +314,9 @@ func reviver() -> void:
 	_imune_raiz_s = 0.0
 	conjurando = -1
 	recargas = [0.0, 0.0, 0.0]
-	energia = combate.energy_max
+	energia = energia_max()
+	bonus = {}
+	_prox_escudo = 0.0
 	vida = vida_max
 	fase = Fase.LIVRE
 	tempo_fase = 0.0
@@ -388,9 +442,11 @@ func avancar(delta: float) -> bool:
 	_imune_raiz_s = maxf(_imune_raiz_s - delta, 0.0)
 	_raiz = maxf(_raiz - delta * 0.25, 0.0)
 	if not magias.is_empty():
-		energia = minf(energia + combate.energy_regen * delta, combate.energy_max)
+		energia = minf(energia + combate.energy_regen * delta, energia_max())
 		for i in 3:
-			recargas[i] = maxf(recargas[i] - delta, 0.0)
+			recargas[i] = maxf(recargas[i] - delta * (1.0 + bonus.get("recharge_pct", 0.0) / 100.0), 0.0)
+	if not bonus.is_empty():
+		_passo_bonus(delta)
 	if escudo_s > 0.0:
 		escudo_s = maxf(escudo_s - delta, 0.0)
 		if escudo_s == 0.0:
@@ -443,6 +499,7 @@ func velocidade_desejada(mover: Vector3) -> Vector3:
 		return avanco
 	if vivo() and (congelado_s > 0.0 or preso_s > 0.0):
 		return empurrao if empurrao_s > 0.0 else Vector3.ZERO
+	var velocidade: float = self.velocidade * (1.0 + bonus.get("speed_pct", 0.0) / 100.0)
 	if lento_s > 0.0 and fase != Fase.ESQUIVA and empurrao_s <= 0.0 and not planando:
 		mover = mover.limit_length(1.0) * lento_fator
 	if planando and vivo():

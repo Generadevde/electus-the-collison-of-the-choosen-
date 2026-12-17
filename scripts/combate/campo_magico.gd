@@ -14,7 +14,16 @@ var armadilhas: Array = []    ## {c, m, pos, dano, raio, arma, resta, no}
 var avancos: Array = []       ## {c, m, feridos, resta, no}
 
 
+var ajudas := Ajudantes.new()
+
+
+func _ready() -> void:
+	ajudas.campo = self
+	add_child(ajudas)
+
+
 func limpar() -> void:
+	ajudas.limpar()
 	for x in zonas + paredes + avancos + feixes + armadilhas:
 		_soltar(x)
 	for a in avancos:
@@ -53,6 +62,9 @@ func tocar_elemento(c: Combatente, m: Dictionary, b: Combatente, dano: float, gu
 	var r := []
 	if p.has("burn_s"):
 		b.estado.queimar(p.burn_dps, p.burn_s * durar * (1.0 - _chuva() * p.rain_loss), c, m.id)
+	var para := Magia.toque(m, "paralisar")
+	if not para.is_empty() and peso >= 0.5:
+		b.estado.paralisar(para.stun_s, para.immune_s, "" if p.has("slow_pct") else m.color)
 	if p.has("slow_pct"):
 		b.estado.esfriar(p.slow_pct, p.slow_s * durar, p.freeze_s, p.immune_s, peso)
 	if p.has("root_s"):
@@ -60,12 +72,12 @@ func tocar_elemento(c: Combatente, m: Dictionary, b: Combatente, dano: float, gu
 	if p.has("push_m"):
 		b.estado.queima_s = 0.0
 		if centro != Vector3.INF:  # área: suga para o meio
-			var para := Regras.horizontal(centro - b.global_position)
-			if para.length() > 0.4:
-				b.estado.empurrar(para, minf(p.pull_m, para.length()), false)
-		elif peso >= 1.0 and m.operation != "pulse":
+			var meio := Regras.horizontal(centro - b.global_position)
+			if meio.length() > 0.4:
+				b.estado.empurrar(meio, minf(p.pull_m, meio.length()), false)
+		elif peso > 0.5 and m.operation != "pulse":
 			var de := Regras.horizontal(b.global_position - c.global_position)
-			b.estado.empurrar(de if de.length() > 0.1 else c.frente, p.push_m, true)
+			b.estado.empurrar(de if de.length() > 0.1 else c.frente, p.push_m * peso, peso >= 1.0)
 	if p.has("shield_factor"):
 		c.estado.receber_escudo(mini(c.estado.escudo + ceili(dano * p.shield_factor), int(p.shield_cap)), p.shield_s, m.color)
 		b.estado.revelado_s = maxf(b.estado.revelado_s, p.reveal_s * durar)
@@ -74,7 +86,7 @@ func tocar_elemento(c: Combatente, m: Dictionary, b: Combatente, dano: float, gu
 			c.estado.curar(ceilf(dano * p.steal_factor))
 			MagiaVisual.dreno(self, b.torso(), c.torso(), Color(m.color))
 		b.estado.cegar(p.blind_s * durar, p.blind_factor)
-	if p.has("jump_m") and peso >= 1.0:
+	if p.has("jump_m") and peso > 0.5:
 		var longe: float = p.jump_m * durar * (1.0 + _chuva() * p.rain_jump)
 		var alvo: Combatente
 		for x in lista:
@@ -90,8 +102,8 @@ func tocar_elemento(c: Combatente, m: Dictionary, b: Combatente, dano: float, gu
 func _ferir(c: Combatente, m: Dictionary, b: Combatente, dano: float, de: Vector3, lista: Array[Combatente], peso := 1.0, centro := Vector3.INF) -> Array:
 	if dano <= 0.0:
 		return []
-	var g: bool = peso >= 1.0 and not Magia.elemento(m).get("params", {}).has("guard_break") and Regras.esta_guardado(b.estado, b.global_position, b.frente, de)
-	var r := [{"atacante": lista.find(c), "alvo": lista.find(b), "guardado": g, "arma": m.id, "leve": peso < 1.0, "dano": Regras.dano_final(dano, g, b.estado.guarda().damage_factor)}]
+	var g: bool = peso >= 0.5 and not Magia.elemento(m).get("params", {}).has("guard_break") and Regras.esta_guardado(b.estado, b.global_position, b.frente, de)
+	var r := [{"atacante": lista.find(c), "alvo": lista.find(b), "guardado": g, "arma": m.id, "leve": peso < 0.5, "dano": Regras.dano_final(dano, g, b.estado.guarda().damage_factor)}]
 	r.append_array(tocar_elemento(c, m, b, dano, g, lista, peso, centro))
 	return r
 
@@ -122,7 +134,10 @@ func conjurar(c: Combatente, m: Dictionary, lista: Array[Combatente]) -> Array:
 	var b: Dictionary = m[m.operation]
 	var r := []
 	match m.operation:
+		"summon", "turret", "totem":
+			ajudas.erguer(c, m)
 		"cone":
+			ajudas.no_cone(c, b.reach_m, b.arc_deg, b.damage)
 			for x in _alvos(c, lista):
 				if absf(x.global_position.y - c.global_position.y) < resolver.altura_golpe() and Regras.no_alcance(c.global_position, c.frente, x.global_position, b.reach_m + x.estado.raio, b.arc_deg) and CombatResolver.tem_visao(c, x):
 					var vem := _ferir(c, m, x, b.damage, c.global_position, lista)
@@ -135,6 +150,7 @@ func conjurar(c: Combatente, m: Dictionary, lista: Array[Combatente]) -> Array:
 			_marcar_estouro(c, m, c.global_position + c.frente * b.reach_m * 0.6, b.damage)
 			_apagar_fogo(c, m, c.global_position + c.frente * b.reach_m * 0.5, b.reach_m * 0.5)
 		"pulse":
+			ajudas.em_volta(c, c.global_position, b.radius_m, b.damage)
 			_curar_em(c, m, b.damage, c.global_position, b.radius_m, lista)
 			_marcar_estouro(c, m, c.global_position, b.damage, b.radius_m)
 			_apagar_fogo(c, m, c.global_position, b.radius_m)
@@ -270,6 +286,7 @@ func passo(delta: float, lista: Array[Combatente]) -> Array:
 			for b in _alvos(z.c, lista):
 				if Regras.distancia_h(b.global_position, z.pos) <= z.raio + b.estado.raio and absf(b.global_position.y - z.pos.y) < 2.6:
 					r.append_array(_ferir(z.c, z.m, b, z.dano, z.pos, lista, PESO_TIQUE, z.pos))
+			ajudas.em_volta(z.c, z.pos, z.raio, z.dano)
 			_curar_em(z.c, z.m, z.dano, z.pos, z.raio, lista)
 			if resolver.objetos:
 				resolver.objetos.explodir(z.pos + Vector3.UP * 0.4, z.raio, z.dano * fator_madeira(z.m))
@@ -306,6 +323,7 @@ func passo(delta: float, lista: Array[Combatente]) -> Array:
 			_soltar(a)
 			if resolver.objetos:
 				resolver.objetos.explodir(c.torso(), a.m.dash.radius_m + 0.6, a.m.dash.damage * fator_madeira(a.m))
+			ajudas.em_volta(c, c.global_position, a.m.dash.radius_m + 0.8, a.m.dash.damage)
 			_fim(c, a.m, c.global_position, a.m.dash.damage, 0.0, 0.05)
 	for f in feixes.duplicate():
 		r.append_array(_passo_feixe(f, delta, lista))
@@ -319,6 +337,7 @@ func passo(delta: float, lista: Array[Combatente]) -> Array:
 		if pisou or a.resta <= 0.0:
 			armadilhas.erase(a)
 			_soltar(a)
+	r.append_array(ajudas.passo(delta, lista))
 	_passo_escudos(lista)
 	for e in estouros.duplicate():
 		e.em -= delta
@@ -338,6 +357,7 @@ func passo(delta: float, lista: Array[Combatente]) -> Array:
 		for b in _alvos(e.c, lista):
 			if Regras.distancia_h(b.global_position, e.pos) <= e.raio + b.estado.raio and absf(b.global_position.y - e.pos.y) < 2.6:
 				r.append_array(_ferir(e.c, e.m, b, e.dano, e.pos, lista))
+		ajudas.em_volta(e.c, e.pos, e.raio, e.dano)
 		if resolver.objetos:
 			resolver.objetos.explodir(e.pos + Vector3.UP * 0.8, e.raio, e.dano * fator_madeira(e.m))
 		MagiaVisual.impacto(self, e.pos + Vector3.UP * 0.6, e.raio, e.m)
@@ -380,6 +400,9 @@ func _passo_feixe(f: Dictionary, delta: float, lista: Array[Combatente]) -> Arra
 		for x in _alvos(c, lista):
 			if Regras.trecho_atinge(de, ate, x.global_position, x.estado.raio + b.radius_m, x.altura()) >= 0.0:
 				r.append_array(_ferir(c, f.m, x, b.damage, de, lista, PESO_TIQUE * 0.7))
+		var aj := ajudas.no_trecho(c, de, ate, b.radius_m)
+		if not aj.is_empty():
+			ajudas.ferir(aj.a, b.damage)
 		if bate:
 			if resolver.objetos:
 				resolver.objetos.ferir(bate.collider.get_meta("modulo", -1), b.damage * fator_madeira(f.m), dir * 0.3)
@@ -437,8 +460,9 @@ func ferir_parede(w: Dictionary, dano: float) -> void:
 
 func bater(c: Combatente) -> void:
 	var e := c.estado
-	if paredes.is_empty() or e.fase != EstadoCombate.Fase.ATIVA or e.a_distancia():
+	if e.fase != EstadoCombate.Fase.ATIVA or e.a_distancia():
 		return
+	ajudas.bater(c)
 	for w in paredes:
 		if not w.solida or w.get("golpe_%d" % e.uid, -1) == e.golpes:
 			continue

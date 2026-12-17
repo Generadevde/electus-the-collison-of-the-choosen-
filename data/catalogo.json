@@ -35321,6 +35321,332 @@
    },
    "text": "Cai do alto, várias vezes, perto de onde você mira.",
    "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.44,
+   "color": "#7fdcff",
+   "cooldown_s": 4.1,
+   "cost": 34,
+   "effects": [],
+   "id": "spell.congelar",
+   "name": "Congelar",
+   "operation": "projectile",
+   "projectile": {
+    "damage": 21,
+    "gravity": 0,
+    "radius_m": 0.27,
+    "reach_m": 40,
+    "speed_mps": 25.8,
+    "splash_factor": 0.5,
+    "splash_m": 1.64
+   },
+   "recipe": {
+    "element": "element.gelo",
+    "form": "form.projetil",
+    "power": 0.35,
+    "touch": "touch.paralisar"
+   },
+   "text": "Voa até o alvo e explode.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.48,
+   "color": "#9d8bff",
+   "cooldown_s": 7.2,
+   "cost": 43,
+   "effects": [],
+   "id": "spell.paralisar",
+   "name": "Paralisar",
+   "operation": "pulse",
+   "pulse": {
+    "damage": 18,
+    "push_m": 2.5,
+    "radius_m": 4.4
+   },
+   "recipe": {
+    "element": "element.raio",
+    "form": "form.onda",
+    "power": 0.4,
+    "touch": "touch.paralisar"
+   },
+   "text": "Sai de você para todos os lados e empurra.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.77,
+   "color": "#c98d4f",
+   "cooldown_s": 20.3,
+   "cost": 46,
+   "effects": [],
+   "id": "spell.golem_pedra",
+   "name": "Golem de Pedra",
+   "operation": "summon",
+   "recipe": {
+    "element": "element.terra",
+    "form": "form.invocacao",
+    "power": 0.45,
+    "touch": ""
+   },
+   "summon": {
+    "damage": 7,
+    "duration_s": 15.6,
+    "hit_m": 1.59,
+    "hp": 96,
+    "max": 1,
+    "reach_m": 16,
+    "speed_mps": 5.22,
+    "tick_s": 1.1
+   },
+   "text": "Chama uma criatura que luta ao seu lado.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.74,
+   "color": "#6fdc5a",
+   "cooldown_s": 19.6,
+   "cost": 51,
+   "effects": [],
+   "id": "spell.guardiao_mata",
+   "name": "Guardiões da Mata",
+   "operation": "summon",
+   "recipe": {
+    "element": "element.natureza",
+    "form": "form.invocacao",
+    "power": 0.4,
+    "touch": "touch.dividir"
+   },
+   "summon": {
+    "damage": 6,
+    "duration_s": 15.2,
+    "hit_m": 1.58,
+    "hp": 57,
+    "max": 1,
+    "reach_m": 16,
+    "speed_mps": 5.24,
+    "tick_s": 1.1
+   },
+   "text": "Chama uma criatura que luta ao seu lado.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.64,
+   "color": "#ff7a24",
+   "cooldown_s": 18.8,
+   "cost": 41,
+   "effects": [],
+   "id": "spell.torreta_brasas",
+   "name": "Torreta de Brasas",
+   "operation": "turret",
+   "recipe": {
+    "element": "element.fogo",
+    "form": "form.torreta",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Planta uma arma que atira sozinha em quem chegar perto.",
+   "turret": {
+    "damage": 6,
+    "duration_s": 15.2,
+    "hp": 64,
+    "max": 1,
+    "place_m": 6,
+    "radius_m": 0.19,
+    "reach_m": 14.6,
+    "speed_mps": 24,
+    "splash_factor": 0.4,
+    "splash_m": 0.76,
+    "tick_s": 1.2
+   },
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.64,
+   "color": "#7fdcff",
+   "cooldown_s": 18.8,
+   "cost": 41,
+   "effects": [],
+   "id": "spell.canhao_gelo",
+   "name": "Canhão de Gelo",
+   "operation": "turret",
+   "recipe": {
+    "element": "element.gelo",
+    "form": "form.torreta",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Planta uma arma que atira sozinha em quem chegar perto.",
+   "turret": {
+    "damage": 6,
+    "duration_s": 15.2,
+    "hp": 64,
+    "max": 1,
+    "place_m": 6,
+    "radius_m": 0.19,
+    "reach_m": 14.6,
+    "speed_mps": 24,
+    "splash_factor": 0.4,
+    "splash_m": 0.76,
+    "tick_s": 1.2
+   },
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.64,
+   "color": "#6fdc5a",
+   "cooldown_s": 20.8,
+   "cost": 37,
+   "effects": [],
+   "id": "spell.arvore_vida",
+   "name": "Árvore da Vida",
+   "operation": "totem",
+   "recipe": {
+    "element": "element.natureza",
+    "form": "form.torre",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Ergue uma torre que fortalece você e os aliados por perto.",
+   "totem": {
+    "duration_s": 15.2,
+    "hp": 78,
+    "max": 1,
+    "place_m": 6,
+    "radius_m": 5.5,
+    "strength": 1.04
+   },
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.64,
+   "color": "#ff7a24",
+   "cooldown_s": 20.8,
+   "cost": 37,
+   "effects": [],
+   "id": "spell.pira_guerra",
+   "name": "Pira de Guerra",
+   "operation": "totem",
+   "recipe": {
+    "element": "element.fogo",
+    "form": "form.torre",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Ergue uma torre que fortalece você e os aliados por perto.",
+   "totem": {
+    "duration_s": 15.2,
+    "hp": 78,
+    "max": 1,
+    "place_m": 6,
+    "radius_m": 5.5,
+    "strength": 1.04
+   },
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.01,
+   "color": "#bff0df",
+   "cooldown_s": 0.1,
+   "cost": 25,
+   "effects": [],
+   "id": "spell.pes_vento",
+   "name": "Pés de Vento",
+   "operation": "passive",
+   "passive": {
+    "strength": 0.7
+   },
+   "recipe": {
+    "element": "element.vento",
+    "form": "form.passiva",
+    "power": 0.5,
+    "touch": ""
+   },
+   "text": "Fica sempre ligada. Em troca, reserva parte da sua energia.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.01,
+   "color": "#a24be0",
+   "cooldown_s": 0.1,
+   "cost": 25,
+   "effects": [],
+   "id": "spell.pacto_sombrio",
+   "name": "Pacto Sombrio",
+   "operation": "passive",
+   "passive": {
+    "strength": 0.7
+   },
+   "recipe": {
+    "element": "element.sombra",
+    "form": "form.passiva",
+    "power": 0.5,
+    "touch": ""
+   },
+   "text": "Fica sempre ligada. Em troca, reserva parte da sua energia.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.41,
+   "color": "#9d8bff",
+   "cooldown_s": 5.6,
+   "cost": 28,
+   "effects": [],
+   "id": "spell.faisca_vigia",
+   "name": "Faísca Vigia",
+   "operation": "projectile",
+   "projectile": {
+    "damage": 19,
+    "gravity": 0,
+    "radius_m": 0.26,
+    "reach_m": 40,
+    "speed_mps": 26.4,
+    "splash_factor": 0.5,
+    "splash_m": 1.52
+   },
+   "recipe": {
+    "element": "element.raio",
+    "form": "form.projetil",
+    "power": 0.3,
+    "touch": "touch.automatica"
+   },
+   "text": "Voa até o alvo e explode.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.27,
+   "color": "#c98d4f",
+   "cooldown_s": 18.2,
+   "cost": 37,
+   "effects": [],
+   "id": "spell.reflexo_pedra",
+   "name": "Reflexo de Pedra",
+   "operation": "shield",
+   "recipe": {
+    "element": "element.terra",
+    "form": "form.escudo",
+    "power": 0.35,
+    "touch": "touch.automatica"
+   },
+   "shield": {
+    "amount": 32,
+    "duration_s": 5.05,
+    "radius_m": 3.4,
+    "retort": 6,
+    "retort_m": 3.2
+   },
+   "text": "Protege você e os aliados perto. Quem bate nele de perto leva o elemento de volta.",
+   "vfx": []
   }
  ],
  "weapon_classes": [
@@ -36020,7 +36346,14 @@
      "beam": "Jato de Chamas",
      "rain": "Chuva de Meteoros",
      "trap": "Mina Vulcânica",
-     "shield": "Manto de Brasas"
+     "shield": "Manto de Brasas",
+     "summon": "Elemental de Fogo",
+     "turret": "Torreta de Brasas",
+     "totem": "Pira de Guerra",
+     "passive": "Sangue Quente"
+    },
+    "boon": {
+     "damage_pct": 18
     }
    },
    {
@@ -36046,7 +36379,14 @@
      "beam": "Raio Congelante",
      "rain": "Granizo",
      "trap": "Armadilha de Gelo",
-     "shield": "Casco de Gelo"
+     "shield": "Casco de Gelo",
+     "summon": "Golem de Gelo",
+     "turret": "Canhão de Gelo",
+     "totem": "Obelisco Glacial",
+     "passive": "Pele de Gelo"
+    },
+    "boon": {
+     "resist_pct": 18
     }
    },
    {
@@ -36070,7 +36410,14 @@
      "beam": "Corrente Viva",
      "rain": "Tempestade Viva",
      "trap": "Bobina Oculta",
-     "shield": "Manto Elétrico"
+     "shield": "Manto Elétrico",
+     "summon": "Elemental do Raio",
+     "turret": "Bobina Elétrica",
+     "totem": "Pilar do Trovão",
+     "passive": "Nervos de Raio"
+    },
+    "boon": {
+     "recharge_pct": 35
     }
    },
    {
@@ -36095,7 +36442,14 @@
      "beam": "Sopro de Pólen",
      "rain": "Chuva de Sementes",
      "trap": "Semente Voraz",
-     "shield": "Casca de Carvalho"
+     "shield": "Casca de Carvalho",
+     "summon": "Guardião da Mata",
+     "turret": "Planta Cuspidora",
+     "totem": "Árvore da Vida",
+     "passive": "Seiva Viva"
+    },
+    "boon": {
+     "regen_hps": 2.5
     }
    },
    {
@@ -36118,7 +36472,14 @@
      "beam": "Sopro Contínuo",
      "rain": "Chuva de Ciclones",
      "trap": "Armadilha de Ar",
-     "shield": "Manto de Vento"
+     "shield": "Manto de Vento",
+     "summon": "Espírito do Vento",
+     "turret": "Torreta de Vento",
+     "totem": "Estandarte do Vento",
+     "passive": "Pés de Vento"
+    },
+    "boon": {
+     "speed_pct": 14
     }
    },
    {
@@ -36142,7 +36503,16 @@
      "beam": "Jato de Areia",
      "rain": "Queda de Rochas",
      "trap": "Estacas Ocultas",
-     "shield": "Pele de Pedra"
+     "shield": "Pele de Pedra",
+     "summon": "Golem de Pedra",
+     "turret": "Catapulta de Pedra",
+     "totem": "Menir Antigo",
+     "passive": "Raízes de Pedra"
+    },
+    "boon": {
+     "steady_pct": 60,
+     "armor_hps": 3,
+     "armor_cap": 40
     }
    },
    {
@@ -36167,7 +36537,15 @@
      "beam": "Raio de Sol",
      "rain": "Chuva de Estrelas",
      "trap": "Selo de Luz",
-     "shield": "Égide Solar"
+     "shield": "Égide Solar",
+     "summon": "Guardião Radiante",
+     "turret": "Farol Solar",
+     "totem": "Torre Sagrada",
+     "passive": "Bênção da Luz"
+    },
+    "boon": {
+     "shield": 14,
+     "shield_every_s": 6
     }
    },
    {
@@ -36191,7 +36569,14 @@
      "beam": "Dreno",
      "rain": "Chuva de Trevas",
      "trap": "Boca da Noite",
-     "shield": "Manto Sombrio"
+     "shield": "Manto Sombrio",
+     "summon": "Espectro",
+     "turret": "Olho Sombrio",
+     "totem": "Altar Sombrio",
+     "passive": "Pacto Sombrio"
+    },
+    "boon": {
+     "steal_pct": 14
     }
    }
   ],
@@ -36206,7 +36591,9 @@
      "touch.ricochetear",
      "touch.perseguir",
      "touch.durar",
-     "touch.carregar"
+     "touch.carregar",
+     "touch.paralisar",
+     "touch.automatica"
     ],
     "cost": [15, 50],
     "cooldown_s": [1.5, 9],
@@ -36229,7 +36616,9 @@
     "touches": [
      "touch.explodir",
      "touch.durar",
-     "touch.carregar"
+     "touch.carregar",
+     "touch.paralisar",
+     "touch.automatica"
     ],
     "cost": [18, 50],
     "cooldown_s": [2.5, 10],
@@ -36249,7 +36638,9 @@
     "touches": [
      "touch.explodir",
      "touch.durar",
-     "touch.carregar"
+     "touch.carregar",
+     "touch.paralisar",
+     "touch.automatica"
     ],
     "cost": [20, 55],
     "cooldown_s": [4, 12],
@@ -36268,7 +36659,8 @@
     "touches": [
      "touch.dividir",
      "touch.explodir",
-     "touch.durar"
+     "touch.durar",
+     "touch.automatica"
     ],
     "cost": [25, 60],
     "cooldown_s": [6, 16],
@@ -36311,7 +36703,8 @@
     "touches": [
      "touch.explodir",
      "touch.durar",
-     "touch.carregar"
+     "touch.carregar",
+     "touch.paralisar"
     ],
     "cost": [15, 40],
     "cooldown_s": [4, 10],
@@ -36351,7 +36744,8 @@
     "touches": [
      "touch.perseguir",
      "touch.explodir",
-     "touch.durar"
+     "touch.durar",
+     "touch.automatica"
     ],
     "cost": [30, 65],
     "cooldown_s": [8, 20],
@@ -36374,7 +36768,8 @@
     "touches": [
      "touch.dividir",
      "touch.explodir",
-     "touch.durar"
+     "touch.durar",
+     "touch.paralisar"
     ],
     "cost": [18, 45],
     "cooldown_s": [5, 12],
@@ -36396,7 +36791,8 @@
     "operation": "shield",
     "touches": [
      "touch.explodir",
-     "touch.durar"
+     "touch.durar",
+     "touch.automatica"
     ],
     "cost": [22, 55],
     "cooldown_s": [9, 18],
@@ -36407,6 +36803,94 @@
      "radius_m": [2, 6],
      "retort": [4, 10],
      "retort_m": [3.2, 3.2]
+    }
+   },
+   {
+    "id": "form.invocacao",
+    "name": "Invocação",
+    "text": "Chama uma criatura que luta ao seu lado.",
+    "operation": "summon",
+    "touches": [
+     "touch.dividir",
+     "touch.explodir",
+     "touch.durar",
+     "touch.automatica"
+    ],
+    "cost": [30, 65],
+    "cooldown_s": [14, 28],
+    "cast_s": [0.5, 1.1],
+    "base": {
+     "damage": [5, 10],
+     "hp": [35, 90],
+     "duration_s": [12, 20],
+     "speed_mps": [5.4, 5],
+     "reach_m": [16, 16],
+     "hit_m": [1.5, 1.7],
+     "tick_s": [1.1, 1.1],
+     "max": [1, 1]
+    }
+   },
+   {
+    "id": "form.torreta",
+    "name": "Torreta",
+    "text": "Planta uma arma que atira sozinha em quem chegar perto.",
+    "operation": "turret",
+    "touches": [
+     "touch.dividir",
+     "touch.perseguir",
+     "touch.explodir",
+     "touch.durar",
+     "touch.automatica"
+    ],
+    "cost": [28, 60],
+    "cooldown_s": [14, 26],
+    "cast_s": [0.4, 1],
+    "base": {
+     "damage": [5, 10],
+     "hp": [40, 100],
+     "duration_s": [12, 20],
+     "reach_m": [13, 17],
+     "tick_s": [1.2, 1.2],
+     "speed_mps": [24, 24],
+     "radius_m": [0.16, 0.24],
+     "splash_m": [0.6, 1],
+     "splash_factor": [0.4, 0.4],
+     "place_m": [6, 6],
+     "max": [1, 1]
+    }
+   },
+   {
+    "id": "form.torre",
+    "name": "Torre",
+    "text": "Ergue uma torre que fortalece você e os aliados por perto.",
+    "operation": "totem",
+    "touches": [
+     "touch.durar",
+     "touch.automatica"
+    ],
+    "cost": [25, 55],
+    "cooldown_s": [16, 28],
+    "cast_s": [0.4, 1],
+    "base": {
+     "strength": [0.8, 1.4],
+     "radius_m": [4.5, 7],
+     "hp": [50, 120],
+     "duration_s": [12, 20],
+     "place_m": [6, 6],
+     "max": [1, 1]
+    }
+   },
+   {
+    "id": "form.passiva",
+    "name": "Passiva",
+    "text": "Fica sempre ligada. Em troca, reserva parte da sua energia.",
+    "operation": "passive",
+    "touches": [],
+    "cost": [12, 38],
+    "cooldown_s": [0.1, 0.1],
+    "cast_s": [0.01, 0.01],
+    "base": {
+     "strength": [0.4, 1]
     }
    }
   ],
@@ -36470,6 +36954,25 @@
     "params": {
      "hold_s": 1.1,
      "bonus": 0.8
+    }
+   },
+   {
+    "id": "touch.paralisar",
+    "name": "Paralisar",
+    "text": "Quem é atingido fica sem se mexer por um instante.",
+    "cost_factor": 1.25,
+    "params": {
+     "stun_s": 0.8,
+     "immune_s": 5
+    }
+   },
+   {
+    "id": "touch.automatica",
+    "name": "Automática",
+    "text": "Sai sozinha quando um inimigo chega ao alcance, sem preparo. Demora mais para recarregar.",
+    "cost_factor": 1.1,
+    "params": {
+     "cooldown_factor": 1.5
     }
    }
   ]

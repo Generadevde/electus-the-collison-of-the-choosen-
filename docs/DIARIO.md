@@ -119,3 +119,10 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - `scripts/jogo/objetos.gd`: golpes, tiros e explosões ferem, arrastam e quebram os objetos leves, com pedaços físicos, poeira e som. Catálogo na versão 12, com conversão.
 - Testes: 109 (751 verificações) e 9 de janela, sem falhas; 12 de 12 partidas automáticas terminam.
 - Exportado, p95 em 40 s: Vastidão com 24, magias e tempestade 16,39 ms (antes 15,80; 4,41% acima de 16,7); Vale com magias 12,18. A Vastidão está no limite: aliviar antes de acrescentar mais.
+
+## 17/12/2026 — Magias por receita
+
+- `scripts/combate/magia.gd` (receita), `campo_magico.gd` (áreas, paredes, feixes, chuvas, armadilhas), `ajudantes.gd` (criaturas, torretas, torres, passivas e automáticas) e o visual em `magia_visual.gd` e `ajudante_visual.gd`. 8 elementos × 14 formas × 8 toques, 28 magias prontas por receita, editor novo com demonstração real e escolha das três magias no menu. Catálogo na versão 13, com conversão. Dados: `tools/dados_magia.py`, depois `compor_magias.gd` e `gravar_magias.py`.
+- Testes: 122 (1.041 verificações) e 9 de janela, sem falhas. 14 de 14 partidas automáticas com magias terminam (Pátio, Vale, Estação e Vastidão).
+- Exportado, p95 em 40 s: Vastidão com 24, magias e tempestade 16,18 ms (4,28% acima de 16,7); Vale com 16 e magias 13,21.
+- Pendente para o autor: jogar e dizer se alguma combinação ficou forte demais.

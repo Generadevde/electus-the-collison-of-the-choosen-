@@ -27,7 +27,9 @@ func mostrar(e: EstadoCombate, i: int) -> void:
 	_m = e.magias[i]
 	_resta = e.recargas[i]
 	_pode = e.energia >= _m.cost
-	_ativa = e.conjurando == i
+	_ativa = e.conjurando == i or _m.operation == "passive"
+	if _m.operation == "passive":
+		_pode = true
 	queue_redraw()
 
 
@@ -42,11 +44,13 @@ func _draw() -> void:
 		draw_circle(Vector2(size.x - 17, 17), 13, Color(0.05, 0.07, 0.08, 0.9))
 		GlifoMagia.elemento(self, _m.recipe.element.trim_prefix("element."), Vector2(size.x - 17, 17), 9, cor)
 	if _resta > 0.0:
-		var f: float = _resta / _m.cooldown_s
+		var f: float = clampf(_resta / _m.cooldown_s, 0.0, 0.995)
 		var pts := PackedVector2Array([c])
 		for k in 33:
 			pts.append(c + Vector2.from_angle(-PI / 2 - TAU * f * k / 32.0) * 33)
 		if f > 0.01:
 			draw_colored_polygon(pts, Color(0, 0, 0, 0.5))
 		draw_string(get_theme_default_font(), Vector2(0, c.y + 9), str(ceili(_resta)), HORIZONTAL_ALIGNMENT_CENTER, size.x, 26)
+	if not Magia.toque(_m, "automatica").is_empty() or _m.operation == "passive":
+		draw_string(get_theme_default_font(), Vector2(0, size.y - 5), "auto" if _m.operation != "passive" else "ligada", HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(0.75, 0.95, 0.85))
 	draw_string(get_theme_default_font(), Vector2(7, 19), tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.85, 0.9, 0.9))

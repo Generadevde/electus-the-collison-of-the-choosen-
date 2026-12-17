@@ -40,6 +40,16 @@ static func por_receita() -> EdicaoMagia:
 	return e
 
 
+## Troca uma magia do modo antigo por uma de receita, com o mesmo nome e o mesmo registro.
+func refazer() -> void:
+	magia.recipe = {"element": "element.fogo", "form": "form.projetil", "touch": "", "power": 0.4}
+	magia.effects = []
+	magia.vfx = []
+	magia.balance = "equilibrado"
+	_compor()
+	salvo = false
+
+
 func nome_sugerido() -> String:
 	return Magia.elemento(magia, doc.magic).get("names", {}).get(magia.operation, "Minha magia")
 
@@ -65,7 +75,7 @@ func sortear() -> void:
 
 
 func _compor() -> void:
-	for op in ["projectile", "pulse", "shield", "cone", "zone", "wall", "dash", "beam", "rain", "trap"]:
+	for op in ["projectile", "pulse", "shield", "cone", "zone", "wall", "dash", "beam", "rain", "trap", "summon", "turret", "totem", "passive"]:
 		magia.erase(op)
 	magia.merge(Magia.compor(magia.recipe, doc.magic), true)
 	magia.text = Magia.achar(doc.magic, "forms", magia.recipe.form).text

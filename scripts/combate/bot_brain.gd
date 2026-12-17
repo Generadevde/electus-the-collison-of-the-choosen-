@@ -143,6 +143,11 @@ func ler_intencao() -> Intencao:
 	elif corpo.estado.livre() and not corpo.estado.a_distancia() and resolver.campo.barrado(corpo.global_position, i.mover):
 		i.atacar = true  # parede mágica no caminho: quebra
 		i.olhar = i.mover
+	elif corpo.estado.livre() and not corpo.estado.a_distancia() and not (alvo_ok and ve_alvo and Regras.distancia_h(corpo.global_position, alvo.global_position) < corpo.estado.arma_atual().reach_m + 1.0):
+		var aj := resolver.campo.ajudas.perto_de(corpo, corpo.estado.arma_atual().reach_m * 0.9)
+		if not aj.is_empty():  # criatura, torreta ou torre inimiga a um passo
+			i.olhar = Regras.horizontal(aj.pos - corpo.global_position)
+			i.atacar = Regras.angulo_para(corpo.global_position, corpo.frente, aj.pos) < 20.0
 	if corpo.estado.conjurando >= 0:
 		var mg: Dictionary = corpo.estado.magias[corpo.estado.conjurando]
 		i.segurar = not Magia.toque(mg, "carregar").is_empty() and alvo_ok and ve_alvo
@@ -282,6 +287,9 @@ func _pensar_magia(d: float) -> void:
 					_conjurar = i
 			"pulse":
 				if d < m.pulse.radius_m * 0.85 and (ataque or e.vida < e.vida_max * 0.4 or m.has("reserved")) and rng.randf() < 0.45:
+					_conjurar = i
+			"summon", "turret", "totem":
+				if d < 18.0 and resolver.campo.ajudas.de(corpo, m.operation).is_empty() and rng.randf() < 0.45:
 					_conjurar = i
 			"cone":
 				if d < m.cone.reach_m * 0.85 and rng.randf() < 0.5:

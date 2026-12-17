@@ -42,3 +42,15 @@ O autor pediu que a nova partida permita escolher como os participantes começam
 ## Modelos realistas e reforma dos mapas
 
 Em 17/12/2026, depois do Marco 6, o autor pediu personagens mais realistas pelo Tripo, com animação e variações, e autorizou até 1.000 créditos no total. Pediu também nova tentativa com os plugins de efeitos visuais e uma reforma dos mapas, com relevo e escadas.
+
+## Magias por receita (17/12/2026)
+
+O autor pediu um sistema simples e amplo, com magias diferentes, coerentes e bonitas, e depois acrescentou congelar, invocar, paralisar, torretas, torres de bônus, passivas e automáticas. A magia é elemento + forma + toque especial + força; os números saem dessa receita. Substitui a montagem por blocos da seção de magias, que continua valendo para as criações antigas.
+
+## Mundo principal (ideia do autor, 17/12/2026 — ainda não aprovada para implementar)
+
+- Mapa 2D dividido em células. Cada célula é uma região grande do mundo, com bioma, cidades, comércio, laboratórios de magia, acampamentos e estádios para torneios, onde também se pode jogar como RPG.
+- Outros lutadores andam pelo mundo e podem ser desafiados para duelo ou outros modos.
+- Pontuação em moedas, para comprar magias, criar ou liberar equipamentos e equipamentos iniciais.
+
+Sugestões minhas, a confirmar: elemento dominante por região; moedas separadas de fama; comprar peças de magia (elemento, forma, toque) em vez de magias prontas; mapa com névoa; rivais com memória, já que o jogo é offline; perder custa só parte das moedas. Primeira versão pequena: uma cidade, um laboratório, um acampamento, um estádio e cerca de oito rivais.

@@ -13,8 +13,9 @@ func _foto(nome: String, espera := 0.4) -> void:
 func test_magia_efeito_e_perfil() -> void:
 	var s := arvore.root.get_node("Sessao")
 	Criacoes.pasta = "user://teste_janela2"
+	for f in DirAccess.get_files_at(Criacoes.pasta):  # sobras de uma execução interrompida
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Criacoes.pasta.path_join(f)))
 	s.efeito = null
-	s.magia = null
 	arvore.change_scene_to_file("res://scenes/EditorEfeito.tscn")
 	await esperar_fisica(20)
 	var e := arvore.current_scene
@@ -23,6 +24,7 @@ func test_magia_efeito_e_perfil() -> void:
 	e._relogio = 99.0
 	await _foto("ed_0", 0.2)
 	e.salvar()
+	s.magia = EdicaoMagia.nova("Minha magia")  # o modo antigo, sem receita
 	arvore.change_scene_to_file("res://scenes/EditorMagia.tscn")
 	await esperar_fisica(20)
 	e = arvore.current_scene
@@ -80,7 +82,7 @@ func test_magia_efeito_e_perfil() -> void:
 		for f in DirAccess.get_files_at(Perfil.pasta + sub) if DirAccess.dir_exists_absolute(Perfil.pasta + sub) else PackedStringArray():
 			DirAccess.remove_absolute(Perfil.pasta + sub + "/" + f)
 	Perfil._dados = {}
-	s.magia = null
+	s.magia = EdicaoMagia.nova("Minha magia")  # o modo antigo, sem receita
 	s.efeito = null
 	s.config = s.PADRAO.duplicate()
 	arvore.unload_current_scene()

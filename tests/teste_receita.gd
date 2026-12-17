@@ -43,6 +43,7 @@ func _arrumar(m: Node) -> void:
 		c.controlador.olhar = Vector3.FORWARD if i == 0 else Vector3.BACK
 		c.reviver([Vector3(0, 0, 15), Vector3(0, 0, 11), Vector3(-18, 0, -18), Vector3(18, 0, -18)][i])
 		c.estado.equipe = -1
+		c.estado.equipar_magias([])
 		c.olhar_para(c.controlador.olhar)
 
 
@@ -83,7 +84,7 @@ func test_todas_as_receitas_sao_validas() -> void:
 					var m := {"id": "spell.r%d" % n, "name": "x", "text": "", "recipe": r, "effects": [], "vfx": [], "balance": "equilibrado"}
 					m.merge(Magia.compor(r, regras))
 					n += 1
-					if n % 9 == 0:
+					if n % 13 == 0:
 						d.spells.append(m)
 					if m.cost > 100:
 						certo(false, "custo impossível em " + str(r))
@@ -270,3 +271,117 @@ func test_editor_por_receita() -> void:
 	for i in 20:
 		e.sortear()
 		igual(Array(Catalogo.de_dicionario(e.doc).erros), [], "sorteada: " + str(e.magia.recipe))
+
+
+func test_paralisar() -> void:
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	var alvo: EstadoCombate = p[1].estado
+	await _lancar(m, _magia("luz", "cone", "paralisar"), 3)
+	certo(alvo.congelado_s > 0.0 and alvo.paralisado_cor != "", "parou")
+	certo(not alvo.atacar(Vector3.BACK), "não ataca")
+	await esperar_fisica(70)
+	await _lancar(m, _magia("gelo", "cone", "paralisar"), 3)
+	igual(alvo.congelado_s, 0.0, "imune logo depois, mesmo com gelo")
+	_arrumar(m)
+	await _lancar(m, _magia("gelo", "cone", "paralisar"), 3)
+	certo(alvo.congelado_s > 0.0 and alvo.paralisado_cor == "", "gelo congela na primeira")
+	_arrumar(m)
+	await _lancar(m, _magia("fogo", "cone", "paralisar"), 3)
+	certo(alvo.congelado_s > 0.0 and alvo.queima_s > 0.0, "fogo paralisa e queima")
+	await _fechar(m)
+
+
+func test_torreta_atira_e_apanha() -> void:
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	var aj: Ajudantes = m.resolver.campo.ajudas
+	p[0].controlador.ponto = Vector3(2.5, 0, 14)
+	await _lancar(m, _magia("luz", "torreta"), 5)
+	igual(aj.lista.size(), 1, "plantou")
+	igual(m.resolver.participantes.size(), 4, "não vira participante")
+	await esperar_fisica(150)
+	certo(p[1].estado.vida < 100, "atirou sozinha")
+	igual(p[0].estado.vida, 100, "não fere o dono")
+	p[0].estado.recargas = [0.0, 0.0, 0.0]
+	p[0].estado.energia = 100.0
+	await _lancar(m, _magia("gelo", "torreta"), 5)
+	igual(aj.lista.size(), 1, "a nova toma o lugar da velha")
+	var a: Dictionary = aj.lista[0]
+	p[1].global_position = a.pos + Vector3(0, 0, -1.5)
+	p[1].olhar_para(Vector3.BACK)
+	p[1].estado.congelado_s = 0.0
+	var hp: float = a.hp
+	p[1].estado.atacar(Vector3.BACK)
+	await esperar_fisica(40)
+	certo(a.hp < hp, "golpe do inimigo fere a torreta")
+	p[0].estado.morrer()
+	await esperar_fisica(3)
+	igual(aj.lista.size(), 0, "some com o dono")
+	await _fechar(m)
+
+
+func test_criatura_persegue_e_some() -> void:
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	var aj: Ajudantes = m.resolver.campo.ajudas
+	p[1].global_position = Vector3(0, 0, 7)
+	await esperar_fisica(2)
+	await _lancar(m, _magia("sombra", "invocacao", "dividir"), 2)
+	igual(aj.lista.size(), 3, "três menores")
+	await esperar_fisica(240)
+	certo(p[1].estado.vida < 100, "correu até o inimigo e bateu")
+	for a in aj.lista:
+		a.resta = 0.01
+	await esperar_fisica(3)
+	igual(aj.lista.size(), 0, "o tempo acaba")
+	await _fechar(m)
+
+
+func test_bonus_de_torre_e_passiva() -> void:
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	var e: EstadoCombate = p[0].estado
+	p[0].controlador.ponto = Vector3(2, 0, 14)
+	await _lancar(m, _magia("vento", "torre"), 3)
+	certo(e.velocidade_desejada(Vector3.FORWARD).length() > e.velocidade, "mais rápido perto da torre")
+	certo(p[1].estado.bonus.is_empty(), "inimigo não ganha")
+	p[0].global_position = Vector3(0, 0, 0)
+	await esperar_fisica(2)
+	certo(e.bonus.is_empty(), "longe dela, nada")
+	for x in [["fogo", "damage_pct"], ["gelo", "resist_pct"], ["raio", "recharge_pct"], ["terra", "steady_pct"], ["sombra", "steal_pct"]]:
+		e.equipar_magias([_magia(x[0], "passiva")])
+		await esperar_fisica(2)
+		certo(e.bonus.get(x[1], 0.0) > 0.0, "passiva de " + x[0])
+	igual(e.conjurar(0), false, "passiva não se lança")
+	certo(e.energia <= e.energia_max() and e.energia_max() < 100.0, "reserva energia")
+	e.equipar_magias([_magia("natureza", "passiva")])
+	e.vida = 50
+	await esperar_fisica(150)
+	certo(e.vida > 50, "recupera vida")
+	e.equipar_magias([_magia("luz", "passiva")])
+	await esperar_fisica(3)
+	certo(e.escudo > 0, "escudo de tempos em tempos")
+	_arrumar(m)
+	e.equipar_magias([_magia("fogo", "passiva", "", 1.0)])
+	await esperar_fisica(2)
+	var i := [{"atacante": 0, "alvo": 1, "dano": 50}]
+	m.resolver.campo.ajudas.pesar(i, m.resolver.participantes)
+	igual(i[0].dano, 59, "18% a mais")
+	await _fechar(m)
+
+
+func test_automatica() -> void:
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	var mg := _magia("luz", "projetil", "automatica")
+	p[1].global_position = Vector3(0, 0, 21)  # atrás
+	p[0].estado.equipar_magias([mg])
+	await esperar_fisica(20)
+	igual(p[0].estado.recargas[0], 0.0, "não sai para trás")
+	p[1].global_position = Vector3(0, 0, 8)
+	await esperar_fisica(50)
+	certo(p[0].estado.recargas[0] > 0.0 and p[1].estado.vida < 100, "saiu sozinha e acertou")
+	igual(p[0].estado.fase, EstadoCombate.Fase.LIVRE, "sem prender quem lança")
+	certo(mg.cooldown_s > _magia("luz", "projetil").cooldown_s, "recarga maior")
+	await _fechar(m)

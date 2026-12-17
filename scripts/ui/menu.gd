@@ -288,7 +288,7 @@ func _escolher_magias() -> void:
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_child(Estilo.escolha("", todas.map(func(x): return [x.name, x.id]), m.id, func(x): _trocar_magia(minhas, i, x)))
-		var t := Estilo.rotulo((Magia.explicar(m, cat.dados.magic) if m.has("recipe") else m.text) + "\nEnergia %.0f · Recarga %.0f s" % [m.cost, m.cooldown_s], 15, Color(0.65, 0.72, 0.74))
+		var t := Estilo.rotulo((Magia.explicar(m, cat.dados.magic) if m.has("recipe") else m.text) + ("\nReserva %.0f de energia · Sempre ligada" % m.cost if m.operation == "passive" else "\nEnergia %.0f · Recarga %.0f s" % [m.cost, m.cooldown_s]), 15, Color(0.65, 0.72, 0.74))
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(t)
 		l.add_child(v)

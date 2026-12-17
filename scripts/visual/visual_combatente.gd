@@ -41,6 +41,8 @@ var _caindo := false
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
 var _cor_domo := ""
+var _aura: Node3D
+var _cor_aura := ""
 var _marcas_equipe: Array = []
 var _feixe: MeshInstance3D
 var _gelo := 0.0
@@ -276,7 +278,10 @@ func atualizar(delta: float) -> void:
 			_gelo = 0.0
 			Efeitos.rajada(corpo, corpo.global_position + Vector3.UP * 0.4, {"n": 5, "cor": Color(0.55, 0.85, 1.0), "vel": 0.8, "grav": -0.6, "tam": 0.12, "vida": 0.6, "raio": 0.45})
 	_mostrar_no_corpo("fogo", e.queima_s > 0.0 and e.vivo())
-	_mostrar_no_corpo("gelo", e.congelado_s > 0.0 and e.vivo())
+	_mostrar_no_corpo("gelo", e.congelado_s > 0.0 and e.paralisado_cor == "" and e.vivo())
+	_mostrar_no_corpo("paralisia", e.congelado_s > 0.0 and e.paralisado_cor != "" and e.vivo())
+	_arvore.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if e.congelado_s > 0.0 and e.vivo() else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	_mostrar_aura(e)
 	_mostrar_no_corpo("natureza", e.preso_s > 0.0 and e.vivo())
 	_mirar_no_chao(e)
 	if e.canal_s > 0.0 and _golpe != "canal":
@@ -439,6 +444,19 @@ func marcar_equipe(cor: Color, aliado: bool) -> void:
 		_marcas_equipe.append(seta)
 
 
+func _mostrar_aura(e: EstadoCombate) -> void:
+	var cor: String = e.bonus.get("cor", "") if e.vivo() else ""
+	if cor == _cor_aura:
+		return
+	_cor_aura = cor
+	if _aura:
+		_aura.queue_free()
+		_aura = null
+	if cor != "":
+		_aura = AjudanteVisual.aura(Color(cor))
+		add_child(_aura)
+
+
 func _mostrar_no_corpo(qual: String, sim: bool) -> void:
 	if sim and not _no_corpo.has(qual):
 		_no_corpo[qual] = MagiaVisual.no_corpo(qual)
@@ -451,7 +469,7 @@ func _mostrar_no_corpo(qual: String, sim: bool) -> void:
 ## Durante o preparo de uma área ou parede, todos veem onde ela vai cair.
 func _mirar_no_chao(e: EstadoCombate) -> void:
 	var m: Dictionary = e.magias[e.conjurando] if e.fase == EstadoCombate.Fase.CONJURA else {}
-	if not m.get("operation", "") in ["zone", "wall", "rain", "trap"]:
+	if not m.get("operation", "") in ["zone", "wall", "rain", "trap", "turret", "totem"]:
 		if _marca:
 			_marca.queue_free()
 			_marca = null
@@ -459,7 +477,7 @@ func _mirar_no_chao(e: EstadoCombate) -> void:
 	if _marca == null:
 		_marca = MagiaVisual.marca(m)
 		add_child(_marca)
-	var p := CampoMagico.ponto_mirado(corpo, m[m.operation].reach_m)
+	var p := CampoMagico.ponto_mirado(corpo, m[m.operation].get("place_m", m[m.operation].get("reach_m", 6.0)))
 	var d := Regras.horizontal(p - corpo.global_position)
 	_marca.global_position = p + Vector3.UP * 0.12
 	_marca.global_rotation = Vector3(0, atan2(-d.x, -d.z), 0)
@@ -469,7 +487,7 @@ func conjurou(m: Dictionary) -> void:
 	match m.operation:
 		"pulse" when m.has("recipe"):
 			MagiaVisual.onda(corpo, corpo.global_position, m.pulse.radius_m, m)
-		"cone", "zone", "wall", "dash", "beam", "rain", "trap":
+		"cone", "zone", "wall", "dash", "beam", "rain", "trap", "summon", "turret", "totem":
 			pass  # o CampoMagico desenha
 		"pulse":
 			var fx := Efeitos.vfx(m, "area")

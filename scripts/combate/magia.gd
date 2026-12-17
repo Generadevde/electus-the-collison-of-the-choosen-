@@ -60,9 +60,12 @@ static func compor(receita: Dictionary, regras: Dictionary) -> Dictionary:
 		b.hp = roundf(b.hp * el.params.get("wall_factor", 1.0))
 	if receita.touch == "touch.durar" and b.has("duration_s"):
 		b.duration_s = snappedf(b.duration_s * t.params.factor, 0.1)
+	for k in ["damage", "hp"]:
+		if b.has(k):
+			b[k] = maxf(b[k], 1.0)
 	var r := {"operation": f.operation, "color": el.color,
 		"cost": roundf(lerpf(f.cost[0], f.cost[1], p) * t.get("cost_factor", 1.0)),
-		"cooldown_s": snappedf(lerpf(f.cooldown_s[0], f.cooldown_s[1], p), 0.1), "cast_s": snappedf(lerpf(f.cast_s[0], f.cast_s[1], p), 0.01)}
+		"cooldown_s": snappedf(lerpf(f.cooldown_s[0], f.cooldown_s[1], p) * t.get("params", {}).get("cooldown_factor", 1.0), 0.1), "cast_s": snappedf(lerpf(f.cast_s[0], f.cast_s[1], p), 0.01)}
 	r[f.operation] = b
 	return r
 
@@ -81,10 +84,25 @@ static func carregada(m: Dictionary, carga: float) -> Dictionary:
 	return r
 
 
+static func bonus_em_texto(b: Dictionary, f: float) -> String:
+	var l := PackedStringArray()
+	for k in [["damage_pct", "+%.0f%% de dano"], ["resist_pct", "recebe %.0f%% menos dano"], ["recharge_pct", "magias recarregam %.0f%% mais rápido"], ["regen_hps", "recupera %.1f de vida por segundo"],
+			["speed_pct", "+%.0f%% de velocidade"], ["steady_pct", "é empurrado %.0f%% menos"], ["armor_hps", "recupera %.1f de proteção por segundo"], ["steal_pct", "rouba %.0f%% do dano como vida"]]:
+		if b.has(k[0]):
+			l.append(k[1] % (b[k[0]] * f))
+	if b.has("shield"):
+		l.append("ganha um escudo de %.0f a cada %.0f s" % [b.shield * f, b.shield_every_s])
+	return "Bônus: " + ", ".join(l) + "."
+
+
 ## Frase curta que explica a magia a quem monta.
 static func explicar(m: Dictionary, regras: Dictionary) -> String:
 	var r: Dictionary = m.recipe
-	var s: String = achar(regras, "forms", r.form).text + " " + achar(regras, "elements", r.element).text
+	var s: String = achar(regras, "forms", r.form).text
+	if m.operation in ["totem", "passive"]:
+		s += " " + bonus_em_texto(achar(regras, "elements", r.element).boon, m[m.operation].strength)
+	else:
+		s += " " + achar(regras, "elements", r.element).text
 	var pr: Dictionary = achar(regras, "elements", r.element).params
 	if m.operation == "wall":
 		s += " Barra gente e tiros, e quebra se apanhar." if pr.get("solid", 0) > 0 else " Dá para atravessar, mas dói."

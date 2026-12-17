@@ -495,9 +495,9 @@ func _process(delta: float) -> void:
 		_uso.value = e.progresso_fase()
 	_caixa_magias.visible = not e.magias.is_empty()
 	if _caixa_magias.visible:
-		_energia.max_value = e.combate.energy_max
+		_energia.max_value = maxf(e.energia_max(), 1.0)
 		_energia.value = e.energia
-		_energia_txt.text = "%d / %d" % [e.energia, e.combate.energy_max]
+		_energia_txt.text = "%d / %d" % [e.energia, e.energia_max()]
 		for i in 3:
 			_magias[i].mostrar(e, i)
 	_atualizar_dica(c)
