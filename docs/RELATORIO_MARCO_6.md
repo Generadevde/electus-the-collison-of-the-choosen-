@@ -91,7 +91,7 @@ A Vastidão leva cerca de 4 segundos para abrir; as outras, menos de 2.
 
 ## O que ficou de fora
 
-- **Plugins de efeitos visuais.** Você sugeriu procurar um. A instalação de pacotes de terceiros foi bloqueada pela verificação de segurança da ferramenta, e eu não contornei. Os efeitos foram feitos no próprio projeto.
+- **Plugins de efeitos visuais.** Você sugeriu procurar um. No Marco 6 a proteção automática da ferramenta barrou a cópia, sem dizer o motivo exato; não há sinal de problema nos pacotes. Depois do marco, a seu pedido, tentei de novo e deu certo: ver `PONTOS_EM_ABERTO.md`.
 - **Modelos do Tripo.** Nenhum crédito foi gasto.
 - **Adversários futuristas nas ondas.** Nesse tema, as ondas ainda trazem esqueletos e o Guardião.
 

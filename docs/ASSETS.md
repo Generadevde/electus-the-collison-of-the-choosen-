@@ -14,6 +14,7 @@ Todo modelo, textura, som ou animação que não foi feito dentro do projeto ent
 | `assets/electus/armas/` (espada, martelo, escudo, cajado, adaga, rifle, feixe) | Armas | Os três | Tripo HD v3.1, dos recortes; medidas por `tools/blender/adaptar_objetos.py` | 210 | Tripo, ver abaixo |
 | `assets/electus/armas/` (besta, machado) | Armas | Medieval | Tripo HD v3.1, por texto. A primeira besta veio malformada e foi refeita | 90 | Tripo, ver abaixo |
 | `assets/electus/itens/` e `objetos/` (poção, cristal, célula, kit, caixote, barril, barreira, pedra) | Itens e cenário | Os três | Tripo HD v3.1, dos recortes | 240 | Tripo, ver abaixo |
+| `addons/edgeflux_fx`, `blastlux_fx`, `terralux_fx` | Efeitos visuais | Os três | "Free Godot 4 VFX", gennai, github.com/kai777123/godot-4-free-vfx | 0 | MIT (texto em cada pasta) |
 
 **Tripo, em 17/12/2026:** 940 créditos no total (saldo de 2280 para 1340, conferido no site); o autor autorizou até 1.000. Variações feitas sem custo a partir das mesmas peças: espada larga, escudo-torre, machado de duas mãos, besta leve, três tamanhos de pedra, poção vermelha e as cores dos inimigos.
 

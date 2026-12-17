@@ -106,6 +106,62 @@ static func _plano(no: Node, shader: Shader, pos: Vector3, tam: float, vida: flo
 	tw.tween_callback(m.queue_free)
 
 
+## Cores do Edgeflux a partir de uma só: miolo claro, corpo na cor, ponta escura.
+static func paleta_lamina(cor: Color) -> EdgefluxPalette:
+	var p := EdgefluxPalette.new()
+	p.core_color = cor.lerp(Color.WHITE, 0.75)
+	p.glow_color = cor
+	p.tail_color = cor.darkened(0.55)
+	p.spark_color = cor.lerp(Color.WHITE, 0.4)
+	p.light_color = cor
+	return p
+
+
+## Efeitos dos pacotes em addons/, reaproveitados em rodízio: criar um nó por golpe pesaria no quadro.
+static func _do_rodizio(no: Node, tipo: String, quantos: int, criar: Callable) -> Node3D:
+	var palco := _palco(no)
+	var chave := "rodizio_" + tipo
+	var lista: Array = palco.get_meta(chave, [])
+	if lista.size() < quantos:
+		var n: Node3D = criar.call()
+		palco.add_child(n)
+		lista.append(n)
+	else:
+		lista.append(lista.pop_front())
+	palco.set_meta(chave, lista)
+	return lista[-1]
+
+
+static func _faiscas(no: Node, pos: Vector3, normal: Vector3, cor: Color, estilo: int, tam: float, dur := 1.0) -> void:
+	var h: EdgefluxHit3D = _do_rodizio(no, "faiscas", 10, func():
+		var x := EdgefluxHit3D.new()
+		x.autoplay = false
+		x.light_enabled = false
+		return x)
+	h.palette = paleta_lamina(cor)
+	h.style = estilo as EdgefluxHit3D.Style
+	h.size = tam
+	h.duration = 0.35 * dur
+	h.spark_count = 40 if estilo == EdgefluxHit3D.Style.CRITICAL else 26
+	h.spark_gravity = -1.0 if estilo == EdgefluxHit3D.Style.MAGIC else 9.0
+	h.hit(pos, normal)
+
+
+## Frente de poeira correndo pelo chão até `raio`.
+static func choque(no: Node, pos: Vector3, raio: float) -> void:
+	if sem_tela() or not no.is_inside_tree():
+		return
+	var o: BlastluxShockwave3D = _do_rodizio(no, "choque", 4, func():
+		var x := (load("res://addons/blastlux_fx/presets/3d/shockwave_dust_ring.tscn") as PackedScene).instantiate()
+		x.autoplay = false
+		var p := BlastluxPalette.new()
+		p.dust = Color(0.86, 0.77, 0.64, 0.42)
+		p.smoke = Color(0.78, 0.70, 0.60, 0.35)
+		x.palette = p
+		return x)
+	o.wave_at(pos, raio)
+
+
 ## Clarão, anel e faíscas; golpe pesado levanta uma onda de poeira.
 static func impacto(c: Combatente, guardado: bool, dano := 25, arma := {}) -> void:
 	if sem_tela() or not c.is_inside_tree():
@@ -115,17 +171,20 @@ static func impacto(c: Combatente, guardado: bool, dano := 25, arma := {}) -> vo
 	var cor: Color = Color(0.3, 0.7, 1.0) if guardado else fx.cor if fx.tem else Color(1.0, 0.5, 0.15)
 	var pos := c.torso() + c.frente * (0.75 if guardado else 0.35)
 	_plano(c, preload("res://scripts/visual/clarao.gdshader"), pos, (3.4 if pesado else 2.2) * fx.tam, (0.34 if pesado else 0.26) * fx.dur, cor)
-	rajada(c, pos, {"n": 34 if pesado else 20, "cor": cor.lightened(0.3), "vel": 10.0 if pesado else 7.0, "tam": 0.1, "grav": 12.0, "vida": 0.5})
+	_faiscas(c, pos, c.frente, cor, EdgefluxHit3D.Style.CRITICAL if pesado else EdgefluxHit3D.Style.SPARK, (1.2 if pesado else 0.9) * fx.tam, fx.dur)
 	if pesado:
-		_plano(c, preload("res://scripts/visual/onda.gdshader"), c.global_position + Vector3.UP * 0.08, 6.0, 0.6, Color(0.80, 0.68, 0.52), true)
+		choque(c, c.global_position, 3.2)
 	if not guardado:
 		rajada(c, pos, {"aditiva": false, "n": 5, "cor": Color(0.85, 0.74, 0.62, 0.35), "vel": 1.6, "grav": -0.4,
 			"tam": 0.8, "tam_ini": 0.4, "tam_fim": 1.0, "vida": 0.45, "freio": 4.0})
 
 
 static func poeira(c: Combatente) -> void:
-	rajada(c, c.global_position + Vector3.UP * 0.1, {"aditiva": false, "n": 12, "cor": Color(0.75, 0.68, 0.58, 0.5),
-		"vel": 2.2, "grav": -0.5, "tam": 0.8, "tam_ini": 0.4, "tam_fim": 1.0, "vida": 0.5, "raio": 0.3, "freio": 4.0})
+	if sem_tela() or not c.is_inside_tree():
+		return
+	var t: TerraluxFootfall3D = _do_rodizio(c, "poeira", 4, func():
+		return (load("res://addons/terralux_fx/presets/3d/footfall_stone.tscn") as PackedScene).instantiate())
+	t.land(c.global_position, 5.0)
 
 
 static func numero(c: Combatente, dano: int, guardado: bool) -> void:
@@ -262,7 +321,7 @@ static func explosao(no: Node, pos: Vector3, cor: Color, raio: float, dur := 1.0
 	if sem_tela():
 		return
 	_plano(no, preload("res://scripts/visual/clarao.gdshader"), pos, raio * 2.4, 0.45 * dur, cor)
-	rajada(no, pos, {"n": 40, "cor": cor.lightened(0.35), "vel": 7.0, "tam": 0.16, "grav": 4.0, "vida": 0.6 * dur})
+	_faiscas(no, pos, Vector3.UP, cor, EdgefluxHit3D.Style.MAGIC, raio * 0.9, 1.4 * dur)
 	rajada(no, pos, {"n": 14, "cor": Color(cor, 0.5), "vel": 2.0, "tam": 0.9, "grav": -0.6, "vida": 0.55 * dur, "tam_ini": 0.5, "tam_fim": 1.0, "freio": 4.0})
 
 
@@ -277,7 +336,7 @@ static func area(no: Node, onde: Vector3, cor: Color, raio: float, tam := 1.0, d
 	var pe := onde + Vector3.UP * 0.12
 	_plano(no, preload("res://scripts/visual/pulso.gdshader"), pe, raio * 2.0, 0.45 * dur, cor, true)
 	_plano(no, preload("res://scripts/visual/clarao.gdshader"), onde + Vector3.UP, raio * 1.1 * tam, 0.3 * dur, cor)
-	_plano(no, preload("res://scripts/visual/onda.gdshader"), pe, raio * 2.2, 0.6 * dur, Color(0.8, 0.72, 0.6), true)
+	choque(no, onde, raio)
 	rajada(no, pe, {"n": 36, "cor": cor.lightened(0.3), "vel": 11.0 / dur, "tam": 0.12 * tam, "grav": 3.0, "vida": 0.4 * dur, "abertura": 85.0, "raio": 0.4})
 
 

@@ -95,4 +95,5 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Oito personagens, nove armas, quatro itens e quatro objetos do Tripo, com as 76 animações adaptadas (95 no esqueleto e no Guardião). 940 créditos.
 - Para trazer um modelo novo: `adaptar_tripo.py` ou `adaptar_objetos.py`, importar, `python3 tools/comprimir_texturas.py`, importar de novo.
 - Testes: 100 sem janela e 9 com janela, 0 falhas; 12 de 12 partidas terminam. Exportado, 40 s: p95 de 5,7 a 13,3 ms (o pior é a Vastidão com 24 e magias).
+- Efeitos: rastro de lâmina, faíscas e ondas de poeira agora vêm de pacotes MIT em `addons/`.
 - Pendente para o autor: confirmar o plano do Tripo (licença) e dizer se gosta do visual.

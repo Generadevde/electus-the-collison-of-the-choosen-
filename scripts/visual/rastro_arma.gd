@@ -1,51 +1,42 @@
 class_name RastroArma
-extends MeshInstance3D
-## Fita que segue a lâmina durante a janela ativa e se desfaz logo depois.
+extends Node3D
+## Fita que segue a lâmina durante a janela ativa. O desenho é do pacote Edgeflux (addons/edgeflux_fx, MIT).
 
-const VIDA := 0.16
-const SUB := 5  ## pontos intermediários, para a fita sair curva
-var _pontos: Array = []  ## [base, ponta, idade]
-var _im := ImmediateMesh.new()
-var cor := Color(1.0, 0.5, 0.18)
+var cor := Color(1.0, 0.5, 0.18):
+	set(v):
+		cor = v
+		if _fita:
+			_fita.palette = Efeitos.paleta_lamina(v)
+var _fita: EdgefluxWeaponTrail3D
+var _apagando := 0.0
 
 
 func _ready() -> void:
 	top_level = true
-	mesh = _im
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.vertex_color_use_as_albedo = true
-	material_override = m
+	if Efeitos.sem_tela():
+		return
+	_fita = EdgefluxWeaponTrail3D.new()
+	_fita.lifetime = 0.2
+	_fita.coverage = 0.9
+	_fita.light_enabled = false
+	_fita.emitting = false
+	_fita.palette = Efeitos.paleta_lamina(cor)
+	add_child(_fita)
+	_fita.set_process(false)
 
 
 func atualizar(base: Vector3, ponta: Vector3, emitindo: bool, delta: float) -> void:
-	if not emitindo and _pontos.is_empty():
+	if _fita == null or (not emitindo and _apagando <= 0.0):
 		return
-	for q in _pontos:
-		q[2] += delta
-	_pontos = _pontos.filter(func(q): return q[2] < VIDA)
-	if emitindo:
-		_pontos.append([base, ponta, 0.0])
-	_im.clear_surfaces()
-	if _pontos.size() < 2:
-		return
+	if emitindo and _apagando <= 0.0:
+		_fita.clear()
+		_fita.set_process(true)
+	_apagando = 0.5 if emitindo else _apagando - delta
 	global_transform = Transform3D.IDENTITY
-	_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	var n := _pontos.size()
-	for i in n - 1:
-		for s in SUB:
-			var u := float(s) / SUB
-			var pa: Array = _pontos[maxi(i - 1, 0)]
-			var p0: Array = _pontos[i]
-			var p1: Array = _pontos[i + 1]
-			var pb: Array = _pontos[mini(i + 2, n - 1)]
-			var a: float = 1.0 - lerpf(p0[2], p1[2], u) / VIDA
-			_im.surface_set_color(Color(cor.r, cor.g, cor.b, 0.0))
-			_im.surface_add_vertex(p0[0].cubic_interpolate(p1[0], pa[0], pb[0], u))
-			_im.surface_set_color(Color(cor.lerp(Color.WHITE, 0.45), a * a * 0.7))
-			_im.surface_add_vertex(p0[1].cubic_interpolate(p1[1], pa[1], pb[1], u))
-	_im.surface_end()
+	if emitindo:
+		_fita.base_offset = base
+		_fita.tip_offset = ponta
+	_fita.emitting = emitindo
+	if _apagando <= 0.0:
+		_fita.clear()
+		_fita.set_process(false)
