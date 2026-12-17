@@ -33,6 +33,10 @@ func _ready() -> void:
 	add_child(esp)
 	esp.montar(resolver)
 	partida.espectador = esp
+	if cfg.modo == "treino":
+		var tr := Treino.new()
+		tr.montar(partida, hud)
+		add_child(tr)
 	partida.iniciar_rodada()
 	PartidaAutomatica.se_pedido(self, op)
 	Fotografo.se_pedido(self, op)

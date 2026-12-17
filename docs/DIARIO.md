@@ -35,3 +35,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Modos de início pedidos pelo autor: aleatório inteligente, pontos predefinidos, livre, queda aérea e centralizado. Equipes: distribuição pronta, aparece no menu no Marco 4.
 - Testes: 56 sem janela e 3 com janela. Partidas com 16 bots em aleatório, centralizado e queda, duas sementes cada, terminam.
 - O teste do bot que contorna a cobertura falhou uma vez com semente sorteada; agora a semente é fixa. Pendente: editor de armas, treinamento e tela Criações.
+
+### Marco 3, sessões 4 e 6
+
+- Editor de armas com cinco classes e 14 modelos, campo de treinamento e tela Criações. Arenas e armas criadas entram na nova partida.
+- Testes: 60 sem janela e 4 com janela, 0 falhas. Exportado com 16 bots: p95 de 7,1 a 7,2 ms.
+- Pendente para o autor: usar os editores com a mão e dizer se os limites agradam.

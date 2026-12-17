@@ -10,6 +10,11 @@ static func migrar(d: Dictionary) -> Dictionary:
 		# Novos: queda aérea em combat; creation, terrain e color são opcionais.
 		d.combat = _padrao().combat.merged(d.get("combat", {}), true)
 		d.schema_version = 3
+	if int(d.get("schema_version", 0)) == 3:
+		if not d.has("weapon_classes"):
+			d.weapon_classes = _padrao().weapon_classes
+		d.combat = _padrao().combat.merged(d.get("combat", {}), true)
+		d.schema_version = 4
 	return d
 
 

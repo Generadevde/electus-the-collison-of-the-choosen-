@@ -51,6 +51,24 @@ const ARMAS := {
 		"ponta": 0.4, "base": -0.4, "repouso": "Idle"},
 	"besta": {"cena": KIT + "armas/crossbow_2handed.gltf", "golpes": ["2H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "flecha"},
+	"espada_larga": {"cena": KIT + "armas/sword_2handed_color.gltf", "golpes": ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Chop"],
+		"ponta": 1.9, "base": 0.5, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
+	"espada_osso": {"cena": KIT + "armas_esqueleto/Skeleton_Blade.gltf", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Chop"],
+		"ponta": 1.1, "base": 0.3, "repouso": "Idle"},
+	"machado": {"cena": KIT + "armas/axe_1handed.gltf", "golpes": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"],
+		"ponta": 0.95, "base": 0.4, "repouso": "Idle"},
+	"machado_duplo": {"cena": KIT + "armas/axe_2handed.gltf", "golpes": ["2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice"],
+		"ponta": 1.25, "base": 0.6, "repouso": "2H_Melee_Idle"},
+	"faca": {"cena": KIT + "armas_esqueleto/Skeleton_Axe.gltf", "golpes": ["1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop"],
+		"ponta": 0.95, "base": 0.4, "repouso": "Idle"},
+	"escudo_torre": {"cena": KIT + "armas/shield_square_color.gltf", "golpes": ["Block_Attack"], "mao": "e",
+		"ponta": 0.5, "base": -0.5, "repouso": "Idle"},
+	"escudo_espinhos": {"cena": KIT + "armas/shield_spikes_color.gltf", "golpes": ["Block_Attack"], "mao": "e",
+		"ponta": 0.45, "base": -0.45, "repouso": "Idle"},
+	"besta_leve": {"cena": KIT + "armas/crossbow_1handed.gltf", "golpes": ["1H_Ranged_Shoot"],
+		"ponta": 0.0, "base": 0.0, "repouso": "1H_Ranged_Aiming", "projetil": "flecha"},
+	"cajado": {"cena": KIT + "armas/staff.gltf", "golpes": ["Spellcast_Shoot"],
+		"ponta": 1.2, "base": 0.0, "repouso": "Idle", "projetil": "energia"},
 }
 
 const N := "res://assets/electus/natureza/"
@@ -94,6 +112,23 @@ static func cor_do_item(reg: Dictionary) -> Color:
 	if reg.id.begins_with("weapon."):
 		return Color(1.0, 0.72, 0.25) if reg.kind == "melee" else Color(0.75, 0.45, 1.0)
 	return Color(1.0, 0.25, 0.3) if reg.effect == "heal" else Color(0.3, 0.6, 1.0)
+
+
+## Cor escolhida no editor: tinge o metal e dá um brilho leve.
+static func tingir(no: Node, arma: Dictionary) -> void:
+	if not arma.has("color"):
+		return
+	var cor := Color(arma.color)
+	for m in no.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
+			if mat:
+				mat = mat.duplicate()
+				mat.albedo_color = Color.WHITE.lerp(cor, 0.65)
+				mat.emission_enabled = true
+				mat.emission = cor
+				mat.emission_energy_multiplier = 0.25
+				m.set_surface_override_material(i, mat)
 
 
 static func modelo_da_arma(arma: Dictionary) -> Dictionary:

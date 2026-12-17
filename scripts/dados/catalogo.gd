@@ -3,10 +3,10 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 3
+const VERSAO := 4
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
-const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells"]
+const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes"]
 
 var dados: Dictionary = {}
 var erros: PackedStringArray = []
@@ -72,6 +72,13 @@ func _validar_e_indexar(d: Dictionary) -> void:
 	for w in d["weapons"]:
 		if w["kind"] == "projectile" and not w.has("projectile"):
 			erros.append("%s.projectile: arma de projétil sem o bloco projectile" % w["id"])
+	for c in d["weapon_classes"]:
+		_ref(c["id"], c["base"])
+	for w in d["weapons"]:
+		if w.has("class"):
+			_ref(w["id"], w["class"])
+			if _por_id.has(w["class"]):
+				erros.append_array(EdicaoArma.problemas(w, _por_id[w["class"]]))
 	for a in d["actors"]:
 		for ref in a["weapons"] + a["spells"]:
 			_ref(a["id"], ref)

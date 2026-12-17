@@ -3,7 +3,7 @@ extends Node3D
 
 var _ui: Control
 var _painel: Control
-var _cfg := {"modo": "battle_royale", "mapa": "map.vale", "bots": 15, "dificuldade": "difficulty.normal", "zona": true, "inicio": "aleatorio", "modelo": "cavaleiro"}
+var _cfg := {"modo": "battle_royale", "mapa": "map.vale", "bots": 15, "dificuldade": "difficulty.normal", "zona": true, "inicio": "aleatorio", "armas": true, "arenas": {}, "modelo": "cavaleiro"}
 var _heroi: Node3D
 
 
@@ -103,7 +103,7 @@ func _montar_interface() -> void:
 
 
 func _itens_do_menu() -> Array:
-	return [["▶   Jogar", nova_partida], ["⚔   Duelo rápido", _duelo], ["⚒   Criar arena", _criar_arena], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
+	return [["▶   Jogar", nova_partida], ["⚔   Duelo rápido", _duelo], ["⚒   Criações", criacoes], ["◎   Treinamento", _treinar], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
 
 
 func _abrir_painel(titulo: String, filhos: Array, largura := 640) -> void:
@@ -134,6 +134,12 @@ func _abrir_painel(titulo: String, filhos: Array, largura := 640) -> void:
 func nova_partida() -> void:
 	var cat: Catalogo = Dados.catalogo
 	var mapas := cat.lista("maps").filter(func(m): return m.spawns.size() > 2).map(func(m): return [m.name, m.id])
+	var arenas := {}
+	for c in Criacoes.listar():
+		if c.erros.is_empty() and c.tipo == "arena":
+			mapas.append(["★ " + c.nome, c.alvo])
+			arenas[c.alvo] = c.id
+	_cfg.arenas = arenas
 	var pers := Aparencia.PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize(), k])
 	var ini := Estilo.botao("▶   Iniciar partida", _iniciar)
 	ini.add_theme_stylebox_override("normal", Estilo.caixa(Color(0.12, 0.45, 0.40), Estilo.DESTAQUE, 1))
@@ -144,6 +150,7 @@ func nova_partida() -> void:
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
 		Estilo.escolha("Início", Inicios.MODOS, _cfg.inicio, func(x): _cfg.inicio = x),
+		Estilo.marcar("Minhas armas no loot", _cfg.armas, func(x): _cfg.armas = x),
 		Estilo.marcar("Zona que fecha", _cfg.zona, func(x): _cfg.zona = x),
 		ini])
 
@@ -152,6 +159,9 @@ func _iniciar() -> void:
 	Sessao.config = Sessao.battle_royale(_cfg.bots, _cfg.dificuldade, _cfg.zona, _cfg.mapa)
 	Sessao.config.modelo = _cfg.modelo
 	Sessao.config.inicio = _cfg.inicio
+	Dados.catalogo = Criacoes.catalogo_com(_cfg.arenas.get(_cfg.mapa, ""), _cfg.armas)
+	if not Dados.catalogo.valido():
+		Dados.recarregar()
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
@@ -164,6 +174,71 @@ func _duelo() -> void:
 func _criar_arena() -> void:
 	Sessao.edicao = EdicaoArena.nova("Minha arena")
 	get_tree().change_scene_to_file("res://scenes/EditorArena.tscn")
+
+
+func _criar_arma() -> void:
+	Sessao.arma = EdicaoArma.nova("Minha arma")
+	get_tree().change_scene_to_file("res://scenes/EditorArma.tscn")
+
+
+func _treinar() -> void:
+	Sessao.config = Sessao.treino()
+	Sessao.config.modelo = _cfg.modelo
+	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+
+
+func criacoes() -> void:
+	var novas := HBoxContainer.new()
+	novas.alignment = BoxContainer.ALIGNMENT_CENTER
+	novas.add_child(Estilo.principal("+  Nova arena", _criar_arena, 220))
+	novas.add_child(Estilo.principal("+  Nova arma", _criar_arma, 220))
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var todas := Criacoes.listar()
+	if todas.is_empty():
+		lista.add_child(Estilo.rotulo("Nenhuma criação salva ainda.", 19, Color(0.65, 0.72, 0.74)))
+	for c in todas:
+		lista.add_child(_linha_criacao(c))
+	var rol := ScrollContainer.new()
+	rol.custom_minimum_size.y = 420
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rol.add_child(lista)
+	_abrir_painel("Criações", [novas, rol], 820)
+
+
+func _linha_criacao(c: Dictionary) -> Control:
+	var l := HBoxContainer.new()
+	var ok: bool = c.erros.is_empty()
+	var t := Estilo.rotulo("%s  %s" % ["▦" if c.tipo == "arena" else "⚔" if c.tipo == "arma" else "⚠", c.nome], 20, Color.WHITE if ok else Color(1, 0.6, 0.5))
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.clip_text = true
+	t.mouse_filter = Control.MOUSE_FILTER_STOP
+	t.tooltip_text = "" if ok else "\n".join(c.erros.slice(0, 3))
+	l.add_child(t)
+	if ok:
+		l.add_child(Estilo.botao("Abrir", _abrir_criacao.bind(c)))
+		l.add_child(Estilo.botao("Duplicar", func(): Criacoes.duplicar(c.id); criacoes()))
+	elif Criacoes.tem_backup(c.id):
+		l.add_child(Estilo.botao("Restaurar cópia", func(): Criacoes.restaurar(c.id); criacoes()))
+	var ap := Estilo.botao("Apagar", func(): pass)
+	ap.pressed.connect(func():
+		if ap.text == "Apagar":
+			ap.text = "Confirmar?"
+		else:
+			Criacoes.apagar(c.id)
+			criacoes())
+	l.add_child(ap)
+	return l
+
+
+func _abrir_criacao(c: Dictionary) -> void:
+	var d := Criacoes.abrir(c.id).dados
+	if c.tipo == "arena":
+		Sessao.edicao = EdicaoArena.de_doc(d)
+		get_tree().change_scene_to_file("res://scenes/EditorArena.tscn")
+	else:
+		Sessao.arma = EdicaoArma.de_doc(d)
+		get_tree().change_scene_to_file("res://scenes/EditorArma.tscn")
 
 
 func configuracoes() -> void:

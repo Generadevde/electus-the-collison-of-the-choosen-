@@ -1,7 +1,7 @@
 """Regras do catálogo que o JSON Schema não expressa: IDs únicos, referências e mapas."""
 import math
 
-GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells')
+GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes')
 
 
 def regras(d):
@@ -21,6 +21,20 @@ def regras(d):
     for w in d['weapons']:
         if w['kind'] == 'projectile' and 'projectile' not in w:
             erros.append(f'{w["id"]}: arma de projétil sem o bloco projectile')
+    classes = {c['id']: c for c in d['weapon_classes']}
+    for c in d['weapon_classes']:
+        ref(c['id'], 'weapons', c['base'])
+    for w in d['weapons']:
+        if 'class' not in w:
+            continue
+        ref(w['id'], 'weapon_classes', w['class'])
+        c = classes.get(w['class'])
+        if c and w.get('balance', 'equilibrado') == 'equilibrado':
+            for k, (a, b) in c['limits'].items():
+                if not a - 1e-6 <= w[k] <= b + 1e-6:
+                    erros.append(f'{w["id"]}.{k}: fora do modo equilibrado ({a} a {b})')
+            if w['damage'] / (w['windup_s'] + w['active_s'] + w['recovery_s']) > c['dps_max'] + 1e-6:
+                erros.append(f'{w["id"]}: dano por segundo acima de {c["dps_max"]}')
     for a in d['actors']:
         for r in a['weapons']:
             ref(a['id'], 'weapons', r)

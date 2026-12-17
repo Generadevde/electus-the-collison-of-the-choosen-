@@ -120,3 +120,22 @@ static func nova(tipo: String, nome: String, registro: Dictionary) -> Dictionary
 	d["maps" if tipo == "arena" else "weapons"].append(registro)
 	d.creation = {"id": novo_id(tipo), "name": nome, "kind": tipo, "target": registro.id}
 	return d
+
+
+## Catálogo padrão mais a arena pedida e, se quiser, todas as armas criadas no arsenal do loot.
+## Criação com erro fica de fora; o resultado é sempre validado.
+static func catalogo_com(arena_id: String, com_armas: bool) -> Catalogo:
+	var d: Dictionary = Catalogo.carregar().dados.duplicate(true)
+	for c in listar():
+		if not c.erros.is_empty() or not (c.id == arena_id or (com_armas and c.tipo == "arma")):
+			continue
+		var fonte := abrir(c.id)
+		var reg: Dictionary = fonte.item(c.alvo).duplicate(true)
+		if c.tipo == "arena":
+			d.maps.append(reg)
+		else:
+			d.weapons.append(reg)
+			for t in d.loot_tables:
+				if t.id == "loot.armas":
+					t.entries.append({"ref": reg.id, "weight": 3, "qty": 1})
+	return Catalogo.de_dicionario(d)

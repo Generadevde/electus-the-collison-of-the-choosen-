@@ -6,6 +6,7 @@ const VIDA := 0.16
 const SUB := 5  ## pontos intermediários, para a fita sair curva
 var _pontos: Array = []  ## [base, ponta, idade]
 var _im := ImmediateMesh.new()
+var cor := Color(1.0, 0.5, 0.18)
 
 
 func _ready() -> void:
@@ -43,8 +44,8 @@ func atualizar(base: Vector3, ponta: Vector3, emitindo: bool, delta: float) -> v
 			var p1: Array = _pontos[i + 1]
 			var pb: Array = _pontos[mini(i + 2, n - 1)]
 			var a: float = 1.0 - lerpf(p0[2], p1[2], u) / VIDA
-			_im.surface_set_color(Color(1.0, 0.45, 0.15, 0.0))
+			_im.surface_set_color(Color(cor.r, cor.g, cor.b, 0.0))
 			_im.surface_add_vertex(p0[0].cubic_interpolate(p1[0], pa[0], pb[0], u))
-			_im.surface_set_color(Color(1.0, 0.8, 0.5, a * a * 0.7))
+			_im.surface_set_color(Color(cor.lerp(Color.WHITE, 0.45), a * a * 0.7))
 			_im.surface_add_vertex(p0[1].cubic_interpolate(p1[1], pa[1], pb[1], u))
 	_im.surface_end()

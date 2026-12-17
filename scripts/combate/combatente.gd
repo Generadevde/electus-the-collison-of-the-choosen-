@@ -88,6 +88,16 @@ func mover(delta: float) -> void:
 				visual.pousar()
 
 
+## Volta ao jogo no mesmo corpo (treinamento e modos com retorno).
+func reviver(pos: Vector3) -> void:
+	estado.reviver()
+	global_position = pos
+	velocity = Vector3.ZERO
+	collision_layer = 2
+	if visual:
+		visual.reviver()
+
+
 func torso() -> Vector3:
 	return global_position + Vector3.UP * estado.combate.torso_height_m
 

@@ -166,15 +166,28 @@ static func material_feixe(cor: Color) -> ShaderMaterial:
 
 
 ## Corpo visual do projétil, apontando para -Z.
-static func corpo_projetil(modelo: String) -> Node3D:
+static func corpo_projetil(arma: Dictionary) -> Node3D:
 	var n := Node3D.new()
-	var tipo: String = Aparencia.ARMAS.get(modelo, {}).get("projetil", "flecha")
+	var tipo: String = Aparencia.ARMAS.get(arma.model, {}).get("projetil", "flecha")
 	if tipo == "flecha":
 		var f: Node3D = (load(Aparencia.KIT + "armas/arrow.gltf") as PackedScene).instantiate()
 		f.rotation_degrees.x = -90
 		f.scale = Vector3.ONE * 1.1
 		n.add_child(f)
-	n.add_child(_cauda(Color(1.0, 0.85, 0.6, 0.6), 1.6, 0.05))
+	var cor := Color(arma.color) if arma.has("color") else Color(0.35, 0.9, 1.0) if tipo == "energia" else Color(1.0, 0.85, 0.6)
+	if tipo == "energia":
+		var b := MeshInstance3D.new()
+		var e := SphereMesh.new()
+		e.radius = 0.16
+		e.height = 0.32
+		b.mesh = e
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mb := StandardMaterial3D.new()
+		mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mb.albedo_color = cor.lerp(Color.WHITE, 0.55) * 1.6
+		b.material_override = mb
+		n.add_child(b)
+	n.add_child(_cauda(Color(cor, 0.6), 2.2 if tipo == "energia" else 1.6, 0.13 if tipo == "energia" else 0.05))
 	return n
 
 

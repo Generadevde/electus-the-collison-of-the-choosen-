@@ -48,6 +48,10 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Modos de início:** a nova partida abre em "Aleatório inteligente". Na queda aérea todos partem de 60 m, descem a 7 m/s e planam a 13 m/s (valores em `combat` no catálogo); ninguém ataca até pousar.
 - **Centralizado pode acabar muito rápido:** com 16 bots, uma partida durou 27 s. Conferir jogando se é isso que se quer.
 - **Bot contorna a cobertura, caso raro:** uma execução com semente sorteada passou de 15 s. Em 40 sementes fixas o máximo foi 10,2 s, igual ao Marco 2. Não achei a semente que falhou.
+- **Catálogo versão 4:** classes de arma com limites do modo equilibrado (`weapon_classes`), incluindo um teto de dano por segundo. Os limites são primeira tentativa. A migração da versão 3 é automática.
+- **Arma à distância não mostra o arco**, que não tem efeito nela.
+- **Armas criadas entram no loot "Arsenal"** com o mesmo peso da espada.
+- **Arena criada tem 50 × 50 m**, o tamanho da grade de relevo que o guia pede para começar.
 
 ## Anotações de jogo
 

@@ -127,8 +127,8 @@ Design: seções 04, 14, 20.
 - [x] Validação com caminhos alcançáveis; Testar e voltar ao ponto de edição
 
 **Sessão 4 — Editor de armas e treinamento**
-- [ ] Classe-base, dano, tempos, alcance, arco, cor e limites do modo equilibrado
-- [ ] Campo de treinamento: alvo parado, bot configurável, registro de dano
+- [x] Classe-base, dano, tempos, alcance, arco, cor e limites do modo equilibrado
+- [x] Campo de treinamento: alvo parado, bot configurável, registro de dano
 
 **Sessão 5 — Modos de início (pedido do autor)**
 - [x] Aleatório inteligente, pontos predefinidos, livre, queda aérea e centralizado, na nova partida
@@ -136,5 +136,5 @@ Design: seções 04, 14, 20.
 - [x] Testes de cada modo e partidas automáticas
 
 **Sessão 6 — Tela Criações e aprovação**
-- [ ] Listar, abrir, duplicar e apagar
-- [ ] Teste completo (criar, salvar, reabrir, jogar), medição, relatório e etiqueta
+- [x] Listar, abrir, duplicar e apagar
+- [x] Teste completo (criar, salvar, reabrir, jogar), medição, relatório e etiqueta

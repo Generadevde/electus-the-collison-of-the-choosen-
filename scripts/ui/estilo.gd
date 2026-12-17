@@ -77,6 +77,13 @@ static func botao(txt: String, acao: Callable, largo := 0) -> Button:
 static var _icones := {}
 
 
+## Botão principal da tela, em turquesa cheio.
+static func principal(txt: String, acao: Callable, largo := 0) -> Button:
+	var b := botao(txt, acao, largo)
+	b.add_theme_stylebox_override("normal", caixa(Color(0.12, 0.45, 0.40), DESTAQUE, 1))
+	return b
+
+
 static func icone(modelo: String) -> Texture2D:
 	if not _icones.has(modelo):
 		var p := "res://assets/electus/icones/%s.png" % modelo

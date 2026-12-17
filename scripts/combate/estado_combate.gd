@@ -83,6 +83,15 @@ func guarda() -> Dictionary:
 	return arma_atual().get("guard", {"arc_deg": combate.guard_arc_deg, "damage_factor": combate.guard_damage_factor})
 
 
+func reviver() -> void:
+	vida = vida_max
+	fase = Fase.LIVRE
+	tempo_fase = 0.0
+	util_em_uso = -1
+	desde_esquiva = 999.0
+	_atingidos.clear()
+
+
 ## Aplica os comandos do passo. Ataque, esquiva e troca só no estado livre.
 ## `frente`: direção atual do corpo, usada para travar o golpe.
 func aplicar(intencao: Intencao, frente: Vector3) -> void:

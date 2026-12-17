@@ -1,5 +1,5 @@
 {
- "schema_version": 3,
+ "schema_version": 4,
  "combat": {
   "guard_arc_deg": 120,
   "guard_damage_factor": 0.5,
@@ -8658,6 +8658,197 @@
    "radius_m": 4,
    "push_m": 2,
    "cooldown_s": 8
+  }
+ ],
+ "weapon_classes": [
+  {
+   "id": "class.lamina",
+   "name": "Lâmina",
+   "text": "Alcance e arco equilibrados.",
+   "base": "weapon.espada",
+   "models": [
+    "espada",
+    "espada_larga",
+    "espada_osso"
+   ],
+   "limits": {
+    "damage": [
+     15,
+     38
+    ],
+    "windup_s": [
+     0.2,
+     0.6
+    ],
+    "active_s": [
+     0.06,
+     0.2
+    ],
+    "recovery_s": [
+     0.25,
+     0.8
+    ],
+    "reach_m": [
+     1.6,
+     2.8
+    ],
+    "arc_deg": [
+     60,
+     130
+    ]
+   },
+   "dps_max": 35
+  },
+  {
+   "id": "class.contundente",
+   "name": "Contundente",
+   "text": "Lenta, com impacto maior e recuperação arriscada.",
+   "base": "weapon.martelo",
+   "models": [
+    "martelo",
+    "machado",
+    "machado_duplo"
+   ],
+   "limits": {
+    "damage": [
+     25,
+     60
+    ],
+    "windup_s": [
+     0.4,
+     1
+    ],
+    "active_s": [
+     0.08,
+     0.25
+    ],
+    "recovery_s": [
+     0.45,
+     1.2
+    ],
+    "reach_m": [
+     1.6,
+     3
+    ],
+    "arc_deg": [
+     50,
+     120
+    ]
+   },
+   "dps_max": 35
+  },
+  {
+   "id": "class.adaga",
+   "name": "Adaga",
+   "text": "Muito rápida e de alcance curto.",
+   "base": "weapon.adaga",
+   "models": [
+    "adaga",
+    "faca"
+   ],
+   "limits": {
+    "damage": [
+     8,
+     22
+    ],
+    "windup_s": [
+     0.12,
+     0.35
+    ],
+    "active_s": [
+     0.05,
+     0.15
+    ],
+    "recovery_s": [
+     0.15,
+     0.5
+    ],
+    "reach_m": [
+     1.2,
+     2
+    ],
+    "arc_deg": [
+     50,
+     100
+    ]
+   },
+   "dps_max": 36
+  },
+  {
+   "id": "class.escudo",
+   "name": "Escudo",
+   "text": "Guarda larga e ataque fraco.",
+   "base": "weapon.escudo",
+   "models": [
+    "escudo",
+    "escudo_torre",
+    "escudo_espinhos"
+   ],
+   "limits": {
+    "damage": [
+     6,
+     18
+    ],
+    "windup_s": [
+     0.25,
+     0.7
+    ],
+    "active_s": [
+     0.06,
+     0.2
+    ],
+    "recovery_s": [
+     0.3,
+     0.9
+    ],
+    "reach_m": [
+     1.3,
+     2.1
+    ],
+    "arc_deg": [
+     60,
+     110
+    ]
+   },
+   "dps_max": 18
+  },
+  {
+   "id": "class.distancia",
+   "name": "À distância",
+   "text": "Projétil que exige mira.",
+   "base": "weapon.besta",
+   "models": [
+    "besta",
+    "besta_leve",
+    "cajado"
+   ],
+   "limits": {
+    "damage": [
+     10,
+     45
+    ],
+    "windup_s": [
+     0.25,
+     1.2
+    ],
+    "active_s": [
+     0.05,
+     0.05
+    ],
+    "recovery_s": [
+     0.4,
+     1.6
+    ],
+    "reach_m": [
+     15,
+     60
+    ],
+    "arc_deg": [
+     20,
+     20
+    ]
+   },
+   "dps_max": 24
   }
  ]
 }

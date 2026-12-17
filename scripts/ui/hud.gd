@@ -376,8 +376,11 @@ func _preencher(q: Dictionary, reg: Dictionary, ativo: bool, n: int) -> void:
 func _atualizar_topo(duelo: bool) -> void:
 	var z := partida.resolver.zona
 	_topo_barra.visible = z != null and not z.terminou()
-	_topo.visible = duelo or z != null
-	_sobrev.visible = not duelo
+	var treino: bool = partida.config.modo == "treino"
+	_topo.visible = duelo or z != null or treino
+	_sobrev.visible = not duelo and not treino
+	if treino:
+		_topo_txt.text = "Campo de treinamento  ·  T: opções"
 	_sobrev_txt.text = "Sobreviventes: %d" % partida.vivos().size()
 	if duelo:
 		_topo_txt.text = "Rodada %d" % partida.rodada

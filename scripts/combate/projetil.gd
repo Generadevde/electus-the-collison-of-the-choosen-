@@ -16,7 +16,7 @@ func montar(c: Combatente, a: Dictionary, de: Vector3, dir: Vector3) -> void:
 	velocidade = dir * a.projectile.speed_mps
 	position = de
 	if DisplayServer.get_name() != "headless":
-		add_child(Efeitos.corpo_projetil(a.model))
+		add_child(Efeitos.corpo_projetil(a))
 
 
 func _process(_d: float) -> void:
