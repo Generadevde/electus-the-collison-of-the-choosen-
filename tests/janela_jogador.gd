@@ -69,8 +69,14 @@ func test_jogar_com_teclado_e_mouse() -> void:
 	certo(m.resolver.projeteis.size() == 1, "a besta dispara")
 	if m.resolver.projeteis.size() == 1:
 		var cam: Camera3D = j.controlador.camera
-		var v: Vector3 = m.resolver.projeteis[0].velocidade.normalized()
-		certo(rad_to_deg(v.angle_to(-cam.global_transform.basis.z)) < 6.0, "flecha vai para onde a mira aponta (%.1f°)" % rad_to_deg(v.angle_to(-cam.global_transform.basis.z)))
+		var f: Projetil = m.resolver.projeteis[0]
+		# O ponto sob a mira: com relevo ele pode estar perto, e aí o ângulo com a câmera não serve de medida.
+		var de := cam.global_position
+		var ate := de - cam.global_transform.basis.z * 60.0
+		var r: Dictionary = j.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(de, ate, 1))
+		var ponto: Vector3 = r.position if not r.is_empty() else ate
+		var erro := rad_to_deg(Regras.horizontal(f.velocidade).angle_to(Regras.horizontal(ponto - j.global_position)))
+		certo(erro < 6.0, "flecha vai para onde a mira aponta (%.1f°)" % erro)
 	await passos(70)
 	await toque(KEY_1)
 	certo(e.espaco == 0, "1 troca para a espada")

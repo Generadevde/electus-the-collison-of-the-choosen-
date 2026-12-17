@@ -2,6 +2,7 @@
 Sempre o mesmo resultado para a mesma semente. Uso: python3 tools/gerar_vastidao.py"""
 import json, math, random, re
 from pathlib import Path
+from niveis import *
 
 P = Path(__file__).resolve().parent.parent / 'data' / 'catalogo.json'
 R = random.Random(600)
@@ -9,15 +10,17 @@ T = 600
 mods, loot, livres, areas = [], [], [], []
 
 
-def m(nome, x, z, rot=0.0, esc=None):
+def m(nome, x, z, rot=0.0, esc=None, y=0):
     d = {'module': 'module.' + nome, 'pos_xz': [round(x, 2), round(z, 2)], 'rot_deg': round(rot % 360, 1)}
     if esc:
         d['scale'] = round(esc, 2)
+    if y:
+        d['y_m'] = y
     mods.append(d)
 
 
-def l(x, z, t='comum'):
-    loot.append({'pos_xz': [round(x, 2), round(z, 2)], 'table': 'loot.' + t})
+def l(x, z, t='comum', y=0):
+    loot.append({'pos_xz': [round(x, 2), round(z, 2)], 'table': 'loot.' + t, **({'y_m': y} if y else {})})
 
 
 def local(cx, cz, rot):
@@ -49,8 +52,10 @@ def recinto(cx, cz, nx, nz, rot, portas, janelas=.22, quebra=.22, some=0.0):
 
 def fortaleza(x, z, g):
     recinto(x, z, 10, 10, g, {(0, 4), (0, 5), (2, 4), (2, 5), (1, 5), (3, 4)}, .15, .15)
-    L = recinto(x, z, 4, 4, g, {(0, 1), (2, 2), (1, 1), (3, 2)}, .3, .1)
-    for a, b, t in [(0, 0, 'armas'), (4, -4, 'comum'), (-4, 4, 'suprimentos'), (14, 12, 'comum'), (-14, -12, 'armas'), (14, -14, 'suprimentos'), (-14, 14, 'comum'), (0, 14, 'armas')]:
+    L = recinto(x, z, 4, 4, g, {(0, 1), (2, 2), (1, 1), (3, 0)}, .3, .1)
+    torreao(m, L, g)
+    l(*L(4, 4), 'armas', 4)
+    for a, b, t in [(0, 0, 'armas'), (4, -4, 'comum'), (0, 6, 'suprimentos'), (14, 12, 'comum'), (-14, -12, 'armas'), (14, -14, 'suprimentos'), (-14, 14, 'comum'), (0, 14, 'armas')]:
         l(*L(a, b), t)
     for a, b, t, h in [(-12, 8, 'caixas', 10), (12, -8, 'caixas', 40), (-6, -14, 'barricada', 0), (7, 14, 'barricada', 0), (13, 2, 'barris', 90), (-15, -3, 'barril', 0), (10, 8, 'plataforma', 0)]:
         m(t, *L(a, b), h + g)
@@ -62,6 +67,10 @@ def vila(x, z, g):
         L = recinto(*L0(a, b), nx, nz, g + h, p)
         l(*L(0, 0), R.choice(['comum', 'armas']))
         l(*L(1.2, 1.4), 'comum')
+        if nx == 3:
+            telhado(m, L, nx, nz, g + h)
+            escada_fora(mods, m, L, nx, nz, g + h, *((0, 0) if a < 0 else (2, 2)))
+            l(*L(2, 0), 'armas', 4)
     for a, b, t, h in [(0, 0, 'plataforma', 45), (6, -3, 'caixas', 15), (-6, 2, 'barris', 60), (-2, -8, 'barricada', 20)]:
         m(t, *L0(a, b), g + h)
     l(*L0(3, 3), 'suprimentos')
@@ -75,20 +84,27 @@ def anel(x, z, g):
     for k in range(8):
         a = k * math.tau / 8 + .2
         m('coluna' if k % 2 else 'barricada', x + math.cos(a) * 13, z + math.sin(a) * 13, 90 - math.degrees(a))
-    m('plataforma', x, z, g)
+    estrado(m, local(x, z, g), g, 2, 2, escadas=[(0, 0), (2, 0)])
+    l(x, z, 'armas', 2)
     for a, t in [(0, 'armas'), (2.1, 'comum'), (4.2, 'suprimentos'), (1, 'comum'), (3.3, 'armas')]:
-        l(x + math.cos(a) * 8, z + math.sin(a) * 8, t)
+        l(x + math.cos(a) * 9.6, z + math.sin(a) * 9.6, t)
 
 
 def acampamento(x, z, g):
+    _mirante(x, z)
     for k in range(7):
         a = k * math.tau / 7
         m(R.choice(['caixas', 'barris', 'caixote', 'barril']), x + math.cos(a) * 9, z + math.sin(a) * 9, R.uniform(0, 360))
     for k in range(9):
         a = k * math.tau / 9 + .3
         m('barricada', x + math.cos(a) * 20, z + math.sin(a) * 20, 90 - math.degrees(a) + R.uniform(-15, 15))
-    for a, r, t in [(0, 4, 'armas'), (2, 5, 'comum'), (4, 5, 'comum'), (1, 14, 'suprimentos'), (3, 14, 'comum'), (5, 14, 'armas')]:
+    for a, r, t in [(0, 4, 'armas'), (2, 6, 'comum'), (4, 6, 'comum'), (1, 14, 'suprimentos'), (3, 14, 'comum'), (5, 14, 'armas')]:
         l(x + math.cos(a) * r, z + math.sin(a) * r, t)
+
+
+def _mirante(x, z):
+    estrado(m, local(x, z, 0), 0, 1, 1, escadas=[(2, 0)])
+    l(x, z, 'suprimentos', 2)
 
 
 def templo(x, z, g):
@@ -97,9 +113,11 @@ def templo(x, z, g):
         for s in (-1, 1):
             if R.random() < .85:
                 m('pilar', *L(s * 8, -20 + k * 8), g)
-    for a, b, t, h in [(0, -22, 'muro_porta', 0), (-5, -22, 'muro_janela', 0), (5, -22, 'muro_quebrado', 0), (-14, 2, 'entulho', 80), (14, 8, 'entulho', 100), (0, 18, 'plataforma', 0), (-3, -4, 'barricada', 30), (4, 6, 'barricada', -20)]:
+    for a, b, t, h in [(0, -22, 'muro_porta', 0), (-5, -22, 'muro_janela', 0), (5, -22, 'muro_quebrado', 0), (-14, 2, 'entulho', 80), (14, 8, 'entulho', 100), (-3, -4, 'barricada', 30), (4, 6, 'barricada', -20)]:
         m(t, *L(a, b), h + g)
-    for a, b, t in [(0, 14, 'armas'), (3, -14, 'comum'), (-3, 2, 'comum'), (-13, -8, 'suprimentos'), (13, -4, 'comum')]:
+    estrado(m, L, g, 3, 1, 0, 18, [(0, 0)])
+    l(*L(0, 18), 'armas', 2)
+    for a, b, t in [(3, -14, 'comum'), (-3, 2, 'comum'), (-13, -8, 'suprimentos'), (13, -4, 'comum')]:
         l(*L(a, b), t)
 
 
@@ -107,6 +125,10 @@ def posto(x, z, g):
     L = recinto(x, z, 3, 3, g, {(0, 1), (2, 1), (1, 0)}, .2, .25, .12)
     l(*L(0, 0), 'armas'); l(*L(-3, 2.5), 'comum'); l(*L(3.5, -2), 'suprimentos')
     m('caixas', *L(-2.5, -2.5), g); m('barricada', *L(0, 10), g); m('barris', *L(9.5, 2), g + 90)
+    telhado(m, L, 3, 3, g)
+    escada_fora(mods, m, L, 3, 3, g, 3, 1)
+    m('barricada', *L(0, -5.6), g, y=4)
+    l(*L(3, 3), 'armas', 4)
 
 
 LUGARES = [('Cidadela', fortaleza, 0, 0, 28), ('Burgo do Norte', vila, -20, -180, 33), ('Burgo do Sul', vila, 30, 185, 33), ('Forte do Leste', fortaleza, 190, 20, 28),
@@ -117,7 +139,7 @@ LUGARES = [('Cidadela', fortaleza, 0, 0, 28), ('Burgo do Norte', vila, -20, -180
            ('Torre do Leste', posto, 255, -90, 15), ('Torre do Oeste', posto, -258, 95, 15)]
 for nome, faz, x, z, r in LUGARES:
     areas.append({'name': nome, 'center_xz': [x, z], 'radius_m': r})
-    livres.append((x, z, r))
+    livres.append((x, z, r + (5 if faz is posto else 1)))
     faz(x, z, R.uniform(-30, 30))
 
 # Trilhas: cada lugar liga aos dois mais próximos, com uma curva no meio.
@@ -187,14 +209,15 @@ for _ in range(40000):
         postos.append((x, z, r))
         grade.setdefault((int(x // 8), int(z // 8)), []).append((x, z, r))
 
+POR_TIPO = {fortaleza: 7, vila: -1, anel: -4.5, acampamento: 4, templo: 5, posto: 3}
+ALTURAS = [(x, z, r + 2, POR_TIPO[faz] + (1.5 if 'Alta' in nome or 'Torre' in nome else 0)) for nome, faz, x, z, r in LUGARES]
+
 d = json.loads(P.read_text(encoding='utf-8'))
 mapa = {'id': 'map.vastidao', 'name': 'Vastidão', 'size_m': T, 'floor': 'grama', 'border': 'montanha', 'zone': 'zone.vasta', 'spawns': spawns, 'cover': [],
-        'modules': mods, 'loot_points': loot, 'areas': areas, 'paths': paths}
+        'terrain': relevo(T, conciliar(ALTURAS, T / 150), 23, 4.2, 120, 24), 'modules': mods, 'loot_points': loot, 'areas': areas, 'paths': paths}
 d['maps'] = [x for x in d['maps'] if x['id'] != 'map.vastidao'] + [mapa]
 zona = {'id': 'zone.vasta', 'name': 'Vasta', 'phases': [{'wait_s': a, 'shrink_s': b, 'radius_m': c, 'dps': e} for a, b, c, e in
         [(80, 60, 190, 2), (50, 45, 105, 3), (40, 35, 52, 5), (30, 25, 22, 8), (25, 20, 8, 12), (20, 15, 0, 20)]]}
 d['zones'] = [x for x in d['zones'] if x['id'] != 'zone.vasta'] + [zona]
-txt = json.dumps(d, ensure_ascii=False, indent=1)
-txt = re.sub(r'\[\s+(-?[\d.]+),\s+(-?[\d.]+)(?:,\s+(-?[\d.]+))?\s+\]', lambda k: '[' + ', '.join(v for v in k.groups() if v) + ']', txt)
-P.write_text(txt, encoding='utf-8')
+gravar(P, d)
 print(len(mods), 'módulos,', len(loot), 'pontos de loot,', len(spawns), 'inícios,', len(paths), 'trilhas')

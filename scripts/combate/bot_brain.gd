@@ -198,6 +198,8 @@ func _decidir() -> void:
 	var d := INF
 	if is_instance_valid(alvo):
 		d = Regras.distancia_h(corpo.global_position, alvo.global_position if ve_alvo else ultima_pos)
+	if ve_alvo and not e.a_distancia() and absf(corpo.global_position.y - alvo.global_position.y) > combate.melee_height_m:
+		d = maxf(d, 6.0)  # em outro andar: dá a volta pela escada em vez de parar embaixo
 	var fracao := float(e.vida + e.protecao) / e.vida_max
 	var z := resolver.zona
 	if z and _zona_apertando(z) and not (ve_alvo and d < 3.5):
@@ -205,7 +207,7 @@ func _decidir() -> void:
 		_parado_em_alcance = false
 		var c := Vector3(z.centro_alvo.x, 0, z.centro_alvo.y)
 		var dir := Regras.horizontal(corpo.global_position - c).limit_length(maxf(z.raio_alvo * 0.6, 0.0))
-		_ir_para(c + dir)
+		_ir_para(_no_chao(c + dir))
 		_cuidar_de_si(d)
 		return
 	if ve_alvo and perfil.retreat_hp > 0.0 and fracao < perfil.retreat_hp and alvo.estado.vida + alvo.estado.protecao > 30 \
@@ -242,7 +244,7 @@ func _decidir() -> void:
 			return
 	estado_txt = "explorar"
 	if _explorar == Vector3.INF or Regras.distancia_h(corpo.global_position, _explorar) < 2.5 or _caminho.is_empty():
-		_explorar = _novo_lugar()
+		_explorar = _no_chao(_novo_lugar())
 	_ir_para(_explorar)
 
 
@@ -381,7 +383,7 @@ func _coletar(desarmado: bool) -> bool:
 	if _item_alvo != melhor.uid:
 		_item_alvo = melhor.uid
 		_itens_ruins.erase(melhor.uid)
-	if Regras.distancia_h(corpo.global_position, melhor.pos) <= combate.pickup_m * 0.8:
+	if Regras.distancia_h(corpo.global_position, melhor.pos) <= combate.pickup_m * 0.8 and absf(corpo.global_position.y - melhor.pos.y) < combate.pickup_height_m:
 		if melhor.ref.begins_with("weapon."):
 			var pior := _pior_espaco()
 			if corpo.estado.espaco != pior and _espaco_vazio() < 0:
@@ -524,12 +526,17 @@ func _novo_lugar() -> Vector3:
 	return Vector3.ZERO
 
 
+## Mesmo ponto na altura do terreno: com relevo, procurar caminho na altura errada leva a outro lugar.
+func _no_chao(p: Vector3) -> Vector3:
+	return Vector3(p.x, resolver.relevo.altura(Vector2(p.x, p.z)) if resolver.relevo else 0.0, p.z)
+
+
 func _dentro(p: Vector3) -> Vector3:
 	var z := resolver.zona
 	if z and z.fora(p, 3.0):
 		var c := Vector2(z.centro.x, z.centro.y)
 		var v := (Vector2(p.x, p.z) - c).limit_length(maxf(z.raio - 4.0, 0.0)) + c
-		return Vector3(v.x, p.y, v.y)
+		return _no_chao(Vector3(v.x, 0, v.y))
 	return p
 
 

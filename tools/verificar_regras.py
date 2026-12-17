@@ -118,7 +118,7 @@ def regras(d):
             ref(m['id'], 'modules', x['module'])
         for x in m['loot_points']:
             ref(m['id'], 'loot_tables', x['table'])
-        for grupo, pontos in (('início', m['spawns']), ('ponto de loot', [p['pos_xz'] for p in m['loot_points']])):
+        for grupo, pontos in (('início', m['spawns']), ('ponto de loot', [p['pos_xz'] for p in m['loot_points'] if not p.get('y_m')])):
             for x, z in pontos:
                 if max(abs(x), abs(z)) > meio - 0.5:
                     erros.append(f'{m["id"]}: {grupo} na borda ({x}, {z})')
@@ -145,7 +145,7 @@ def dentro(x, z, k, caixas, folga):
     lx, lz = dx * math.cos(a) - dz * math.sin(a), dx * math.sin(a) + dz * math.cos(a)
     for b in caixas:
         c, t = b['center_xyz'], b['size_xyz']
-        if (c[1] - t[1] / 2) * e > 1.8:
+        if (c[1] - t[1] / 2) * e + k.get('y_m', 0) > 1.8:
             continue
         if abs(lx - c[0] * e) <= t[0] * e / 2 + folga and abs(lz - c[2] * e) <= t[2] * e / 2 + folga:
             return True

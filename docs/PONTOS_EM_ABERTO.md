@@ -111,6 +111,8 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Inimigos das ondas** usam um só corpo de esqueleto; a arma e a cor da armadura dizem quem é quem. Os números não mudaram.
 - **Cenário.** Muros, pisos e árvores continuam nos pacotes anteriores: precisam de medida exata. O contraste de estilo com os personagens fica para o autor julgar.
 
+- **Reforma dos mapas: relevo, escadas e andares (17/12/2026, a pedido do autor).** Decisões: (1) no Pátio, as galerias elevadas ficam nas bordas e o meio continua plano e aberto, porque é a arena do duelo; conferir se alguém abusa da galeria com arma de projétil. (2) Golpe corpo a corpo não acerta quem está mais de 2,2 m acima ou abaixo (`combat.melee_height_m`) e não se apanha item a mais de 1,8 m de altura (`combat.pickup_height_m`); são valores novos, só para os andares. (3) A magia de pulso continua medindo só a distância no chão, desde que haja visão. (4) A Estação ganhou andares e passarela, mas o piso continua plano: chão de metal não combina com colina. (5) O minimapa mostra as encostas, mas não os telhados. (6) Cair de um telhado não machuca. (7) O editor usa as peças novas, mas ainda não tem campo para escolher a altura de uma peça.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

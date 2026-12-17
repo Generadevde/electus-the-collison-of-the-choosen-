@@ -22,11 +22,12 @@ func limpar() -> void:
 
 ## Sorteia um item por ponto, sempre igual para a mesma semente.
 func distribuir(mapa: Dictionary, rng: RandomNumberGenerator) -> void:
+	var relevo: Relevo = Relevo.de_dados(mapa.terrain) if mapa.has("terrain") else null
 	for p in mapa.loot_points:
 		var e := sortear(_filtrar(tema.tabela(p.table) if tema else catalogo.item(p.table)), rng)
 		if e.is_empty():
 			continue
-		criar(e.ref, int(e.qty), Vector3(p.pos_xz[0], Arena.altura_no_mapa(mapa, Vector2(p.pos_xz[0], p.pos_xz[1])), p.pos_xz[1]))
+		criar(e.ref, int(e.qty), Vector3(p.pos_xz[0], (relevo.altura(Vector2(p.pos_xz[0], p.pos_xz[1])) if relevo else 0.0) + p.get("y_m", 0.0), p.pos_xz[1]))
 
 
 static func tipo(reg: Dictionary) -> String:
@@ -84,7 +85,7 @@ func mais_proximo(c: Combatente) -> Dictionary:
 	var d: float = c.estado.combate.pickup_m
 	for it in itens.values():
 		var x := Regras.distancia_h(c.global_position, it.pos)
-		if x < d:
+		if x < d and absf(c.global_position.y - it.pos.y) < c.estado.combate.pickup_height_m:  # não alcança o andar de cima
 			d = x
 			melhor = it
 	return melhor

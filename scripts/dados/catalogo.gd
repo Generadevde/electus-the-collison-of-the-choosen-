@@ -164,7 +164,8 @@ func validar_mapa(m: Dictionary) -> PackedStringArray:
 	for s in m["spawns"]:
 		pontos.append(["spawns: início", s])
 	for p in m["loot_points"]:
-		pontos.append(["loot_points: ponto de loot", p["pos_xz"]])
+		if p.get("y_m", 0.0) == 0.0:  # os de cima de um andar são conferidos pela navegação
+			pontos.append(["loot_points: ponto de loot", p["pos_xz"]])
 	for par in pontos:
 		var s: Array = par[1]
 		if max(absf(s[0]), absf(s[1])) > meio - 0.5:
@@ -196,7 +197,7 @@ func ponto_no_modulo(p: Vector2, k: Dictionary, folga: float) -> bool:
 	for b in item(k["module"]).get("boxes", []):
 		var c: Array = b["center_xyz"]
 		var t: Array = b["size_xyz"]
-		if (c[1] - t[1] / 2.0) * esc > 1.8:
+		if (c[1] - t[1] / 2.0) * esc + k.get("y_m", 0.0) > 1.8:
 			continue
 		if absf(local.x - c[0] * esc) <= t[0] * esc / 2.0 + folga and absf(local.y - c[2] * esc) <= t[2] * esc / 2.0 + folga:
 			return true

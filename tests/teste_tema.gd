@@ -82,3 +82,50 @@ func test_partidas_terminam_nos_tres_temas() -> void:
 		await arvore.process_frame
 		await arvore.process_frame
 	s.config = s.PADRAO.duplicate()
+
+
+func test_escada_se_sobe_andando() -> void:
+	for mod in ["escada", "escada_alta"]:
+		var a := Arena.new()
+		arvore.root.add_child(a)
+		var m: Dictionary = catalogo().mapa("map.patio").duplicate(true)
+		m.modules = [{"module": "module." + mod, "pos_xz": [0, 0], "rot_deg": 0}]
+		m.cover = []
+		a.montar(m)
+		var c := CharacterBody3D.new()
+		var f := CollisionShape3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.4
+		cap.height = 1.8
+		f.shape = cap
+		f.position.y = 0.9
+		c.add_child(f)
+		c.floor_snap_length = 0.4
+		c.collision_mask = 1
+		arvore.root.add_child(c)
+		var meio := 2.0 if mod == "escada" else 4.0
+		c.global_position = Vector3(0, 0.05, meio + 1.5)
+		for i in 240:
+			await arvore.physics_frame
+			if c.global_position.z < -meio + 0.15:
+				break
+			c.velocity = Vector3(0, 0.0 if c.is_on_floor() else -3.0, -4.0)
+			c.move_and_slide()
+		perto(c.global_position.y, meio, 0.25, "%s leva ao alto" % mod)
+		c.free()
+		a.free()
+
+
+func test_mapas_com_relevo_e_andares_sao_alcancaveis() -> void:
+	for id in ["map.patio", "map.vale"]:
+		var a := Arena.new()
+		arvore.root.add_child(a)
+		a.montar(catalogo().mapa(id))
+		await a.navegacao_pronta()
+		igual(Array(a.inalcancaveis()), [], "%s: tudo se alcança a pé" % id)
+		a.free()
+
+
+func test_golpe_nao_atravessa_andares() -> void:
+	igual(golpe([participante(Vector3.ZERO, Vector3.FORWARD), participante(Vector3(0, 4, -1.5), Vector3.BACK)]).size(), 0, "andar de cima")
+	igual(golpe([participante(Vector3.ZERO, Vector3.FORWARD), participante(Vector3(0, 1, -1.5), Vector3.BACK)]).size(), 1, "na escada acerta")

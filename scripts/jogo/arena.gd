@@ -87,10 +87,6 @@ func altura(p: Vector2) -> float:
 	return relevo.altura(p) if relevo else 0.0
 
 
-static func altura_no_mapa(m: Dictionary, p: Vector2) -> float:
-	return Relevo.de_dados(m.terrain).altura(p) if m.has("terrain") else 0.0
-
-
 func atualizar_malha_relevo() -> void:
 	if _chao:
 		_chao.mesh = relevo.malha()
@@ -121,7 +117,7 @@ func inalcancaveis() -> PackedStringArray:
 		alvos.append(["Início %d" % (i + 1), pts[i]])
 	for i in mapa.loot_points.size():
 		var p: Array = mapa.loot_points[i].pos_xz
-		alvos.append(["Ponto de loot %d" % (i + 1), Vector3(p[0], altura(Vector2(p[0], p[1])), p[1])])
+		alvos.append(["Ponto de loot %d" % (i + 1), Vector3(p[0], altura(Vector2(p[0], p[1])) + mapa.loot_points[i].get("y_m", 0.0), p[1])])
 	for a in alvos:
 		var q := NavigationPathQueryParameters3D.new()
 		q.map = nav
@@ -131,7 +127,7 @@ func inalcancaveis() -> PackedStringArray:
 		var res := NavigationPathQueryResult3D.new()
 		NavigationServer3D.query_path(q, res)
 		var c := res.path
-		if c.is_empty() or Regras.distancia_h(c[-1], a[1]) > 1.2:
+		if c.is_empty() or Regras.distancia_h(c[-1], a[1]) > 1.2 or absf(c[-1].y - a[1].y) > 1.0:
 			r.append("%s não se alcança a pé" % a[0])
 	return r
 
@@ -158,7 +154,7 @@ func _colisor_modulo(k: Dictionary, caixas: Array, indice := -1) -> void:
 	var corpo := StaticBody3D.new()
 	corpo.collision_layer = 1
 	corpo.collision_mask = 0
-	corpo.position = Vector3(k.pos_xz[0], altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1])
+	corpo.position = Vector3(k.pos_xz[0], k.get("y_m", 0.0) + altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1])
 	corpo.set_meta("modulo", indice)
 	_corpos_mod.append(corpo)
 	corpo.rotation.y = deg_to_rad(k.rot_deg)
@@ -168,6 +164,7 @@ func _colisor_modulo(k: Dictionary, caixas: Array, indice := -1) -> void:
 		bs.size = Vector3(b.size_xyz[0], b.size_xyz[1], b.size_xyz[2]) * esc
 		f.shape = bs
 		f.position = Vector3(b.center_xyz[0], b.center_xyz[1], b.center_xyz[2]) * esc
+		f.rotation.x = deg_to_rad(b.get("tilt_deg", 0.0))
 		corpo.add_child(f)
 	regiao_nav.add_child(corpo)
 
@@ -177,7 +174,7 @@ func _decorar_modulos() -> void:
 	var miudo := LotePecas.new()
 	for k in mapa.modules:
 		var esc: float = k.get("scale", 1.0)
-		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1]))
+		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], k.get("y_m", 0.0) + altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1]))
 		for p in Aparencia.pecas(k.module, tema.pele, Vector2(k.pos_xz[0], k.pos_xz[1])):
 			var t := base
 			if p.size() > 1:

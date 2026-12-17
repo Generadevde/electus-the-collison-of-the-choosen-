@@ -64,6 +64,8 @@ static func impactos_do_passo(participantes: Array, visao: Callable, _combate: D
 				continue
 			var pa: Vector3 = participantes[i].pos
 			var pb: Vector3 = participantes[j].pos
+			if absf(pa.y - pb.y) > a.combate.melee_height_m:  # outro andar
+				continue
 			if not no_alcance(pa, a.dir_golpe, pb, arma.reach_m, arma.arc_deg):
 				continue
 			if not visao.call(pa, pb, i, j):

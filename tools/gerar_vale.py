@@ -2,6 +2,7 @@
 Uso: python3 tools/gerar_vale.py"""
 import json, math, random
 from pathlib import Path
+from niveis import *
 
 P = Path(__file__).resolve().parent.parent / 'data' / 'catalogo.json'
 R = random.Random(2026)
@@ -9,15 +10,17 @@ T = 300
 mods, loot, livres = [], [], []  # livres: círculos onde a natureza não entra
 
 
-def m(nome, x, z, rot=0, esc=None):
+def m(nome, x, z, rot=0, esc=None, y=0):
     d = {'module': 'module.' + nome, 'pos_xz': [round(x, 2), round(z, 2)], 'rot_deg': round(rot % 360, 1)}
     if esc:
         d['scale'] = round(esc, 2)
+    if y:
+        d['y_m'] = y
     mods.append(d)
 
 
-def l(x, z, t='comum'):
-    loot.append({'pos_xz': [round(x, 2), round(z, 2)], 'table': 'loot.' + t})
+def l(x, z, t='comum', y=0):
+    loot.append({'pos_xz': [round(x, 2), round(z, 2)], 'table': 'loot.' + t, **({'y_m': y} if y else {})})
 
 
 def local(cx, cz, rot):
@@ -60,8 +63,10 @@ def area(nome, x, z, r):
 # 1. Fortaleza central
 area('Fortaleza', 0, -10, 27)
 L = recinto(0, -10, 10, 10, 0, {(0, 4), (0, 5), (2, 4), (2, 5), (1, 5), (3, 4)}, .15, .15)
-L = recinto(0, -10, 4, 4, 0, {(0, 1), (2, 2), (1, 1), (3, 2)}, .3, .1)
-for x, z, t in [(0, -10, 'armas'), (4, -14, 'comum'), (-4, -6, 'suprimentos'), (14, 2, 'comum'), (-14, -22, 'armas'), (14, -24, 'suprimentos'), (-14, 4, 'comum')]:
+L = recinto(0, -10, 4, 4, 0, {(0, 1), (2, 2), (1, 1), (3, 0)}, .3, .1)
+torreao(m, L, 0)
+l(4, -6, 'armas', 4)
+for x, z, t in [(0, -10, 'armas'), (4, -14, 'comum'), (0, -4, 'suprimentos'), (14, 2, 'comum'), (-14, -22, 'armas'), (14, -24, 'suprimentos'), (-14, 4, 'comum')]:
     l(x, z, t)
 for x, z, t, g in [(-12, -2, 'caixas', 10), (12, -18, 'caixas', 40), (-6, -24, 'barricada', 0), (7, 4, 'barricada', 0), (13, -8, 'barris', 90), (-15, -13, 'barril', 0), (2, -23, 'caixote', 20), (-10, 5, 'plataforma', 0), (10, -2, 'plataforma', 0)]:
     m(t, x, z, g)
@@ -74,6 +79,11 @@ for x, z, nx, nz, g, p in [(-96, -86, 3, 2, 12, {(2, 1), (1, 0)}), (-70, -90, 2,
     L = recinto(x, z, nx, nz, g, p)
     l(*L(0, 0), R.choice(['comum', 'armas']))
     l(*L(1.2, 1.4), 'comum')
+    if nx == 3:
+        lado, k = (0, 0) if x < -80 else (2, 2)
+        telhado(m, L, nx, nz, g)
+        escada_fora(mods, m, L, nx, nz, g, lado, k)
+        l(*L(2, 0), 'armas', 4)
 for x, z, t, g in [(-82, -72, 'plataforma', 45), (-76, -74, 'caixas', 15), (-88, -70, 'barris', 60), (-84, -80, 'barricada', 20), (-74, -66, 'barricada', 100), (-90, -60, 'caixote', 0)]:
     m(t, x, z, g)
 l(-80, -69, 'suprimentos')
@@ -89,9 +99,10 @@ for k in range(20):
 for k in range(8):
     a = k * math.tau / 8 + .2
     m('coluna' if k % 2 else 'barricada', 84 + math.cos(a) * 13, -80 + math.sin(a) * 13, 90 - math.degrees(a))
-m('plataforma', 84, -80, 22)
+estrado(m, local(84, -80, 22), 22, 2, 2, escadas=[(0, 0), (2, 0)])
+l(84, -80, 'armas', 2)
 for a, t in [(0, 'armas'), (2.1, 'comum'), (4.2, 'suprimentos'), (1, 'comum'), (3.3, 'comum')]:
-    l(84 + math.cos(a) * 8, -80 + math.sin(a) * 8, t)
+    l(84 + math.cos(a) * 9.6, -80 + math.sin(a) * 9.6, t)
 
 # 4. Acampamento
 area('Acampamento', 88, 72, 28)
@@ -101,8 +112,11 @@ for k in range(7):
 for k in range(9):
     a = k * math.tau / 9 + .3
     m('barricada', 88 + math.cos(a) * 20, 72 + math.sin(a) * 20, 90 - math.degrees(a) + R.uniform(-15, 15))
-for a, r, t in [(0, 4, 'armas'), (2, 5, 'comum'), (4, 5, 'comum'), (1, 14, 'suprimentos'), (3, 14, 'comum'), (5, 14, 'comum')]:
+for a, r, t in [(0, 4, 'armas'), (2, 6, 'comum'), (4, 6, 'comum'), (1, 14, 'suprimentos'), (3, 14, 'comum'), (5, 14, 'comum')]:
     l(88 + math.cos(a) * r, 72 + math.sin(a) * r, t)
+
+estrado(m, local(88, 72, 0), 0, 1, 1, escadas=[(2, 0)])
+l(88, 72, 'suprimentos', 2)
 
 # 5. Templo caído: naves de pilares com entulho
 area('Templo Caído', -86, 78, 30)
@@ -111,9 +125,11 @@ for k in range(6):
     for sx in (-1, 1):
         if R.random() < .85:
             m('pilar', *L(sx * 8, -20 + k * 8), -15)
-for x, z, t, g in [(0, -22, 'muro_porta', 0), (-5, -22, 'muro_janela', 0), (5, -22, 'muro_quebrado', 0), (-14, 2, 'entulho', 80), (14, 8, 'entulho', 100), (0, 18, 'plataforma', 0), (-3, -4, 'barricada', 30), (4, 6, 'barricada', -20)]:
+for x, z, t, g in [(0, -22, 'muro_porta', 0), (-5, -22, 'muro_janela', 0), (5, -22, 'muro_quebrado', 0), (-14, 2, 'entulho', 80), (14, 8, 'entulho', 100), (-3, -4, 'barricada', 30), (4, 6, 'barricada', -20)]:
     m(t, *L(x, z), g - 15)
-for x, z, t in [(0, 14, 'armas'), (3, -14, 'comum'), (-3, 2, 'comum'), (-13, -8, 'suprimentos'), (13, -4, 'comum')]:
+estrado(m, L, -15, 3, 1, 0, 18, [(0, 0)])
+l(*L(0, 18), 'armas', 2)
+for x, z, t in [(3, -14, 'comum'), (-3, 2, 'comum'), (-13, -8, 'suprimentos'), (13, -4, 'comum')]:
     l(*L(x, z), t)
 
 # 6. Posto da Estrada, 7 e 8: ruínas menores
@@ -126,6 +142,11 @@ for nome, x, z, g in [('Posto da Estrada', 2, 98, 10), ('Vigia do Leste', 122, -
     m('caixas', *L(-2.5, -2.5), g)
     m('barricada', *L(0, 10), g)
     m('barris', *L(9.5, 2), g + 90)
+    telhado(m, L, 3, 3, g)
+    escada_fora(mods, m, L, 3, 3, g, 3, 1)
+    m('barricada', *L(0, -5.6), g, y=4)
+    m('barricada', *L(5.6, 0), g + 90, y=4)
+    l(*L(3, 3), 'armas', 4)
 
 paths = [
     [[0, 12], [-3, 45], [4, 70], [2, 90]], [[0, -32], [4, -60], [0, -85], [2, -104]],
@@ -188,13 +209,12 @@ for _ in range(9000):
         m(nome, x, z, R.uniform(0, 360), e)
         postos.append((x, z, r))
 
+ALTURA = {'Fortaleza': 6, 'Vila dos Mercadores': -1.5, 'Arena Antiga': -4, 'Acampamento': 3, 'Templo Caído': 4.5, 'Posto da Estrada': 1, 'Vigia do Leste': 4, 'Vigia do Oeste': 4, 'Capela do Norte': 2}
+ALTURAS = [(*a['center_xz'], a['radius_m'] + 2, ALTURA[a['name']]) for a in areas]
+
 d = json.loads(P.read_text(encoding='utf-8'))
 vale = {'id': 'map.vale', 'name': 'Vale das Ruínas', 'size_m': T, 'floor': 'grama', 'border': 'montanha', 'spawns': spawns, 'cover': [],
-        'modules': mods, 'loot_points': loot, 'areas': areas, 'paths': paths}
+        'terrain': relevo(T, ALTURAS, 11), 'modules': mods, 'loot_points': loot, 'areas': areas, 'paths': paths}
 d['maps'] = [x for x in d['maps'] if x['id'] != 'map.vale'] + [vale]
-txt = json.dumps(d, ensure_ascii=False, indent=1)
-# listas curtas de números numa linha só, para o arquivo continuar legível
-import re
-txt = re.sub(r'\[\s+(-?[\d.]+),\s+(-?[\d.]+)(?:,\s+(-?[\d.]+))?\s+\]', lambda k: '[' + ', '.join(v for v in k.groups() if v) + ']', txt)
-P.write_text(txt, encoding='utf-8')
+gravar(P, d)
 print(len(mods), 'módulos,', len(loot), 'pontos de loot,', len(spawns), 'inícios')

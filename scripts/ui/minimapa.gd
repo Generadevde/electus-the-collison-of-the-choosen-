@@ -33,6 +33,15 @@ static func pintar(m: Dictionary) -> ImageTexture:
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var grama: bool = m.floor == "grama"
 	img.fill(Color(0.20, 0.27, 0.13) if grama else Color(0.33, 0.31, 0.29))
+	if m.has("terrain"):
+		# Encosta clara ou escura, conforme a inclinação; alto mais claro.
+		var r := Relevo.de_dados(m.terrain)
+		var lado := ceili(r.passo * PX_POR_M)
+		var base := Color(0.20, 0.27, 0.13)
+		for z in r.n - 1:
+			for x in r.n - 1:
+				var luz := (r.amostra(x, z) - r.amostra(x + 1, z + 1)) / r.passo * 0.5 + r.amostra(x, z) * 0.035
+				img.fill_rect(Rect2i(int(x * r.passo * PX_POR_M), int(z * r.passo * PX_POR_M), lado, lado), base.lightened(luz) if luz > 0 else base.darkened(-luz))
 	var terra := Color(0.42, 0.35, 0.24)
 	for a in m.areas:
 		_circulo(img, Vector2(a.center_xz[0], a.center_xz[1]), a.radius_m * 0.8, Color(0.31, 0.29, 0.19), m.size_m)
@@ -45,6 +54,8 @@ static func pintar(m: Dictionary) -> ImageTexture:
 	for c in m.cover:
 		_retangulo(img, Vector2(c.center_xz[0], c.center_xz[1]), Vector2(c.size_xyz[0], c.size_xyz[2]), 0.0, Color(0.7, 0.68, 0.64), m.size_m)
 	for k in m.modules:
+		if k.get("y_m", 0.0) > 0.0:
+			continue  # andares de cima esconderiam as paredes
 		var reg: Dictionary = Dados.catalogo.item(k.module)
 		var pos := Vector2(k.pos_xz[0], k.pos_xz[1])
 		if reg.category == "natureza":

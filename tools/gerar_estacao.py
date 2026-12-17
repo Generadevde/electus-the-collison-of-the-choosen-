@@ -2,23 +2,24 @@
 Uso: python3 tools/gerar_estacao.py"""
 import json, re
 from pathlib import Path
+from niveis import gravar
 
 P = Path(__file__).resolve().parent.parent / 'data' / 'catalogo.json'
 mods, loot, spawns, areas = [], [], [], []
 
 
-def m(n, x, z, g=0):
+def m(n, x, z, g=0, y=0):
     for s in (1, -1):
-        mods.append({'module': 'module.' + n, 'pos_xz': [s * x, s * z], 'rot_deg': (g + (0 if s == 1 else 180)) % 360})
+        mods.append({'module': 'module.' + n, 'pos_xz': [s * x, s * z], 'rot_deg': (g + (0 if s == 1 else 180)) % 360, **({'y_m': y} if y else {})})
 
 
 def um(n, x, z, g=0):
     mods.append({'module': 'module.' + n, 'pos_xz': [x, z], 'rot_deg': g})
 
 
-def l(x, z, t='comum'):
+def l(x, z, t='comum', y=0):
     for s in (1, -1):
-        loot.append({'pos_xz': [s * x, s * z], 'table': 'loot.' + t})
+        loot.append({'pos_xz': [s * x, s * z], 'table': 'loot.' + t, **({'y_m': y} if y else {})})
 
 
 def ini(x, z):
@@ -43,10 +44,11 @@ def canto(*pts):
 parede(-12, -12, 6, 'x', 'MJPPJM')
 parede(-12, -12, 6, 'z', 'MPJMPM')
 canto((-12, -12), (12, -12))
-um('plataforma', 0, 0)
-um('barril', 0, 5); um('barril', 0, -5)
+# Estrado do reator, com escada ao norte e ao sul
+m('terraco', 2, 2); m('terraco', 2, -2); m('escada', 0, 6, 0)
+m('coluna', 3, 3, y=2)
 m('barricada', 6, 3, 90); m('caixas', 8, -8, 20); m('coluna', -4, -8)
-l(3, 0, 'armas'); l(-3, 9, 'suprimentos'); l(9.5, 6)
+l(1, 0, 'armas', 2); l(-3, 9, 'suprimentos'); l(9.5, 6)
 areas.append(['Reator', 0, 0, 14])
 
 # Hangar (noroeste) e o espelho no sudeste
@@ -64,6 +66,19 @@ m('coluna', 30, -35); m('coluna', 34, -35); m('coluna', 38, -35); m('caixote', 4
 l(32, -37, 'suprimentos'); l(41, -36, 'armas'); l(30, -29); l(37, -28)
 for x, z, n in [(34, -32, 'Laboratório'), (-34, 32, 'Oficina')]:
     areas.append([n, x, z, 13])
+
+# Telhados do hangar e do laboratório, com escada por fora, e a passarela entre eles
+for i in range(5):
+    for k in range(4):
+        m('piso', -42 + 4 * i, -38 + 4 * k, 0, 4); m('piso', 26 + 4 * i, -38 + 4 * k, 0, 4)
+m('escada_alta', -41, -19.5, 0); m('escada_alta', 41, -19.5, 0)
+for i in range(12):
+    m('piso', -22 + 4 * i, -32, 0, 4)
+for x in (-12, 0, 12):
+    m('pilar', x, -32)
+for x, z, g in [(-34, -24.6, 0), (34, -24.6, 0), (-30, -39.4, 0), (30, -39.4, 0), (-6, -33.6, 0), (6, -30.4, 0)]:
+    m('barricada', x, z, g, 4)
+l(-36, -34, 'armas', 4); l(36, -34, 'armas', 4); l(2, -32, 'suprimentos', 4)
 
 # Pátios de carga a leste e oeste
 for x, z, n, g in [(32, -10, 'caixas', 5), (36, 2, 'caixas', 40), (30, 10, 'caixote', 15), (40, -6, 'caixote', 70), (24, 0, 'barricada', 90), (38, 12, 'barris', 20), (44, 4, 'barril', 0)]:
@@ -90,7 +105,5 @@ d = json.loads(P.read_text(encoding='utf-8'))
 mapa = {'id': 'map.estacao', 'name': 'Estação Cobalto', 'size_m': 100, 'theme': 'theme.futurista', 'floor': 'pedra', 'border': 'muro', 'spawns': spawns, 'cover': [],
         'modules': mods, 'loot_points': loot, 'areas': [{'name': n, 'center_xz': [x, z], 'radius_m': r} for n, x, z, r in areas], 'paths': []}
 d['maps'] = [x for x in d['maps'] if x['id'] != 'map.estacao'] + [mapa]
-txt = json.dumps(d, ensure_ascii=False, indent=1)
-txt = re.sub(r'\[\s+(-?[\d.]+),\s+(-?[\d.]+)(?:,\s+(-?[\d.]+))?\s+\]', lambda k: '[' + ', '.join(v for v in k.groups() if v) + ']', txt)
-P.write_text(txt, encoding='utf-8')
+gravar(P, d)
 print(len(mods), 'módulos,', len(loot), 'pontos de loot,', len(spawns), 'inícios')

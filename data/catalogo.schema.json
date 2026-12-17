@@ -50,7 +50,9 @@
         "drop_glide_mps",
         "energy_max",
         "energy_regen",
-        "push_s"
+        "push_s",
+        "melee_height_m",
+        "pickup_height_m"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -152,6 +154,16 @@
           "type": "number",
           "minimum": 0.05,
           "maximum": 1
+        },
+        "melee_height_m": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 5
+        },
+        "pickup_height_m": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 5
         }
       },
       "additionalProperties": false
@@ -521,6 +533,11 @@
                   },
                   "minItems": 3,
                   "maxItems": 3
+                },
+                "tilt_deg": {
+                  "type": "number",
+                  "minimum": -45,
+                  "maximum": 45
                 }
               },
               "additionalProperties": false
@@ -874,6 +891,11 @@
                   "type": "number",
                   "minimum": 0.25,
                   "maximum": 4
+                },
+                "y_m": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
                 }
               },
               "additionalProperties": false
@@ -903,6 +925,11 @@
                 "table": {
                   "type": "string",
                   "pattern": "^loot[.][a-z0-9_]+$"
+                },
+                "y_m": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
                 }
               },
               "additionalProperties": false

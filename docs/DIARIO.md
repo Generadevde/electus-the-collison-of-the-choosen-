@@ -97,3 +97,11 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Testes: 100 sem janela e 9 com janela, 0 falhas; 12 de 12 partidas terminam. Exportado, 40 s: p95 de 5,7 a 13,3 ms (o pior é a Vastidão com 24 e magias).
 - Efeitos: rastro de lâmina, faíscas e ondas de poeira agora vêm de pacotes MIT em `addons/`.
 - Pendente para o autor: confirmar o plano do Tripo (licença) e dizer se gosta do visual.
+
+## 17/12/2026 — Reforma dos mapas
+
+- Vale e Vastidão com relevo (fortaleza no alto, arenas em depressões), telhados com escada e torreão de dois andares; Estação com estrado, telhados e passarela; Pátio com duas galerias. Peças novas: terraço, escada, escada alta e piso suspenso, nos dois temas. Geradores: `tools/gerar_{patio,vale,estacao,vastidao}.py`, com `tools/niveis.py`.
+- Catálogo: `y_m` em módulos e loot, `tilt_deg` nas caixas, `melee_height_m` e `pickup_height_m`. Os bots sobem escadas e procuram caminho na altura do terreno.
+- Testes: 103 (694 verificações) e 9 de janela, sem falhas. Dois foram ajustados ao mapa novo: o do pulso (mudou de lugar, a galeria ocupava o ponto) e o da flecha (agora confere só a direção horizontal até o ponto mirado). 16 de 16 partidas automáticas terminam.
+- Exportado, p95 em 40 s: Vastidão com 24 e magias 14,31 ms (antes 13,34; 2,73% dos quadros acima de 16,7); Vale 9,53; Estação 7,35; Sobrevivência 6,82.
+- Pendente para o autor: jogar nos telhados e galerias e dizer se a altura dá vantagem demais.

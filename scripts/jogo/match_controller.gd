@@ -57,6 +57,7 @@ func montar(a: Arena, c: Node3D, r: CombatResolver, cfg := {}) -> void:
 	arena = a
 	combatentes = c
 	resolver = r
+	resolver.relevo = a.relevo
 	config = Sessao.PADRAO.duplicate()
 	config.merge(cfg, true)
 	tema = Tema.da_partida(Dados.catalogo, config)

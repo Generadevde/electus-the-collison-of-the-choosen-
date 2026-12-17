@@ -79,8 +79,8 @@ func test_egide_absorve_e_expira_e_cobre_aliado() -> void:
 func test_pulso_empurra_interrompe_e_guarda_reduz() -> void:
 	var m: Node = await _cena()
 	var p: Array = m.resolver.participantes
-	p[0].global_position = Vector3(0, 0, 20)
-	p[1].global_position = Vector3(0, 0, 18)
+	p[0].global_position = Vector3(0, 0, 14)
+	p[1].global_position = Vector3(0, 0, 12)
 	await esperar_fisica(2)
 	p[1].estado.espaco = 1
 	p[0].estado.conjurar(2)
@@ -89,7 +89,7 @@ func test_pulso_empurra_interrompe_e_guarda_reduz() -> void:
 	p[1].estado.atacar(Vector3.BACK)
 	await esperar_fisica(30)
 	igual(p[1].estado.fase, EstadoCombate.Fase.LIVRE, "golpe interrompido")
-	perto(p[1].global_position.z, 14.0, 0.35, "empurrado 4 m")
+	perto(p[1].global_position.z, 8.0, 0.35, "empurrado 4 m")
 	igual(p[1].estado.vida, 92, "dano leve")
 	igual(p[0].estado.vida, 100, "martelo não saiu")
 	await _fechar(m)
