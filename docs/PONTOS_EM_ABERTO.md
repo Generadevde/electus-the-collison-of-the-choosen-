@@ -40,6 +40,12 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Efeitos visuais próprios, não plugin.** O autor pediu para pesquisar plugins. Candidatos gratuitos: "Free Godot 4 VFX" (gennai, MIT, github.com/kai777123/godot-4-free-vfx) e Kenney Particle Pack (CC0). A instalação foi bloqueada pela proteção automática do Claude Code, então clarão, anel, onda de poeira e raios de sol foram escritos em `scripts/visual/`. O "Compositor Lens Effects" (ARez, MIT) foi descartado sem teste: parte do código dele usa dados do renderizador Forward+, e o jogo usa o Mobile.
 - **Modelos mais realistas pelo Tripo:** o autor escreveu "pelo clique"; entendido como Tripo. Nada foi gerado: cada operação paga precisa de autorização com o custo informado.
 
+### Marco 3 (17/12/2026)
+
+- **Cada criação é um catálogo completo** com um bloco `creation` (id, nome, tipo e alvo), em `user://creations/<id>.json`.
+- **Arquivo corrompido não vira backup:** ao salvar por cima dele, o `.bak` bom é mantido.
+- **Relevo limitado** de −6 a 10 m.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

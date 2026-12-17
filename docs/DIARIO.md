@@ -22,3 +22,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Efeitos próprios: clarão, anel, onda de poeira, raios de sol, gradação de cor e câmera lenta no golpe final.
 - Testes: 40 automáticos e 17 verificações com janela, 0 falhas; 10 partidas automáticas terminadas. Exportado com 16 bots: p95 de 7,0 a 7,3 ms.
 - As sessões foram feitas em bloco, com dois commits em vez de um por sessão. Pendente: o autor jogar e ouvir os sons.
+
+### Marco 3, sessão 1
+
+- Esquema versão 3 (bloco `creation`, relevo e cor de arma, todos opcionais) com migração da versão 2.
+- `Criacoes` grava em temporário, relê, guarda backup e recusa versão futura; `Relevo` gera malha e colisão das mesmas amostras.
+- Testes: 46, com 154 verificações, 0 falhas. Pendente: ligar o relevo à arena e os pincéis à tela.

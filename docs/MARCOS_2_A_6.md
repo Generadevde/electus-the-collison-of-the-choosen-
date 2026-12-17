@@ -110,3 +110,26 @@ Design: seções 04, 14, 20.
 
 **Sessão 6 — Aprovação**
 - [x] Partidas automáticas com 8 e 16, medição de desempenho, relatório e etiqueta
+
+### Marco 3 — Criação
+
+**Sessão 1 — Dados e salvamento**
+- [x] Esquema versão 3 (bloco `creation`, relevo, cor da arma) e migração da versão 2
+- [x] `Criacoes`: temporário, releitura, backup, recusa de versão futura; listar, duplicar, apagar
+- [x] Testes de arquivo corrompido e de versão futura
+
+**Sessão 2 — Relevo**
+- [ ] Grade 51 × 51 a 1 m: malha e colisão das mesmas amostras; módulos, inícios e loot na altura do chão
+- [ ] Elevar, rebaixar, suavizar e nivelar
+
+**Sessão 3 — Editor de arena**
+- [ ] Posicionar, mover, girar, duplicar, apagar, grade, desfazer e refazer; inícios e loot
+- [ ] Validação com caminhos alcançáveis; Testar e voltar ao ponto de edição
+
+**Sessão 4 — Editor de armas e treinamento**
+- [ ] Classe-base, dano, tempos, alcance, arco, cor e limites do modo equilibrado
+- [ ] Campo de treinamento: alvo parado, bot configurável, registro de dano
+
+**Sessão 5 — Tela Criações e aprovação**
+- [ ] Listar, abrir, duplicar e apagar
+- [ ] Teste completo (criar, salvar, reabrir, jogar), medição, relatório e etiqueta

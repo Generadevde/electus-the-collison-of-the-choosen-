@@ -1,0 +1,122 @@
+class_name Criacoes
+extends RefCounted
+## Criações do jogador: cada uma é um catálogo completo em user://creations/<id>.json, com o bloco `creation`.
+## Grava num temporário, relê, valida, guarda o anterior em .bak e só então substitui.
+
+const PASTA_PADRAO := "user://creations"
+static var pasta := PASTA_PADRAO
+
+
+static func caminho(id: String) -> String:
+	return "%s/%s.json" % [pasta, id]
+
+
+static func id_ok(id: String) -> bool:
+	return RegEx.create_from_string("^[a-z0-9_]{1,64}$").search(id) != null
+
+
+static func novo_id(tipo: String) -> String:
+	return "%s_%d_%04d" % [tipo, int(Time.get_unix_time_from_system()), randi() % 10000]
+
+
+## Devolve a lista de erros; vazia quando salvou.
+static func salvar(dados: Dictionary) -> PackedStringArray:
+	var c: Dictionary = dados.get("creation", {})
+	var id := String(c.get("id", ""))
+	if not id_ok(id):
+		return ["creation.id: identificador inválido"]
+	var teste := Catalogo.de_dicionario(dados)
+	if not teste.valido():
+		return teste.erros
+	var alvo := caminho(id)
+	# Um arquivo de versão mais nova do jogo nunca é sobrescrito.
+	if FileAccess.file_exists(alvo) and versao_do_arquivo(alvo) > Catalogo.VERSAO:
+		return ["schema_version: o arquivo salvo é de uma versão mais nova do jogo e não foi alterado"]
+	if DirAccess.make_dir_recursive_absolute(pasta) != OK:
+		return ["arquivo: não foi possível criar a pasta de criações"]
+	var tmp := alvo + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return ["arquivo: não foi possível gravar (%s)" % error_string(FileAccess.get_open_error())]
+	var gravou := f.store_string(JSON.stringify(dados, " "))
+	f.close()
+	var relido := Catalogo.carregar(tmp)
+	if not gravou or not relido.valido():
+		DirAccess.remove_absolute(tmp)
+		return ["arquivo: a cópia gravada não passou na releitura; a anterior foi mantida"]
+	# Só uma versão boa vira backup; um arquivo corrompido não substitui o backup bom.
+	if FileAccess.file_exists(alvo) and Catalogo.carregar(alvo).valido():
+		if DirAccess.copy_absolute(alvo, alvo + ".bak") != OK:
+			DirAccess.remove_absolute(tmp)
+			return ["arquivo: não foi possível guardar o backup; a versão anterior foi mantida"]
+	if DirAccess.rename_absolute(tmp, alvo) != OK:
+		return ["arquivo: não foi possível substituir a versão anterior"]
+	return []
+
+
+static func versao_do_arquivo(c: String) -> int:
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(c)) != OK or not j.data is Dictionary:
+		return 0
+	var v = j.data.get("schema_version", 0)
+	return int(v) if v is float or v is int else 0
+
+
+static func abrir(id: String) -> Catalogo:
+	var c := Catalogo.carregar(caminho(id))
+	if c.valido() and not c.dados.has("creation"):
+		c.erros.append("creation: o arquivo não é uma criação")
+	return c
+
+
+static func tem_backup(id: String) -> bool:
+	return FileAccess.file_exists(caminho(id) + ".bak")
+
+
+## Volta ao backup, depois de conferir que ele é válido.
+static func restaurar(id: String) -> PackedStringArray:
+	var c := Catalogo.carregar(caminho(id) + ".bak")
+	if not c.valido():
+		return c.erros
+	return [] if DirAccess.copy_absolute(caminho(id) + ".bak", caminho(id)) == OK else ["arquivo: não foi possível restaurar"]
+
+
+## [{id, nome, tipo, alvo, erros, modificado}], mais recentes primeiro. Arquivo ruim aparece com os erros.
+static func listar() -> Array:
+	var r := []
+	for f in DirAccess.get_files_at(pasta) if DirAccess.dir_exists_absolute(pasta) else PackedStringArray():
+		if not f.ends_with(".json") or not id_ok(f.get_basename()):
+			continue
+		var id := f.get_basename()
+		var c := abrir(id)
+		var m: Dictionary = c.dados.get("creation", {})
+		r.append({"id": id, "nome": m.get("name", id), "tipo": m.get("kind", ""), "alvo": m.get("target", ""),
+			"erros": c.erros, "modificado": FileAccess.get_modified_time(caminho(id))})
+	r.sort_custom(func(a, b): return a.modificado > b.modificado)
+	return r
+
+
+static func duplicar(id: String) -> PackedStringArray:
+	var c := abrir(id)
+	if not c.valido():
+		return c.erros
+	var d := c.dados.duplicate(true)
+	d.creation.id = novo_id(d.creation.kind)
+	d.creation.name = "%s (cópia)" % d.creation.name
+	return salvar(d)
+
+
+static func apagar(id: String) -> void:
+	if not id_ok(id):
+		return
+	for s in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(caminho(id) + s):
+			DirAccess.remove_absolute(caminho(id) + s)
+
+
+## Catálogo-base da sessão mais o bloco da criação, pronto para editar.
+static func nova(tipo: String, nome: String, registro: Dictionary) -> Dictionary:
+	var d: Dictionary = Catalogo.carregar().dados.duplicate(true)
+	d["maps" if tipo == "arena" else "weapons"].append(registro)
+	d.creation = {"id": novo_id(tipo), "name": nome, "kind": tipo, "target": registro.id}
+	return d

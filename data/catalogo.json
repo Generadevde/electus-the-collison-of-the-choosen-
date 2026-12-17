@@ -1,5 +1,5 @@
 {
- "schema_version": 2,
+ "schema_version": 3,
  "combat": {
   "guard_arc_deg": 120,
   "guard_damage_factor": 0.5,
@@ -153,8 +153,16 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [0, 2, 0],
-     "size_xyz": [4, 4, 1]
+     "center_xyz": [
+      0,
+      2,
+      0
+     ],
+     "size_xyz": [
+      4,
+      4,
+      1
+     ]
     }
    ]
   },
@@ -164,8 +172,16 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [0, 2, 0],
-     "size_xyz": [2, 4, 1]
+     "center_xyz": [
+      0,
+      2,
+      0
+     ],
+     "size_xyz": [
+      2,
+      4,
+      1
+     ]
     }
    ]
   },
@@ -175,20 +191,52 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [0, 0.5, 0],
-     "size_xyz": [4, 1, 1]
+     "center_xyz": [
+      0,
+      0.5,
+      0
+     ],
+     "size_xyz": [
+      4,
+      1,
+      1
+     ]
     },
     {
-     "center_xyz": [-1.4, 2, 0],
-     "size_xyz": [1.2, 4, 1]
+     "center_xyz": [
+      -1.4,
+      2,
+      0
+     ],
+     "size_xyz": [
+      1.2,
+      4,
+      1
+     ]
     },
     {
-     "center_xyz": [1.4, 2, 0],
-     "size_xyz": [1.2, 4, 1]
+     "center_xyz": [
+      1.4,
+      2,
+      0
+     ],
+     "size_xyz": [
+      1.2,
+      4,
+      1
+     ]
     },
     {
-     "center_xyz": [0, 3.4, 0],
-     "size_xyz": [4, 1.2, 1]
+     "center_xyz": [
+      0,
+      3.4,
+      0
+     ],
+     "size_xyz": [
+      4,
+      1.2,
+      1
+     ]
     }
    ]
   },
@@ -198,16 +246,40 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [-1.45, 2, 0],
-     "size_xyz": [1.1, 4, 1]
+     "center_xyz": [
+      -1.45,
+      2,
+      0
+     ],
+     "size_xyz": [
+      1.1,
+      4,
+      1
+     ]
     },
     {
-     "center_xyz": [1.45, 2, 0],
-     "size_xyz": [1.1, 4, 1]
+     "center_xyz": [
+      1.45,
+      2,
+      0
+     ],
+     "size_xyz": [
+      1.1,
+      4,
+      1
+     ]
     },
     {
-     "center_xyz": [0, 3.3, 0],
-     "size_xyz": [4, 1.4, 1]
+     "center_xyz": [
+      0,
+      3.3,
+      0
+     ],
+     "size_xyz": [
+      4,
+      1.4,
+      1
+     ]
     }
    ]
   },
@@ -217,16 +289,40 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [0, 0.7, 0],
-     "size_xyz": [4, 1.4, 1]
+     "center_xyz": [
+      0,
+      0.7,
+      0
+     ],
+     "size_xyz": [
+      4,
+      1.4,
+      1
+     ]
     },
     {
-     "center_xyz": [-1.3, 2, 0],
-     "size_xyz": [1.4, 4, 1]
+     "center_xyz": [
+      -1.3,
+      2,
+      0
+     ],
+     "size_xyz": [
+      1.4,
+      4,
+      1
+     ]
     },
     {
-     "center_xyz": [1.4, 2, 0],
-     "size_xyz": [1.2, 4, 1]
+     "center_xyz": [
+      1.4,
+      2,
+      0
+     ],
+     "size_xyz": [
+      1.2,
+      4,
+      1
+     ]
     }
    ]
   },
@@ -236,8 +332,16 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [0, 2, 0],
-     "size_xyz": [1.5, 4, 1.5]
+     "center_xyz": [
+      0,
+      2,
+      0
+     ],
+     "size_xyz": [
+      1.5,
+      4,
+      1.5
+     ]
     }
    ]
   },
@@ -247,8 +351,16 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [0, 0.7, 0],
-     "size_xyz": [0.7, 1.4, 0.7]
+     "center_xyz": [
+      0,
+      0.7,
+      0
+     ],
+     "size_xyz": [
+      0.7,
+      1.4,
+      0.7
+     ]
     }
    ]
   },
@@ -258,8 +370,16 @@
    "category": "estrutura",
    "boxes": [
     {
-     "center_xyz": [0, 1, 0],
-     "size_xyz": [2.2, 2, 2.2]
+     "center_xyz": [
+      0,
+      1,
+      0
+     ],
+     "size_xyz": [
+      2.2,
+      2,
+      2.2
+     ]
     }
    ]
   },
@@ -269,8 +389,16 @@
    "category": "cobertura",
    "boxes": [
     {
-     "center_xyz": [0, 0.55, 0],
-     "size_xyz": [4, 1.1, 0.5]
+     "center_xyz": [
+      0,
+      0.55,
+      0
+     ],
+     "size_xyz": [
+      4,
+      1.1,
+      0.5
+     ]
     }
    ]
   },
@@ -280,8 +408,16 @@
    "category": "cobertura",
    "boxes": [
     {
-     "center_xyz": [0, 1, 0],
-     "size_xyz": [2.1, 2, 2.1]
+     "center_xyz": [
+      0,
+      1,
+      0
+     ],
+     "size_xyz": [
+      2.1,
+      2,
+      2.1
+     ]
     }
    ]
   },
@@ -291,8 +427,16 @@
    "category": "cobertura",
    "boxes": [
     {
-     "center_xyz": [0, 0.75, 0],
-     "size_xyz": [1.5, 1.5, 1.5]
+     "center_xyz": [
+      0,
+      0.75,
+      0
+     ],
+     "size_xyz": [
+      1.5,
+      1.5,
+      1.5
+     ]
     }
    ]
   },
@@ -302,8 +446,16 @@
    "category": "cobertura",
    "boxes": [
     {
-     "center_xyz": [0, 1, 0],
-     "size_xyz": [1.6, 2, 1.6]
+     "center_xyz": [
+      0,
+      1,
+      0
+     ],
+     "size_xyz": [
+      1.6,
+      2,
+      1.6
+     ]
     }
    ]
   },
@@ -313,8 +465,16 @@
    "category": "cobertura",
    "boxes": [
     {
-     "center_xyz": [0, 0.9, 0],
-     "size_xyz": [1.9, 1.8, 1]
+     "center_xyz": [
+      0,
+      0.9,
+      0
+     ],
+     "size_xyz": [
+      1.9,
+      1.8,
+      1
+     ]
     }
    ]
   },
@@ -324,8 +484,16 @@
    "category": "cobertura",
    "boxes": [
     {
-     "center_xyz": [0, 1, 0],
-     "size_xyz": [7, 2, 2.2]
+     "center_xyz": [
+      0,
+      1,
+      0
+     ],
+     "size_xyz": [
+      7,
+      2,
+      2.2
+     ]
     }
    ]
   },
@@ -335,8 +503,16 @@
    "category": "natureza",
    "boxes": [
     {
-     "center_xyz": [0, 2, 0],
-     "size_xyz": [0.7, 4, 0.7]
+     "center_xyz": [
+      0,
+      2,
+      0
+     ],
+     "size_xyz": [
+      0.7,
+      4,
+      0.7
+     ]
     }
    ]
   },
@@ -346,8 +522,16 @@
    "category": "natureza",
    "boxes": [
     {
-     "center_xyz": [0, 2, 0],
-     "size_xyz": [0.7, 4, 0.7]
+     "center_xyz": [
+      0,
+      2,
+      0
+     ],
+     "size_xyz": [
+      0.7,
+      4,
+      0.7
+     ]
     }
    ]
   },
@@ -357,8 +541,16 @@
    "category": "natureza",
    "boxes": [
     {
-     "center_xyz": [0, 2.5, 0],
-     "size_xyz": [0.6, 5, 0.6]
+     "center_xyz": [
+      0,
+      2.5,
+      0
+     ],
+     "size_xyz": [
+      0.6,
+      5,
+      0.6
+     ]
     }
    ]
   },
@@ -368,8 +560,16 @@
    "category": "natureza",
    "boxes": [
     {
-     "center_xyz": [0, 0.7, 0],
-     "size_xyz": [2.5, 1.4, 2]
+     "center_xyz": [
+      0,
+      0.7,
+      0
+     ],
+     "size_xyz": [
+      2.5,
+      1.4,
+      2
+     ]
     }
    ]
   },
@@ -379,8 +579,16 @@
    "category": "natureza",
    "boxes": [
     {
-     "center_xyz": [0, 1.4, 0],
-     "size_xyz": [4.6, 2.8, 3.4]
+     "center_xyz": [
+      0,
+      1.4,
+      0
+     ],
+     "size_xyz": [
+      4.6,
+      2.8,
+      3.4
+     ]
     }
    ]
   },
@@ -593,17 +801,37 @@
    "name": "Pátio",
    "size_m": 50,
    "spawns": [
-    [-8, 0],
-    [8, 0]
+    [
+     -8,
+     0
+    ],
+    [
+     8,
+     0
+    ]
    ],
    "cover": [
     {
-     "center_xz": [0, -5],
-     "size_xyz": [3, 2, 2]
+     "center_xz": [
+      0,
+      -5
+     ],
+     "size_xyz": [
+      3,
+      2,
+      2
+     ]
     },
     {
-     "center_xz": [0, 5],
-     "size_xyz": [3, 2, 2]
+     "center_xz": [
+      0,
+      5
+     ],
+     "size_xyz": [
+      3,
+      2,
+      2
+     ]
     }
    ],
    "floor": "pedra",
@@ -613,7 +841,10 @@
    "areas": [
     {
      "name": "Centro",
-     "center_xz": [0, 0],
+     "center_xz": [
+      0,
+      0
+     ],
      "radius_m": 8
     }
    ],
@@ -626,4951 +857,7792 @@
    "floor": "grama",
    "border": "montanha",
    "spawns": [
-    [117.6, 13.6],
-    [121.9, 58.6],
-    [101.3, 77.1],
-    [55.7, 107.4],
-    [27.7, 131.0],
-    [-7.0, 124.5],
-    [-48.6, 110.6],
-    [-79.5, 101.5],
-    [-120.3, 63.1],
-    [-130.2, 30.5],
-    [-126.8, -18.0],
-    [-126.5, -49.8],
-    [-107.4, -80.4],
-    [-61.7, -102.5],
-    [-25.5, -133.1],
-    [20.6, -133.8],
-    [46.8, -114.3],
-    [85.0, -90.9],
-    [114.6, -64.0],
-    [118.9, -29.0]
+    [
+     117.6,
+     13.6
+    ],
+    [
+     121.9,
+     58.6
+    ],
+    [
+     101.3,
+     77.1
+    ],
+    [
+     55.7,
+     107.4
+    ],
+    [
+     27.7,
+     131.0
+    ],
+    [
+     -7.0,
+     124.5
+    ],
+    [
+     -48.6,
+     110.6
+    ],
+    [
+     -79.5,
+     101.5
+    ],
+    [
+     -120.3,
+     63.1
+    ],
+    [
+     -130.2,
+     30.5
+    ],
+    [
+     -126.8,
+     -18.0
+    ],
+    [
+     -126.5,
+     -49.8
+    ],
+    [
+     -107.4,
+     -80.4
+    ],
+    [
+     -61.7,
+     -102.5
+    ],
+    [
+     -25.5,
+     -133.1
+    ],
+    [
+     20.6,
+     -133.8
+    ],
+    [
+     46.8,
+     -114.3
+    ],
+    [
+     85.0,
+     -90.9
+    ],
+    [
+     114.6,
+     -64.0
+    ],
+    [
+     118.9,
+     -29.0
+    ]
    ],
    "cover": [],
    "modules": [
     {
      "module": "module.muro",
-     "pos_xz": [-18.0, -30.0],
+     "pos_xz": [
+      -18.0,
+      -30.0
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.muro",
-     "pos_xz": [-14.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro_quebrado",
-     "pos_xz": [-10.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-6.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro_porta",
-     "pos_xz": [-2.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro_porta",
-     "pos_xz": [2.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [6.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [10.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [14.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [18.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [20.0, -28.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [20.0, -24.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [20.0, -20.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro_quebrado",
-     "pos_xz": [20.0, -16.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [20.0, -12.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro_porta",
-     "pos_xz": [20.0, -8.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [20.0, -4.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro_janela",
-     "pos_xz": [20.0, 0.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [20.0, 4.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [20.0, 8.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-18.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro_janela",
-     "pos_xz": [-14.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-10.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-6.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro_porta",
-     "pos_xz": [-2.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro_porta",
-     "pos_xz": [2.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [6.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [10.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [14.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [18.0, 10.0],
-     "rot_deg": 180
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-20.0, -28.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-20.0, -24.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro_janela",
-     "pos_xz": [-20.0, -20.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro_janela",
-     "pos_xz": [-20.0, -16.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro_porta",
-     "pos_xz": [-20.0, -12.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-20.0, -8.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro_janela",
-     "pos_xz": [-20.0, -4.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-20.0, 0.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro_quebrado",
-     "pos_xz": [-20.0, 4.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-20.0, 8.0],
-     "rot_deg": 270
-    },
-    {
-     "module": "module.pilar",
-     "pos_xz": [-20.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.pilar",
-     "pos_xz": [-20.0, 10.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.pilar",
-     "pos_xz": [20.0, -30.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.pilar",
-     "pos_xz": [20.0, 10.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [-6.0, -18.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro_porta",
-     "pos_xz": [-2.0, -18.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [2.0, -18.0],
-     "rot_deg": 0
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [6.0, -18.0],
+     "pos_xz": [
+      -14.0,
+      -30.0
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [8.0, -16.0],
+     "pos_xz": [
+      -10.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -6.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro_porta",
+     "pos_xz": [
+      -2.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro_porta",
+     "pos_xz": [
+      2.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      6.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      10.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      14.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      18.0,
+      -30.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      20.0,
+      -28.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      20.0,
+      -24.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      20.0,
+      -20.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro_quebrado",
+     "pos_xz": [
+      20.0,
+      -16.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      20.0,
+      -12.0
+     ],
      "rot_deg": 90
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [8.0, -12.0],
+     "pos_xz": [
+      20.0,
+      -8.0
+     ],
      "rot_deg": 90
     },
     {
      "module": "module.muro",
-     "pos_xz": [8.0, -8.0],
-     "rot_deg": 90
-    },
-    {
-     "module": "module.muro",
-     "pos_xz": [8.0, -4.0],
+     "pos_xz": [
+      20.0,
+      -4.0
+     ],
      "rot_deg": 90
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-6.0, -2.0],
+     "pos_xz": [
+      20.0,
+      0.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      20.0,
+      4.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      20.0,
+      8.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -18.0,
+      10.0
+     ],
      "rot_deg": 180
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-2.0, -2.0],
+     "pos_xz": [
+      -14.0,
+      10.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -10.0,
+      10.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -6.0,
+      10.0
+     ],
      "rot_deg": 180
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [2.0, -2.0],
+     "pos_xz": [
+      -2.0,
+      10.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro_porta",
+     "pos_xz": [
+      2.0,
+      10.0
+     ],
      "rot_deg": 180
     },
     {
      "module": "module.muro",
-     "pos_xz": [6.0, -2.0],
+     "pos_xz": [
+      6.0,
+      10.0
+     ],
      "rot_deg": 180
     },
     {
      "module": "module.muro",
-     "pos_xz": [-8.0, -16.0],
+     "pos_xz": [
+      10.0,
+      10.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      14.0,
+      10.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      18.0,
+      10.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -20.0,
+      -28.0
+     ],
      "rot_deg": 270
     },
     {
      "module": "module.muro",
-     "pos_xz": [-8.0, -12.0],
+     "pos_xz": [
+      -20.0,
+      -24.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro_janela",
+     "pos_xz": [
+      -20.0,
+      -20.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro_janela",
+     "pos_xz": [
+      -20.0,
+      -16.0
+     ],
      "rot_deg": 270
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-8.0, -8.0],
+     "pos_xz": [
+      -20.0,
+      -12.0
+     ],
      "rot_deg": 270
     },
     {
      "module": "module.muro",
-     "pos_xz": [-8.0, -4.0],
+     "pos_xz": [
+      -20.0,
+      -8.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro_janela",
+     "pos_xz": [
+      -20.0,
+      -4.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -20.0,
+      0.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro_quebrado",
+     "pos_xz": [
+      -20.0,
+      4.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -20.0,
+      8.0
+     ],
      "rot_deg": 270
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-8.0, -18.0],
+     "pos_xz": [
+      -20.0,
+      -30.0
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-8.0, -2.0],
+     "pos_xz": [
+      -20.0,
+      10.0
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [8.0, -18.0],
+     "pos_xz": [
+      20.0,
+      -30.0
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [8.0, -2.0],
+     "pos_xz": [
+      20.0,
+      10.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -6.0,
+      -18.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro_porta",
+     "pos_xz": [
+      -2.0,
+      -18.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      2.0,
+      -18.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      6.0,
+      -18.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.muro_quebrado",
+     "pos_xz": [
+      8.0,
+      -16.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro_porta",
+     "pos_xz": [
+      8.0,
+      -12.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      8.0,
+      -8.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      8.0,
+      -4.0
+     ],
+     "rot_deg": 90
+    },
+    {
+     "module": "module.muro_janela",
+     "pos_xz": [
+      -6.0,
+      -2.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro_janela",
+     "pos_xz": [
+      -2.0,
+      -2.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro_porta",
+     "pos_xz": [
+      2.0,
+      -2.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      6.0,
+      -2.0
+     ],
+     "rot_deg": 180
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -8.0,
+      -16.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -8.0,
+      -12.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro_porta",
+     "pos_xz": [
+      -8.0,
+      -8.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.muro",
+     "pos_xz": [
+      -8.0,
+      -4.0
+     ],
+     "rot_deg": 270
+    },
+    {
+     "module": "module.pilar",
+     "pos_xz": [
+      -8.0,
+      -18.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.pilar",
+     "pos_xz": [
+      -8.0,
+      -2.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.pilar",
+     "pos_xz": [
+      8.0,
+      -18.0
+     ],
+     "rot_deg": 0
+    },
+    {
+     "module": "module.pilar",
+     "pos_xz": [
+      8.0,
+      -2.0
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.caixas",
-     "pos_xz": [-12, -2],
+     "pos_xz": [
+      -12,
+      -2
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.caixas",
-     "pos_xz": [12, -18],
+     "pos_xz": [
+      12,
+      -18
+     ],
      "rot_deg": 40
     },
     {
      "module": "module.barricada",
-     "pos_xz": [-6, -24],
+     "pos_xz": [
+      -6,
+      -24
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.barricada",
-     "pos_xz": [7, 4],
+     "pos_xz": [
+      7,
+      4
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.barris",
-     "pos_xz": [13, -8],
+     "pos_xz": [
+      13,
+      -8
+     ],
      "rot_deg": 90
     },
     {
      "module": "module.barril",
-     "pos_xz": [-15, -13],
+     "pos_xz": [
+      -15,
+      -13
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.caixote",
-     "pos_xz": [2, -23],
+     "pos_xz": [
+      2,
+      -23
+     ],
      "rot_deg": 20
     },
     {
      "module": "module.plataforma",
-     "pos_xz": [-10, 5],
+     "pos_xz": [
+      -10,
+      5
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.plataforma",
-     "pos_xz": [10, -2],
+     "pos_xz": [
+      10,
+      -2
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.estandarte",
-     "pos_xz": [-6, -32],
+     "pos_xz": [
+      -6,
+      -32
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.estandarte",
-     "pos_xz": [6, -32],
+     "pos_xz": [
+      6,
+      -32
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.estandarte",
-     "pos_xz": [-6, 12],
+     "pos_xz": [
+      -6,
+      12
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.estandarte",
-     "pos_xz": [6, 12],
+     "pos_xz": [
+      6,
+      12
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.muro",
-     "pos_xz": [-100.74, -89.08],
+     "pos_xz": [
+      -100.74,
+      -89.08
+     ],
      "rot_deg": 12
     },
     {
      "module": "module.muro",
-     "pos_xz": [-96.83, -89.91],
+     "pos_xz": [
+      -96.83,
+      -89.91
+     ],
      "rot_deg": 12
     },
     {
      "module": "module.muro",
-     "pos_xz": [-92.92, -90.74],
+     "pos_xz": [
+      -92.92,
+      -90.74
+     ],
      "rot_deg": 12
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-90.55, -89.2],
+     "pos_xz": [
+      -90.55,
+      -89.2
+     ],
      "rot_deg": 102
     },
     {
      "module": "module.muro",
-     "pos_xz": [-89.72, -85.29],
+     "pos_xz": [
+      -89.72,
+      -85.29
+     ],
      "rot_deg": 102
     },
     {
      "module": "module.muro",
-     "pos_xz": [-99.08, -81.26],
+     "pos_xz": [
+      -99.08,
+      -81.26
+     ],
      "rot_deg": 192
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-95.17, -82.09],
+     "pos_xz": [
+      -95.17,
+      -82.09
+     ],
      "rot_deg": 192
     },
     {
      "module": "module.muro",
-     "pos_xz": [-91.26, -82.92],
+     "pos_xz": [
+      -91.26,
+      -82.92
+     ],
      "rot_deg": 192
     },
     {
      "module": "module.muro",
-     "pos_xz": [-102.28, -86.71],
+     "pos_xz": [
+      -102.28,
+      -86.71
+     ],
      "rot_deg": 282
     },
     {
      "module": "module.muro",
-     "pos_xz": [-101.45, -82.8],
+     "pos_xz": [
+      -101.45,
+      -82.8
+     ],
      "rot_deg": 282
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-102.7, -88.67],
+     "pos_xz": [
+      -102.7,
+      -88.67
+     ],
      "rot_deg": 12
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-101.04, -80.84],
+     "pos_xz": [
+      -101.04,
+      -80.84
+     ],
      "rot_deg": 12
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-90.96, -91.16],
+     "pos_xz": [
+      -90.96,
+      -91.16
+     ],
      "rot_deg": 12
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-89.3, -83.33],
+     "pos_xz": [
+      -89.3,
+      -83.33
+     ],
      "rot_deg": 12
     },
     {
      "module": "module.muro",
-     "pos_xz": [-71.15, -96.22],
+     "pos_xz": [
+      -71.15,
+      -96.22
+     ],
      "rot_deg": 352
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-67.18, -95.66],
+     "pos_xz": [
+      -67.18,
+      -95.66
+     ],
      "rot_deg": 352
     },
     {
      "module": "module.muro",
-     "pos_xz": [-65.48, -93.4],
+     "pos_xz": [
+      -65.48,
+      -93.4
+     ],
      "rot_deg": 82
     },
     {
      "module": "module.muro",
-     "pos_xz": [-66.04, -89.44],
+     "pos_xz": [
+      -66.04,
+      -89.44
+     ],
      "rot_deg": 82
     },
     {
      "module": "module.muro",
-     "pos_xz": [-66.6, -85.48],
+     "pos_xz": [
+      -66.6,
+      -85.48
+     ],
      "rot_deg": 82
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-72.82, -84.34],
+     "pos_xz": [
+      -72.82,
+      -84.34
+     ],
      "rot_deg": 172
     },
     {
      "module": "module.muro",
-     "pos_xz": [-68.85, -83.78],
+     "pos_xz": [
+      -68.85,
+      -83.78
+     ],
      "rot_deg": 172
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-73.4, -94.52],
+     "pos_xz": [
+      -73.4,
+      -94.52
+     ],
      "rot_deg": 262
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-73.96, -90.56],
+     "pos_xz": [
+      -73.96,
+      -90.56
+     ],
      "rot_deg": 262
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-74.52, -86.6],
+     "pos_xz": [
+      -74.52,
+      -86.6
+     ],
      "rot_deg": 262
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-73.13, -96.5],
+     "pos_xz": [
+      -73.13,
+      -96.5
+     ],
      "rot_deg": 352
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-74.8, -84.62],
+     "pos_xz": [
+      -74.8,
+      -84.62
+     ],
      "rot_deg": 352
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-65.2, -95.38],
+     "pos_xz": [
+      -65.2,
+      -95.38
+     ],
      "rot_deg": 352
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-66.87, -83.5],
+     "pos_xz": [
+      -66.87,
+      -83.5
+     ],
      "rot_deg": 352
     },
     {
      "module": "module.muro",
-     "pos_xz": [-103.73, -64.46],
+     "pos_xz": [
+      -103.73,
+      -64.46
+     ],
      "rot_deg": 30
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-100.27, -66.46],
+     "pos_xz": [
+      -100.27,
+      -66.46
+     ],
      "rot_deg": 30
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-97.54, -65.73],
+     "pos_xz": [
+      -97.54,
+      -65.73
+     ],
      "rot_deg": 120
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-95.54, -62.27],
+     "pos_xz": [
+      -95.54,
+      -62.27
+     ],
      "rot_deg": 120
     },
     {
      "module": "module.muro",
-     "pos_xz": [-99.73, -57.54],
+     "pos_xz": [
+      -99.73,
+      -57.54
+     ],
      "rot_deg": 210
     },
     {
      "module": "module.muro",
-     "pos_xz": [-96.27, -59.54],
+     "pos_xz": [
+      -96.27,
+      -59.54
+     ],
      "rot_deg": 210
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-104.46, -61.73],
+     "pos_xz": [
+      -104.46,
+      -61.73
+     ],
      "rot_deg": 300
     },
     {
      "module": "module.muro",
-     "pos_xz": [-102.46, -58.27],
+     "pos_xz": [
+      -102.46,
+      -58.27
+     ],
      "rot_deg": 300
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-105.46, -63.46],
+     "pos_xz": [
+      -105.46,
+      -63.46
+     ],
      "rot_deg": 30
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-101.46, -56.54],
+     "pos_xz": [
+      -101.46,
+      -56.54
+     ],
      "rot_deg": 30
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-98.54, -67.46],
+     "pos_xz": [
+      -98.54,
+      -67.46
+     ],
      "rot_deg": 30
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-94.54, -60.54],
+     "pos_xz": [
+      -94.54,
+      -60.54
+     ],
      "rot_deg": 30
     },
     {
      "module": "module.muro",
-     "pos_xz": [-68.33, -65.64],
+     "pos_xz": [
+      -68.33,
+      -65.64
+     ],
      "rot_deg": 5
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-64.35, -65.98],
+     "pos_xz": [
+      -64.35,
+      -65.98
+     ],
      "rot_deg": 5
     },
     {
      "module": "module.muro",
-     "pos_xz": [-60.36, -66.33],
+     "pos_xz": [
+      -60.36,
+      -66.33
+     ],
      "rot_deg": 5
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-58.2, -64.52],
+     "pos_xz": [
+      -58.2,
+      -64.52
+     ],
      "rot_deg": 95
     },
     {
      "module": "module.muro",
-     "pos_xz": [-57.85, -60.53],
+     "pos_xz": [
+      -57.85,
+      -60.53
+     ],
      "rot_deg": 95
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-67.64, -57.67],
+     "pos_xz": [
+      -67.64,
+      -57.67
+     ],
      "rot_deg": 185
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-63.65, -58.02],
+     "pos_xz": [
+      -63.65,
+      -58.02
+     ],
      "rot_deg": 185
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-59.67, -58.36],
+     "pos_xz": [
+      -59.67,
+      -58.36
+     ],
      "rot_deg": 185
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-70.15, -63.47],
+     "pos_xz": [
+      -70.15,
+      -63.47
+     ],
      "rot_deg": 275
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-69.8, -59.48],
+     "pos_xz": [
+      -69.8,
+      -59.48
+     ],
      "rot_deg": 275
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-70.33, -65.46],
+     "pos_xz": [
+      -70.33,
+      -65.46
+     ],
      "rot_deg": 5
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-69.63, -57.49],
+     "pos_xz": [
+      -69.63,
+      -57.49
+     ],
      "rot_deg": 5
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-58.37, -66.51],
+     "pos_xz": [
+      -58.37,
+      -66.51
+     ],
      "rot_deg": 5
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-57.67, -58.54],
+     "pos_xz": [
+      -57.67,
+      -58.54
+     ],
      "rot_deg": 5
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-82.51, -54.44],
+     "pos_xz": [
+      -82.51,
+      -54.44
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.muro",
-     "pos_xz": [-78.75, -53.07],
+     "pos_xz": [
+      -78.75,
+      -53.07
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.muro",
-     "pos_xz": [-77.56, -50.51],
+     "pos_xz": [
+      -77.56,
+      -50.51
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.muro",
-     "pos_xz": [-78.93, -46.75],
+     "pos_xz": [
+      -78.93,
+      -46.75
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.muro",
-     "pos_xz": [-85.25, -46.93],
+     "pos_xz": [
+      -85.25,
+      -46.93
+     ],
      "rot_deg": 160
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-81.49, -45.56],
+     "pos_xz": [
+      -81.49,
+      -45.56
+     ],
      "rot_deg": 160
     },
     {
      "module": "module.muro",
-     "pos_xz": [-85.07, -53.25],
+     "pos_xz": [
+      -85.07,
+      -53.25
+     ],
      "rot_deg": 250
     },
     {
      "module": "module.muro",
-     "pos_xz": [-86.44, -49.49],
+     "pos_xz": [
+      -86.44,
+      -49.49
+     ],
      "rot_deg": 250
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-84.39, -55.13],
+     "pos_xz": [
+      -84.39,
+      -55.13
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-87.13, -47.61],
+     "pos_xz": [
+      -87.13,
+      -47.61
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-76.87, -52.39],
+     "pos_xz": [
+      -76.87,
+      -52.39
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-79.61, -44.87],
+     "pos_xz": [
+      -79.61,
+      -44.87
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.plataforma",
-     "pos_xz": [-82, -72],
+     "pos_xz": [
+      -82,
+      -72
+     ],
      "rot_deg": 45
     },
     {
      "module": "module.caixas",
-     "pos_xz": [-76, -74],
+     "pos_xz": [
+      -76,
+      -74
+     ],
      "rot_deg": 15
     },
     {
      "module": "module.barris",
-     "pos_xz": [-88, -70],
+     "pos_xz": [
+      -88,
+      -70
+     ],
      "rot_deg": 60
     },
     {
      "module": "module.barricada",
-     "pos_xz": [-84, -80],
+     "pos_xz": [
+      -84,
+      -80
+     ],
      "rot_deg": 20
     },
     {
      "module": "module.barricada",
-     "pos_xz": [-74, -66],
+     "pos_xz": [
+      -74,
+      -66
+     ],
      "rot_deg": 100
     },
     {
      "module": "module.caixote",
-     "pos_xz": [-90, -60],
+     "pos_xz": [
+      -90,
+      -60
+     ],
      "rot_deg": 0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [107.78, -72.27],
+     "pos_xz": [
+      107.78,
+      -72.27
+     ],
      "rot_deg": 72.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [104.23, -65.31],
+     "pos_xz": [
+      104.23,
+      -65.31
+     ],
      "rot_deg": 54.0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [98.69, -59.77],
+     "pos_xz": [
+      98.69,
+      -59.77
+     ],
      "rot_deg": 36.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [91.73, -56.22],
+     "pos_xz": [
+      91.73,
+      -56.22
+     ],
      "rot_deg": 18.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [76.27, -56.22],
+     "pos_xz": [
+      76.27,
+      -56.22
+     ],
      "rot_deg": 342.0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [69.31, -59.77],
+     "pos_xz": [
+      69.31,
+      -59.77
+     ],
      "rot_deg": 324.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [63.77, -65.31],
+     "pos_xz": [
+      63.77,
+      -65.31
+     ],
      "rot_deg": 306.0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [60.22, -72.27],
+     "pos_xz": [
+      60.22,
+      -72.27
+     ],
      "rot_deg": 288.0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [60.22, -87.73],
+     "pos_xz": [
+      60.22,
+      -87.73
+     ],
      "rot_deg": 252.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [63.77, -94.69],
+     "pos_xz": [
+      63.77,
+      -94.69
+     ],
      "rot_deg": 234.0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [69.31, -100.23],
+     "pos_xz": [
+      69.31,
+      -100.23
+     ],
      "rot_deg": 216.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [76.27, -103.78],
+     "pos_xz": [
+      76.27,
+      -103.78
+     ],
      "rot_deg": 198.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [91.73, -103.78],
+     "pos_xz": [
+      91.73,
+      -103.78
+     ],
      "rot_deg": 162.0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [98.69, -100.23],
+     "pos_xz": [
+      98.69,
+      -100.23
+     ],
      "rot_deg": 144.0
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [104.23, -94.69],
+     "pos_xz": [
+      104.23,
+      -94.69
+     ],
      "rot_deg": 126.0
     },
     {
      "module": "module.pilar",
-     "pos_xz": [107.78, -87.73],
+     "pos_xz": [
+      107.78,
+      -87.73
+     ],
      "rot_deg": 108.0
     },
     {
      "module": "module.barricada",
-     "pos_xz": [96.74, -77.42],
+     "pos_xz": [
+      96.74,
+      -77.42
+     ],
      "rot_deg": 78.5
     },
     {
      "module": "module.coluna",
-     "pos_xz": [91.18, -69.16],
+     "pos_xz": [
+      91.18,
+      -69.16
+     ],
      "rot_deg": 33.5
     },
     {
      "module": "module.barricada",
-     "pos_xz": [81.42, -67.26],
+     "pos_xz": [
+      81.42,
+      -67.26
+     ],
      "rot_deg": 348.5
     },
     {
      "module": "module.coluna",
-     "pos_xz": [73.16, -72.82],
+     "pos_xz": [
+      73.16,
+      -72.82
+     ],
      "rot_deg": 303.5
     },
     {
      "module": "module.barricada",
-     "pos_xz": [71.26, -82.58],
+     "pos_xz": [
+      71.26,
+      -82.58
+     ],
      "rot_deg": 258.5
     },
     {
      "module": "module.coluna",
-     "pos_xz": [76.82, -90.84],
+     "pos_xz": [
+      76.82,
+      -90.84
+     ],
      "rot_deg": 213.5
     },
     {
      "module": "module.barricada",
-     "pos_xz": [86.58, -92.74],
+     "pos_xz": [
+      86.58,
+      -92.74
+     ],
      "rot_deg": 168.5
     },
     {
      "module": "module.coluna",
-     "pos_xz": [94.84, -87.18],
+     "pos_xz": [
+      94.84,
+      -87.18
+     ],
      "rot_deg": 123.5
     },
     {
      "module": "module.plataforma",
-     "pos_xz": [84, -80],
+     "pos_xz": [
+      84,
+      -80
+     ],
      "rot_deg": 22
     },
     {
      "module": "module.barris",
-     "pos_xz": [97.0, 72.0],
+     "pos_xz": [
+      97.0,
+      72.0
+     ],
      "rot_deg": 244.3
     },
     {
      "module": "module.caixas",
-     "pos_xz": [93.61, 79.04],
+     "pos_xz": [
+      93.61,
+      79.04
+     ],
      "rot_deg": 197.0
     },
     {
      "module": "module.caixas",
-     "pos_xz": [86.0, 80.77],
+     "pos_xz": [
+      86.0,
+      80.77
+     ],
      "rot_deg": 70.4
     },
     {
      "module": "module.barris",
-     "pos_xz": [79.89, 75.9],
+     "pos_xz": [
+      79.89,
+      75.9
+     ],
      "rot_deg": 16.3
     },
     {
      "module": "module.caixas",
-     "pos_xz": [79.89, 68.1],
+     "pos_xz": [
+      79.89,
+      68.1
+     ],
      "rot_deg": 162.7
     },
     {
      "module": "module.barris",
-     "pos_xz": [86.0, 63.23],
+     "pos_xz": [
+      86.0,
+      63.23
+     ],
      "rot_deg": 174.2
     },
     {
      "module": "module.caixas",
-     "pos_xz": [93.61, 64.96],
+     "pos_xz": [
+      93.61,
+      64.96
+     ],
      "rot_deg": 46.5
     },
     {
      "module": "module.barricada",
-     "pos_xz": [107.11, 77.91],
+     "pos_xz": [
+      107.11,
+      77.91
+     ],
      "rot_deg": 73.7
     },
     {
      "module": "module.barricada",
-     "pos_xz": [98.84, 88.81],
+     "pos_xz": [
+      98.84,
+      88.81
+     ],
      "rot_deg": 41.4
     },
     {
      "module": "module.barricada",
-     "pos_xz": [85.5, 91.84],
+     "pos_xz": [
+      85.5,
+      91.84
+     ],
      "rot_deg": 353.3
     },
     {
      "module": "module.barricada",
-     "pos_xz": [73.33, 85.59],
+     "pos_xz": [
+      73.33,
+      85.59
+     ],
      "rot_deg": 326.5
     },
     {
      "module": "module.barricada",
-     "pos_xz": [68.02, 72.98],
+     "pos_xz": [
+      68.02,
+      72.98
+     ],
      "rot_deg": 262.6
     },
     {
      "module": "module.barricada",
-     "pos_xz": [72.07, 59.91],
+     "pos_xz": [
+      72.07,
+      59.91
+     ],
      "rot_deg": 243.1
     },
     {
      "module": "module.barricada",
-     "pos_xz": [83.57, 52.5],
+     "pos_xz": [
+      83.57,
+      52.5
+     ],
      "rot_deg": 189.5
     },
     {
      "module": "module.barricada",
-     "pos_xz": [97.14, 54.21],
+     "pos_xz": [
+      97.14,
+      54.21
+     ],
      "rot_deg": 150.6
     },
     {
      "module": "module.barricada",
-     "pos_xz": [106.44, 64.25],
+     "pos_xz": [
+      106.44,
+      64.25
+     ],
      "rot_deg": 110.2
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-88.55, 56.61],
+     "pos_xz": [
+      -88.55,
+      56.61
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-73.1, 60.75],
+     "pos_xz": [
+      -73.1,
+      60.75
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-90.62, 64.34],
+     "pos_xz": [
+      -90.62,
+      64.34
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-75.17, 68.48],
+     "pos_xz": [
+      -75.17,
+      68.48
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-92.69, 72.07],
+     "pos_xz": [
+      -92.69,
+      72.07
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-77.24, 76.21],
+     "pos_xz": [
+      -77.24,
+      76.21
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-94.76, 79.79],
+     "pos_xz": [
+      -94.76,
+      79.79
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-79.31, 83.93],
+     "pos_xz": [
+      -79.31,
+      83.93
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-96.83, 87.52],
+     "pos_xz": [
+      -96.83,
+      87.52
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-81.38, 91.66],
+     "pos_xz": [
+      -81.38,
+      91.66
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-98.9, 95.25],
+     "pos_xz": [
+      -98.9,
+      95.25
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-83.45, 99.39],
+     "pos_xz": [
+      -83.45,
+      99.39
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-80.31, 56.75],
+     "pos_xz": [
+      -80.31,
+      56.75
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-85.14, 55.46],
+     "pos_xz": [
+      -85.14,
+      55.46
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-75.48, 58.04],
+     "pos_xz": [
+      -75.48,
+      58.04
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.entulho",
-     "pos_xz": [-100.04, 76.31],
+     "pos_xz": [
+      -100.04,
+      76.31
+     ],
      "rot_deg": 65
     },
     {
      "module": "module.entulho",
-     "pos_xz": [-74.55, 89.35],
+     "pos_xz": [
+      -74.55,
+      89.35
+     ],
      "rot_deg": 85
     },
     {
      "module": "module.plataforma",
-     "pos_xz": [-90.66, 95.39],
+     "pos_xz": [
+      -90.66,
+      95.39
+     ],
      "rot_deg": 345
     },
     {
      "module": "module.barricada",
-     "pos_xz": [-87.86, 73.36],
+     "pos_xz": [
+      -87.86,
+      73.36
+     ],
      "rot_deg": 15
     },
     {
      "module": "module.barricada",
-     "pos_xz": [-83.69, 84.83],
+     "pos_xz": [
+      -83.69,
+      84.83
+     ],
      "rot_deg": 325
     },
     {
      "module": "module.muro",
-     "pos_xz": [-2.98, 92.79],
+     "pos_xz": [
+      -2.98,
+      92.79
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [0.96, 92.09],
+     "pos_xz": [
+      0.96,
+      92.09
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [4.9, 91.4],
+     "pos_xz": [
+      4.9,
+      91.4
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [7.21, 93.02],
+     "pos_xz": [
+      7.21,
+      93.02
+     ],
      "rot_deg": 100
     },
     {
      "module": "module.muro",
-     "pos_xz": [7.91, 96.96],
+     "pos_xz": [
+      7.91,
+      96.96
+     ],
      "rot_deg": 100
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [8.6, 100.9],
+     "pos_xz": [
+      8.6,
+      100.9
+     ],
      "rot_deg": 100
     },
     {
      "module": "module.muro",
-     "pos_xz": [-0.9, 104.6],
+     "pos_xz": [
+      -0.9,
+      104.6
+     ],
      "rot_deg": 190
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [3.04, 103.91],
+     "pos_xz": [
+      3.04,
+      103.91
+     ],
      "rot_deg": 190
     },
     {
      "module": "module.muro",
-     "pos_xz": [6.98, 103.21],
+     "pos_xz": [
+      6.98,
+      103.21
+     ],
      "rot_deg": 190
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-4.6, 95.1],
+     "pos_xz": [
+      -4.6,
+      95.1
+     ],
      "rot_deg": 280
     },
     {
      "module": "module.muro",
-     "pos_xz": [-3.91, 99.04],
+     "pos_xz": [
+      -3.91,
+      99.04
+     ],
      "rot_deg": 280
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [-3.21, 102.98],
+     "pos_xz": [
+      -3.21,
+      102.98
+     ],
      "rot_deg": 280
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-4.95, 93.13],
+     "pos_xz": [
+      -4.95,
+      93.13
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-2.87, 104.95],
+     "pos_xz": [
+      -2.87,
+      104.95
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.pilar",
-     "pos_xz": [6.87, 91.05],
+     "pos_xz": [
+      6.87,
+      91.05
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.pilar",
-     "pos_xz": [8.95, 102.87],
+     "pos_xz": [
+      8.95,
+      102.87
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.caixas",
-     "pos_xz": [-0.9, 95.97],
+     "pos_xz": [
+      -0.9,
+      95.97
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.barricada",
-     "pos_xz": [3.74, 107.85],
+     "pos_xz": [
+      3.74,
+      107.85
+     ],
      "rot_deg": 10
     },
     {
      "module": "module.barris",
-     "pos_xz": [11.7, 98.32],
+     "pos_xz": [
+      11.7,
+      98.32
+     ],
      "rot_deg": 100
     },
     {
      "module": "module.muro",
-     "pos_xz": [114.99, -2.29],
+     "pos_xz": [
+      114.99,
+      -2.29
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [116.36, -6.05],
+     "pos_xz": [
+      116.36,
+      -6.05
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [117.73, -9.81],
+     "pos_xz": [
+      117.73,
+      -9.81
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [120.29, -11.01],
+     "pos_xz": [
+      120.29,
+      -11.01
+     ],
      "rot_deg": 160
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [124.05, -9.64],
+     "pos_xz": [
+      124.05,
+      -9.64
+     ],
      "rot_deg": 160
     },
     {
      "module": "module.muro_janela",
-     "pos_xz": [127.81, -8.27],
+     "pos_xz": [
+      127.81,
+      -8.27
+     ],
      "rot_deg": 160
     },
     {
      "module": "module.muro",
-     "pos_xz": [126.27, 1.81],
+     "pos_xz": [
+      126.27,
+      1.81
+     ],
      "rot_deg": 250
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [127.64, -1.95],
+     "pos_xz": [
+      127.64,
+      -1.95
+     ],
      "rot_deg": 250
     },
     {
      "module": "module.muro",
-     "pos_xz": [129.01, -5.71],
+     "pos_xz": [
+      129.01,
+      -5.71
+     ],
      "rot_deg": 250
     },
     {
      "module": "module.muro",
-     "pos_xz": [116.19, 0.27],
+     "pos_xz": [
+      116.19,
+      0.27
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.muro",
-     "pos_xz": [119.95, 1.64],
+     "pos_xz": [
+      119.95,
+      1.64
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [123.71, 3.01],
+     "pos_xz": [
+      123.71,
+      3.01
+     ],
      "rot_deg": 340
     },
     {
      "module": "module.pilar",
-     "pos_xz": [114.31, -0.41],
+     "pos_xz": [
+      114.31,
+      -0.41
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.pilar",
-     "pos_xz": [125.59, 3.69],
+     "pos_xz": [
+      125.59,
+      3.69
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.pilar",
-     "pos_xz": [118.41, -11.69],
+     "pos_xz": [
+      118.41,
+      -11.69
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.pilar",
-     "pos_xz": [129.69, -7.59],
+     "pos_xz": [
+      129.69,
+      -7.59
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.caixas",
-     "pos_xz": [118.8, -2.51],
+     "pos_xz": [
+      118.8,
+      -2.51
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.barricada",
-     "pos_xz": [131.4, -0.58],
+     "pos_xz": [
+      131.4,
+      -0.58
+     ],
      "rot_deg": 70
     },
     {
      "module": "module.barris",
-     "pos_xz": [127.13, -12.24],
+     "pos_xz": [
+      127.13,
+      -12.24
+     ],
      "rot_deg": 160
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-123.21, -5.17],
+     "pos_xz": [
+      -123.21,
+      -5.17
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-120.14, -2.6],
+     "pos_xz": [
+      -120.14,
+      -2.6
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-117.08, -0.03],
+     "pos_xz": [
+      -117.08,
+      -0.03
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-116.83, 2.79],
+     "pos_xz": [
+      -116.83,
+      2.79
+     ],
      "rot_deg": 50
     },
     {
      "module": "module.muro",
-     "pos_xz": [-121.97, 8.92],
+     "pos_xz": [
+      -121.97,
+      8.92
+     ],
      "rot_deg": 50
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-130.92, 4.03],
+     "pos_xz": [
+      -130.92,
+      4.03
+     ],
      "rot_deg": 140
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-127.86, 6.6],
+     "pos_xz": [
+      -127.86,
+      6.6
+     ],
      "rot_deg": 140
     },
     {
      "module": "module.muro",
-     "pos_xz": [-131.17, 1.21],
+     "pos_xz": [
+      -131.17,
+      1.21
+     ],
      "rot_deg": 230
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-124.74, -6.45],
+     "pos_xz": [
+      -124.74,
+      -6.45
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-132.45, 2.74],
+     "pos_xz": [
+      -132.45,
+      2.74
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-115.55, 1.26],
+     "pos_xz": [
+      -115.55,
+      1.26
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-123.26, 10.45],
+     "pos_xz": [
+      -123.26,
+      10.45
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.caixas",
-     "pos_xz": [-124.31, -1.52],
+     "pos_xz": [
+      -124.31,
+      -1.52
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.barricada",
-     "pos_xz": [-130.43, 9.66],
+     "pos_xz": [
+      -130.43,
+      9.66
+     ],
      "rot_deg": 320
     },
     {
      "module": "module.barris",
-     "pos_xz": [-118.01, 9.64],
+     "pos_xz": [
+      -118.01,
+      9.64
+     ],
      "rot_deg": 50
     },
     {
      "module": "module.muro",
-     "pos_xz": [-4.16, -115.75],
+     "pos_xz": [
+      -4.16,
+      -115.75
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [-0.54, -117.44],
+     "pos_xz": [
+      -0.54,
+      -117.44
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.muro",
-     "pos_xz": [3.09, -119.13],
+     "pos_xz": [
+      3.09,
+      -119.13
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [5.75, -118.16],
+     "pos_xz": [
+      5.75,
+      -118.16
+     ],
      "rot_deg": 115
     },
     {
      "module": "module.muro",
-     "pos_xz": [7.44, -114.54],
+     "pos_xz": [
+      7.44,
+      -114.54
+     ],
      "rot_deg": 115
     },
     {
      "module": "module.muro",
-     "pos_xz": [9.13, -110.91],
+     "pos_xz": [
+      9.13,
+      -110.91
+     ],
      "rot_deg": 115
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [0.91, -104.87],
+     "pos_xz": [
+      0.91,
+      -104.87
+     ],
      "rot_deg": 205
     },
     {
      "module": "module.muro_porta",
-     "pos_xz": [4.54, -106.56],
+     "pos_xz": [
+      4.54,
+      -106.56
+     ],
      "rot_deg": 205
     },
     {
      "module": "module.muro",
-     "pos_xz": [8.16, -108.25],
+     "pos_xz": [
+      8.16,
+      -108.25
+     ],
      "rot_deg": 205
     },
     {
      "module": "module.muro",
-     "pos_xz": [-5.13, -113.09],
+     "pos_xz": [
+      -5.13,
+      -113.09
+     ],
      "rot_deg": 295
     },
     {
      "module": "module.muro",
-     "pos_xz": [-3.44, -109.46],
+     "pos_xz": [
+      -3.44,
+      -109.46
+     ],
      "rot_deg": 295
     },
     {
      "module": "module.muro_quebrado",
-     "pos_xz": [-1.75, -105.84],
+     "pos_xz": [
+      -1.75,
+      -105.84
+     ],
      "rot_deg": 295
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-5.97, -114.9],
+     "pos_xz": [
+      -5.97,
+      -114.9
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.pilar",
-     "pos_xz": [-0.9, -104.03],
+     "pos_xz": [
+      -0.9,
+      -104.03
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.pilar",
-     "pos_xz": [4.9, -119.97],
+     "pos_xz": [
+      4.9,
+      -119.97
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.pilar",
-     "pos_xz": [9.97, -109.1],
+     "pos_xz": [
+      9.97,
+      -109.1
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.caixas",
-     "pos_xz": [-1.32, -113.21],
+     "pos_xz": [
+      -1.32,
+      -113.21
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.barricada",
-     "pos_xz": [6.23, -102.94],
+     "pos_xz": [
+      6.23,
+      -102.94
+     ],
      "rot_deg": 25
     },
     {
      "module": "module.barris",
-     "pos_xz": [11.46, -114.2],
+     "pos_xz": [
+      11.46,
+      -114.2
+     ],
      "rot_deg": 115
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [56.53, -44.49],
+     "pos_xz": [
+      56.53,
+      -44.49
+     ],
      "rot_deg": 183.1,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-36.42, 77.76],
+     "pos_xz": [
+      -36.42,
+      77.76
+     ],
      "rot_deg": 287.9,
      "scale": 1.22
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-47.41, -52.48],
+     "pos_xz": [
+      -47.41,
+      -52.48
+     ],
      "rot_deg": 317.5,
      "scale": 1.15
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [55.18, 52.24],
+     "pos_xz": [
+      55.18,
+      52.24
+     ],
      "rot_deg": 10.5,
      "scale": 1.28
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [36.87, -24.42],
+     "pos_xz": [
+      36.87,
+      -24.42
+     ],
      "rot_deg": 34.8,
      "scale": 1.3
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [22.27, -126.39],
+     "pos_xz": [
+      22.27,
+      -126.39
+     ],
      "rot_deg": 297.6,
      "scale": 1.17
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [25.12, -43.08],
+     "pos_xz": [
+      25.12,
+      -43.08
+     ],
      "rot_deg": 159.6,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [121.42, 122.1],
+     "pos_xz": [
+      121.42,
+      122.1
+     ],
      "rot_deg": 271.3,
      "scale": 1.34
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-51.75, -29.81],
+     "pos_xz": [
+      -51.75,
+      -29.81
+     ],
      "rot_deg": 131.4,
      "scale": 1.08
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-26.14, 39.05],
+     "pos_xz": [
+      -26.14,
+      39.05
+     ],
      "rot_deg": 114.9,
      "scale": 1.16
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [107.09, -55.25],
+     "pos_xz": [
+      107.09,
+      -55.25
+     ],
      "rot_deg": 65.3,
      "scale": 1.04
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-18.96, -59.18],
+     "pos_xz": [
+      -18.96,
+      -59.18
+     ],
      "rot_deg": 135.5,
      "scale": 1.08
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [77.48, 23.4],
+     "pos_xz": [
+      77.48,
+      23.4
+     ],
      "rot_deg": 116.8,
      "scale": 0.98
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [41.12, -48.52],
+     "pos_xz": [
+      41.12,
+      -48.52
+     ],
      "rot_deg": 255.2,
      "scale": 0.86
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-54.65, 60.01],
+     "pos_xz": [
+      -54.65,
+      60.01
+     ],
      "rot_deg": 255.1,
      "scale": 0.94
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [134.61, 11.59],
+     "pos_xz": [
+      134.61,
+      11.59
+     ],
      "rot_deg": 185.8,
      "scale": 1.16
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [74.88, 105.74],
+     "pos_xz": [
+      74.88,
+      105.74
+     ],
      "rot_deg": 243.5,
      "scale": 1.04
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-90.47, -131.09],
+     "pos_xz": [
+      -90.47,
+      -131.09
+     ],
      "rot_deg": 335.1,
      "scale": 0.98
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-25.15, 87.35],
+     "pos_xz": [
+      -25.15,
+      87.35
+     ],
      "rot_deg": 172.1,
      "scale": 0.97
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [35.49, -133.34],
+     "pos_xz": [
+      35.49,
+      -133.34
+     ],
      "rot_deg": 154.7,
      "scale": 1.12
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [19.3, 35.22],
+     "pos_xz": [
+      19.3,
+      35.22
+     ],
      "rot_deg": 248.3,
      "scale": 1.23
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-10.72, -42.51],
+     "pos_xz": [
+      -10.72,
+      -42.51
+     ],
      "rot_deg": 308.7,
      "scale": 1.33
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-48.38, -16.2],
+     "pos_xz": [
+      -48.38,
+      -16.2
+     ],
      "rot_deg": 194.1,
      "scale": 0.9
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-105.8, -102.3],
+     "pos_xz": [
+      -105.8,
+      -102.3
+     ],
      "rot_deg": 140.5,
      "scale": 1.19
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [27.08, -51.58],
+     "pos_xz": [
+      27.08,
+      -51.58
+     ],
      "rot_deg": 141.3,
      "scale": 0.98
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [137.75, -115.82],
+     "pos_xz": [
+      137.75,
+      -115.82
+     ],
      "rot_deg": 244.0,
      "scale": 0.98
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [25.14, -40.3],
+     "pos_xz": [
+      25.14,
+      -40.3
+     ],
      "rot_deg": 299.9,
      "scale": 1.08
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-61.0, -18.98],
+     "pos_xz": [
+      -61.0,
+      -18.98
+     ],
      "rot_deg": 337.4,
      "scale": 1.18
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [32.13, -104.37],
+     "pos_xz": [
+      32.13,
+      -104.37
+     ],
      "rot_deg": 352.3,
      "scale": 0.98
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [53.44, 11.86],
+     "pos_xz": [
+      53.44,
+      11.86
+     ],
      "rot_deg": 303.1,
      "scale": 0.87
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [41.54, -54.53],
+     "pos_xz": [
+      41.54,
+      -54.53
+     ],
      "rot_deg": 123.2,
      "scale": 1.16
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-60.77, -38.72],
+     "pos_xz": [
+      -60.77,
+      -38.72
+     ],
      "rot_deg": 336.0,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-120.64, -89.02],
+     "pos_xz": [
+      -120.64,
+      -89.02
+     ],
      "rot_deg": 329.5,
      "scale": 0.91
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [133.57, -68.85],
+     "pos_xz": [
+      133.57,
+      -68.85
+     ],
      "rot_deg": 74.7,
      "scale": 0.96
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-11.63, 54.01],
+     "pos_xz": [
+      -11.63,
+      54.01
+     ],
      "rot_deg": 189.9,
      "scale": 1.22
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-44.15, -32.54],
+     "pos_xz": [
+      -44.15,
+      -32.54
+     ],
      "rot_deg": 200.2,
      "scale": 1.26
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-32.6, 100.25],
+     "pos_xz": [
+      -32.6,
+      100.25
+     ],
      "rot_deg": 214.8,
      "scale": 1.12
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [33.13, 51.52],
+     "pos_xz": [
+      33.13,
+      51.52
+     ],
      "rot_deg": 146.3,
      "scale": 1.0
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-133.47, -65.95],
+     "pos_xz": [
+      -133.47,
+      -65.95
+     ],
      "rot_deg": 104.5,
      "scale": 1.15
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-23.67, -111.06],
+     "pos_xz": [
+      -23.67,
+      -111.06
+     ],
      "rot_deg": 19.9,
      "scale": 0.85
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [55.54, 69.68],
+     "pos_xz": [
+      55.54,
+      69.68
+     ],
      "rot_deg": 5.7,
      "scale": 0.88
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [26.86, -118.75],
+     "pos_xz": [
+      26.86,
+      -118.75
+     ],
      "rot_deg": 213.6,
      "scale": 1.23
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [15.53, -44.76],
+     "pos_xz": [
+      15.53,
+      -44.76
+     ],
      "rot_deg": 347.9,
      "scale": 1.16
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-40.44, -28.13],
+     "pos_xz": [
+      -40.44,
+      -28.13
+     ],
      "rot_deg": 1.8,
      "scale": 0.89
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [36.95, -2.65],
+     "pos_xz": [
+      36.95,
+      -2.65
+     ],
      "rot_deg": 347.1,
      "scale": 1.23
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-2.18, -47.54],
+     "pos_xz": [
+      -2.18,
+      -47.54
+     ],
      "rot_deg": 88.1,
      "scale": 1.26
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [30.32, -122.03],
+     "pos_xz": [
+      30.32,
+      -122.03
+     ],
      "rot_deg": 279.4,
      "scale": 1.11
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-14.82, -140.05],
+     "pos_xz": [
+      -14.82,
+      -140.05
+     ],
      "rot_deg": 260.0,
      "scale": 1.1
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-90.44, -2.55],
+     "pos_xz": [
+      -90.44,
+      -2.55
+     ],
      "rot_deg": 246.3,
      "scale": 1.34
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [105.15, 27.56],
+     "pos_xz": [
+      105.15,
+      27.56
+     ],
      "rot_deg": 176.0,
      "scale": 1.0
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-129.49, -30.58],
+     "pos_xz": [
+      -129.49,
+      -30.58
+     ],
      "rot_deg": 34.7,
      "scale": 1.13
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [55.17, -125.47],
+     "pos_xz": [
+      55.17,
+      -125.47
+     ],
      "rot_deg": 197.6,
      "scale": 0.95
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-45.36, 75.53],
+     "pos_xz": [
+      -45.36,
+      75.53
+     ],
      "rot_deg": 254.2,
      "scale": 1.35
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [76.09, 36.51],
+     "pos_xz": [
+      76.09,
+      36.51
+     ],
      "rot_deg": 186.1,
      "scale": 1.25
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [51.28, -0.39],
+     "pos_xz": [
+      51.28,
+      -0.39
+     ],
      "rot_deg": 189.9,
      "scale": 0.87
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [127.69, 59.62],
+     "pos_xz": [
+      127.69,
+      59.62
+     ],
      "rot_deg": 9.7,
      "scale": 1.17
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [30.87, 36.51],
+     "pos_xz": [
+      30.87,
+      36.51
+     ],
      "rot_deg": 19.6,
      "scale": 1.31
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [67.32, 49.54],
+     "pos_xz": [
+      67.32,
+      49.54
+     ],
      "rot_deg": 131.2,
      "scale": 1.04
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [43.7, -129.82],
+     "pos_xz": [
+      43.7,
+      -129.82
+     ],
      "rot_deg": 34.4,
      "scale": 1.11
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-28.38, -114.11],
+     "pos_xz": [
+      -28.38,
+      -114.11
+     ],
      "rot_deg": 124.4,
      "scale": 1.11
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [55.39, -31.36],
+     "pos_xz": [
+      55.39,
+      -31.36
+     ],
      "rot_deg": 79.7,
      "scale": 0.95
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-7.23, 74.12],
+     "pos_xz": [
+      -7.23,
+      74.12
+     ],
      "rot_deg": 339.6,
      "scale": 0.95
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-100.86, -126.93],
+     "pos_xz": [
+      -100.86,
+      -126.93
+     ],
      "rot_deg": 317.3,
      "scale": 0.95
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [60.34, 58.34],
+     "pos_xz": [
+      60.34,
+      58.34
+     ],
      "rot_deg": 200.2,
      "scale": 1.15
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [33.24, 10.29],
+     "pos_xz": [
+      33.24,
+      10.29
+     ],
      "rot_deg": 258.5,
      "scale": 1.03
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [26.09, -129.13],
+     "pos_xz": [
+      26.09,
+      -129.13
+     ],
      "rot_deg": 76.1,
      "scale": 1.11
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [31.08, -4.42],
+     "pos_xz": [
+      31.08,
+      -4.42
+     ],
      "rot_deg": 265.5,
      "scale": 1.1
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-17.99, 113.01],
+     "pos_xz": [
+      -17.99,
+      113.01
+     ],
      "rot_deg": 174.8,
      "scale": 1.01
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [9.61, 21.58],
+     "pos_xz": [
+      9.61,
+      21.58
+     ],
      "rot_deg": 247.7,
      "scale": 1.04
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-125.43, 59.94],
+     "pos_xz": [
+      -125.43,
+      59.94
+     ],
      "rot_deg": 226.1,
      "scale": 1.3
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-63.6, 48.2],
+     "pos_xz": [
+      -63.6,
+      48.2
+     ],
      "rot_deg": 358.4,
      "scale": 0.99
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-120.25, 33.05],
+     "pos_xz": [
+      -120.25,
+      33.05
+     ],
      "rot_deg": 130.1,
      "scale": 0.88
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-117.27, 96.72],
+     "pos_xz": [
+      -117.27,
+      96.72
+     ],
      "rot_deg": 272.4,
      "scale": 0.86
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-51.16, -37.21],
+     "pos_xz": [
+      -51.16,
+      -37.21
+     ],
      "rot_deg": 16.1,
      "scale": 1.25
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-54.3, -18.53],
+     "pos_xz": [
+      -54.3,
+      -18.53
+     ],
      "rot_deg": 63.0,
      "scale": 1.13
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [17.22, 41.33],
+     "pos_xz": [
+      17.22,
+      41.33
+     ],
      "rot_deg": 221.9,
      "scale": 1.2
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [42.66, 3.26],
+     "pos_xz": [
+      42.66,
+      3.26
+     ],
      "rot_deg": 240.9,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [34.32, -122.11],
+     "pos_xz": [
+      34.32,
+      -122.11
+     ],
      "rot_deg": 226.2,
      "scale": 1.32
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [134.08, -103.72],
+     "pos_xz": [
+      134.08,
+      -103.72
+     ],
      "rot_deg": 67.1,
      "scale": 0.98
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [44.43, -120.07],
+     "pos_xz": [
+      44.43,
+      -120.07
+     ],
      "rot_deg": 307.7,
      "scale": 0.86
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [26.8, 27.65],
+     "pos_xz": [
+      26.8,
+      27.65
+     ],
      "rot_deg": 75.6,
      "scale": 0.95
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-23.52, -46.75],
+     "pos_xz": [
+      -23.52,
+      -46.75
+     ],
      "rot_deg": 30.5,
      "scale": 1.15
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-58.56, 41.56],
+     "pos_xz": [
+      -58.56,
+      41.56
+     ],
      "rot_deg": 158.1,
      "scale": 1.18
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-82.79, -124.74],
+     "pos_xz": [
+      -82.79,
+      -124.74
+     ],
      "rot_deg": 183.6,
      "scale": 1.08
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-100.12, 110.39],
+     "pos_xz": [
+      -100.12,
+      110.39
+     ],
      "rot_deg": 189.5,
      "scale": 0.89
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-111.33, 110.42],
+     "pos_xz": [
+      -111.33,
+      110.42
+     ],
      "rot_deg": 32.7,
      "scale": 1.31
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [20.23, -139.3],
+     "pos_xz": [
+      20.23,
+      -139.3
+     ],
      "rot_deg": 20.2,
      "scale": 1.16
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-23.36, -50.39],
+     "pos_xz": [
+      -23.36,
+      -50.39
+     ],
      "rot_deg": 309.6,
      "scale": 0.93
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-123.33, -36.56],
+     "pos_xz": [
+      -123.33,
+      -36.56
+     ],
      "rot_deg": 11.8,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-20.4, -40.64],
+     "pos_xz": [
+      -20.4,
+      -40.64
+     ],
      "rot_deg": 266.2,
      "scale": 0.99
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-137.84, 38.39],
+     "pos_xz": [
+      -137.84,
+      38.39
+     ],
      "rot_deg": 325.8,
      "scale": 0.93
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [43.86, 15.01],
+     "pos_xz": [
+      43.86,
+      15.01
+     ],
      "rot_deg": 154.3,
      "scale": 1.24
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-23.09, 122.36],
+     "pos_xz": [
+      -23.09,
+      122.36
+     ],
      "rot_deg": 207.2,
      "scale": 0.88
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-55.89, -127.14],
+     "pos_xz": [
+      -55.89,
+      -127.14
+     ],
      "rot_deg": 175.7,
      "scale": 1.03
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-73.78, 38.58],
+     "pos_xz": [
+      -73.78,
+      38.58
+     ],
      "rot_deg": 240.7,
      "scale": 0.88
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-86.67, -106.4],
+     "pos_xz": [
+      -86.67,
+      -106.4
+     ],
      "rot_deg": 303.1,
      "scale": 1.32
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [6.06, 27.6],
+     "pos_xz": [
+      6.06,
+      27.6
+     ],
      "rot_deg": 321.8,
      "scale": 1.11
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-49.52, 58.65],
+     "pos_xz": [
+      -49.52,
+      58.65
+     ],
      "rot_deg": 187.9,
      "scale": 0.95
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-83.62, -118.09],
+     "pos_xz": [
+      -83.62,
+      -118.09
+     ],
      "rot_deg": 98.0,
      "scale": 0.87
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-18.99, 144.31],
+     "pos_xz": [
+      -18.99,
+      144.31
+     ],
      "rot_deg": 77.2,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [42.48, 58.51],
+     "pos_xz": [
+      42.48,
+      58.51
+     ],
      "rot_deg": 147.7,
      "scale": 1.03
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-122.18, -66.16],
+     "pos_xz": [
+      -122.18,
+      -66.16
+     ],
      "rot_deg": 165.7,
      "scale": 1.0
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-65.63, -25.35],
+     "pos_xz": [
+      -65.63,
+      -25.35
+     ],
      "rot_deg": 355.4,
      "scale": 0.97
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-90.52, -105.75],
+     "pos_xz": [
+      -90.52,
+      -105.75
+     ],
      "rot_deg": 97.4,
      "scale": 0.84
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [54.27, 93.78],
+     "pos_xz": [
+      54.27,
+      93.78
+     ],
      "rot_deg": 355.6,
      "scale": 1.09
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-100.26, -120.48],
+     "pos_xz": [
+      -100.26,
+      -120.48
+     ],
      "rot_deg": 40.7,
      "scale": 1.07
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [144.1, 115.76],
+     "pos_xz": [
+      144.1,
+      115.76
+     ],
      "rot_deg": 96.6,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [27.0, 16.77],
+     "pos_xz": [
+      27.0,
+      16.77
+     ],
      "rot_deg": 175.1,
      "scale": 0.88
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [13.97, -50.39],
+     "pos_xz": [
+      13.97,
+      -50.39
+     ],
      "rot_deg": 240.0,
      "scale": 1.05
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [2.97, 30.23],
+     "pos_xz": [
+      2.97,
+      30.23
+     ],
      "rot_deg": 148.1,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [35.82, 70.12],
+     "pos_xz": [
+      35.82,
+      70.12
+     ],
      "rot_deg": 304.1,
      "scale": 0.95
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [58.65, 119.56],
+     "pos_xz": [
+      58.65,
+      119.56
+     ],
      "rot_deg": 175.8,
      "scale": 1.06
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [21.58, -49.39],
+     "pos_xz": [
+      21.58,
+      -49.39
+     ],
      "rot_deg": 279.8,
      "scale": 0.94
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-87.81, 38.95],
+     "pos_xz": [
+      -87.81,
+      38.95
+     ],
      "rot_deg": 4.7,
      "scale": 0.95
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [28.19, 41.29],
+     "pos_xz": [
+      28.19,
+      41.29
+     ],
      "rot_deg": 164.3,
      "scale": 1.23
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-47.37, -57.81],
+     "pos_xz": [
+      -47.37,
+      -57.81
+     ],
      "rot_deg": 40.0,
      "scale": 0.89
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-33.53, 114.95],
+     "pos_xz": [
+      -33.53,
+      114.95
+     ],
      "rot_deg": 266.3,
      "scale": 1.16
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-90.22, -15.79],
+     "pos_xz": [
+      -90.22,
+      -15.79
+     ],
      "rot_deg": 101.0,
      "scale": 1.15
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [141.72, -65.72],
+     "pos_xz": [
+      141.72,
+      -65.72
+     ],
      "rot_deg": 116.8,
      "scale": 0.91
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [29.48, 46.31],
+     "pos_xz": [
+      29.48,
+      46.31
+     ],
      "rot_deg": 355.5,
      "scale": 1.11
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-44.78, -47.79],
+     "pos_xz": [
+      -44.78,
+      -47.79
+     ],
      "rot_deg": 272.1,
      "scale": 0.93
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [96.36, 133.31],
+     "pos_xz": [
+      96.36,
+      133.31
+     ],
      "rot_deg": 207.5,
      "scale": 0.95
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-36.17, -39.41],
+     "pos_xz": [
+      -36.17,
+      -39.41
+     ],
      "rot_deg": 61.0,
      "scale": 0.95
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-37.9, -24.41],
+     "pos_xz": [
+      -37.9,
+      -24.41
+     ],
      "rot_deg": 259.5,
      "scale": 0.81
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [12.02, -41.31],
+     "pos_xz": [
+      12.02,
+      -41.31
+     ],
      "rot_deg": 21.4,
      "scale": 1.04
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-32.31, -18.38],
+     "pos_xz": [
+      -32.31,
+      -18.38
+     ],
      "rot_deg": 143.2,
      "scale": 1.27
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-57.0, -140.26],
+     "pos_xz": [
+      -57.0,
+      -140.26
+     ],
      "rot_deg": 226.9,
      "scale": 1.34
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [44.06, -1.69],
+     "pos_xz": [
+      44.06,
+      -1.69
+     ],
      "rot_deg": 138.6,
      "scale": 1.01
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [135.25, -14.75],
+     "pos_xz": [
+      135.25,
+      -14.75
+     ],
      "rot_deg": 305.1,
      "scale": 0.93
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [56.77, 56.81],
+     "pos_xz": [
+      56.77,
+      56.81
+     ],
      "rot_deg": 304.2,
      "scale": 1.35
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [70.32, 46.47],
+     "pos_xz": [
+      70.32,
+      46.47
+     ],
      "rot_deg": 28.7,
      "scale": 1.18
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [18.87, 116.85],
+     "pos_xz": [
+      18.87,
+      116.85
+     ],
      "rot_deg": 223.5,
      "scale": 1.15
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-122.9, 67.73],
+     "pos_xz": [
+      -122.9,
+      67.73
+     ],
      "rot_deg": 273.0,
      "scale": 1.08
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [46.64, 63.11],
+     "pos_xz": [
+      46.64,
+      63.11
+     ],
      "rot_deg": 2.9,
      "scale": 0.86
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [26.17, 6.86],
+     "pos_xz": [
+      26.17,
+      6.86
+     ],
      "rot_deg": 176.3,
      "scale": 1.2
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-120.36, 127.07],
+     "pos_xz": [
+      -120.36,
+      127.07
+     ],
      "rot_deg": 207.4,
      "scale": 1.02
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [74.79, 40.8],
+     "pos_xz": [
+      74.79,
+      40.8
+     ],
      "rot_deg": 160.9,
      "scale": 1.19
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-13.28, -47.24],
+     "pos_xz": [
+      -13.28,
+      -47.24
+     ],
      "rot_deg": 353.6,
      "scale": 0.86
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-49.18, 53.45],
+     "pos_xz": [
+      -49.18,
+      53.45
+     ],
      "rot_deg": 155.2,
      "scale": 0.9
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [39.36, -117.96],
+     "pos_xz": [
+      39.36,
+      -117.96
+     ],
      "rot_deg": 67.6,
      "scale": 0.89
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [49.77, 66.34],
+     "pos_xz": [
+      49.77,
+      66.34
+     ],
      "rot_deg": 346.2,
      "scale": 0.88
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-70.97, -118.31],
+     "pos_xz": [
+      -70.97,
+      -118.31
+     ],
      "rot_deg": 182.2,
      "scale": 0.91
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-84.36, -6.89],
+     "pos_xz": [
+      -84.36,
+      -6.89
+     ],
      "rot_deg": 111.8,
      "scale": 0.88
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-93.53, -29.97],
+     "pos_xz": [
+      -93.53,
+      -29.97
+     ],
      "rot_deg": 272.3,
      "scale": 0.97
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-105.27, 45.74],
+     "pos_xz": [
+      -105.27,
+      45.74
+     ],
      "rot_deg": 66.8,
      "scale": 1.04
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-59.54, 59.79],
+     "pos_xz": [
+      -59.54,
+      59.79
+     ],
      "rot_deg": 268.3,
      "scale": 0.96
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [19.28, 129.96],
+     "pos_xz": [
+      19.28,
+      129.96
+     ],
      "rot_deg": 135.1,
      "scale": 0.99
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-2.47, -53.87],
+     "pos_xz": [
+      -2.47,
+      -53.87
+     ],
      "rot_deg": 197.4,
      "scale": 1.22
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-126.7, 99.03],
+     "pos_xz": [
+      -126.7,
+      99.03
+     ],
      "rot_deg": 12.9,
      "scale": 1.03
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-43.82, -116.91],
+     "pos_xz": [
+      -43.82,
+      -116.91
+     ],
      "rot_deg": 337.7,
      "scale": 1.09
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-61.52, -132.13],
+     "pos_xz": [
+      -61.52,
+      -132.13
+     ],
      "rot_deg": 147.3,
      "scale": 0.98
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [23.66, -63.89],
+     "pos_xz": [
+      23.66,
+      -63.89
+     ],
      "rot_deg": 48.4,
      "scale": 1.33
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-138.07, 15.24],
+     "pos_xz": [
+      -138.07,
+      15.24
+     ],
      "rot_deg": 121.7,
      "scale": 1.1
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-45.97, -138.59],
+     "pos_xz": [
+      -45.97,
+      -138.59
+     ],
      "rot_deg": 117.9,
      "scale": 0.97
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [140.62, 67.38],
+     "pos_xz": [
+      140.62,
+      67.38
+     ],
      "rot_deg": 110.6,
      "scale": 1.04
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-43.45, -22.2],
+     "pos_xz": [
+      -43.45,
+      -22.2
+     ],
      "rot_deg": 350.8,
      "scale": 0.87
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-98.88, -25.13],
+     "pos_xz": [
+      -98.88,
+      -25.13
+     ],
      "rot_deg": 314.9,
      "scale": 1.31
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [130.44, 61.24],
+     "pos_xz": [
+      130.44,
+      61.24
+     ],
      "rot_deg": 62.0,
      "scale": 1.31
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-18.02, -51.89],
+     "pos_xz": [
+      -18.02,
+      -51.89
+     ],
      "rot_deg": 71.4,
      "scale": 0.92
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [32.12, 1.73],
+     "pos_xz": [
+      32.12,
+      1.73
+     ],
      "rot_deg": 225.6,
      "scale": 0.94
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-19.33, 88.14],
+     "pos_xz": [
+      -19.33,
+      88.14
+     ],
      "rot_deg": 356.9,
      "scale": 1.17
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [38.8, 96.48],
+     "pos_xz": [
+      38.8,
+      96.48
+     ],
      "rot_deg": 119.1,
      "scale": 1.02
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-1.96, 72.21],
+     "pos_xz": [
+      -1.96,
+      72.21
+     ],
      "rot_deg": 131.0,
      "scale": 0.98
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-37.23, 71.65],
+     "pos_xz": [
+      -37.23,
+      71.65
+     ],
      "rot_deg": 284.3,
      "scale": 0.95
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-11.11, -50.46],
+     "pos_xz": [
+      -11.11,
+      -50.46
+     ],
      "rot_deg": 66.7,
      "scale": 1.22
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [75.07, 26.78],
+     "pos_xz": [
+      75.07,
+      26.78
+     ],
      "rot_deg": 220.1,
      "scale": 0.91
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-89.15, -22.23],
+     "pos_xz": [
+      -89.15,
+      -22.23
+     ],
      "rot_deg": 315.6,
      "scale": 1.34
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-72.41, 48.6],
+     "pos_xz": [
+      -72.41,
+      48.6
+     ],
      "rot_deg": 68.1,
      "scale": 1.11
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [34.51, -81.86],
+     "pos_xz": [
+      34.51,
+      -81.86
+     ],
      "rot_deg": 351.5,
      "scale": 1.29
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [56.82, -118.67],
+     "pos_xz": [
+      56.82,
+      -118.67
+     ],
      "rot_deg": 102.2,
      "scale": 1.23
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [41.39, -123.64],
+     "pos_xz": [
+      41.39,
+      -123.64
+     ],
      "rot_deg": 102.9,
      "scale": 1.08
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [63.43, 42.43],
+     "pos_xz": [
+      63.43,
+      42.43
+     ],
      "rot_deg": 217.8,
      "scale": 0.96
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-117.45, -117.88],
+     "pos_xz": [
+      -117.45,
+      -117.88
+     ],
      "rot_deg": 270.5,
      "scale": 1.09
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-96.93, -21.54],
+     "pos_xz": [
+      -96.93,
+      -21.54
+     ],
      "rot_deg": 259.2,
      "scale": 1.2
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-48.71, 63.16],
+     "pos_xz": [
+      -48.71,
+      63.16
+     ],
      "rot_deg": 227.7,
      "scale": 1.15
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-82.96, 44.29],
+     "pos_xz": [
+      -82.96,
+      44.29
+     ],
      "rot_deg": 250.6,
      "scale": 1.03
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [19.26, -54.19],
+     "pos_xz": [
+      19.26,
+      -54.19
+     ],
      "rot_deg": 152.3,
      "scale": 1.13
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [14.51, -135.14],
+     "pos_xz": [
+      14.51,
+      -135.14
+     ],
      "rot_deg": 207.0,
      "scale": 1.03
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [69.75, -135.72],
+     "pos_xz": [
+      69.75,
+      -135.72
+     ],
      "rot_deg": 12.8,
      "scale": 1.19
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-76.91, -35.36],
+     "pos_xz": [
+      -76.91,
+      -35.36
+     ],
      "rot_deg": 104.7,
      "scale": 1.27
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-32.27, -42.24],
+     "pos_xz": [
+      -32.27,
+      -42.24
+     ],
      "rot_deg": 136.2,
      "scale": 0.96
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-130.05, -75.93],
+     "pos_xz": [
+      -130.05,
+      -75.93
+     ],
      "rot_deg": 216.1,
      "scale": 1.14
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-116.55, -29.71],
+     "pos_xz": [
+      -116.55,
+      -29.71
+     ],
      "rot_deg": 152.8,
      "scale": 1.09
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-40.03, -133.74],
+     "pos_xz": [
+      -40.03,
+      -133.74
+     ],
      "rot_deg": 91.3,
      "scale": 1.11
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [32.27, -47.63],
+     "pos_xz": [
+      32.27,
+      -47.63
+     ],
      "rot_deg": 42.6,
      "scale": 0.98
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-118.45, -36.83],
+     "pos_xz": [
+      -118.45,
+      -36.83
+     ],
      "rot_deg": 332.5,
      "scale": 1.16
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-30.31, 85.88],
+     "pos_xz": [
+      -30.31,
+      85.88
+     ],
      "rot_deg": 238.3,
      "scale": 1.02
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-104.79, 119.31],
+     "pos_xz": [
+      -104.79,
+      119.31
+     ],
      "rot_deg": 318.8,
      "scale": 0.84
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-117.48, -63.97],
+     "pos_xz": [
+      -117.48,
+      -63.97
+     ],
      "rot_deg": 251.5,
      "scale": 1.2
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [119.79, 77.7],
+     "pos_xz": [
+      119.79,
+      77.7
+     ],
      "rot_deg": 355.6,
      "scale": 0.97
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-12.97, 117.31],
+     "pos_xz": [
+      -12.97,
+      117.31
+     ],
      "rot_deg": 112.0,
      "scale": 0.88
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [39.53, 48.63],
+     "pos_xz": [
+      39.53,
+      48.63
+     ],
      "rot_deg": 255.2,
      "scale": 1.05
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-32.16, -5.46],
+     "pos_xz": [
+      -32.16,
+      -5.46
+     ],
      "rot_deg": 172.2,
      "scale": 0.83
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-115.45, -142.27],
+     "pos_xz": [
+      -115.45,
+      -142.27
+     ],
      "rot_deg": 97.6,
      "scale": 1.16
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [22.86, 41.02],
+     "pos_xz": [
+      22.86,
+      41.02
+     ],
      "rot_deg": 87.7,
      "scale": 0.86
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [20.23, -116.79],
+     "pos_xz": [
+      20.23,
+      -116.79
+     ],
      "rot_deg": 191.2,
      "scale": 1.18
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [65.29, 35.61],
+     "pos_xz": [
+      65.29,
+      35.61
+     ],
      "rot_deg": 336.3,
      "scale": 1.01
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-54.94, -34.11],
+     "pos_xz": [
+      -54.94,
+      -34.11
+     ],
      "rot_deg": 229.2,
      "scale": 0.9
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-36.91, -20.62],
+     "pos_xz": [
+      -36.91,
+      -20.62
+     ],
      "rot_deg": 16.0,
      "scale": 0.81
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-57.87, -30.81],
+     "pos_xz": [
+      -57.87,
+      -30.81
+     ],
      "rot_deg": 128.4,
      "scale": 0.86
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-7.32, -62.14],
+     "pos_xz": [
+      -7.32,
+      -62.14
+     ],
      "rot_deg": 146.2,
      "scale": 0.99
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-19.83, 92.46],
+     "pos_xz": [
+      -19.83,
+      92.46
+     ],
      "rot_deg": 294.7,
      "scale": 1.26
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [117.75, 121.58],
+     "pos_xz": [
+      117.75,
+      121.58
+     ],
      "rot_deg": 247.4,
      "scale": 0.89
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [135.01, 60.96],
+     "pos_xz": [
+      135.01,
+      60.96
+     ],
      "rot_deg": 298.9,
      "scale": 0.96
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [65.45, 31.3],
+     "pos_xz": [
+      65.45,
+      31.3
+     ],
      "rot_deg": 52.7,
      "scale": 0.89
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [33.19, 5.68],
+     "pos_xz": [
+      33.19,
+      5.68
+     ],
      "rot_deg": 230.2,
      "scale": 1.26
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-33.75, -25.11],
+     "pos_xz": [
+      -33.75,
+      -25.11
+     ],
      "rot_deg": 178.5,
      "scale": 1.17
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-125.11, 71.84],
+     "pos_xz": [
+      -125.11,
+      71.84
+     ],
      "rot_deg": 73.2,
      "scale": 0.91
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-95.83, -109.64],
+     "pos_xz": [
+      -95.83,
+      -109.64
+     ],
      "rot_deg": 305.6,
      "scale": 1.03
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [38.96, -60.92],
+     "pos_xz": [
+      38.96,
+      -60.92
+     ],
      "rot_deg": 42.6,
      "scale": 1.02
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [21.8, 29.3],
+     "pos_xz": [
+      21.8,
+      29.3
+     ],
      "rot_deg": 258.9,
      "scale": 1.12
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-17.59, 104.94],
+     "pos_xz": [
+      -17.59,
+      104.94
+     ],
      "rot_deg": 344.5,
      "scale": 1.3
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [42.49, -88.67],
+     "pos_xz": [
+      42.49,
+      -88.67
+     ],
      "rot_deg": 317.1,
      "scale": 0.99
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [59.3, 42.58],
+     "pos_xz": [
+      59.3,
+      42.58
+     ],
      "rot_deg": 76.6,
      "scale": 1.14
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-124.68, 80.71],
+     "pos_xz": [
+      -124.68,
+      80.71
+     ],
      "rot_deg": 285.3,
      "scale": 1.09
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-96.29, -104.26],
+     "pos_xz": [
+      -96.29,
+      -104.26
+     ],
      "rot_deg": 117.9,
      "scale": 1.12
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-50.29, 50.81],
+     "pos_xz": [
+      -50.29,
+      50.81
+     ],
      "rot_deg": 148.7,
      "scale": 0.88
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-24.08, 71.25],
+     "pos_xz": [
+      -24.08,
+      71.25
+     ],
      "rot_deg": 43.3,
      "scale": 1.14
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [26.04, 2.04],
+     "pos_xz": [
+      26.04,
+      2.04
+     ],
      "rot_deg": 338.3,
      "scale": 0.93
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-36.9, 87.11],
+     "pos_xz": [
+      -36.9,
+      87.11
+     ],
      "rot_deg": 304.3,
      "scale": 1.22
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-124.02, 110.69],
+     "pos_xz": [
+      -124.02,
+      110.69
+     ],
      "rot_deg": 157.6,
      "scale": 1.1
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-54.74, 67.32],
+     "pos_xz": [
+      -54.74,
+      67.32
+     ],
      "rot_deg": 125.3,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-13.84, 83.57],
+     "pos_xz": [
+      -13.84,
+      83.57
+     ],
      "rot_deg": 83.8,
      "scale": 1.04
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-69.38, 17.4],
+     "pos_xz": [
+      -69.38,
+      17.4
+     ],
      "rot_deg": 205.3,
      "scale": 1.22
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-88.79, 142.71],
+     "pos_xz": [
+      -88.79,
+      142.71
+     ],
      "rot_deg": 261.9,
      "scale": 1.21
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-1.36, 143.64],
+     "pos_xz": [
+      -1.36,
+      143.64
+     ],
      "rot_deg": 233.6,
      "scale": 1.09
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-70.87, -27.91],
+     "pos_xz": [
+      -70.87,
+      -27.91
+     ],
      "rot_deg": 252.5,
      "scale": 1.23
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [70.18, -47.75],
+     "pos_xz": [
+      70.18,
+      -47.75
+     ],
      "rot_deg": 13.0,
      "scale": 1.07
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-101.53, 130.56],
+     "pos_xz": [
+      -101.53,
+      130.56
+     ],
      "rot_deg": 276.9,
      "scale": 1.3
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [104.53, 136.96],
+     "pos_xz": [
+      104.53,
+      136.96
+     ],
      "rot_deg": 189.7,
      "scale": 1.18
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [33.86, -141.49],
+     "pos_xz": [
+      33.86,
+      -141.49
+     ],
      "rot_deg": 224.6,
      "scale": 1.19
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [138.85, 136.98],
+     "pos_xz": [
+      138.85,
+      136.98
+     ],
      "rot_deg": 348.0,
      "scale": 1.19
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [44.63, 28.13],
+     "pos_xz": [
+      44.63,
+      28.13
+     ],
      "rot_deg": 115.2,
      "scale": 0.98
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-132.7, -142.34],
+     "pos_xz": [
+      -132.7,
+      -142.34
+     ],
      "rot_deg": 165.9,
      "scale": 1.33
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-45.62, 63.1],
+     "pos_xz": [
+      -45.62,
+      63.1
+     ],
      "rot_deg": 83.3,
      "scale": 1.21
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-45.84, -19.34],
+     "pos_xz": [
+      -45.84,
+      -19.34
+     ],
      "rot_deg": 78.3,
      "scale": 1.29
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-103.17, 31.11],
+     "pos_xz": [
+      -103.17,
+      31.11
+     ],
      "rot_deg": 224.7,
      "scale": 0.86
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-90.67, 17.55],
+     "pos_xz": [
+      -90.67,
+      17.55
+     ],
      "rot_deg": 158.8,
      "scale": 1.14
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [25.03, -121.9],
+     "pos_xz": [
+      25.03,
+      -121.9
+     ],
      "rot_deg": 273.2,
      "scale": 0.88
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-18.06, -44.95],
+     "pos_xz": [
+      -18.06,
+      -44.95
+     ],
      "rot_deg": 181.7,
      "scale": 0.94
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-101.63, -109.68],
+     "pos_xz": [
+      -101.63,
+      -109.68
+     ],
      "rot_deg": 208.4,
      "scale": 0.9
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [39.35, 12.63],
+     "pos_xz": [
+      39.35,
+      12.63
+     ],
      "rot_deg": 147.1,
      "scale": 1.21
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [72.41, -129.3],
+     "pos_xz": [
+      72.41,
+      -129.3
+     ],
      "rot_deg": 272.2,
      "scale": 0.9
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-58.27, 37.58],
+     "pos_xz": [
+      -58.27,
+      37.58
+     ],
      "rot_deg": 320.9,
      "scale": 1.17
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-60.03, 115.42],
+     "pos_xz": [
+      -60.03,
+      115.42
+     ],
      "rot_deg": 56.6,
      "scale": 0.88
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [141.54, 108.97],
+     "pos_xz": [
+      141.54,
+      108.97
+     ],
      "rot_deg": 26.0,
      "scale": 0.85
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [40.14, -134.2],
+     "pos_xz": [
+      40.14,
+      -134.2
+     ],
      "rot_deg": 250.5,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-44.19, 7.15],
+     "pos_xz": [
+      -44.19,
+      7.15
+     ],
      "rot_deg": 330.9,
      "scale": 1.26
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [54.47, 35.64],
+     "pos_xz": [
+      54.47,
+      35.64
+     ],
      "rot_deg": 125.9,
      "scale": 1.28
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-96.68, -17.61],
+     "pos_xz": [
+      -96.68,
+      -17.61
+     ],
      "rot_deg": 224.2,
      "scale": 1.19
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [23.57, -34.46],
+     "pos_xz": [
+      23.57,
+      -34.46
+     ],
      "rot_deg": 256.9,
      "scale": 1.3
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-59.09, -24.6],
+     "pos_xz": [
+      -59.09,
+      -24.6
+     ],
      "rot_deg": 24.2,
      "scale": 1.28
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [56.6, 22.74],
+     "pos_xz": [
+      56.6,
+      22.74
+     ],
      "rot_deg": 289.8,
      "scale": 1.14
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [145.87, -52.62],
+     "pos_xz": [
+      145.87,
+      -52.62
+     ],
      "rot_deg": 160.7,
      "scale": 1.04
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-32.59, 107.34],
+     "pos_xz": [
+      -32.59,
+      107.34
+     ],
      "rot_deg": 125.6,
      "scale": 0.89
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-37.29, 81.21],
+     "pos_xz": [
+      -37.29,
+      81.21
+     ],
      "rot_deg": 204.5,
      "scale": 1.22
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [29.59, -100.77],
+     "pos_xz": [
+      29.59,
+      -100.77
+     ],
      "rot_deg": 168.2,
      "scale": 1.04
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-54.27, -122.94],
+     "pos_xz": [
+      -54.27,
+      -122.94
+     ],
      "rot_deg": 56.6,
      "scale": 1.08
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [26.15, 34.38],
+     "pos_xz": [
+      26.15,
+      34.38
+     ],
      "rot_deg": 256.4,
      "scale": 1.07
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [48.66, -139.06],
+     "pos_xz": [
+      48.66,
+      -139.06
+     ],
      "rot_deg": 211.3,
      "scale": 0.92
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-39.35, -12.32],
+     "pos_xz": [
+      -39.35,
+      -12.32
+     ],
      "rot_deg": 97.6,
      "scale": 0.83
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [37.4, 53.96],
+     "pos_xz": [
+      37.4,
+      53.96
+     ],
      "rot_deg": 96.6,
      "scale": 1.3
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [41.18, 27.38],
+     "pos_xz": [
+      41.18,
+      27.38
+     ],
      "rot_deg": 231.4,
      "scale": 1.03
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [119.69, -118.09],
+     "pos_xz": [
+      119.69,
+      -118.09
+     ],
      "rot_deg": 168.5,
      "scale": 0.81
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-101.53, 39.85],
+     "pos_xz": [
+      -101.53,
+      39.85
+     ],
      "rot_deg": 156.2,
      "scale": 1.08
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-107.46, 13.0],
+     "pos_xz": [
+      -107.46,
+      13.0
+     ],
      "rot_deg": 249.8,
      "scale": 1.26
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-73.6, -138.07],
+     "pos_xz": [
+      -73.6,
+      -138.07
+     ],
      "rot_deg": 184.9,
      "scale": 1.12
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-66.29, -129.02],
+     "pos_xz": [
+      -66.29,
+      -129.02
+     ],
      "rot_deg": 13.3,
      "scale": 0.99
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-11.18, 78.04],
+     "pos_xz": [
+      -11.18,
+      78.04
+     ],
      "rot_deg": 130.8,
      "scale": 0.91
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-16.29, 68.78],
+     "pos_xz": [
+      -16.29,
+      68.78
+     ],
      "rot_deg": 92.5,
      "scale": 1.13
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [6.85, -79.08],
+     "pos_xz": [
+      6.85,
+      -79.08
+     ],
      "rot_deg": 34.1,
      "scale": 0.87
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [24.22, 58.91],
+     "pos_xz": [
+      24.22,
+      58.91
+     ],
      "rot_deg": 357.8,
      "scale": 1.12
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [16.69, 22.0],
+     "pos_xz": [
+      16.69,
+      22.0
+     ],
      "rot_deg": 7.0,
      "scale": 1.09
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [45.8, -126.33],
+     "pos_xz": [
+      45.8,
+      -126.33
+     ],
      "rot_deg": 56.1,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [128.69, 108.25],
+     "pos_xz": [
+      128.69,
+      108.25
+     ],
      "rot_deg": 353.2,
      "scale": 1.33
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [42.45, -5.4],
+     "pos_xz": [
+      42.45,
+      -5.4
+     ],
      "rot_deg": 192.9,
      "scale": 0.95
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-33.25, 75.51],
+     "pos_xz": [
+      -33.25,
+      75.51
+     ],
      "rot_deg": 260.6,
      "scale": 1.09
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [48.93, 49.4],
+     "pos_xz": [
+      48.93,
+      49.4
+     ],
      "rot_deg": 48.7,
      "scale": 0.92
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-58.57, 22.86],
+     "pos_xz": [
+      -58.57,
+      22.86
+     ],
      "rot_deg": 349.9,
      "scale": 1.02
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-130.11, -89.85],
+     "pos_xz": [
+      -130.11,
+      -89.85
+     ],
      "rot_deg": 238.2,
      "scale": 1.05
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-28.12, 78.99],
+     "pos_xz": [
+      -28.12,
+      78.99
+     ],
      "rot_deg": 225.9,
      "scale": 1.15
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-9.14, -46.81],
+     "pos_xz": [
+      -9.14,
+      -46.81
+     ],
      "rot_deg": 13.9,
      "scale": 0.91
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [94.37, -42.76],
+     "pos_xz": [
+      94.37,
+      -42.76
+     ],
      "rot_deg": 229.2,
      "scale": 0.98
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-0.62, -52.18],
+     "pos_xz": [
+      -0.62,
+      -52.18
+     ],
      "rot_deg": 27.4,
      "scale": 1.05
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-116.34, -99.25],
+     "pos_xz": [
+      -116.34,
+      -99.25
+     ],
      "rot_deg": 244.4,
      "scale": 0.91
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [53.66, -122.16],
+     "pos_xz": [
+      53.66,
+      -122.16
+     ],
      "rot_deg": 54.9,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [27.99, -39.1],
+     "pos_xz": [
+      27.99,
+      -39.1
+     ],
      "rot_deg": 21.8,
      "scale": 1.07
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-48.23, -33.76],
+     "pos_xz": [
+      -48.23,
+      -33.76
+     ],
      "rot_deg": 132.8,
      "scale": 1.05
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-79.88, -109.13],
+     "pos_xz": [
+      -79.88,
+      -109.13
+     ],
      "rot_deg": 232.9,
      "scale": 1.26
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-9.2, -63.7],
+     "pos_xz": [
+      -9.2,
+      -63.7
+     ],
      "rot_deg": 210.0,
      "scale": 1.22
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-55.44, -131.67],
+     "pos_xz": [
+      -55.44,
+      -131.67
+     ],
      "rot_deg": 114.7,
      "scale": 1.29
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [42.0, 53.5],
+     "pos_xz": [
+      42.0,
+      53.5
+     ],
      "rot_deg": 122.7,
      "scale": 1.1
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [34.88, 46.42],
+     "pos_xz": [
+      34.88,
+      46.42
+     ],
      "rot_deg": 223.5,
      "scale": 0.85
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [24.6, -105.98],
+     "pos_xz": [
+      24.6,
+      -105.98
+     ],
      "rot_deg": 235.8,
      "scale": 1.26
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-100.92, -102.92],
+     "pos_xz": [
+      -100.92,
+      -102.92
+     ],
      "rot_deg": 275.2,
      "scale": 1.06
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [39.84, 66.2],
+     "pos_xz": [
+      39.84,
+      66.2
+     ],
      "rot_deg": 116.4,
      "scale": 1.08
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-125.72, 65.8],
+     "pos_xz": [
+      -125.72,
+      65.8
+     ],
      "rot_deg": 94.1,
      "scale": 0.9
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [36.79, 142.44],
+     "pos_xz": [
+      36.79,
+      142.44
+     ],
      "rot_deg": 258.6,
      "scale": 0.98
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-5.28, 48.77],
+     "pos_xz": [
+      -5.28,
+      48.77
+     ],
      "rot_deg": 47.1,
      "scale": 0.87
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-31.04, -109.88],
+     "pos_xz": [
+      -31.04,
+      -109.88
+     ],
      "rot_deg": 313.8,
      "scale": 1.06
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [59.87, -139.53],
+     "pos_xz": [
+      59.87,
+      -139.53
+     ],
      "rot_deg": 225.1,
      "scale": 0.92
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-60.87, -45.33],
+     "pos_xz": [
+      -60.87,
+      -45.33
+     ],
      "rot_deg": 138.5,
      "scale": 1.01
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [47.27, 120.88],
+     "pos_xz": [
+      47.27,
+      120.88
+     ],
      "rot_deg": 272.2,
      "scale": 1.06
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-35.36, 9.68],
+     "pos_xz": [
+      -35.36,
+      9.68
+     ],
      "rot_deg": 78.9,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-23.5, -70.93],
+     "pos_xz": [
+      -23.5,
+      -70.93
+     ],
      "rot_deg": 345.6,
      "scale": 1.27
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-117.81, -40.83],
+     "pos_xz": [
+      -117.81,
+      -40.83
+     ],
      "rot_deg": 267.1,
      "scale": 1.19
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-18.72, 85.2],
+     "pos_xz": [
+      -18.72,
+      85.2
+     ],
      "rot_deg": 18.2,
      "scale": 1.2
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-14.24, -144.04],
+     "pos_xz": [
+      -14.24,
+      -144.04
+     ],
      "rot_deg": 210.1,
      "scale": 1.08
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [144.76, 20.18],
+     "pos_xz": [
+      144.76,
+      20.18
+     ],
      "rot_deg": 286.1,
      "scale": 1.33
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [30.04, -70.87],
+     "pos_xz": [
+      30.04,
+      -70.87
+     ],
      "rot_deg": 144.0,
      "scale": 1.06
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [65.3, 115.75],
+     "pos_xz": [
+      65.3,
+      115.75
+     ],
      "rot_deg": 61.3,
      "scale": 1.22
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-26.36, 83.79],
+     "pos_xz": [
+      -26.36,
+      83.79
+     ],
      "rot_deg": 50.6,
      "scale": 1.09
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [28.15, -61.32],
+     "pos_xz": [
+      28.15,
+      -61.32
+     ],
      "rot_deg": 354.0,
      "scale": 1.12
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-141.32, -126.73],
+     "pos_xz": [
+      -141.32,
+      -126.73
+     ],
      "rot_deg": 239.8,
      "scale": 1.18
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [27.48, -123.48],
+     "pos_xz": [
+      27.48,
+      -123.48
+     ],
      "rot_deg": 173.6,
      "scale": 1.17
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-84.69, 25.68],
+     "pos_xz": [
+      -84.69,
+      25.68
+     ],
      "rot_deg": 304.4,
      "scale": 1.23
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-83.11, 36.37],
+     "pos_xz": [
+      -83.11,
+      36.37
+     ],
      "rot_deg": 289.9,
      "scale": 1.04
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [129.68, -37.75],
+     "pos_xz": [
+      129.68,
+      -37.75
+     ],
      "rot_deg": 163.3,
      "scale": 1.12
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [53.37, -111.14],
+     "pos_xz": [
+      53.37,
+      -111.14
+     ],
      "rot_deg": 249.5,
      "scale": 1.3
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [143.32, 50.07],
+     "pos_xz": [
+      143.32,
+      50.07
+     ],
      "rot_deg": 237.2,
      "scale": 1.12
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [66.5, 39.39],
+     "pos_xz": [
+      66.5,
+      39.39
+     ],
      "rot_deg": 57.4,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-128.67, 103.31],
+     "pos_xz": [
+      -128.67,
+      103.31
+     ],
      "rot_deg": 321.2,
      "scale": 1.12
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [57.13, 3.94],
+     "pos_xz": [
+      57.13,
+      3.94
+     ],
      "rot_deg": 77.0,
      "scale": 0.9
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-111.53, -28.07],
+     "pos_xz": [
+      -111.53,
+      -28.07
+     ],
      "rot_deg": 84.7,
      "scale": 0.87
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [40.85, 61.66],
+     "pos_xz": [
+      40.85,
+      61.66
+     ],
      "rot_deg": 99.9,
      "scale": 1.07
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-26.3, 107.34],
+     "pos_xz": [
+      -26.3,
+      107.34
+     ],
      "rot_deg": 266.8,
      "scale": 1.32
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-108.0, -34.28],
+     "pos_xz": [
+      -108.0,
+      -34.28
+     ],
      "rot_deg": 106.4,
      "scale": 0.86
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-79.81, 13.23],
+     "pos_xz": [
+      -79.81,
+      13.23
+     ],
      "rot_deg": 93.7,
      "scale": 1.29
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [47.84, -141.73],
+     "pos_xz": [
+      47.84,
+      -141.73
+     ],
      "rot_deg": 89.9,
      "scale": 1.06
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-5.17, -60.04],
+     "pos_xz": [
+      -5.17,
+      -60.04
+     ],
      "rot_deg": 88.8,
      "scale": 0.93
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-62.03, -30.93],
+     "pos_xz": [
+      -62.03,
+      -30.93
+     ],
      "rot_deg": 8.0,
      "scale": 1.1
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-43.27, -15.36],
+     "pos_xz": [
+      -43.27,
+      -15.36
+     ],
      "rot_deg": 56.8,
      "scale": 1.33
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [25.41, -140.07],
+     "pos_xz": [
+      25.41,
+      -140.07
+     ],
      "rot_deg": 329.4,
      "scale": 0.85
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [32.96, -136.98],
+     "pos_xz": [
+      32.96,
+      -136.98
+     ],
      "rot_deg": 358.1,
      "scale": 0.98
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [100.22, -135.51],
+     "pos_xz": [
+      100.22,
+      -135.51
+     ],
      "rot_deg": 64.9,
      "scale": 1.28
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-20.2, 80.29],
+     "pos_xz": [
+      -20.2,
+      80.29
+     ],
      "rot_deg": 302.5,
      "scale": 1.24
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [18.31, -61.71],
+     "pos_xz": [
+      18.31,
+      -61.71
+     ],
      "rot_deg": 228.1,
      "scale": 1.06
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [57.03, 62.51],
+     "pos_xz": [
+      57.03,
+      62.51
+     ],
      "rot_deg": 109.6,
      "scale": 1.15
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-13.04, -56.33],
+     "pos_xz": [
+      -13.04,
+      -56.33
+     ],
      "rot_deg": 72.6,
      "scale": 1.11
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-12.25, 70.96],
+     "pos_xz": [
+      -12.25,
+      70.96
+     ],
      "rot_deg": 347.6,
      "scale": 1.07
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-119.04, 77.2],
+     "pos_xz": [
+      -119.04,
+      77.2
+     ],
      "rot_deg": 67.5,
      "scale": 1.08
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [145.73, 142.31],
+     "pos_xz": [
+      145.73,
+      142.31
+     ],
      "rot_deg": 38.6,
      "scale": 1.35
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-54.41, -101.85],
+     "pos_xz": [
+      -54.41,
+      -101.85
+     ],
      "rot_deg": 113.4,
      "scale": 1.24
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-43.62, -24.5],
+     "pos_xz": [
+      -43.62,
+      -24.5
+     ],
      "rot_deg": 296.2,
      "scale": 1.19
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-80.6, -12.64],
+     "pos_xz": [
+      -80.6,
+      -12.64
+     ],
      "rot_deg": 352.1,
      "scale": 1.27
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-49.62, -23.4],
+     "pos_xz": [
+      -49.62,
+      -23.4
+     ],
      "rot_deg": 131.9,
      "scale": 0.94
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [50.85, 76.02],
+     "pos_xz": [
+      50.85,
+      76.02
+     ],
      "rot_deg": 333.6,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [115.14, 107.49],
+     "pos_xz": [
+      115.14,
+      107.49
+     ],
      "rot_deg": 282.9,
      "scale": 1.1
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [59.0, 54.93],
+     "pos_xz": [
+      59.0,
+      54.93
+     ],
      "rot_deg": 19.7,
      "scale": 0.9
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-21.52, -36.78],
+     "pos_xz": [
+      -21.52,
+      -36.78
+     ],
      "rot_deg": 349.5,
      "scale": 0.91
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [14.18, -36.27],
+     "pos_xz": [
+      14.18,
+      -36.27
+     ],
      "rot_deg": 0.6,
      "scale": 1.07
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [45.71, 19.23],
+     "pos_xz": [
+      45.71,
+      19.23
+     ],
      "rot_deg": 94.1,
      "scale": 1.22
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [32.78, -92.18],
+     "pos_xz": [
+      32.78,
+      -92.18
+     ],
      "rot_deg": 96.4,
      "scale": 1.08
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [131.41, -59.52],
+     "pos_xz": [
+      131.41,
+      -59.52
+     ],
      "rot_deg": 33.3,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-113.59, -114.49],
+     "pos_xz": [
+      -113.59,
+      -114.49
+     ],
      "rot_deg": 228.9,
      "scale": 0.91
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [27.78, -3.98],
+     "pos_xz": [
+      27.78,
+      -3.98
+     ],
      "rot_deg": 357.0,
      "scale": 1.22
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [52.45, -136.69],
+     "pos_xz": [
+      52.45,
+      -136.69
+     ],
      "rot_deg": 80.7,
      "scale": 0.96
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-53.36, -22.44],
+     "pos_xz": [
+      -53.36,
+      -22.44
+     ],
      "rot_deg": 209.0,
      "scale": 1.22
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-82.63, 144.83],
+     "pos_xz": [
+      -82.63,
+      144.83
+     ],
      "rot_deg": 325.7,
      "scale": 0.86
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [22.93, 11.04],
+     "pos_xz": [
+      22.93,
+      11.04
+     ],
      "rot_deg": 107.0,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [51.55, 32.95],
+     "pos_xz": [
+      51.55,
+      32.95
+     ],
      "rot_deg": 281.1,
      "scale": 1.11
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-14.6, 90.4],
+     "pos_xz": [
+      -14.6,
+      90.4
+     ],
      "rot_deg": 322.2,
      "scale": 1.01
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-6.7, -50.08],
+     "pos_xz": [
+      -6.7,
+      -50.08
+     ],
      "rot_deg": 25.8,
      "scale": 0.94
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-44.03, -58.01],
+     "pos_xz": [
+      -44.03,
+      -58.01
+     ],
      "rot_deg": 168.6,
      "scale": 0.93
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [20.9, 32.97],
+     "pos_xz": [
+      20.9,
+      32.97
+     ],
      "rot_deg": 335.2,
      "scale": 1.14
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [38.62, -121.45],
+     "pos_xz": [
+      38.62,
+      -121.45
+     ],
      "rot_deg": 213.4,
      "scale": 1.16
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-109.36, -107.63],
+     "pos_xz": [
+      -109.36,
+      -107.63
+     ],
      "rot_deg": 287.8,
      "scale": 0.98
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [71.33, 119.69],
+     "pos_xz": [
+      71.33,
+      119.69
+     ],
      "rot_deg": 120.3,
      "scale": 1.29
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-114.14, 125.03],
+     "pos_xz": [
+      -114.14,
+      125.03
+     ],
      "rot_deg": 339.1,
      "scale": 1.0
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [59.8, 115.65],
+     "pos_xz": [
+      59.8,
+      115.65
+     ],
      "rot_deg": 325.1,
      "scale": 1.06
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-93.5, -19.96],
+     "pos_xz": [
+      -93.5,
+      -19.96
+     ],
      "rot_deg": 187.5,
      "scale": 0.93
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [67.58, 128.9],
+     "pos_xz": [
+      67.58,
+      128.9
+     ],
      "rot_deg": 155.2,
      "scale": 1.15
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-67.59, -104.61],
+     "pos_xz": [
+      -67.59,
+      -104.61
+     ],
      "rot_deg": 194.9,
      "scale": 0.92
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [42.35, -140.27],
+     "pos_xz": [
+      42.35,
+      -140.27
+     ],
      "rot_deg": 230.2,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [37.79, 43.22],
+     "pos_xz": [
+      37.79,
+      43.22
+     ],
      "rot_deg": 319.3,
      "scale": 1.17
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-126.67, 128.76],
+     "pos_xz": [
+      -126.67,
+      128.76
+     ],
      "rot_deg": 141.1,
      "scale": 0.94
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-34.99, 97.61],
+     "pos_xz": [
+      -34.99,
+      97.61
+     ],
      "rot_deg": 76.5,
      "scale": 0.91
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-62.3, -25.63],
+     "pos_xz": [
+      -62.3,
+      -25.63
+     ],
      "rot_deg": 243.4,
      "scale": 1.17
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [20.28, 43.86],
+     "pos_xz": [
+      20.28,
+      43.86
+     ],
      "rot_deg": 150.0,
      "scale": 1.16
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-90.71, 12.3],
+     "pos_xz": [
+      -90.71,
+      12.3
+     ],
      "rot_deg": 133.9,
      "scale": 1.0
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [86.83, 125.15],
+     "pos_xz": [
+      86.83,
+      125.15
+     ],
      "rot_deg": 288.3,
      "scale": 1.22
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [8.4, 44.2],
+     "pos_xz": [
+      8.4,
+      44.2
+     ],
      "rot_deg": 134.4,
      "scale": 0.98
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [9.01, 37.19],
+     "pos_xz": [
+      9.01,
+      37.19
+     ],
      "rot_deg": 146.1,
      "scale": 0.85
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [47.57, 91.62],
+     "pos_xz": [
+      47.57,
+      91.62
+     ],
      "rot_deg": 225.9,
      "scale": 1.06
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [19.58, -77.72],
+     "pos_xz": [
+      19.58,
+      -77.72
+     ],
      "rot_deg": 128.4,
      "scale": 0.94
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [37.31, 36.48],
+     "pos_xz": [
+      37.31,
+      36.48
+     ],
      "rot_deg": 193.8,
      "scale": 0.87
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-50.28, 134.26],
+     "pos_xz": [
+      -50.28,
+      134.26
+     ],
      "rot_deg": 236.6,
      "scale": 1.19
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [133.64, 108.68],
+     "pos_xz": [
+      133.64,
+      108.68
+     ],
      "rot_deg": 4.7,
      "scale": 1.1
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-50.73, -55.11],
+     "pos_xz": [
+      -50.73,
+      -55.11
+     ],
      "rot_deg": 255.2,
      "scale": 1.29
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [40.83, -85.95],
+     "pos_xz": [
+      40.83,
+      -85.95
+     ],
      "rot_deg": 64.0,
      "scale": 1.09
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-69.08, 21.53],
+     "pos_xz": [
+      -69.08,
+      21.53
+     ],
      "rot_deg": 112.0,
      "scale": 1.06
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [19.23, 26.61],
+     "pos_xz": [
+      19.23,
+      26.61
+     ],
      "rot_deg": 249.2,
      "scale": 1.07
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [31.76, -17.96],
+     "pos_xz": [
+      31.76,
+      -17.96
+     ],
      "rot_deg": 194.1,
      "scale": 1.22
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-26.03, -53.37],
+     "pos_xz": [
+      -26.03,
+      -53.37
+     ],
      "rot_deg": 173.8,
      "scale": 1.29
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-77.7, 45.18],
+     "pos_xz": [
+      -77.7,
+      45.18
+     ],
      "rot_deg": 27.7,
      "scale": 1.03
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [25.83, 13.73],
+     "pos_xz": [
+      25.83,
+      13.73
+     ],
      "rot_deg": 148.5,
      "scale": 1.12
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [45.56, 71.17],
+     "pos_xz": [
+      45.56,
+      71.17
+     ],
      "rot_deg": 332.7,
      "scale": 1.31
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-78.22, -111.96],
+     "pos_xz": [
+      -78.22,
+      -111.96
+     ],
      "rot_deg": 113.2,
      "scale": 0.89
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-97.75, -111.89],
+     "pos_xz": [
+      -97.75,
+      -111.89
+     ],
      "rot_deg": 346.2,
      "scale": 0.87
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-33.35, -38.16],
+     "pos_xz": [
+      -33.35,
+      -38.16
+     ],
      "rot_deg": 5.1,
      "scale": 0.96
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-44.19, 79.06],
+     "pos_xz": [
+      -44.19,
+      79.06
+     ],
      "rot_deg": 233.1,
      "scale": 1.3
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [27.94, -1.48],
+     "pos_xz": [
+      27.94,
+      -1.48
+     ],
      "rot_deg": 95.5,
      "scale": 0.87
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-72.43, -123.04],
+     "pos_xz": [
+      -72.43,
+      -123.04
+     ],
      "rot_deg": 110.9,
      "scale": 0.95
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [30.21, 19.88],
+     "pos_xz": [
+      30.21,
+      19.88
+     ],
      "rot_deg": 114.6,
      "scale": 0.86
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-62.04, -145.83],
+     "pos_xz": [
+      -62.04,
+      -145.83
+     ],
      "rot_deg": 112.6,
      "scale": 0.92
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [46.05, 54.46],
+     "pos_xz": [
+      46.05,
+      54.46
+     ],
      "rot_deg": 127.3,
      "scale": 1.04
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [35.32, -128.07],
+     "pos_xz": [
+      35.32,
+      -128.07
+     ],
      "rot_deg": 50.9,
      "scale": 1.06
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-38.01, -63.23],
+     "pos_xz": [
+      -38.01,
+      -63.23
+     ],
      "rot_deg": 2.1,
      "scale": 1.27
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-43.73, 128.06],
+     "pos_xz": [
+      -43.73,
+      128.06
+     ],
      "rot_deg": 103.9,
      "scale": 0.92
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-68.41, -25.0],
+     "pos_xz": [
+      -68.41,
+      -25.0
+     ],
      "rot_deg": 102.9,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-135.66, -65.04],
+     "pos_xz": [
+      -135.66,
+      -65.04
+     ],
      "rot_deg": 86.9,
      "scale": 1.27
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-123.64, -114.71],
+     "pos_xz": [
+      -123.64,
+      -114.71
+     ],
      "rot_deg": 356.4,
      "scale": 1.17
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-35.75, 25.22],
+     "pos_xz": [
+      -35.75,
+      25.22
+     ],
      "rot_deg": 127.6,
      "scale": 0.92
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-24.45, -88.66],
+     "pos_xz": [
+      -24.45,
+      -88.66
+     ],
      "rot_deg": 273.2,
      "scale": 1.06
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-115.55, -24.49],
+     "pos_xz": [
+      -115.55,
+      -24.49
+     ],
      "rot_deg": 154.0,
      "scale": 1.19
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-34.9, -3.02],
+     "pos_xz": [
+      -34.9,
+      -3.02
+     ],
      "rot_deg": 200.8,
      "scale": 1.24
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [96.92, 16.45],
+     "pos_xz": [
+      96.92,
+      16.45
+     ],
      "rot_deg": 175.8,
      "scale": 1.29
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [136.85, 22.83],
+     "pos_xz": [
+      136.85,
+      22.83
+     ],
      "rot_deg": 252.9,
      "scale": 1.27
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-20.27, 67.36],
+     "pos_xz": [
+      -20.27,
+      67.36
+     ],
      "rot_deg": 267.9,
      "scale": 1.11
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [69.59, 42.14],
+     "pos_xz": [
+      69.59,
+      42.14
+     ],
      "rot_deg": 273.5,
      "scale": 1.28
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-27.62, 91.69],
+     "pos_xz": [
+      -27.62,
+      91.69
+     ],
      "rot_deg": 196.2,
      "scale": 0.88
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-111.35, 27.19],
+     "pos_xz": [
+      -111.35,
+      27.19
+     ],
      "rot_deg": 125.0,
      "scale": 1.29
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-40.03, 9.0],
+     "pos_xz": [
+      -40.03,
+      9.0
+     ],
      "rot_deg": 285.4,
      "scale": 0.91
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-40.26, 88.18],
+     "pos_xz": [
+      -40.26,
+      88.18
+     ],
      "rot_deg": 203.9,
      "scale": 0.95
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [41.15, 104.39],
+     "pos_xz": [
+      41.15,
+      104.39
+     ],
      "rot_deg": 257.2,
      "scale": 0.86
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-29.87, -32.41],
+     "pos_xz": [
+      -29.87,
+      -32.41
+     ],
      "rot_deg": 65.4,
      "scale": 1.07
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [8.87, 52.05],
+     "pos_xz": [
+      8.87,
+      52.05
+     ],
      "rot_deg": 231.0,
      "scale": 0.9
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [136.82, 46.34],
+     "pos_xz": [
+      136.82,
+      46.34
+     ],
      "rot_deg": 299.1,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-0.1, -144.37],
+     "pos_xz": [
+      -0.1,
+      -144.37
+     ],
      "rot_deg": 345.1,
      "scale": 1.15
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-44.8, 49.95],
+     "pos_xz": [
+      -44.8,
+      49.95
+     ],
      "rot_deg": 165.4,
      "scale": 1.1
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-103.08, -18.73],
+     "pos_xz": [
+      -103.08,
+      -18.73
+     ],
      "rot_deg": 147.4,
      "scale": 0.99
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [82.2, 38.99],
+     "pos_xz": [
+      82.2,
+      38.99
+     ],
      "rot_deg": 269.9,
      "scale": 0.96
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-56.06, 52.85],
+     "pos_xz": [
+      -56.06,
+      52.85
+     ],
      "rot_deg": 169.3,
      "scale": 1.18
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [17.41, -35.58],
+     "pos_xz": [
+      17.41,
+      -35.58
+     ],
      "rot_deg": 11.8,
      "scale": 1.16
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-132.75, -118.43],
+     "pos_xz": [
+      -132.75,
+      -118.43
+     ],
      "rot_deg": 58.9,
      "scale": 1.28
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [85.72, 4.65],
+     "pos_xz": [
+      85.72,
+      4.65
+     ],
      "rot_deg": 323.9,
      "scale": 1.35
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-66.75, 42.41],
+     "pos_xz": [
+      -66.75,
+      42.41
+     ],
      "rot_deg": 295.9,
      "scale": 1.24
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [85.46, 107.7],
+     "pos_xz": [
+      85.46,
+      107.7
+     ],
      "rot_deg": 269.9,
      "scale": 1.34
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-24.84, -39.57],
+     "pos_xz": [
+      -24.84,
+      -39.57
+     ],
      "rot_deg": 115.4,
      "scale": 0.85
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-105.93, -36.92],
+     "pos_xz": [
+      -105.93,
+      -36.92
+     ],
      "rot_deg": 105.1,
      "scale": 1.13
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [11.62, -75.56],
+     "pos_xz": [
+      11.62,
+      -75.56
+     ],
      "rot_deg": 195.2,
      "scale": 1.03
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-112.95, -27.16],
+     "pos_xz": [
+      -112.95,
+      -27.16
+     ],
      "rot_deg": 0.0,
      "scale": 0.97
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [78.87, -35.01],
+     "pos_xz": [
+      78.87,
+      -35.01
+     ],
      "rot_deg": 279.2,
      "scale": 1.32
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [48.17, -129.24],
+     "pos_xz": [
+      48.17,
+      -129.24
+     ],
      "rot_deg": 71.6,
      "scale": 0.98
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-29.27, 122.86],
+     "pos_xz": [
+      -29.27,
+      122.86
+     ],
      "rot_deg": 325.7,
      "scale": 1.04
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-70.85, 45.03],
+     "pos_xz": [
+      -70.85,
+      45.03
+     ],
      "rot_deg": 68.7,
      "scale": 1.1
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-126.06, -89.4],
+     "pos_xz": [
+      -126.06,
+      -89.4
+     ],
      "rot_deg": 310.6,
      "scale": 1.17
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [52.58, -43.59],
+     "pos_xz": [
+      52.58,
+      -43.59
+     ],
      "rot_deg": 217.3,
      "scale": 0.98
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-77.65, 7.37],
+     "pos_xz": [
+      -77.65,
+      7.37
+     ],
      "rot_deg": 79.0,
      "scale": 1.34
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [41.36, -113.26],
+     "pos_xz": [
+      41.36,
+      -113.26
+     ],
      "rot_deg": 326.6,
      "scale": 0.98
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [32.68, 42.25],
+     "pos_xz": [
+      32.68,
+      42.25
+     ],
      "rot_deg": 267.0,
      "scale": 1.07
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-31.46, -73.23],
+     "pos_xz": [
+      -31.46,
+      -73.23
+     ],
      "rot_deg": 178.7,
      "scale": 0.85
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [68.72, -111.88],
+     "pos_xz": [
+      68.72,
+      -111.88
+     ],
      "rot_deg": 76.3,
      "scale": 0.97
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [42.74, 30.1],
+     "pos_xz": [
+      42.74,
+      30.1
+     ],
      "rot_deg": 251.4,
      "scale": 0.91
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-65.04, -40.94],
+     "pos_xz": [
+      -65.04,
+      -40.94
+     ],
      "rot_deg": 66.2,
      "scale": 0.87
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-87.12, 43.15],
+     "pos_xz": [
+      -87.12,
+      43.15
+     ],
      "rot_deg": 41.3,
      "scale": 0.96
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-121.25, -42.37],
+     "pos_xz": [
+      -121.25,
+      -42.37
+     ],
      "rot_deg": 68.3,
      "scale": 0.9
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [144.02, -76.01],
+     "pos_xz": [
+      144.02,
+      -76.01
+     ],
      "rot_deg": 334.7,
      "scale": 1.05
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-122.23, -23.25],
+     "pos_xz": [
+      -122.23,
+      -23.25
+     ],
      "rot_deg": 114.1,
      "scale": 1.16
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-25.54, -65.39],
+     "pos_xz": [
+      -25.54,
+      -65.39
+     ],
      "rot_deg": 129.4,
      "scale": 1.29
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [35.76, -97.1],
+     "pos_xz": [
+      35.76,
+      -97.1
+     ],
      "rot_deg": 221.7,
      "scale": 1.26
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-58.5, 99.99],
+     "pos_xz": [
+      -58.5,
+      99.99
+     ],
      "rot_deg": 284.6,
      "scale": 1.01
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-130.06, 117.25],
+     "pos_xz": [
+      -130.06,
+      117.25
+     ],
      "rot_deg": 346.5,
      "scale": 1.08
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-32.53, -132.04],
+     "pos_xz": [
+      -32.53,
+      -132.04
+     ],
      "rot_deg": 288.5,
      "scale": 0.97
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-122.06, -32.59],
+     "pos_xz": [
+      -122.06,
+      -32.59
+     ],
      "rot_deg": 340.5,
      "scale": 1.14
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [139.09, -80.5],
+     "pos_xz": [
+      139.09,
+      -80.5
+     ],
      "rot_deg": 123.0,
      "scale": 1.0
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-73.61, -110.13],
+     "pos_xz": [
+      -73.61,
+      -110.13
+     ],
      "rot_deg": 320.3,
      "scale": 0.97
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [29.73, -44.48],
+     "pos_xz": [
+      29.73,
+      -44.48
+     ],
      "rot_deg": 75.0,
      "scale": 1.11
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [-12.29, -69.64],
+     "pos_xz": [
+      -12.29,
+      -69.64
+     ],
      "rot_deg": 159.3,
      "scale": 0.96
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-55.48, -10.06],
+     "pos_xz": [
+      -55.48,
+      -10.06
+     ],
      "rot_deg": 329.7,
      "scale": 1.18
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-111.7, -10.42],
+     "pos_xz": [
+      -111.7,
+      -10.42
+     ],
      "rot_deg": 307.0,
      "scale": 0.87
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [41.86, 132.43],
+     "pos_xz": [
+      41.86,
+      132.43
+     ],
      "rot_deg": 178.4,
      "scale": 0.82
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [22.42, 49.79],
+     "pos_xz": [
+      22.42,
+      49.79
+     ],
      "rot_deg": 165.9,
      "scale": 1.04
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [32.95, -72.08],
+     "pos_xz": [
+      32.95,
+      -72.08
+     ],
      "rot_deg": 104.0,
      "scale": 0.96
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [13.28, -130.43],
+     "pos_xz": [
+      13.28,
+      -130.43
+     ],
      "rot_deg": 166.3,
      "scale": 1.33
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [45.51, 45.1],
+     "pos_xz": [
+      45.51,
+      45.1
+     ],
      "rot_deg": 310.1,
      "scale": 1.0
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-39.48, -42.35],
+     "pos_xz": [
+      -39.48,
+      -42.35
+     ],
      "rot_deg": 355.1,
      "scale": 0.88
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [20.47, -88.44],
+     "pos_xz": [
+      20.47,
+      -88.44
+     ],
      "rot_deg": 252.0,
      "scale": 0.91
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [41.72, 141.31],
+     "pos_xz": [
+      41.72,
+      141.31
+     ],
      "rot_deg": 176.2,
      "scale": 0.94
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [127.43, 144.06],
+     "pos_xz": [
+      127.43,
+      144.06
+     ],
      "rot_deg": 304.8,
      "scale": 0.98
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-17.29, 102.74],
+     "pos_xz": [
+      -17.29,
+      102.74
+     ],
      "rot_deg": 23.8,
      "scale": 0.91
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-71.93, -31.66],
+     "pos_xz": [
+      -71.93,
+      -31.66
+     ],
      "rot_deg": 186.8,
      "scale": 1.27
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-106.92, 103.57],
+     "pos_xz": [
+      -106.92,
+      103.57
+     ],
      "rot_deg": 243.9,
      "scale": 1.15
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [9.81, -44.98],
+     "pos_xz": [
+      9.81,
+      -44.98
+     ],
      "rot_deg": 308.7,
      "scale": 1.11
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [28.83, -134.16],
+     "pos_xz": [
+      28.83,
+      -134.16
+     ],
      "rot_deg": 88.0,
      "scale": 1.0
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-42.84, 71.73],
+     "pos_xz": [
+      -42.84,
+      71.73
+     ],
      "rot_deg": 170.3,
      "scale": 1.08
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [-53.09, 52.48],
+     "pos_xz": [
+      -53.09,
+      52.48
+     ],
      "rot_deg": 315.9,
      "scale": 0.96
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-103.75, 125.96],
+     "pos_xz": [
+      -103.75,
+      125.96
+     ],
      "rot_deg": 330.0,
      "scale": 0.87
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-64.14, -139.02],
+     "pos_xz": [
+      -64.14,
+      -139.02
+     ],
      "rot_deg": 24.2,
      "scale": 0.94
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-114.88, -93.81],
+     "pos_xz": [
+      -114.88,
+      -93.81
+     ],
      "rot_deg": 278.2,
      "scale": 0.95
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [15.77, 33.86],
+     "pos_xz": [
+      15.77,
+      33.86
+     ],
      "rot_deg": 94.4,
      "scale": 1.11
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-110.91, 15.89],
+     "pos_xz": [
+      -110.91,
+      15.89
+     ],
      "rot_deg": 110.2,
      "scale": 1.06
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-21.2, -134.25],
+     "pos_xz": [
+      -21.2,
+      -134.25
+     ],
      "rot_deg": 75.2,
      "scale": 1.02
     },
     {
      "module": "module.arbusto",
-     "pos_xz": [140.63, -111.58],
+     "pos_xz": [
+      140.63,
+      -111.58
+     ],
      "rot_deg": 283.3,
      "scale": 1.0
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-112.21, -31.25],
+     "pos_xz": [
+      -112.21,
+      -31.25
+     ],
      "rot_deg": 33.0,
      "scale": 0.9
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [28.66, 13.19],
+     "pos_xz": [
+      28.66,
+      13.19
+     ],
      "rot_deg": 237.1,
      "scale": 0.98
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [36.92, -48.33],
+     "pos_xz": [
+      36.92,
+      -48.33
+     ],
      "rot_deg": 153.7,
      "scale": 1.15
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [45.87, 49.54],
+     "pos_xz": [
+      45.87,
+      49.54
+     ],
      "rot_deg": 108.8,
      "scale": 0.97
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-41.01, 84.76],
+     "pos_xz": [
+      -41.01,
+      84.76
+     ],
      "rot_deg": 345.0,
      "scale": 1.33
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [3.4, 133.73],
+     "pos_xz": [
+      3.4,
+      133.73
+     ],
      "rot_deg": 101.3,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [-111.62, -40.55],
+     "pos_xz": [
+      -111.62,
+      -40.55
+     ],
      "rot_deg": 27.5,
      "scale": 1.28
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-71.54, 119.77],
+     "pos_xz": [
+      -71.54,
+      119.77
+     ],
      "rot_deg": 109.2,
      "scale": 1.08
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [33.06, -26.18],
+     "pos_xz": [
+      33.06,
+      -26.18
+     ],
      "rot_deg": 73.5,
      "scale": 1.22
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [24.33, -55.72],
+     "pos_xz": [
+      24.33,
+      -55.72
+     ],
      "rot_deg": 65.0,
      "scale": 0.99
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-63.85, -12.61],
+     "pos_xz": [
+      -63.85,
+      -12.61
+     ],
      "rot_deg": 289.3,
      "scale": 1.06
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-51.7, 115.4],
+     "pos_xz": [
+      -51.7,
+      115.4
+     ],
      "rot_deg": 180.6,
      "scale": 0.97
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [32.25, -40.63],
+     "pos_xz": [
+      32.25,
+      -40.63
+     ],
      "rot_deg": 121.6,
      "scale": 0.96
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [46.46, -123.32],
+     "pos_xz": [
+      46.46,
+      -123.32
+     ],
      "rot_deg": 72.6,
      "scale": 1.33
     },
     {
      "module": "module.pedra_c",
-     "pos_xz": [-65.73, -30.24],
+     "pos_xz": [
+      -65.73,
+      -30.24
+     ],
      "rot_deg": 154.4,
      "scale": 1.09
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [35.21, -100.88],
+     "pos_xz": [
+      35.21,
+      -100.88
+     ],
      "rot_deg": 224.1,
      "scale": 0.87
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [101.48, -132.22],
+     "pos_xz": [
+      101.48,
+      -132.22
+     ],
      "rot_deg": 203.9,
      "scale": 0.87
     },
     {
      "module": "module.pedra_b",
-     "pos_xz": [-10.02, 134.94],
+     "pos_xz": [
+      -10.02,
+      134.94
+     ],
      "rot_deg": 182.6,
      "scale": 1.09
     },
     {
      "module": "module.arvore_b",
-     "pos_xz": [16.93, -73.16],
+     "pos_xz": [
+      16.93,
+      -73.16
+     ],
      "rot_deg": 193.4,
      "scale": 1.26
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-62.1, -142.04],
+     "pos_xz": [
+      -62.1,
+      -142.04
+     ],
      "rot_deg": 341.1,
      "scale": 1.14
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [54.77, 15.21],
+     "pos_xz": [
+      54.77,
+      15.21
+     ],
      "rot_deg": 264.3,
      "scale": 1.34
     },
     {
      "module": "module.pinheiro",
-     "pos_xz": [4.68, -145.97],
+     "pos_xz": [
+      4.68,
+      -145.97
+     ],
      "rot_deg": 82.9,
      "scale": 1.17
     },
     {
      "module": "module.pedra_a",
-     "pos_xz": [-125.59, -132.89],
+     "pos_xz": [
+      -125.59,
+      -132.89
+     ],
      "rot_deg": 144.6,
      "scale": 1.2
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-46.27, -80.91],
+     "pos_xz": [
+      -46.27,
+      -80.91
+     ],
      "rot_deg": 281.7,
      "scale": 1.01
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [-93.78, -24.85],
+     "pos_xz": [
+      -93.78,
+      -24.85
+     ],
      "rot_deg": 308.7,
      "scale": 0.89
     },
     {
      "module": "module.arvore_a",
-     "pos_xz": [49.2, 14.4],
+     "pos_xz": [
+      49.2,
+      14.4
+     ],
      "rot_deg": 257.5,
      "scale": 0.96
     }
    ],
    "loot_points": [
     {
-     "pos_xz": [0, -10],
+     "pos_xz": [
+      0,
+      -10
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [4, -14],
+     "pos_xz": [
+      4,
+      -14
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-4, -6],
+     "pos_xz": [
+      -4,
+      -6
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [14, 2],
+     "pos_xz": [
+      14,
+      2
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-14, -22],
+     "pos_xz": [
+      -14,
+      -22
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [14, -24],
+     "pos_xz": [
+      14,
+      -24
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [-14, 4],
+     "pos_xz": [
+      -14,
+      4
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-96.0, -86.0],
+     "pos_xz": [
+      -96.0,
+      -86.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [-94.54, -84.88],
+     "pos_xz": [
+      -94.54,
+      -84.88
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-70.0, -90.0],
+     "pos_xz": [
+      -70.0,
+      -90.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [-69.01, -88.45],
+     "pos_xz": [
+      -69.01,
+      -88.45
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-100.0, -62.0],
+     "pos_xz": [
+      -100.0,
+      -62.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [-98.26, -61.39],
+     "pos_xz": [
+      -98.26,
+      -61.39
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-64.0, -62.0],
+     "pos_xz": [
+      -64.0,
+      -62.0
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-62.68, -60.71],
+     "pos_xz": [
+      -62.68,
+      -60.71
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-82.0, -50.0],
+     "pos_xz": [
+      -82.0,
+      -50.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [-81.35, -48.27],
+     "pos_xz": [
+      -81.35,
+      -48.27
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-80, -69],
+     "pos_xz": [
+      -80,
+      -69
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [92.0, -80.0],
+     "pos_xz": [
+      92.0,
+      -80.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [79.96, -73.09],
+     "pos_xz": [
+      79.96,
+      -73.09
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [80.08, -86.97],
+     "pos_xz": [
+      80.08,
+      -86.97
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [88.32, -73.27],
+     "pos_xz": [
+      88.32,
+      -73.27
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [76.1, -81.26],
+     "pos_xz": [
+      76.1,
+      -81.26
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [92.0, 72.0],
+     "pos_xz": [
+      92.0,
+      72.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [85.92, 76.55],
+     "pos_xz": [
+      85.92,
+      76.55
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [84.73, 68.22],
+     "pos_xz": [
+      84.73,
+      68.22
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [95.56, 83.78],
+     "pos_xz": [
+      95.56,
+      83.78
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [74.14, 73.98],
+     "pos_xz": [
+      74.14,
+      73.98
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [91.97, 58.58],
+     "pos_xz": [
+      91.97,
+      58.58
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-89.62, 91.52],
+     "pos_xz": [
+      -89.62,
+      91.52
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [-79.48, 65.25],
+     "pos_xz": [
+      -79.48,
+      65.25
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-89.42, 79.16],
+     "pos_xz": [
+      -89.42,
+      79.16
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-96.49, 66.91],
+     "pos_xz": [
+      -96.49,
+      66.91
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [-72.41, 77.5],
+     "pos_xz": [
+      -72.41,
+      77.5
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [2.0, 98.0],
+     "pos_xz": [
+      2.0,
+      98.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [-0.52, 100.98],
+     "pos_xz": [
+      -0.52,
+      100.98
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [5.1, 95.42],
+     "pos_xz": [
+      5.1,
+      95.42
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [122.0, -4.0],
+     "pos_xz": [
+      122.0,
+      -4.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [123.32, -0.33],
+     "pos_xz": [
+      123.32,
+      -0.33
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [121.32, -7.97],
+     "pos_xz": [
+      121.32,
+      -7.97
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [-124.0, 2.0],
+     "pos_xz": [
+      -124.0,
+      2.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [-127.91, 1.99],
+     "pos_xz": [
+      -127.91,
+      1.99
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-120.03, 2.72],
+     "pos_xz": [
+      -120.03,
+      2.72
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [2.0, -112.0],
+     "pos_xz": [
+      2.0,
+      -112.0
+     ],
      "table": "loot.armas"
     },
     {
-     "pos_xz": [0.34, -108.47],
+     "pos_xz": [
+      0.34,
+      -108.47
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [4.33, -115.29],
+     "pos_xz": [
+      4.33,
+      -115.29
+     ],
      "table": "loot.suprimentos"
     },
     {
-     "pos_xz": [108.64, 14.46],
+     "pos_xz": [
+      108.64,
+      14.46
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [112.92, 57.97],
+     "pos_xz": [
+      112.92,
+      57.97
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [94.36, 71.37],
+     "pos_xz": [
+      94.36,
+      71.37
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [51.68, 99.35],
+     "pos_xz": [
+      51.68,
+      99.35
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [21.86, 124.15],
+     "pos_xz": [
+      21.86,
+      124.15
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-9.03, 115.73],
+     "pos_xz": [
+      -9.03,
+      115.73
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-48.24, 101.61],
+     "pos_xz": [
+      -48.24,
+      101.61
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-71.7, 97.0],
+     "pos_xz": [
+      -71.7,
+      97.0
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-114.09, 56.59],
+     "pos_xz": [
+      -114.09,
+      56.59
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-121.74, 27.44],
+     "pos_xz": [
+      -121.74,
+      27.44
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-117.8, -18.3],
+     "pos_xz": [
+      -117.8,
+      -18.3
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-118.56, -45.56],
+     "pos_xz": [
+      -118.56,
+      -45.56
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-98.67, -78.19],
+     "pos_xz": [
+      -98.67,
+      -78.19
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-55.33, -96.15],
+     "pos_xz": [
+      -55.33,
+      -96.15
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [-20.28, -125.77],
+     "pos_xz": [
+      -20.28,
+      -125.77
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [17.35, -125.41],
+     "pos_xz": [
+      17.35,
+      -125.41
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [44.92, -105.5],
+     "pos_xz": [
+      44.92,
+      -105.5
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [78.28, -84.91],
+     "pos_xz": [
+      78.28,
+      -84.91
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [106.38, -60.34],
+     "pos_xz": [
+      106.38,
+      -60.34
+     ],
      "table": "loot.comum"
     },
     {
-     "pos_xz": [110.08, -30.81],
+     "pos_xz": [
+      110.08,
+      -30.81
+     ],
      "table": "loot.comum"
     }
    ],
    "areas": [
     {
      "name": "Fortaleza",
-     "center_xz": [0, -10],
+     "center_xz": [
+      0,
+      -10
+     ],
      "radius_m": 27
     },
     {
      "name": "Vila dos Mercadores",
-     "center_xz": [-82, -72],
+     "center_xz": [
+      -82,
+      -72
+     ],
      "radius_m": 33
     },
     {
      "name": "Arena Antiga",
-     "center_xz": [84, -80],
+     "center_xz": [
+      84,
+      -80
+     ],
      "radius_m": 31
     },
     {
      "name": "Acampamento",
-     "center_xz": [88, 72],
+     "center_xz": [
+      88,
+      72
+     ],
      "radius_m": 28
     },
     {
      "name": "Templo Caído",
-     "center_xz": [-86, 78],
+     "center_xz": [
+      -86,
+      78
+     ],
      "radius_m": 30
     },
     {
      "name": "Posto da Estrada",
-     "center_xz": [2, 98],
+     "center_xz": [
+      2,
+      98
+     ],
      "radius_m": 15
     },
     {
      "name": "Vigia do Leste",
-     "center_xz": [122, -4],
+     "center_xz": [
+      122,
+      -4
+     ],
      "radius_m": 15
     },
     {
      "name": "Vigia do Oeste",
-     "center_xz": [-124, 2],
+     "center_xz": [
+      -124,
+      2
+     ],
      "radius_m": 15
     },
     {
      "name": "Capela do Norte",
-     "center_xz": [2, -112],
+     "center_xz": [
+      2,
+      -112
+     ],
      "radius_m": 15
     }
    ],
    "paths": [
     [
-     [0, 12],
-     [-3, 45],
-     [4, 70],
-     [2, 90]
+     [
+      0,
+      12
+     ],
+     [
+      -3,
+      45
+     ],
+     [
+      4,
+      70
+     ],
+     [
+      2,
+      90
+     ]
     ],
     [
-     [0, -32],
-     [4, -60],
-     [0, -85],
-     [2, -104]
+     [
+      0,
+      -32
+     ],
+     [
+      4,
+      -60
+     ],
+     [
+      0,
+      -85
+     ],
+     [
+      2,
+      -104
+     ]
     ],
     [
-     [22, -8],
-     [60, -14],
-     [95, -6],
-     [114, -4]
+     [
+      22,
+      -8
+     ],
+     [
+      60,
+      -14
+     ],
+     [
+      95,
+      -6
+     ],
+     [
+      114,
+      -4
+     ]
     ],
     [
-     [-22, -12],
-     [-60, -4],
-     [-95, 4],
-     [-116, 2]
+     [
+      -22,
+      -12
+     ],
+     [
+      -60,
+      -4
+     ],
+     [
+      -95,
+      4
+     ],
+     [
+      -116,
+      2
+     ]
     ],
     [
-     [-22, -20],
-     [-45, -40],
-     [-62, -66],
-     [-78, -74]
+     [
+      -22,
+      -20
+     ],
+     [
+      -45,
+      -40
+     ],
+     [
+      -62,
+      -66
+     ],
+     [
+      -78,
+      -74
+     ]
     ],
     [
-     [22, -22],
-     [45, -45],
-     [62, -66],
-     [70, -72]
+     [
+      22,
+      -22
+     ],
+     [
+      45,
+      -45
+     ],
+     [
+      62,
+      -66
+     ],
+     [
+      70,
+      -72
+     ]
     ],
     [
-     [14, 14],
-     [45, 36],
-     [70, 60],
-     [82, 68]
+     [
+      14,
+      14
+     ],
+     [
+      45,
+      36
+     ],
+     [
+      70,
+      60
+     ],
+     [
+      82,
+      68
+     ]
     ],
     [
-     [-14, 14],
-     [-42, 38],
-     [-68, 56],
-     [-82, 70]
+     [
+      -14,
+      14
+     ],
+     [
+      -42,
+      38
+     ],
+     [
+      -68,
+      56
+     ],
+     [
+      -82,
+      70
+     ]
     ],
     [
-     [-96, -40],
-     [-114, -20],
-     [-122, -4]
+     [
+      -96,
+      -40
+     ],
+     [
+      -114,
+      -20
+     ],
+     [
+      -122,
+      -4
+     ]
     ],
     [
-     [104, 54],
-     [118, 25],
-     [122, 8]
+     [
+      104,
+      54
+     ],
+     [
+      118,
+      25
+     ],
+     [
+      122,
+      8
+     ]
     ],
     [
-     [60, 80],
-     [30, 94],
-     [10, 98]
+     [
+      60,
+      80
+     ],
+     [
+      30,
+      94
+     ],
+     [
+      10,
+      98
+     ]
     ],
     [
-     [-60, 84],
-     [-30, 96],
-     [-6, 98]
+     [
+      -60,
+      84
+     ],
+     [
+      -30,
+      96
+     ],
+     [
+      -6,
+      98
+     ]
     ],
     [
-     [-56, -88],
-     [-25, -106],
-     [-6, -112]
+     [
+      -56,
+      -88
+     ],
+     [
+      -25,
+      -106
+     ],
+     [
+      -6,
+      -112
+     ]
     ],
     [
-     [62, -98],
-     [30, -112],
-     [10, -112]
+     [
+      62,
+      -98
+     ],
+     [
+      30,
+      -112
+     ],
+     [
+      10,
+      -112
+     ]
     ]
    ]
   }

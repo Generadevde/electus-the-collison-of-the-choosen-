@@ -17,7 +17,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 2
+      "const": 3
     },
     "combat": {
       "type": "object",
@@ -218,6 +218,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$"
           }
         },
         "additionalProperties": false
@@ -832,6 +836,48 @@
             },
             "minItems": 0,
             "maxItems": 60
+          },
+          "terrain": {
+            "type": "object",
+            "required": [
+              "origin_xz",
+              "step_m",
+              "size",
+              "heights"
+            ],
+            "properties": {
+              "origin_xz": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -300,
+                  "maximum": 300
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "step_m": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 4
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 151
+              },
+              "heights": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -6,
+                  "maximum": 10
+                },
+                "minItems": 4,
+                "maxItems": 22801
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -880,6 +926,36 @@
       },
       "minItems": 0,
       "maxItems": 100
+    },
+    "creation": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "target"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,64}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "arena",
+            "arma"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^(map|weapon)[.][a-z0-9_]+$"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

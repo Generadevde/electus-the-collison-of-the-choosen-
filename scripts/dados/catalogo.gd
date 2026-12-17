@@ -3,7 +3,7 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 2
+const VERSAO := 3
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
 const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells"]
@@ -78,6 +78,8 @@ func _validar_e_indexar(d: Dictionary) -> void:
 	for t in d["loot_tables"]:
 		for e in t["entries"]:
 			_ref(t["id"], e["ref"])
+	if d.has("creation"):
+		_ref("creation", d["creation"]["target"])
 	for m in d["maps"]:
 		for x in m["modules"]:
 			_ref(m["id"], x["module"])
@@ -105,6 +107,8 @@ func validar_mapa(m: Dictionary) -> PackedStringArray:
 		if vistos.has(chave):
 			e.append("%s.spawns: inícios coincidentes" % m["id"])
 		vistos[chave] = true
+	if m.has("terrain") and m["terrain"]["heights"].size() != int(m["terrain"]["size"]) * int(m["terrain"]["size"]):
+		e.append("%s.terrain: número de alturas diferente de size × size" % m["id"])
 	var pontos := []
 	for s in m["spawns"]:
 		pontos.append(["spawns: início", s])

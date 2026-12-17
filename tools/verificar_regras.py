@@ -30,8 +30,13 @@ def regras(d):
         for e in t['entries']:
             ref(t['id'], 'weapons' if e['ref'].startswith('weapon.') else 'items', e['ref'])
     caixas = {m['id']: m['boxes'] for m in d['modules']}
+    if 'creation' in d:
+        alvo = d['creation']['target']
+        ref('creation', 'maps' if alvo.startswith('map.') else 'weapons', alvo)
     for m in d['maps']:
         meio = m['size_m'] / 2
+        if 'terrain' in m and len(m['terrain']['heights']) != m['terrain']['size'] ** 2:
+            erros.append(f'{m["id"]}: número de alturas diferente de size × size')
         if len({tuple(s) for s in m['spawns']}) != len(m['spawns']):
             erros.append(f'{m["id"]}: inícios coincidentes')
         for x in m['modules']:

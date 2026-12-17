@@ -6,6 +6,8 @@ extends RefCounted
 static func migrar(d: Dictionary) -> Dictionary:
 	if int(d.get("schema_version", 0)) == 1:
 		d = _1_para_2(d)
+	if int(d.get("schema_version", 0)) == 2:
+		d.schema_version = 3  # só campos opcionais novos: creation, terrain e color
 	return d
 
 
