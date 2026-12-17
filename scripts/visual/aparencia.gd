@@ -5,6 +5,7 @@ extends RefCounted
 const KIT := "res://assets/kaykit/"
 const R := "res://assets/electus/personagens/"
 const F := "res://assets/electus/futurista/"
+const C := "res://assets/electus/contemporaneo/"
 ## Corpos só de adversários: não aparecem nas escolhas do jogador.
 const INIMIGOS := {"guardiao": R + "guardiao.glb"}
 const PERSONAGENS := {
@@ -94,6 +95,16 @@ const ARMAS := {
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "raio", "som": "laser"},
 	"feixe": {"cena": A + "feixe.glb", "golpes": ["2H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "feixe": Vector3(0, 0.1, 1.0), "som": "feixe"},
+	"taco": {"cena": C + "taco.glb", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal"], "ponta": 1.1, "base": 0.4, "guarda": "Blocking", "repouso": "Idle"},
+	"facao": {"cena": C + "facao.glb", "golpes": ["1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop"], "ponta": 0.9, "base": 0.2, "repouso": "Idle"},
+	"marreta": {"cena": C + "marreta.glb", "golpes": ["2H_Melee_Attack_Chop"], "ponta": 1.2, "base": 0.8, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
+	"marreta_energia": {"cena": C + "marreta_energia.glb", "golpes": ["2H_Melee_Attack_Chop"], "ponta": 1.25, "base": 0.8, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
+	"punhal_energia": {"cena": C + "punhal_energia.glb", "golpes": ["1H_Melee_Attack_Stab", "1H_Melee_Attack_Slice_Horizontal"], "ponta": 0.65, "base": 0.15, "repouso": "Idle"},
+	"escudo_tatico": {"cena": C + "escudo_tatico.glb", "golpes": ["Block_Attack"], "mao": "e", "ponta": 0.45, "base": -0.45, "repouso": "Idle"},
+	"escudo_energia": {"cena": C + "escudo_energia.glb", "golpes": ["Block_Attack"], "mao": "e", "ponta": 0.4, "base": -0.4, "repouso": "Idle"},
+	"pistola": {"cena": C + "pistola.glb", "golpes": ["1H_Ranged_Shoot"], "ponta": 0.0, "base": 0.0, "repouso": "1H_Ranged_Aiming", "projetil": "bala", "som": "tiro"},
+	"fuzil": {"cena": C + "fuzil.glb", "golpes": ["2H_Ranged_Shoot"], "ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "bala", "som": "tiro"},
+	"espingarda": {"cena": C + "espingarda.glb", "golpes": ["2H_Ranged_Shoot"], "ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "bala", "som": "tiro"},
 	"lamina_energia": {"cena": F + "lamina_energia.glb", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal"],
 		"ponta": 1.4, "base": 0.35, "guarda": "Blocking", "repouso": "Idle"},
 }
@@ -185,6 +196,8 @@ static func pecas(modulo: String, pele: String, onde: Vector2) -> Array:
 	var base: Array = MODULOS.get(nome, [])
 	if base.is_empty() or String(base[0][0]).begins_with(N) or nome in ["tronco", "trigo"] or nome.begins_with("pedra_") or pele_em(pele, onde) == "medieval":
 		return base
+	if pele == "contemporaneo":
+		return [[C + {"tocha": "poste", "estandarte": "placa"}.get(nome, nome) + ".glb"]]
 	if nome == "barricada":
 		return [[O + "barreira.glb", Vector3(-1, 0, 0), 0.0, Vector3.ONE], [O + "barreira.glb", Vector3(1, 0, 0), 180.0, Vector3.ONE]]
 	if FUTURISTA_PECAS.has(nome):

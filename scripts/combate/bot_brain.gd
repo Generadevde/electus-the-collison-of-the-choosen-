@@ -220,6 +220,7 @@ func _decidir() -> void:
 		d = Regras.distancia_h(corpo.global_position, alvo.global_position if ve_alvo else ultima_pos)
 	if ve_alvo and not e.a_distancia() and absf(corpo.global_position.y - alvo.global_position.y) > combate.melee_height_m:
 		d = maxf(d, 6.0)  # em outro andar: dá a volta pela escada em vez de parar embaixo
+	_guardar_energia(d)
 	var fracao := float(e.vida + e.protecao) / e.vida_max
 	var z := resolver.zona
 	if z and _zona_apertando(z) and not (ve_alvo and d < 3.5):
@@ -268,6 +269,13 @@ func _decidir() -> void:
 	_ir_para(_explorar)
 
 
+## Sem ninguém por perto, desliga as passivas para a energia voltar.
+func _guardar_energia(d: float) -> void:
+	var i := corpo.estado.ligadas.find(true)
+	if i >= 0 and d > 26.0 and corpo.estado.recargas[i] <= 0.0:
+		_conjurar = i
+
+
 ## Escolhe a magia pela situação: domo sob ataque, pulso com alguém colado, orbe a média distância.
 func _pensar_magia(d: float) -> void:
 	var e := corpo.estado
@@ -281,6 +289,10 @@ func _pensar_magia(d: float) -> void:
 			continue
 		var ataque := alvo.estado.em_golpe() and d < 4.0
 		match m.operation:
+			"passive":
+				# Liga com energia sobrando e alguém por perto; desliga em _guardar_energia.
+				if not e.ligadas[i] and e.energia > 60.0 and d < 20.0 and rng.randf() < 0.4:
+					_conjurar = i
 			"shield":
 				var socorro: bool = perfil.get("support", 0.0) > 0.0 and _aliados().any(func(a): return a.estado.vida < a.estado.vida_max * 0.7 and a.estado.escudo == 0 and Regras.distancia_h(a.global_position, corpo.global_position) < m.shield.radius_m)
 				if socorro or e.escudo == 0 and (ataque or e.vida < e.vida_max * 0.6) and d < 12.0 and rng.randf() < 0.5:

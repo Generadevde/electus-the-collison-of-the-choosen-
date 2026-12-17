@@ -3,7 +3,7 @@ extends Node
 
 const PADRAO := {"modo": "duelo", "mapa": "map.patio", "ator": "actor.duelista", "participantes": 2, "dificuldade": "", "zona": "", "loot": false, "semente": 0, "so_bots": false, "modelo": "cavaleiro", "inicio": "predefinido",
 	"armas": [], "magias": false, "equipes": 0, "rodadas": 0, "tempo": 0.0, "retorno": 0.0, "vitoria": "last", "pontos": 0, "itens": [], "assumir": true, "tema": "", "clima": {},
-	"personagem": "", "elenco": [], "regime": "equilibrado", "magias_do_jogador": [], "ondas": {}}
+	"personagem": "", "elenco": [], "regime": "equilibrado", "magias_do_jogador": [], "ondas": {}, "mundo": false, "salao": false}
 
 var config: Dictionary = PADRAO.duplicate()
 var edicao: EdicaoArena      ## arena aberta no editor; sobrevive ao Testar
@@ -11,6 +11,8 @@ var personagem: EdicaoPersonagem
 var magia: EdicaoMagia
 var efeito: EdicaoEfeito
 var arma: EdicaoArma         ## arma aberta no editor
+var no_salao := false        ## menu de partida aberto de dentro do mundo
+var oficina := false         ## editor de magias aberto na jornada: só as peças conhecidas
 var volta := ""              ## cena para onde a partida volta, se não for o menu
 
 

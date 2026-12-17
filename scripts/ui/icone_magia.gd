@@ -27,8 +27,8 @@ func mostrar(e: EstadoCombate, i: int) -> void:
 	_m = e.magias[i]
 	_resta = e.recargas[i]
 	_pode = e.energia >= _m.cost
-	_ativa = e.conjurando == i or _m.operation == "passive"
-	if _m.operation == "passive":
+	_ativa = e.conjurando == i or e.ligadas[i]
+	if e.ligadas[i]:
 		_pode = true
 	queue_redraw()
 
@@ -52,5 +52,5 @@ func _draw() -> void:
 			draw_colored_polygon(pts, Color(0, 0, 0, 0.5))
 		draw_string(get_theme_default_font(), Vector2(0, c.y + 9), str(ceili(_resta)), HORIZONTAL_ALIGNMENT_CENTER, size.x, 26)
 	if not Magia.toque(_m, "automatica").is_empty() or _m.operation == "passive":
-		draw_string(get_theme_default_font(), Vector2(0, size.y - 5), "auto" if _m.operation != "passive" else "ligada", HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(0.75, 0.95, 0.85))
+		draw_string(get_theme_default_font(), Vector2(0, size.y - 5), "auto" if _m.operation != "passive" else "ligada" if _ativa else "desligada", HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(0.75, 0.95, 0.85))
 	draw_string(get_theme_default_font(), Vector2(7, 19), tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.85, 0.9, 0.9))

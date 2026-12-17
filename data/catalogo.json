@@ -223,6 +223,333 @@
    "model": "marreta_pedra",
    "reserved": true,
    "color": "#3fd9c2"
+  },
+  {
+   "id": "weapon.taco",
+   "name": "Taco de beisebol",
+   "damage": 25,
+   "windup_s": 0.3,
+   "active_s": 0.1,
+   "recovery_s": 0.35,
+   "reach_m": 2.1,
+   "arc_deg": 100,
+   "kind": "melee",
+   "model": "taco",
+   "class": "class.lamina",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.marreta",
+   "name": "Marreta de obra",
+   "damage": 45,
+   "windup_s": 0.55,
+   "active_s": 0.15,
+   "recovery_s": 0.65,
+   "reach_m": 2.5,
+   "arc_deg": 75,
+   "kind": "melee",
+   "model": "marreta",
+   "class": "class.contundente",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.facao",
+   "name": "Facão",
+   "damage": 16,
+   "windup_s": 0.15,
+   "active_s": 0.08,
+   "recovery_s": 0.22,
+   "reach_m": 1.7,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "facao",
+   "class": "class.adaga",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.escudo_tatico",
+   "name": "Escudo tático",
+   "damage": 12,
+   "windup_s": 0.35,
+   "active_s": 0.1,
+   "recovery_s": 0.4,
+   "reach_m": 1.7,
+   "arc_deg": 90,
+   "kind": "melee",
+   "model": "escudo_tatico",
+   "guard": {
+    "arc_deg": 200,
+    "damage_factor": 0.2
+   },
+   "class": "class.escudo",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.fuzil",
+   "name": "Fuzil",
+   "damage": 15,
+   "windup_s": 0.25,
+   "active_s": 0.05,
+   "recovery_s": 0.4,
+   "reach_m": 50,
+   "arc_deg": 20,
+   "kind": "projectile",
+   "model": "fuzil",
+   "projectile": {
+    "speed_mps": 60,
+    "radius_m": 0.07,
+    "gravity": 0
+   },
+   "class": "class.distancia",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.pistola",
+   "name": "Pistola",
+   "damage": 16,
+   "windup_s": 0.25,
+   "active_s": 0.05,
+   "recovery_s": 0.45,
+   "reach_m": 32,
+   "arc_deg": 20,
+   "kind": "projectile",
+   "model": "pistola",
+   "projectile": {
+    "speed_mps": 50,
+    "radius_m": 0.07,
+    "gravity": 1
+   },
+   "class": "class.distancia",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.espingarda",
+   "name": "Espingarda",
+   "damage": 34,
+   "windup_s": 0.4,
+   "active_s": 0.05,
+   "recovery_s": 1.0,
+   "reach_m": 16,
+   "arc_deg": 20,
+   "kind": "projectile",
+   "model": "espingarda",
+   "projectile": {
+    "speed_mps": 42,
+    "radius_m": 0.22,
+    "gravity": 0
+   },
+   "class": "class.distancia",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.punhal_energia",
+   "name": "Punhal de energia",
+   "damage": 16,
+   "windup_s": 0.15,
+   "active_s": 0.08,
+   "recovery_s": 0.22,
+   "reach_m": 1.7,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "punhal_energia",
+   "class": "class.adaga",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.lamina_energia",
+   "name": "Lâmina de energia",
+   "damage": 25,
+   "windup_s": 0.3,
+   "active_s": 0.1,
+   "recovery_s": 0.35,
+   "reach_m": 2.1,
+   "arc_deg": 100,
+   "kind": "melee",
+   "model": "lamina_energia",
+   "class": "class.lamina",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.marreta_energia",
+   "name": "Marreta de pulso",
+   "damage": 45,
+   "windup_s": 0.55,
+   "active_s": 0.15,
+   "recovery_s": 0.65,
+   "reach_m": 2.5,
+   "arc_deg": 75,
+   "kind": "melee",
+   "model": "marreta_energia",
+   "class": "class.contundente",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.escudo_energia",
+   "name": "Escudo de energia",
+   "damage": 12,
+   "windup_s": 0.35,
+   "active_s": 0.1,
+   "recovery_s": 0.4,
+   "reach_m": 1.7,
+   "arc_deg": 90,
+   "kind": "melee",
+   "model": "escudo_energia",
+   "guard": {
+    "arc_deg": 200,
+    "damage_factor": 0.2
+   },
+   "class": "class.escudo",
+   "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.c_lamina",
+   "name": "Taco velho",
+   "damage": 12,
+   "windup_s": 0.45,
+   "active_s": 0.12,
+   "recovery_s": 0.55,
+   "reach_m": 1.9,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "taco",
+   "reserved": true
+  },
+  {
+   "id": "weapon.c_machado",
+   "name": "Marreta enferrujada",
+   "damage": 24,
+   "windup_s": 0.65,
+   "active_s": 0.15,
+   "recovery_s": 0.7,
+   "reach_m": 2.1,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "marreta",
+   "reserved": true
+  },
+  {
+   "id": "weapon.c_besta",
+   "name": "Pistola gasta",
+   "damage": 13,
+   "windup_s": 0.8,
+   "active_s": 0.1,
+   "recovery_s": 1.0,
+   "reach_m": 32,
+   "arc_deg": 10,
+   "kind": "projectile",
+   "model": "pistola",
+   "reserved": true,
+   "projectile": {
+    "speed_mps": 26,
+    "radius_m": 0.1,
+    "gravity": 2
+   }
+  },
+  {
+   "id": "weapon.c_cajado",
+   "name": "Espingarda serrada",
+   "damage": 17,
+   "windup_s": 0.9,
+   "active_s": 0.1,
+   "recovery_s": 1.1,
+   "reach_m": 28,
+   "arc_deg": 10,
+   "kind": "projectile",
+   "model": "espingarda",
+   "reserved": true,
+   "projectile": {
+    "speed_mps": 14,
+    "radius_m": 0.25,
+    "gravity": 0
+   }
+  },
+  {
+   "id": "weapon.c_marreta_chefe",
+   "name": "Marreta do Chefão",
+   "damage": 36,
+   "windup_s": 0.95,
+   "active_s": 0.25,
+   "recovery_s": 0.9,
+   "reach_m": 4.2,
+   "arc_deg": 150,
+   "kind": "melee",
+   "model": "marreta",
+   "reserved": true
+  },
+  {
+   "id": "weapon.f_lamina",
+   "name": "Lâmina falha",
+   "damage": 12,
+   "windup_s": 0.45,
+   "active_s": 0.12,
+   "recovery_s": 0.55,
+   "reach_m": 1.9,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "lamina_energia",
+   "reserved": true
+  },
+  {
+   "id": "weapon.f_machado",
+   "name": "Martelo de sucata",
+   "damage": 24,
+   "windup_s": 0.65,
+   "active_s": 0.15,
+   "recovery_s": 0.7,
+   "reach_m": 2.1,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "marreta_energia",
+   "reserved": true
+  },
+  {
+   "id": "weapon.f_besta",
+   "name": "Rifle de sucata",
+   "damage": 13,
+   "windup_s": 0.8,
+   "active_s": 0.1,
+   "recovery_s": 1.0,
+   "reach_m": 32,
+   "arc_deg": 10,
+   "kind": "projectile",
+   "model": "rifle",
+   "reserved": true,
+   "projectile": {
+    "speed_mps": 26,
+    "radius_m": 0.1,
+    "gravity": 2
+   }
+  },
+  {
+   "id": "weapon.f_cajado",
+   "name": "Prisma instável",
+   "damage": 17,
+   "windup_s": 0.9,
+   "active_s": 0.1,
+   "recovery_s": 1.1,
+   "reach_m": 28,
+   "arc_deg": 10,
+   "kind": "projectile",
+   "model": "feixe",
+   "reserved": true,
+   "projectile": {
+    "speed_mps": 14,
+    "radius_m": 0.25,
+    "gravity": 0
+   }
+  },
+  {
+   "id": "weapon.f_marreta_chefe",
+   "name": "Martelo do Colosso",
+   "damage": 36,
+   "windup_s": 0.95,
+   "active_s": 0.25,
+   "recovery_s": 0.9,
+   "reach_m": 4.2,
+   "arc_deg": 150,
+   "kind": "melee",
+   "model": "marreta_energia",
+   "reserved": true
   }
  ],
  "actors": [
@@ -343,6 +670,218 @@
    "steady": true,
    "scale": 2.1,
    "radius_m": 0.95
+  },
+  {
+   "id": "actor.c_lacaio",
+   "name": "Capanga",
+   "hp": 45,
+   "speed_mps": 4.4,
+   "weapons": [
+    "weapon.c_lamina"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "aventureiro",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0,
+   "colors": {
+    "cloth": "#5a3b2a",
+    "metal": "#5a3b2a"
+   }
+  },
+  {
+   "id": "actor.c_guerreiro",
+   "name": "Brutamontes",
+   "hp": 95,
+   "speed_mps": 4.2,
+   "weapons": [
+    "weapon.c_machado"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "lutador",
+   "colors": {
+    "cloth": "#3a3f46",
+    "metal": "#3a3f46"
+   },
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.5
+  },
+  {
+   "id": "actor.c_atirador",
+   "name": "Pistoleiro",
+   "hp": 55,
+   "speed_mps": 4,
+   "weapons": [
+    "weapon.c_besta"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "exploradora",
+   "colors": {
+    "cloth": "#6b2f2f",
+    "metal": "#6b2f2f"
+   },
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.4
+  },
+  {
+   "id": "actor.c_feiticeiro",
+   "name": "Caçador de recompensa",
+   "hp": 75,
+   "speed_mps": 3.8,
+   "weapons": [
+    "weapon.c_cajado"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "lutador",
+   "colors": {
+    "cloth": "#2f3d2c",
+    "metal": "#2f3d2c"
+   },
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.4
+  },
+  {
+   "id": "actor.c_guardiao",
+   "name": "Chefão",
+   "hp": 950,
+   "speed_mps": 3.6,
+   "weapons": [
+    "weapon.c_marreta_chefe"
+   ],
+   "spells": [
+    "spell.pisao",
+    "spell.estilhaco"
+   ],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "lutador",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0,
+   "steady": true,
+   "scale": 2.1,
+   "radius_m": 0.95,
+   "colors": {
+    "cloth": "#7a1f1f",
+    "metal": "#7a1f1f"
+   }
+  },
+  {
+   "id": "actor.f_lacaio",
+   "name": "Sucata",
+   "hp": 45,
+   "speed_mps": 4.4,
+   "weapons": [
+    "weapon.f_lamina"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "androide",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0,
+   "colors": {
+    "cloth": "#8a5a2a",
+    "metal": "#8a5a2a"
+   }
+  },
+  {
+   "id": "actor.f_guerreiro",
+   "name": "Sentinela",
+   "hp": 95,
+   "speed_mps": 4.2,
+   "weapons": [
+    "weapon.f_machado"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "sentinela",
+   "colors": {
+    "cloth": "#8a2f2a",
+    "metal": "#8a2f2a"
+   },
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.5
+  },
+  {
+   "id": "actor.f_atirador",
+   "name": "Artilheiro",
+   "hp": 55,
+   "speed_mps": 4,
+   "weapons": [
+    "weapon.f_besta"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "androide",
+   "colors": {
+    "cloth": "#3a6a8a",
+    "metal": "#3a6a8a"
+   },
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.4
+  },
+  {
+   "id": "actor.f_feiticeiro",
+   "name": "Prismático",
+   "hp": 75,
+   "speed_mps": 3.8,
+   "weapons": [
+    "weapon.f_cajado"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "androide",
+   "colors": {
+    "cloth": "#6a4aa0",
+    "metal": "#6a4aa0"
+   },
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.4
+  },
+  {
+   "id": "actor.f_guardiao",
+   "name": "Colosso",
+   "hp": 950,
+   "speed_mps": 3.6,
+   "weapons": [
+    "weapon.f_marreta_chefe"
+   ],
+   "spells": [
+    "spell.pisao",
+    "spell.estilhaco"
+   ],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "sentinela",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0,
+   "steady": true,
+   "scale": 2.1,
+   "radius_m": 0.95,
+   "colors": {
+    "cloth": "#c0392b",
+    "metal": "#c0392b"
+   }
   }
  ],
  "items": [
@@ -1085,12 +1624,12 @@
      "qty": 1
     },
     {
-     "ref": "weapon.adaga",
+     "ref": "weapon.punhal_energia",
      "weight": 3,
      "qty": 1
     },
     {
-     "ref": "weapon.escudo",
+     "ref": "weapon.escudo_energia",
      "weight": 1.5,
      "qty": 1
     },
@@ -1102,6 +1641,16 @@
     {
      "ref": "item.celula",
      "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.lamina_energia",
+     "weight": 2,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.marreta_energia",
+     "weight": 1.5,
      "qty": 1
     }
    ]
@@ -1121,12 +1670,22 @@
      "qty": 1
     },
     {
-     "ref": "weapon.escudo",
+     "ref": "weapon.escudo_energia",
      "weight": 1.5,
      "qty": 1
     },
     {
-     "ref": "weapon.adaga",
+     "ref": "weapon.punhal_energia",
+     "weight": 1.5,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.lamina_energia",
+     "weight": 2,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.marreta_energia",
      "weight": 1.5,
      "qty": 1
     }
@@ -1135,6 +1694,109 @@
   {
    "id": "loot.f_suprimentos",
    "name": "Suprimentos da estação",
+   "entries": [
+    {
+     "ref": "item.kit",
+     "weight": 1,
+     "qty": 2
+    },
+    {
+     "ref": "item.celula",
+     "weight": 1,
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "id": "loot.c_comum",
+   "name": "Comum da cidade",
+   "entries": [
+    {
+     "ref": "weapon.taco",
+     "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.facao",
+     "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.escudo_tatico",
+     "weight": 2,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.pistola",
+     "weight": 1.5,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.marreta",
+     "weight": 1.5,
+     "qty": 1
+    },
+    {
+     "ref": "item.kit",
+     "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "item.celula",
+     "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.fuzil",
+     "weight": 1.5,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.espingarda",
+     "weight": 1.5,
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "loot.c_armas",
+   "name": "Arsenal da cidade",
+   "entries": [
+    {
+     "ref": "weapon.taco",
+     "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.marreta",
+     "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.pistola",
+     "weight": 3,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.escudo_tatico",
+     "weight": 2,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.fuzil",
+     "weight": 1.5,
+     "qty": 1
+    },
+    {
+     "ref": "weapon.espingarda",
+     "weight": 1.5,
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "loot.c_suprimentos",
+   "name": "Suprimentos da cidade",
    "entries": [
     {
      "ref": "item.kit",
@@ -35554,14 +36216,15 @@
    "balance": "equilibrado",
    "cast_s": 0.01,
    "color": "#bff0df",
-   "cooldown_s": 0.1,
-   "cost": 25,
+   "cooldown_s": 1,
+   "cost": 9,
    "effects": [],
    "id": "spell.pes_vento",
    "name": "Pés de Vento",
    "operation": "passive",
    "passive": {
-    "strength": 0.7
+    "drain_ps": 4.75,
+    "strength": 1
    },
    "recipe": {
     "element": "element.vento",
@@ -35569,21 +36232,22 @@
     "power": 0.5,
     "touch": ""
    },
-   "text": "Fica sempre ligada. Em troca, reserva parte da sua energia.",
+   "text": "Aperte para ligar e de novo para desligar. Ligada, gasta energia sem parar e a energia não volta.",
    "vfx": []
   },
   {
    "balance": "equilibrado",
    "cast_s": 0.01,
    "color": "#a24be0",
-   "cooldown_s": 0.1,
-   "cost": 25,
+   "cooldown_s": 1,
+   "cost": 9,
    "effects": [],
    "id": "spell.pacto_sombrio",
    "name": "Pacto Sombrio",
    "operation": "passive",
    "passive": {
-    "strength": 0.7
+    "drain_ps": 4.75,
+    "strength": 1
    },
    "recipe": {
     "element": "element.sombra",
@@ -35591,7 +36255,7 @@
     "power": 0.5,
     "touch": ""
    },
-   "text": "Fica sempre ligada. Em troca, reserva parte da sua energia.",
+   "text": "Aperte para ligar e de novo para desligar. Ligada, gasta energia sem parar e a energia não volta.",
    "vfx": []
   },
   {
@@ -35659,7 +36323,8 @@
     "espada",
     "espada_larga",
     "espada_osso",
-    "lamina_energia"
+    "lamina_energia",
+    "taco"
    ],
    "limits": {
     "damage": [15, 38],
@@ -35679,7 +36344,9 @@
    "models": [
     "martelo",
     "machado",
-    "machado_duplo"
+    "machado_duplo",
+    "marreta",
+    "marreta_energia"
    ],
    "limits": {
     "damage": [25, 60],
@@ -35698,7 +36365,9 @@
    "base": "weapon.adaga",
    "models": [
     "adaga",
-    "faca"
+    "faca",
+    "facao",
+    "punhal_energia"
    ],
    "limits": {
     "damage": [8, 22],
@@ -35718,7 +36387,9 @@
    "models": [
     "escudo",
     "escudo_torre",
-    "escudo_espinhos"
+    "escudo_espinhos",
+    "escudo_tatico",
+    "escudo_energia"
    ],
    "limits": {
     "damage": [6, 18],
@@ -35739,7 +36410,10 @@
     "besta",
     "besta_leve",
     "cajado",
-    "rifle"
+    "rifle",
+    "pistola",
+    "fuzil",
+    "espingarda"
    ],
    "limits": {
     "damage": [10, 45],
@@ -36045,6 +36719,53 @@
    }
   },
   {
+   "id": "theme.contemporaneo",
+   "name": "Contemporâneo",
+   "text": "Ruas, tijolo e armas de hoje.",
+   "skin": "contemporaneo",
+   "include": [],
+   "weapons": [
+    "weapon.taco",
+    "weapon.marreta",
+    "weapon.facao",
+    "weapon.escudo_tatico",
+    "weapon.pistola",
+    "weapon.fuzil",
+    "weapon.espingarda"
+   ],
+   "items": [
+    "item.kit",
+    "item.celula"
+   ],
+   "characters": [
+    "lutador",
+    "exploradora",
+    "aventureiro"
+   ],
+   "loot": [
+    {
+     "from": "loot.comum",
+     "to": "loot.c_comum"
+    },
+    {
+     "from": "loot.armas",
+     "to": "loot.c_armas"
+    },
+    {
+     "from": "loot.suprimentos",
+     "to": "loot.c_suprimentos"
+    }
+   ],
+   "palette": {
+    "sun": "#fff1dc",
+    "sky_top": "#3f6fa8",
+    "sky_horizon": "#d9cfc0",
+    "cloud": "#f4f1ec",
+    "ambient": "#a3abc0",
+    "fog": "#bdb8b2"
+   }
+  },
+  {
    "id": "theme.futurista",
    "name": "Futurista",
    "text": "Estação modular e armas de energia.",
@@ -36053,8 +36774,10 @@
    "weapons": [
     "weapon.rifle",
     "weapon.feixe",
-    "weapon.adaga",
-    "weapon.escudo"
+    "weapon.punhal_energia",
+    "weapon.lamina_energia",
+    "weapon.escudo_energia",
+    "weapon.marreta_energia"
    ],
    "items": [
     "item.kit",
@@ -36062,8 +36785,8 @@
    ],
    "characters": [
     "androide",
+    "sentinela",
     "lutador",
-    "aventureiro",
     "exploradora"
    ],
    "loot": [
@@ -36096,6 +36819,7 @@
    "skin": "misto",
    "include": [
     "theme.medieval",
+    "theme.contemporaneo",
     "theme.futurista"
    ],
    "weapons": [],
@@ -36883,14 +37607,15 @@
    {
     "id": "form.passiva",
     "name": "Passiva",
-    "text": "Fica sempre ligada. Em troca, reserva parte da sua energia.",
+    "text": "Aperte para ligar e de novo para desligar. Ligada, gasta energia sem parar e a energia não volta.",
     "operation": "passive",
     "touches": [],
-    "cost": [12, 38],
-    "cooldown_s": [0.1, 0.1],
+    "cost": [6, 12],
+    "cooldown_s": [1, 1],
     "cast_s": [0.01, 0.01],
     "base": {
-     "strength": [0.4, 1]
+     "strength": [0.6, 1.4],
+     "drain_ps": [2.5, 7]
     }
    }
   ],

@@ -1,0 +1,2314 @@
+{
+ "version": 1,
+ "steps_per_day": 6,
+ "max_spells": 12,
+ "max_item_stack": 3,
+ "ranks": [
+  [
+   0,
+   "Novato"
+  ],
+  [
+   20,
+   "Conhecido"
+  ],
+  [
+   60,
+   "Respeitado"
+  ],
+  [
+   130,
+   "Temido"
+  ],
+  [
+   230,
+   "Campeão"
+  ],
+  [
+   380,
+   "Lenda"
+  ]
+ ],
+ "start": {
+  "offers": 3,
+  "coins": 100,
+  "elements": 2,
+  "forms": 3,
+  "touches": 1,
+  "attack_forms": [
+   "form.projetil",
+   "form.cone",
+   "form.onda",
+   "form.feixe"
+  ],
+  "weapons": {
+   "theme.medieval": [
+    "weapon.adaga",
+    "weapon.espada",
+    "weapon.escudo"
+   ],
+   "theme.contemporaneo": [
+    "weapon.facao",
+    "weapon.taco",
+    "weapon.pistola"
+   ],
+   "theme.futurista": [
+    "weapon.punhal_energia",
+    "weapon.lamina_energia",
+    "weapon.escudo_energia"
+   ]
+  },
+  "power": 0.35,
+  "items": {
+   "item.pocao": 1
+  },
+  "models": [
+   "cavaleiro",
+   "aventureiro",
+   "exploradora",
+   "lutador",
+   "feiticeira",
+   "androide"
+  ]
+ },
+ "prices": {
+  "elements": 260,
+  "forms": 160,
+  "touches": 130,
+  "local_factor": 0.7,
+  "city_factor": 1.15,
+  "sell_factor": 0.5,
+  "rest": 15,
+  "rumor": 25,
+  "ally": 70,
+  "tournament": 40,
+  "toll": 20,
+  "items": {
+   "item.pocao": 25,
+   "item.cristal": 30
+  },
+  "armor": [
+   120,
+   240,
+   420,
+   700
+  ],
+  "armor_step": 15,
+  "weapons": {
+   "weapon.adaga": 60,
+   "weapon.espada": 90,
+   "weapon.escudo": 110,
+   "weapon.martelo": 160,
+   "weapon.besta": 180,
+   "weapon.rifle": 340,
+   "weapon.feixe": 380,
+   "weapon.punhal_energia": 60,
+   "weapon.lamina_energia": 90,
+   "weapon.escudo_energia": 110,
+   "weapon.marreta_energia": 160,
+   "weapon.facao": 60,
+   "weapon.taco": 90,
+   "weapon.escudo_tatico": 110,
+   "weapon.marreta": 160,
+   "weapon.pistola": 180,
+   "weapon.espingarda": 260,
+   "weapon.fuzil": 340
+  }
+ },
+ "loss": {
+  "coins_pct": 10,
+  "coins_max": 60,
+  "health": 30
+ },
+ "camp_rest": 40,
+ "min_health": 20,
+ "rewards": {
+  "duel": {
+   "coins": 70,
+   "per_level": 30,
+   "fame": 10
+  },
+  "pairs": {
+   "coins": 110,
+   "per_level": 35,
+   "fame": 12
+  },
+  "together": {
+   "coins": 60,
+   "per_level": 15,
+   "fame": 6
+  },
+  "bandits": {
+   "coins": 50,
+   "per_level": 25,
+   "fame": 6
+  },
+  "boss": {
+   "coins": 300,
+   "per_level": 60,
+   "fame": 40
+  },
+  "tournament": {
+   "coins": 260,
+   "per_level": 60,
+   "fame": 30
+  }
+ },
+ "bands": [
+  [
+   [
+    "lacaio",
+    2
+   ]
+  ],
+  [
+   [
+    "lacaio",
+    2
+   ],
+   [
+    "atirador",
+    1
+   ]
+  ],
+  [
+   [
+    "guerreiro",
+    1
+   ],
+   [
+    "lacaio",
+    2
+   ]
+  ],
+  [
+   [
+    "guerreiro",
+    2
+   ],
+   [
+    "atirador",
+    1
+   ]
+  ],
+  [
+   [
+    "guerreiro",
+    2
+   ],
+   [
+    "feiticeiro",
+    1
+   ],
+   [
+    "atirador",
+    1
+   ]
+  ]
+ ],
+ "boss": {
+  "hp": 480,
+  "per_level": 60,
+  "guards": [
+   [
+    "lacaio",
+    2
+   ],
+   [
+    "atirador",
+    1
+   ]
+  ],
+  "names": {
+   "neve": "Guardião do Gelo",
+   "planalto": "Guardião do Vento",
+   "tempestade": "Guardião do Trovão",
+   "santuario": "Guardião da Aurora",
+   "campo": "Guardião da Mata",
+   "vulcao": "Guardião das Brasas",
+   "deserto": "Guardião das Dunas",
+   "pantano": "Guardião do Brejo"
+  }
+ },
+ "events": {
+  "ambush": 0.16,
+  "merchant": 0.1,
+  "chest": 0.1,
+  "chest_coins": [
+   20,
+   60
+  ],
+  "merchant_factor": 0.6
+ },
+ "missions": {
+  "per_day": 3,
+  "max": 3,
+  "bandits": 70,
+  "rival": 110,
+  "visit": 50,
+  "per_level": 25
+ },
+ "biomes": [
+  {
+   "id": "neve",
+   "name": "Neve",
+   "element": "element.gelo",
+   "theme": "theme.medieval",
+   "color": "#cedeea",
+   "map": "map.patio",
+   "weather": "weather.neve"
+  },
+  {
+   "id": "planalto",
+   "name": "Planalto",
+   "element": "element.vento",
+   "theme": "theme.contemporaneo",
+   "color": "#96baaa",
+   "map": "map.patio",
+   "weather": "weather.nublado"
+  },
+  {
+   "id": "tempestade",
+   "name": "Terras da tempestade",
+   "element": "element.raio",
+   "theme": "theme.futurista",
+   "color": "#60648c",
+   "map": "map.patio",
+   "weather": "weather.tempestade"
+  },
+  {
+   "id": "santuario",
+   "name": "Santuário",
+   "element": "element.luz",
+   "theme": "theme.medieval",
+   "color": "#e2ce8e",
+   "map": "map.patio",
+   "weather": "weather.limpo"
+  },
+  {
+   "id": "campo",
+   "name": "Campo",
+   "element": "element.natureza",
+   "theme": "theme.medieval",
+   "color": "#6a964a",
+   "map": "map.patio",
+   "weather": "weather.limpo"
+  },
+  {
+   "id": "vulcao",
+   "name": "Vulcão",
+   "element": "element.fogo",
+   "theme": "theme.futurista",
+   "color": "#5c3a36",
+   "map": "map.patio",
+   "weather": "weather.neblina"
+  },
+  {
+   "id": "deserto",
+   "name": "Deserto",
+   "element": "element.terra",
+   "theme": "theme.contemporaneo",
+   "color": "#d6b26c",
+   "map": "map.patio",
+   "weather": "weather.limpo"
+  },
+  {
+   "id": "pantano",
+   "name": "Pântano",
+   "element": "element.sombra",
+   "theme": "theme.contemporaneo",
+   "color": "#484660",
+   "map": "map.patio",
+   "weather": "weather.nevoa"
+  }
+ ],
+ "cells": [
+  {
+   "pos": [
+    7,
+    1
+   ],
+   "biome": "tempestade",
+   "name": "Cúpula Partida",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    8,
+    1
+   ],
+   "biome": "pantano",
+   "name": "Fábrica Afundada",
+   "places": [
+    "acampamento",
+    "laboratorio"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    9,
+    1
+   ],
+   "biome": "santuario",
+   "name": "Vila dos Sinos",
+   "places": [
+    "estadio",
+    "acampamento"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    2
+   ],
+   "biome": "planalto",
+   "name": "Chapada do Vento",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    6,
+    2
+   ],
+   "biome": "planalto",
+   "name": "Mirante",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    7,
+    2
+   ],
+   "biome": "neve",
+   "name": "Cume do Urso",
+   "places": [
+    "cidade"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    8,
+    2
+   ],
+   "biome": "neve",
+   "name": "Baía do Degelo",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    9,
+    2
+   ],
+   "biome": "neve",
+   "name": "Três Pinheiros",
+   "places": [
+    "acampamento",
+    "ruinas"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    10,
+    2
+   ],
+   "biome": "neve",
+   "name": "Trilha do Alce",
+   "places": [
+    "ruinas",
+    "covil"
+   ],
+   "fame": 4,
+   "size": 3
+  },
+  {
+   "pos": [
+    11,
+    2
+   ],
+   "biome": "deserto",
+   "name": "Duna Grande",
+   "places": [
+    "cidade",
+    "laboratorio"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    3
+   ],
+   "biome": "campo",
+   "name": "Três Moinhos",
+   "places": [
+    "laboratorio",
+    "estadio"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    6,
+    3
+   ],
+   "biome": "neve",
+   "name": "Monte Surdo",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    7,
+    3
+   ],
+   "biome": "neve",
+   "name": "Rio Parado",
+   "places": [
+    "acampamento",
+    "estadio"
+   ],
+   "fame": 1,
+   "size": 2
+  },
+  {
+   "pos": [
+    8,
+    3
+   ],
+   "biome": "neve",
+   "name": "Colina Pálida",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    9,
+    3
+   ],
+   "biome": "neve",
+   "name": "Forte da Geada",
+   "places": [
+    "laboratorio",
+    "covil"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    10,
+    3
+   ],
+   "biome": "neve",
+   "name": "Passagem Cinzenta",
+   "places": [
+    "acampamento",
+    "estadio"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    11,
+    3
+   ],
+   "biome": "campo",
+   "name": "Campo Santo",
+   "places": [
+    "laboratorio",
+    "acampamento"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    12,
+    3
+   ],
+   "biome": "deserto",
+   "name": "Pedreira",
+   "places": [
+    "covil",
+    "laboratorio"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    3,
+    4
+   ],
+   "biome": "campo",
+   "name": "Riacho Fundo",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    4
+   ],
+   "biome": "neve",
+   "name": "Sino Congelado",
+   "places": [
+    "laboratorio"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    4
+   ],
+   "biome": "neve",
+   "name": "Pedra da Lua",
+   "places": [
+    "estadio"
+   ],
+   "fame": 1,
+   "size": 2
+  },
+  {
+   "pos": [
+    6,
+    4
+   ],
+   "biome": "neve",
+   "name": "Pico Branco",
+   "places": [
+    "covil"
+   ],
+   "fame": 3,
+   "size": 1
+  },
+  {
+   "pos": [
+    7,
+    4
+   ],
+   "biome": "neve",
+   "name": "Geleira Muda",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 1
+  },
+  {
+   "pos": [
+    8,
+    4
+   ],
+   "biome": "neve",
+   "name": "Lago Vítreo",
+   "places": [
+    "laboratorio"
+   ],
+   "fame": 1,
+   "size": 1
+  },
+  {
+   "pos": [
+    9,
+    4
+   ],
+   "biome": "neve",
+   "name": "Costa Gelada",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 1,
+   "size": 1
+  },
+  {
+   "pos": [
+    10,
+    4
+   ],
+   "biome": "tempestade",
+   "name": "Base Trovão",
+   "places": [
+    "ruinas",
+    "covil"
+   ],
+   "fame": 1,
+   "size": 2
+  },
+  {
+   "pos": [
+    11,
+    4
+   ],
+   "biome": "vulcao",
+   "name": "Forno Quebrado",
+   "places": [
+    "acampamento",
+    "estadio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    12,
+    4
+   ],
+   "biome": "vulcao",
+   "name": "Cinza Alta",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    13,
+    4
+   ],
+   "biome": "tempestade",
+   "name": "Vale da Estática",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    2,
+    5
+   ],
+   "biome": "tempestade",
+   "name": "Usina do Céu",
+   "places": [
+    "cidade"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    3,
+    5
+   ],
+   "biome": "campo",
+   "name": "Pomar",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    5
+   ],
+   "biome": "neve",
+   "name": "Vale Branco",
+   "places": [
+    "cidade"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    5
+   ],
+   "biome": "neve",
+   "name": "Mina Azul",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 1,
+   "size": 1
+  },
+  {
+   "pos": [
+    6,
+    5
+   ],
+   "biome": "neve",
+   "name": "Passo do Lobo",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 0,
+   "size": 1
+  },
+  {
+   "pos": [
+    7,
+    5
+   ],
+   "biome": "neve",
+   "name": "Porto Gelado",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    8,
+    5
+   ],
+   "biome": "planalto",
+   "name": "Alto dos Ventos",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    9,
+    5
+   ],
+   "biome": "tempestade",
+   "name": "Torre Partida",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    10,
+    5
+   ],
+   "biome": "vulcao",
+   "name": "Veio Rubro",
+   "places": [
+    "cidade",
+    "laboratorio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    11,
+    5
+   ],
+   "biome": "vulcao",
+   "name": "Rio de Brasa",
+   "places": [
+    "estadio"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    12,
+    5
+   ],
+   "biome": "planalto",
+   "name": "Cruzeiro do Alto",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 1,
+   "size": 2
+  },
+  {
+   "pos": [
+    13,
+    5
+   ],
+   "biome": "planalto",
+   "name": "Moinhos",
+   "places": [
+    "cidade",
+    "laboratorio"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    3,
+    6
+   ],
+   "biome": "tempestade",
+   "name": "Estação Relâmpago",
+   "places": [
+    "cidade"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    6
+   ],
+   "biome": "santuario",
+   "name": "Jardim do Sol",
+   "places": [
+    "cidade"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    6
+   ],
+   "biome": "santuario",
+   "name": "Templo do Alvorecer",
+   "places": [
+    "covil"
+   ],
+   "fame": 3,
+   "size": 1
+  },
+  {
+   "pos": [
+    6,
+    6
+   ],
+   "biome": "santuario",
+   "name": "Claraval",
+   "places": [
+    "cidade",
+    "laboratorio"
+   ],
+   "fame": 0,
+   "size": 1
+  },
+  {
+   "pos": [
+    7,
+    6
+   ],
+   "biome": "neve",
+   "name": "Bosque Nevado",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    8,
+    6
+   ],
+   "biome": "campo",
+   "name": "Mata Alta",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    9,
+    6
+   ],
+   "biome": "planalto",
+   "name": "Garganta do Uivo",
+   "places": [
+    "covil",
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 0
+  },
+  {
+   "pos": [
+    10,
+    6
+   ],
+   "biome": "tempestade",
+   "name": "Campo dos Raios",
+   "places": [
+    "covil",
+    "estadio"
+   ],
+   "fame": 3,
+   "size": 0
+  },
+  {
+   "pos": [
+    11,
+    6
+   ],
+   "biome": "vulcao",
+   "name": "Núcleo Quente",
+   "places": [
+    "cidade",
+    "estadio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    12,
+    6
+   ],
+   "biome": "vulcao",
+   "name": "Setor da Lava",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    13,
+    6
+   ],
+   "biome": "neve",
+   "name": "Abrigo do Norte",
+   "places": [
+    "covil",
+    "ruinas"
+   ],
+   "fame": 4,
+   "size": 3
+  },
+  {
+   "pos": [
+    14,
+    6
+   ],
+   "biome": "santuario",
+   "name": "Altar do Meio-dia",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    2,
+    7
+   ],
+   "biome": "santuario",
+   "name": "Claustro Velho",
+   "places": [
+    "covil"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    3,
+    7
+   ],
+   "biome": "santuario",
+   "name": "Fonte Clara",
+   "places": [
+    "acampamento",
+    "laboratorio"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    7
+   ],
+   "biome": "campo",
+   "name": "Vale Manso",
+   "places": [
+    "covil"
+   ],
+   "fame": 1,
+   "size": 2
+  },
+  {
+   "pos": [
+    5,
+    7
+   ],
+   "biome": "campo",
+   "name": "Fazendas do Oeste",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 0,
+   "size": 1
+  },
+  {
+   "pos": [
+    6,
+    7
+   ],
+   "biome": "santuario",
+   "name": "Escola da Aurora",
+   "places": [
+    "laboratorio",
+    "acampamento"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    7,
+    7
+   ],
+   "biome": "campo",
+   "name": "Encruzilhada",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    8,
+    7
+   ],
+   "biome": "campo",
+   "name": "Vale das Ruínas",
+   "places": [
+    "cidade",
+    "estadio"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    9,
+    7
+   ],
+   "biome": "vulcao",
+   "name": "Forja Vermelha",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    10,
+    7
+   ],
+   "biome": "vulcao",
+   "name": "Boca do Dragão",
+   "places": [
+    "covil"
+   ],
+   "fame": 4,
+   "size": 0
+  },
+  {
+   "pos": [
+    11,
+    7
+   ],
+   "biome": "vulcao",
+   "name": "Cratera Menor",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 1,
+   "size": 2
+  },
+  {
+   "pos": [
+    12,
+    7
+   ],
+   "biome": "vulcao",
+   "name": "Refinaria",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    13,
+    7
+   ],
+   "biome": "neve",
+   "name": "Última Lareira",
+   "places": [
+    "laboratorio"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    3,
+    8
+   ],
+   "biome": "campo",
+   "name": "Estalagem Velha",
+   "places": [
+    "cidade"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    8
+   ],
+   "biome": "campo",
+   "name": "Vila do Trigo",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    8
+   ],
+   "biome": "campo",
+   "name": "Porto Verde",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 0,
+   "size": 1
+  },
+  {
+   "pos": [
+    6,
+    8
+   ],
+   "biome": "campo",
+   "name": "Carvalho Velho",
+   "places": [
+    "covil",
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 1
+  },
+  {
+   "pos": [
+    7,
+    8
+   ],
+   "biome": "campo",
+   "name": "Arena do Rio",
+   "places": [
+    "estadio"
+   ],
+   "fame": 1,
+   "size": 0
+  },
+  {
+   "pos": [
+    8,
+    8
+   ],
+   "biome": "deserto",
+   "name": "Oásis de Sal",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 0
+  },
+  {
+   "pos": [
+    9,
+    8
+   ],
+   "biome": "deserto",
+   "name": "Dunas Altas",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 1,
+   "size": 0
+  },
+  {
+   "pos": [
+    10,
+    8
+   ],
+   "biome": "vulcao",
+   "name": "Cinzas",
+   "places": [
+    "laboratorio",
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 0
+  },
+  {
+   "pos": [
+    11,
+    8
+   ],
+   "biome": "vulcao",
+   "name": "Fundição",
+   "places": [
+    "covil",
+    "estadio"
+   ],
+   "fame": 3,
+   "size": 2
+  },
+  {
+   "pos": [
+    12,
+    8
+   ],
+   "biome": "vulcao",
+   "name": "Pico Fumegante",
+   "places": [
+    "cidade",
+    "estadio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    13,
+    8
+   ],
+   "biome": "deserto",
+   "name": "Cânion Vermelho",
+   "places": [
+    "cidade"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    14,
+    8
+   ],
+   "biome": "deserto",
+   "name": "Rota Sem Fim",
+   "places": [
+    "ruinas",
+    "laboratorio"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    3,
+    9
+   ],
+   "biome": "campo",
+   "name": "Bosque Claro",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    9
+   ],
+   "biome": "campo",
+   "name": "Cerca Longa",
+   "places": [
+    "acampamento",
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    9
+   ],
+   "biome": "campo",
+   "name": "Pouso da Garça",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    6,
+    9
+   ],
+   "biome": "pantano",
+   "name": "Vila do Brejo",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 1
+  },
+  {
+   "pos": [
+    7,
+    9
+   ],
+   "biome": "pantano",
+   "name": "Mangue Escuro",
+   "places": [
+    "acampamento",
+    "ruinas"
+   ],
+   "fame": 1,
+   "size": 0
+  },
+  {
+   "pos": [
+    8,
+    9
+   ],
+   "biome": "deserto",
+   "name": "Desfiladeiro",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 1,
+   "size": 0
+  },
+  {
+   "pos": [
+    9,
+    9
+   ],
+   "biome": "deserto",
+   "name": "Tumba Dourada",
+   "places": [
+    "covil",
+    "estadio"
+   ],
+   "fame": 3,
+   "size": 0
+  },
+  {
+   "pos": [
+    10,
+    9
+   ],
+   "biome": "vulcao",
+   "name": "Caldeira",
+   "places": [
+    "laboratorio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    11,
+    9
+   ],
+   "biome": "vulcao",
+   "name": "Ponte de Obsidiana",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 1,
+   "size": 2
+  },
+  {
+   "pos": [
+    12,
+    9
+   ],
+   "biome": "deserto",
+   "name": "Posto do Sol",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    13,
+    9
+   ],
+   "biome": "deserto",
+   "name": "Oficina Velha",
+   "places": [
+    "cidade"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    10
+   ],
+   "biome": "campo",
+   "name": "Aldeia do Lago",
+   "places": [
+    "cidade"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    10
+   ],
+   "biome": "pantano",
+   "name": "Esgoto Aberto",
+   "places": [
+    "cidade",
+    "covil"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    6,
+    10
+   ],
+   "biome": "pantano",
+   "name": "Serraria",
+   "places": [
+    "cidade"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    7,
+    10
+   ],
+   "biome": "pantano",
+   "name": "Coração do Pântano",
+   "places": [
+    "covil",
+    "laboratorio"
+   ],
+   "fame": 3,
+   "size": 1
+  },
+  {
+   "pos": [
+    8,
+    10
+   ],
+   "biome": "pantano",
+   "name": "Neblina",
+   "places": [
+    "estadio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    9,
+    10
+   ],
+   "biome": "deserto",
+   "name": "Cidade de Lata",
+   "places": [
+    "acampamento",
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    10,
+    10
+   ],
+   "biome": "deserto",
+   "name": "Salina",
+   "places": [
+    "cidade",
+    "estadio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    11,
+    10
+   ],
+   "biome": "neve",
+   "name": "Nevasca Velha",
+   "places": [
+    "laboratorio",
+    "estadio"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    12,
+    10
+   ],
+   "biome": "tempestade",
+   "name": "Nuvem Baixa",
+   "places": [
+    "estadio"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    13,
+    10
+   ],
+   "biome": "deserto",
+   "name": "Motel da Areia",
+   "places": [
+    "covil",
+    "laboratorio"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    4,
+    11
+   ],
+   "biome": "pantano",
+   "name": "Ilha dos Juncos",
+   "places": [
+    "laboratorio"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    5,
+    11
+   ],
+   "biome": "pantano",
+   "name": "Vila Palafita",
+   "places": [
+    "cidade",
+    "acampamento"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    6,
+    11
+   ],
+   "biome": "pantano",
+   "name": "Porto Lodo",
+   "places": [
+    "cidade",
+    "laboratorio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    7,
+    11
+   ],
+   "biome": "pantano",
+   "name": "Desvio",
+   "places": [
+    "cidade",
+    "estadio"
+   ],
+   "fame": 0,
+   "size": 2
+  },
+  {
+   "pos": [
+    8,
+    11
+   ],
+   "biome": "deserto",
+   "name": "Parada do Escorpião",
+   "places": [
+    "covil",
+    "laboratorio"
+   ],
+   "fame": 3,
+   "size": 2
+  },
+  {
+   "pos": [
+    9,
+    11
+   ],
+   "biome": "deserto",
+   "name": "Ferro-velho",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 2
+  },
+  {
+   "pos": [
+    10,
+    11
+   ],
+   "biome": "deserto",
+   "name": "Poço Seco",
+   "places": [
+    "acampamento"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    11,
+    11
+   ],
+   "biome": "deserto",
+   "name": "Três Cactos",
+   "places": [
+    "covil",
+    "acampamento"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    12,
+    11
+   ],
+   "biome": "santuario",
+   "name": "Pedra Santa",
+   "places": [
+    "estadio"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    6,
+    12
+   ],
+   "biome": "pantano",
+   "name": "Cais Podre",
+   "places": [
+    "ruinas",
+    "acampamento"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    7,
+    12
+   ],
+   "biome": "tempestade",
+   "name": "Observatório",
+   "places": [
+    "estadio",
+    "acampamento"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    8,
+    12
+   ],
+   "biome": "tempestade",
+   "name": "Condensador",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    9,
+    12
+   ],
+   "biome": "tempestade",
+   "name": "Para-raios",
+   "places": [
+    "cidade"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    10,
+    12
+   ],
+   "biome": "deserto",
+   "name": "Miragem",
+   "places": [
+    "estadio"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    11,
+    12
+   ],
+   "biome": "planalto",
+   "name": "Serra Aberta",
+   "places": [
+    "cidade"
+   ],
+   "fame": 2,
+   "size": 3
+  },
+  {
+   "pos": [
+    7,
+    13
+   ],
+   "biome": "tempestade",
+   "name": "Campo Magnético",
+   "places": [
+    "cidade",
+    "laboratorio"
+   ],
+   "fame": 3,
+   "size": 3
+  },
+  {
+   "pos": [
+    8,
+    13
+   ],
+   "biome": "tempestade",
+   "name": "Setor Treze",
+   "places": [
+    "ruinas"
+   ],
+   "fame": 1,
+   "size": 3
+  },
+  {
+   "pos": [
+    9,
+    13
+   ],
+   "biome": "tempestade",
+   "name": "Torre Nove",
+   "places": [
+    "cidade"
+   ],
+   "fame": 1,
+   "size": 3
+  }
+ ],
+ "sizes": [
+  {
+   "name": "Pequeno",
+   "cells": 19
+  },
+  {
+   "name": "Médio",
+   "cells": 32
+  },
+  {
+   "name": "Grande",
+   "cells": 64
+  },
+  {
+   "name": "Enorme",
+   "cells": 116
+  }
+ ],
+ "salon": {
+  "win": 60,
+  "per_kill": 8,
+  "place": [
+   0,
+   25,
+   10
+  ],
+  "rival_rank_fame": 2
+ },
+ "enemy_prefix": {
+  "theme.medieval": "",
+  "theme.contemporaneo": "c_",
+  "theme.futurista": "f_"
+ },
+ "gossip": [
+  "Cada região ensina o próprio elemento mais barato.",
+  "Dormir na taverna muda as lojas, as missões e onde os rivais estão.",
+  "Quem vence um guardião aprende duas peças de magia na hora.",
+  "Os saqueadores voltam todo dia. Infelizmente.",
+  "Um rival derrotado treina e volta mais forte.",
+  "Em dupla se enfrenta melhor um chefe. Procure um aliado na taverna.",
+  "Dizem que há mercadores raros nas estradas.",
+  "Sem fama, certas terras não deixam ninguém passar.",
+  "A magia certa vale mais do que a armadura cara."
+ ],
+ "size": [
+  16,
+  14
+ ],
+ "rivals": [
+  {
+   "id": "brida",
+   "name": "Brida",
+   "model": "exploradora",
+   "cell": [
+    6,
+    8
+   ],
+   "weapon": "weapon.adaga",
+   "level": 0,
+   "line": "Se correr, eu alcanço.",
+   "recipes": [
+    {
+     "element": "element.natureza",
+     "form": "form.projetil",
+     "touch": "",
+     "power": 0.3
+    },
+    {
+     "element": "element.natureza",
+     "form": "form.armadilha",
+     "touch": "",
+     "power": 0.3
+    },
+    {
+     "element": "element.vento",
+     "form": "form.avanco",
+     "touch": "",
+     "power": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ivo",
+   "name": "Ivo",
+   "model": "aventureiro",
+   "cell": [
+    7,
+    6
+   ],
+   "weapon": "weapon.espada",
+   "level": 0,
+   "line": "O frio ensina paciência.",
+   "recipes": [
+    {
+     "element": "element.gelo",
+     "form": "form.projetil",
+     "touch": "",
+     "power": 0.3
+    },
+    {
+     "element": "element.gelo",
+     "form": "form.parede",
+     "touch": "",
+     "power": 0.3
+    },
+    {
+     "element": "element.gelo",
+     "form": "form.passiva",
+     "touch": "",
+     "power": 0.3
+    }
+   ]
+  },
+  {
+   "id": "zuleica",
+   "name": "Zuleica",
+   "model": "feiticeira",
+   "cell": [
+    8,
+    7
+   ],
+   "weapon": "weapon.espada",
+   "level": 1,
+   "line": "O vento já me contou como você luta.",
+   "recipes": [
+    {
+     "element": "element.vento",
+     "form": "form.cone",
+     "touch": "touch.carregar",
+     "power": 0.35
+    },
+    {
+     "element": "element.vento",
+     "form": "form.area",
+     "touch": "",
+     "power": 0.4
+    },
+    {
+     "element": "element.vento",
+     "form": "form.passiva",
+     "touch": "",
+     "power": 0.4
+    }
+   ]
+  },
+  {
+   "id": "morgado",
+   "name": "Morgado",
+   "model": "lutador",
+   "cell": [
+    8,
+    8
+   ],
+   "weapon": "weapon.marreta",
+   "level": 1,
+   "line": "Pedra não pede licença.",
+   "recipes": [
+    {
+     "element": "element.terra",
+     "form": "form.onda",
+     "touch": "",
+     "power": 0.4
+    },
+    {
+     "element": "element.terra",
+     "form": "form.parede",
+     "touch": "touch.durar",
+     "power": 0.4
+    },
+    {
+     "element": "element.terra",
+     "form": "form.escudo",
+     "touch": "",
+     "power": 0.4
+    }
+   ]
+  },
+  {
+   "id": "petra",
+   "name": "Petra",
+   "model": "sentinela",
+   "cell": [
+    9,
+    7
+   ],
+   "weapon": "weapon.marreta_energia",
+   "level": 2,
+   "line": "Chegue perto. Eu adoro calor.",
+   "recipes": [
+    {
+     "element": "element.fogo",
+     "form": "form.cone",
+     "touch": "",
+     "power": 0.5
+    },
+    {
+     "element": "element.fogo",
+     "form": "form.torreta",
+     "touch": "",
+     "power": 0.4
+    },
+    {
+     "element": "element.fogo",
+     "form": "form.chuva",
+     "touch": "",
+     "power": 0.4
+    }
+   ]
+  },
+  {
+   "id": "quirino",
+   "name": "Quirino",
+   "model": "cavaleiro",
+   "cell": [
+    6,
+    6
+   ],
+   "weapon": "weapon.escudo",
+   "level": 2,
+   "line": "A luz não escolhe lado. Eu escolho.",
+   "recipes": [
+    {
+     "element": "element.luz",
+     "form": "form.feixe",
+     "touch": "",
+     "power": 0.5
+    },
+    {
+     "element": "element.luz",
+     "form": "form.escudo",
+     "touch": "touch.explodir",
+     "power": 0.5
+    },
+    {
+     "element": "element.luz",
+     "form": "form.torre",
+     "touch": "",
+     "power": 0.4
+    }
+   ]
+  },
+  {
+   "id": "nara",
+   "name": "Nara",
+   "model": "exploradora",
+   "cell": [
+    7,
+    9
+   ],
+   "weapon": "weapon.facao",
+   "level": 3,
+   "line": "Você nem vai me ver.",
+   "recipes": [
+    {
+     "element": "element.sombra",
+     "form": "form.feixe",
+     "touch": "",
+     "power": 0.5
+    },
+    {
+     "element": "element.sombra",
+     "form": "form.invocacao",
+     "touch": "touch.dividir",
+     "power": 0.5
+    },
+    {
+     "element": "element.sombra",
+     "form": "form.avanco",
+     "touch": "touch.explodir",
+     "power": 0.5
+    }
+   ]
+  },
+  {
+   "id": "kael",
+   "name": "Kael",
+   "model": "androide",
+   "cell": [
+    9,
+    5
+   ],
+   "weapon": "weapon.lamina_energia",
+   "level": 3,
+   "line": "Calculei três jeitos de vencer.",
+   "recipes": [
+    {
+     "element": "element.raio",
+     "form": "form.projetil",
+     "touch": "touch.perseguir",
+     "power": 0.5
+    },
+    {
+     "element": "element.raio",
+     "form": "form.onda",
+     "touch": "touch.paralisar",
+     "power": 0.5
+    },
+    {
+     "element": "element.raio",
+     "form": "form.torreta",
+     "touch": "",
+     "power": 0.5
+    }
+   ]
+  },
+  {
+   "id": "dalva",
+   "name": "Dalva",
+   "model": "exploradora",
+   "cell": [
+    8,
+    5
+   ],
+   "weapon": "weapon.pistola",
+   "level": 0,
+   "line": "Sou rápida no gatilho. Você é?",
+   "recipes": [
+    {
+     "element": "element.vento",
+     "form": "form.projetil",
+     "touch": "",
+     "power": 0.3
+    },
+    {
+     "element": "element.vento",
+     "form": "form.avanco",
+     "touch": "",
+     "power": 0.3
+    },
+    {
+     "element": "element.luz",
+     "form": "form.escudo",
+     "touch": "",
+     "power": 0.3
+    }
+   ]
+  },
+  {
+   "id": "osvaldo",
+   "name": "Osvaldo",
+   "model": "lutador",
+   "cell": [
+    6,
+    9
+   ],
+   "weapon": "weapon.espingarda",
+   "level": 2,
+   "line": "Aqui no brejo ninguém ouve nada.",
+   "recipes": [
+    {
+     "element": "element.sombra",
+     "form": "form.cone",
+     "touch": "",
+     "power": 0.4
+    },
+    {
+     "element": "element.natureza",
+     "form": "form.armadilha",
+     "touch": "",
+     "power": 0.5
+    },
+    {
+     "element": "element.terra",
+     "form": "form.escudo",
+     "touch": "",
+     "power": 0.4
+    }
+   ]
+  },
+  {
+   "id": "lina",
+   "name": "Lina",
+   "model": "androide",
+   "cell": [
+    9,
+    7
+   ],
+   "weapon": "weapon.rifle",
+   "level": 1,
+   "line": "Alvo adquirido. Brincadeira. Ou não.",
+   "recipes": [
+    {
+     "element": "element.fogo",
+     "form": "form.projetil",
+     "touch": "",
+     "power": 0.4
+    },
+    {
+     "element": "element.raio",
+     "form": "form.torreta",
+     "touch": "",
+     "power": 0.35
+    },
+    {
+     "element": "element.raio",
+     "form": "form.passiva",
+     "touch": "",
+     "power": 0.4
+    }
+   ]
+  },
+  {
+   "id": "xisto",
+   "name": "Xisto",
+   "model": "sentinela",
+   "cell": [
+    10,
+    8
+   ],
+   "weapon": "weapon.feixe",
+   "level": 3,
+   "line": "Meu calor derrete armadura.",
+   "recipes": [
+    {
+     "element": "element.fogo",
+     "form": "form.feixe",
+     "touch": "",
+     "power": 0.5
+    },
+    {
+     "element": "element.fogo",
+     "form": "form.area",
+     "touch": "touch.durar",
+     "power": 0.5
+    },
+    {
+     "element": "element.terra",
+     "form": "form.invocacao",
+     "touch": "",
+     "power": 0.5
+    }
+   ]
+  }
+ ]
+}

@@ -305,8 +305,15 @@ func _ao_terminar(v: Combatente) -> void:
 	var linha := HBoxContainer.new()
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha.add_theme_constant_override("separation", 14)
-	linha.add_child(Estilo.botao("Jogar de novo  (Enter)" if partida.fim_da_serie else "Próxima rodada  (Enter)", func(): partida.iniciar_rodada(partida.fim_da_serie)))
-	linha.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Menu", _ir_menu))
+	if not partida.relato.is_empty():
+		for x in partida.relato:
+			var rl := Estilo.rotulo(x, 22, Color(0.98, 0.82, 0.42))
+			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cx.add_child(rl)
+	if not partida.config.mundo or not partida.fim_da_serie:
+		linha.add_child(Estilo.botao("Jogar de novo  (Enter)" if partida.fim_da_serie else "Próxima rodada  (Enter)", func(): partida.iniciar_rodada(partida.fim_da_serie)))
+	if not partida.config.mundo or partida.fim_da_serie:
+		linha.add_child(Estilo.botao(_nome_volta("Menu"), _ir_menu))
 	cx.add_child(linha)
 	_resultado = Estilo.painel([cx])
 	_resultado.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -377,7 +384,15 @@ func _tabela() -> Control:
 	return g
 
 
+func _nome_volta(sem: String) -> String:
+	return sem if Sessao.volta == "" else "Voltar ao mundo" if partida.config.mundo or partida.config.salao else "Voltar ao editor"
+
+
 func _ir_menu() -> void:
+	if partida.ao_sair.is_valid():
+		partida.ao_sair.call()
+	elif partida.config.mundo:
+		Jornada.concluir(false)  # sair no meio conta como derrota; se já acabou, não muda nada
 	partida.registrar()
 	Engine.time_scale = 1.0
 	get_tree().paused = false
@@ -407,9 +422,10 @@ func pausar(sim: bool) -> void:
 	v.add_child(Estilo.escolha("Clima", climas, _clima, func(x):
 		_clima = x
 		partida.arena.clima.definir(Clima.resolver(Dados.catalogo, partida.arena.mapa, {"base": x} if x != "" else partida.config.get("clima", {})), true)))
-	v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
-	v.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Sair para o menu", _ir_menu))
-	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
+	if not partida.config.mundo:
+		v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
+	v.add_child(Estilo.botao("Abrir o mapa do mundo" if partida.titulo != "" else "Desistir da luta (conta como derrota)" if partida.config.mundo and not partida.terminou else _nome_volta("Sair para o menu"), _ir_menu))
+	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa · + − zoom\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
 	_pausa = Estilo.painel([v])
@@ -486,7 +502,7 @@ func _process(delta: float) -> void:
 	_prot.value = lerpf(_prot.value, e.protecao, 1.0 - exp(-14.0 * delta))
 	_prot_txt.text = "%d / %d" % [e.protecao, e.protecao_max]
 	_nome_arma.text = e.arma_atual().name
-	_caixa_utils.visible = not duelo
+	_caixa_utils.visible = not duelo or partida.config.mundo
 	for i in 2:
 		_preencher(_armas[i], e.armas[i], i == e.espaco, 0)
 		_preencher(_utils[i], e.utils[i].get("reg", {}), e.util_em_uso == i, e.utils[i].get("qtd", 0))
@@ -519,8 +535,11 @@ func _atualizar_topo(duelo: bool) -> void:
 			Sons.interface("alerta", -6.0)
 	_topo_barra.visible = z != null and not z.terminou()
 	var treino: bool = partida.config.modo == "treino"
-	_topo.visible = duelo or z != null or treino
-	_sobrev.visible = not duelo and not treino
+	_topo.visible = duelo or z != null or treino or partida.titulo != ""
+	_sobrev.visible = not duelo and not treino and partida.titulo == ""
+	if partida.titulo != "":
+		_topo_txt.text = partida.titulo
+		return
 	if treino:
 		_topo_txt.text = "Campo de treinamento  ·  T: opções"
 	var pl := _placar_txt()

@@ -7,12 +7,12 @@ func test_tema_filtra_loot_e_soma_no_misto() -> void:
 	var refs := func(t: String) -> Array: return Tema.criar(cat, t).tabela("loot.comum").entries.map(func(e): return e.ref)
 	certo(refs.call("theme.medieval").has("weapon.espada") and not refs.call("theme.medieval").has("weapon.rifle"), "medieval sem energia")
 	certo(refs.call("theme.futurista").has("weapon.rifle") and not refs.call("theme.futurista").has("weapon.espada"), "futurista sem espada")
-	igual(refs.call("theme.misto").size(), refs.call("theme.medieval").size() + refs.call("theme.futurista").size(), "misto soma")
-	for t in ["theme.medieval", "theme.futurista", "theme.misto"]:
+	igual(refs.call("theme.misto").size(), refs.call("theme.medieval").size() + refs.call("theme.contemporaneo").size() + refs.call("theme.futurista").size(), "misto soma")
+	for t in ["theme.medieval", "theme.contemporaneo", "theme.futurista", "theme.misto"]:
 		var tema := Tema.criar(cat, t)
 		for tabela in cat.lista("loot_tables"):
 			for e in tema.tabela(tabela.id).entries:
-				if e.ref.begins_with("weapon.") and not tabela.id.begins_with("loot.f_"):
+				if e.ref.begins_with("weapon.") and not tabela.id.begins_with("loot.f_") and not tabela.id.begins_with("loot.c_"):
 					certo(tema.armas.has(e.ref), "%s: %s pertence ao tema" % [t, e.ref])
 		for p in tema.personagens:
 			certo(Aparencia.PERSONAGENS.has(p), "personagem %s" % p)
@@ -20,13 +20,13 @@ func test_tema_filtra_loot_e_soma_no_misto() -> void:
 
 func test_arma_inicial_troca_pelo_tipo() -> void:
 	var t := Tema.criar(catalogo(), "theme.futurista")
-	igual([t.arma("weapon.espada"), t.arma("weapon.besta"), t.arma("weapon.adaga")], ["weapon.feixe", "weapon.rifle", "weapon.adaga"], "equivalentes")
+	igual([t.arma("weapon.espada"), t.arma("weapon.besta"), t.arma("weapon.adaga")], ["weapon.lamina_energia", "weapon.rifle", "weapon.punhal_energia"], "equivalentes")
 	igual(Tema.criar(catalogo(), "theme.misto").arma("weapon.espada"), "weapon.espada", "misto aceita tudo")
 
 
 func test_mesma_geometria_em_qualquer_tema() -> void:
 	var n := []
-	for t in ["theme.medieval", "theme.futurista"]:
+	for t in ["theme.medieval", "theme.futurista", "theme.contemporaneo"]:
 		var a := Arena.new()
 		arvore.root.add_child(a)
 		a.montar(catalogo().mapa("map.estacao"), Tema.criar(catalogo(), t))
@@ -35,6 +35,7 @@ func test_mesma_geometria_em_qualquer_tema() -> void:
 		igual(Array(a.inalcancaveis()), [], "tudo se alcança a pé")
 		a.free()
 	igual(n[0], n[1], "colisores idênticos")
+	igual(n[0], n[2], "colisores idênticos na cidade")
 
 
 func test_toda_peca_existe_nas_duas_peles() -> void:
@@ -63,7 +64,7 @@ func test_feixe_e_adaga_usam_as_mesmas_regras() -> void:
 
 func test_partidas_terminam_nos_tres_temas() -> void:
 	var s := arvore.root.get_node("Sessao")
-	for t in ["theme.futurista", "theme.misto", "theme.medieval"]:
+	for t in ["theme.futurista", "theme.misto", "theme.contemporaneo", "theme.medieval"]:
 		s.config = s.de_modo(catalogo().item("mode.battle_royale"))
 		s.config.merge({"so_bots": true, "semente": 3, "participantes": 8, "mapa": "map.estacao", "tema": t}, true)
 		var m: Node = load("res://scenes/Main.tscn").instantiate()

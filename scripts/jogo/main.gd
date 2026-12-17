@@ -49,6 +49,10 @@ func _ready() -> void:
 		var tr := Treino.new()
 		tr.montar(partida, hud)
 		add_child(tr)
+	if cfg.modo == "regiao":
+		var ex := Exploracao.new()
+		ex.montar(partida, hud)
+		add_child(ex)
 	partida.iniciar_rodada()
 	PartidaAutomatica.se_pedido(self, op)
 	Fotografo.se_pedido(self, op)

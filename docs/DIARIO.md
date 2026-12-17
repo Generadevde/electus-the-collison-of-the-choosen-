@@ -126,3 +126,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Testes: 122 (1.041 verificações) e 9 de janela, sem falhas. 14 de 14 partidas automáticas com magias terminam (Pátio, Vale, Estação e Vastidão).
 - Exportado, p95 em 40 s: Vastidão com 24, magias e tempestade 16,18 ms (4,28% acima de 16,7); Vale com 16 e magias 13,21.
 - Pendente para o autor: jogar e dizer se alguma combinação ficou forte demais.
+
+## 17/12/2026 — Mundo principal
+
+- O mundo é o jogo: `scripts/mundo/` (jornada, mapa, regiões a pé), `data/mundo.json` e 116 regiões geradas por `tools/dados_mundo.py` e `tools/gerar_regioes.py`. Quatro tamanhos, tema por região, Salão de partidas na cidade e menu inicial com um só Jogar.
+- Tema contemporâneo completo, modelado em `tools/blender/modelar_contemporaneo.py`; armas e adversários em `tools/dados_temas.py`. Passivas agora ligam, desligam e gastam energia.
+- Testes: 133 na suíte e 9 de janela; `test_pulso_empurra…` falhou uma vez na suíte completa e passou sozinho (a observar). 4 de 4 partidas automáticas terminam. `--so=jornada` confere uma região por bioma; com `--todas`, as 116.

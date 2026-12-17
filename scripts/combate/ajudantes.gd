@@ -250,8 +250,9 @@ func perto_de(c: Combatente, alcance: float) -> Dictionary:
 func dar_bonus(gente: Array[Combatente]) -> void:
 	for c in gente:
 		var por_el := {}
-		for m in c.estado.magias:
-			if m.operation == "passive":
+		for k in c.estado.magias.size():
+			var m: Dictionary = c.estado.magias[k]
+			if c.estado.ligadas[k]:
 				por_el[m.recipe.element] = maxf(por_el.get(m.recipe.element, 0.0), m.passive.strength)
 		for a in lista:
 			if a.op == "totem" and (a.c == c or a.c.estado.equipe >= 0 and a.c.estado.equipe == c.estado.equipe) and Regras.distancia_h(a.pos, c.global_position) <= a.m.totem.radius_m and absf(a.pos.y - c.global_position.y) < 3.0:

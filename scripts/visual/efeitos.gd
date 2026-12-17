@@ -257,7 +257,7 @@ static func corpo_projetil(arma: Dictionary) -> Node3D:
 		tipo = "energia"
 	n.scale = Vector3.ONE * fx.tam
 	var cor: Color = fx.cor if fx.tem or arma.has("color") else Color(0.35, 0.9, 1.0) if tipo == "energia" else Color(1.0, 0.85, 0.6)
-	if tipo == "raio":
+	if tipo in ["raio", "bala"]:
 		for par in [[0.035, 1.0, cor.lerp(Color.WHITE, 0.7) * 1.6], [0.09, 1.15, Color(cor, 0.45)]]:
 			var r := MeshInstance3D.new()
 			var cp := CapsuleMesh.new()

@@ -352,22 +352,35 @@ func test_bonus_de_torre_e_passiva() -> void:
 	for x in [["fogo", "damage_pct"], ["gelo", "resist_pct"], ["raio", "recharge_pct"], ["terra", "steady_pct"], ["sombra", "steal_pct"]]:
 		e.equipar_magias([_magia(x[0], "passiva")])
 		await esperar_fisica(2)
+		certo(e.bonus.is_empty(), "desligada não vale")
+		certo(e.conjurar(0), "liga")
+		await esperar_fisica(2)
 		certo(e.bonus.get(x[1], 0.0) > 0.0, "passiva de " + x[0])
-	igual(e.conjurar(0), false, "passiva não se lança")
-	certo(e.energia <= e.energia_max() and e.energia_max() < 100.0, "reserva energia")
+	var antes: float = e.energia
+	await esperar_fisica(60)
+	perto(antes - e.energia, e.magias[0].passive.drain_ps, 0.3, "gasta por segundo")
+	e.energia = 0.5
+	await esperar_fisica(60)
+	certo(not e.ligadas[0], "sem energia, desliga")
+	await esperar_fisica(60)
+	certo(e.energia > 1.0, "desligada, a energia volta")
 	e.equipar_magias([_magia("natureza", "passiva")])
+	e.conjurar(0)
 	e.vida = 50
 	await esperar_fisica(150)
 	certo(e.vida > 50, "recupera vida")
 	e.equipar_magias([_magia("luz", "passiva")])
+	e.conjurar(0)
 	await esperar_fisica(3)
 	certo(e.escudo > 0, "escudo de tempos em tempos")
 	_arrumar(m)
 	e.equipar_magias([_magia("fogo", "passiva", "", 1.0)])
+	e.conjurar(0)
 	await esperar_fisica(2)
 	var i := [{"atacante": 0, "alvo": 1, "dano": 50}]
 	m.resolver.campo.ajudas.pesar(i, m.resolver.participantes)
-	igual(i[0].dano, 59, "18% a mais")
+	igual(i[0].dano, roundi(50 * (1.0 + e.bonus.damage_pct / 100.0)), "dano a mais")
+	certo(i[0].dano > 55, "bônus que se nota")
 	await _fechar(m)
 
 

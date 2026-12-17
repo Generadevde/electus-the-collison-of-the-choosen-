@@ -70,8 +70,8 @@ FORMAS = [
      {'damage': [5, 10], 'hp': [40, 100], 'duration_s': [12, 20], 'reach_m': [13, 17], 'tick_s': [1.2, 1.2], 'speed_mps': [24, 24], 'radius_m': [.16, .24], 'splash_m': [.6, 1], 'splash_factor': [.4, .4], 'place_m': [6, 6], 'max': [1, 1]}),
     ('torre', 'Torre', 'Ergue uma torre que fortalece você e os aliados por perto.', 'totem', ['durar', 'automatica'], [25, 55], [16, 28], [.4, 1],
      {'strength': [.8, 1.4], 'radius_m': [4.5, 7], 'hp': [50, 120], 'duration_s': [12, 20], 'place_m': [6, 6], 'max': [1, 1]}),
-    ('passiva', 'Passiva', 'Fica sempre ligada. Em troca, reserva parte da sua energia.', 'passive', [], [12, 38], [.1, .1], [.01, .01],
-     {'strength': [.4, 1]}),
+    ('passiva', 'Passiva', 'Aperte para ligar e de novo para desligar. Ligada, gasta energia sem parar e a energia não volta.', 'passive', [], [6, 12], [1, 1], [.01, .01],
+     {'strength': [.6, 1.4], 'drain_ps': [2.5, 7]}),
 ]
 TOQUES = [
     ('dividir', 'Dividir em três', 'Três menores no lugar de uma.', 1.15, {'count': 3, 'spread_deg': 12, 'factor': .5, 'size_factor': .62}),
@@ -113,7 +113,7 @@ def esquema():
     sp = s['properties']['spells']['items']['properties']
     sp['operation'] = {'enum': OPS}
     sp['recipe'] = OBJ(['element', 'form', 'touch', 'power'], {'element': ide('element'), 'form': ide('form'), 'touch': {'type': 'string', 'pattern': '^(touch[.][a-z0-9_]+)?$'}, 'power': N(0, 1)})
-    lim = {'damage': N(0, 200), 'reach_m': N(1, 60), 'arc_deg': N(10, 360), 'push_m': N(0, 20), 'radius_m': N(.1, 30), 'duration_s': N(.2, 120), 'tick_s': N(.1, 5), 'length_m': N(1, 30), 'height_m': N(.5, 8), 'hp': N(1, 2000), 'dist_m': N(1, 25), 'speed_mps': N(5, 60), 'count': N(1, 30), 'blast_m': N(.3, 12), 'arm_s': N(0, 10), 'max': N(1, 20), 'fall_s': N(0, 5), 'strength': N(0, 5), 'hit_m': N(.5, 5), 'place_m': N(1, 20), 'splash_m': N(0, 12), 'splash_factor': N(0, 1)}
+    lim = {'damage': N(0, 200), 'reach_m': N(1, 60), 'arc_deg': N(10, 360), 'push_m': N(0, 20), 'radius_m': N(.1, 30), 'duration_s': N(.2, 120), 'tick_s': N(.1, 5), 'length_m': N(1, 30), 'height_m': N(.5, 8), 'hp': N(1, 2000), 'dist_m': N(1, 25), 'speed_mps': N(5, 60), 'count': N(1, 30), 'blast_m': N(.3, 12), 'arm_s': N(0, 10), 'max': N(1, 20), 'fall_s': N(0, 5), 'strength': N(0, 5), 'drain_ps': N(0, 50), 'hit_m': N(.5, 5), 'place_m': N(1, 20), 'splash_m': N(0, 12), 'splash_factor': N(0, 1)}
     sp['shield']['properties'].update(retort=N(0, 100), retort_m=N(0, 20))
     for f in FORMAS:
         if f[3] in ('cone', 'zone', 'wall', 'dash', 'beam', 'rain', 'trap', 'summon', 'turret', 'totem', 'passive'):

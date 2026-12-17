@@ -1166,6 +1166,84 @@
                 "maximum": 1
               }
             }
+          },
+          "ground": {
+            "type": "object",
+            "required": [
+              "grass_a",
+              "grass_b",
+              "soil",
+              "foliage",
+              "grass"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "grass_a": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "grass_b": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "soil": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "foliage": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "hills": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "water": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "grass": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "glow": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "sky": {
+                "type": "object",
+                "required": [],
+                "additionalProperties": false,
+                "properties": {
+                  "sun": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  },
+                  "sky_top": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  },
+                  "sky_horizon": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  },
+                  "cloud": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  },
+                  "fog": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  },
+                  "ambient": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  }
+                }
+              }
+            }
           }
         },
         "additionalProperties": false
@@ -1913,13 +1991,19 @@
           "passive": {
             "type": "object",
             "required": [
-              "strength"
+              "strength",
+              "drain_ps"
             ],
             "properties": {
               "strength": {
                 "type": "number",
                 "minimum": 0,
                 "maximum": 5
+              },
+              "drain_ps": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50
               }
             },
             "additionalProperties": false
@@ -2309,6 +2393,7 @@
           "skin": {
             "enum": [
               "medieval",
+              "contemporaneo",
               "futurista",
               "misto"
             ]
@@ -3385,6 +3470,14 @@
                     "maxItems": 2
                   },
                   "strength": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "drain_ps": {
                     "type": "array",
                     "items": {
                       "type": "number"

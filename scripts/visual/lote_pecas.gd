@@ -4,6 +4,8 @@ extends RefCounted
 
 const BLOCO := 40.0
 static var _malhas := {}  ## caminho -> Array de [Mesh, Transform3D]
+var tom := Color.WHITE    ## multiplica a cor das peças (vegetação de cada bioma)
+static var _tingidas := {}
 var _itens := {}          ## [caminho, bloco] -> Array[Transform3D]
 var _de := {}             ## [caminho, bloco] -> dono de cada transformação (-1: ninguém)
 var donos := {}           ## dono -> [[MultiMesh, instância, Transform3D], ...], preenchido por construir()
@@ -38,6 +40,20 @@ func por(caminho: String, t: Transform3D, dono := -1) -> void:
 	_de[chave].append(dono)
 
 
+static func _tingir(m: Mesh, cor: Color) -> Mesh:
+	var chave := [m, cor]
+	if not _tingidas.has(chave):
+		var n: Mesh = m.duplicate()
+		for i in n.get_surface_count():
+			var mat := n.surface_get_material(i)
+			if mat is BaseMaterial3D:
+				mat = mat.duplicate()
+				mat.albedo_color *= cor
+				n.surface_set_material(i, mat)
+		_tingidas[chave] = n
+	return _tingidas[chave]
+
+
 ## Atalho: posição, giro em graus no Y e escala.
 func peca(caminho: String, pos: Vector3, giro := 0.0, escala := Vector3.ONE) -> void:
 	por(caminho, Transform3D(Basis(Vector3.UP, deg_to_rad(giro)).scaled_local(escala), pos))
@@ -49,7 +65,7 @@ func construir(pai: Node3D, sombra := true, ate := 0.0, material: Material = nul
 		for par in malhas(chave[0]):
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = par[0]
+			mm.mesh = par[0] if tom == Color.WHITE else _tingir(par[0], tom)
 			mm.instance_count = ts.size()
 			for i in ts.size():
 				mm.set_instance_transform(i, ts[i] * par[1])

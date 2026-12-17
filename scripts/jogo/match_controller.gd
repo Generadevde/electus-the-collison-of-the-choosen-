@@ -32,6 +32,10 @@ var _id := ""                  ## identifica a partida no perfil: a recompensa v
 var _eu: Combatente            ## corpo original do jogador, mesmo que depois assuma um bot
 var _acum := {"eliminacoes": 0, "dano": 0, "tempo": 0.0}
 var _armas_do_jogador := {}    ## arma -> eliminações
+var marcas := []               ## pontos fixos no minimapa: [{pos, nome, cor}]
+var titulo := ""               ## texto do topo, quando o modo tem um
+var ao_sair := Callable()      ## chamado antes de voltar ao menu
+var relato := PackedStringArray()  ## o que a luta mudou na jornada
 var recompensa := {}           ## o que o perfil ganhou nesta partida
 var tema: Tema
 var fichas := {}               ## uid -> registro do personagem criado, quando há
@@ -158,6 +162,10 @@ func iniciar_rodada(nova_serie := true) -> void:
 		var est := EstadoCombate.new(_base(ficha, ator), cat)
 		fichas[est.uid] = ficha
 		_armar(est)
+		if i == 0 and config.mundo:
+			est.vida = clampi(int(config.vida), 1, est.vida_max)
+			for k in config.utils.size():
+				est.utils[k] = {"uid": 0, "ref": config.utils[k][0], "qtd": config.utils[k][1], "reg": cat.item(config.utils[k][0])}
 		if config.equipes > 0:
 			est.equipe = i % int(config.equipes) if not tem_ondas() else 0
 		lado_de[est.uid] = est.equipe if est.equipe >= 0 else i
@@ -195,7 +203,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 			c.atingido.connect(func(_d, _g, por): if percepcao_jogador: percepcao_jogador.avisar(por))
 		else:
 			est.nome = modelo.capitalize() if duelo else nomes.pop_at(rng.randi() % nomes.size()) if not nomes.is_empty() else "Bot %d" % i
-			if duelo:
+			if duelo and not config.mundo:
 				# Espada nas rodadas ímpares, martelo nas pares, antes de liberar o controle.
 				est.trocar_arma((rodada + 1) % 2)
 			if not ficha.is_empty():
@@ -249,7 +257,7 @@ func _armar(est: EstadoCombate) -> void:
 		minhas = minhas.filter(func(w): return config.regime == "livre" or cat.arma(w).get("balance") != "livre")
 		lista = minhas if not minhas.is_empty() else lista
 	for k in 2:
-		est.armas[k] = cat.arma(tema.arma(lista[k])) if k < lista.size() else {}
+		est.armas[k] = cat.arma(lista[k] if config.mundo else tema.arma(lista[k])) if k < lista.size() else {}
 		est.armas_uid[k] = 0
 	est.espaco = 0
 
@@ -361,7 +369,7 @@ func _comecar_onda() -> void:
 				ator.hp = int(ator.hp * mais)
 			var p := _distribuidor.retorno(grupo, [], func(q): return cheios.all(func(x): return x.distance_to(q) > 2.2))
 			cheios.append(p)
-			_entrar_inimigo(ator, p)
+			entrar_inimigo(ator, p)
 	onda_iniciada.emit(onda)
 	aviso.emit("Onda %d de %d" % [onda, o.list.size()] if o.list.size() > 1 else "O chefe chegou")
 
@@ -377,7 +385,8 @@ func _sortear_magias(cat: Catalogo, rng: RandomNumberGenerator) -> Array:
 	return r
 
 
-func _entrar_inimigo(ator: Dictionary, p: Vector2) -> void:
+## Adversário novo no meio da partida. Com `lugar`, ele vive ali e só persegue quem percebe.
+func entrar_inimigo(ator: Dictionary, p: Vector2, lugar := {}) -> Combatente:
 	var cat: Catalogo = Dados.catalogo
 	var est := EstadoCombate.new(ator, cat)
 	est.equipe = 1
@@ -397,13 +406,16 @@ func _entrar_inimigo(ator: Dictionary, p: Vector2) -> void:
 	dif.guard_chance *= ator.get("guard", 1.0)
 	var perfil := cat.item(ator.profile).duplicate() if ator.has("profile") else {}
 	perfil.merge({"retreat_hp": 0.0, "engage_m": 200.0, "pursue": 1.0, "loot_m": 0.0}, true)
+	if not lugar.is_empty():
+		perfil.merge({"engage_m": 24.0, "pursue": 0.5}, true)
 	var bot := BotBrain.new()
-	bot.montar(c, resolver, _rng_ondas.randi(), dif, perfil, arena.mapa.areas)
-	bot.cacador = true
+	bot.montar(c, resolver, _rng_ondas.randi(), dif, perfil, arena.mapa.areas if lugar.is_empty() else [lugar])
+	bot.cacador = lugar.is_empty()
 	c.controlador = bot
 	c.percepcao = bot.percepcao
 	if c.visual:
 		c.visual.surgir()
+	return c
 
 
 ## Adversário grande em jogo, para a barra do topo.
@@ -458,7 +470,7 @@ func _ao_eliminar(quem: Combatente, por: Combatente) -> void:
 
 
 func _ao_cairem(lista: Array) -> void:
-	if terminou or config.modo == "treino":
+	if terminou or config.modo in ["treino", "regiao"]:
 		return
 	if config.vitoria == "score" and config.pontos > 0 and pontos.values().max() >= config.pontos:
 		_terminar(_lado_na_frente())
@@ -534,6 +546,14 @@ func _terminar(l: int) -> void:
 	fim_da_serie = config.rodadas <= 0 or serie.get(l, 0) >= config.rodadas
 	if fim_da_serie:
 		registrar()
+		if config.mundo and is_instance_valid(_eu):
+			var sobra := {}
+			for x in config.utils:
+				sobra[x[0]] = 0
+			for u in _eu.estado.utils:
+				if not u.is_empty():
+					sobra[u.ref] = u.qtd
+			relato = Jornada.concluir(venceu(_eu), _eu.estado.vida, sobra)
 	elif is_instance_valid(_eu):
 		for k in _acum:
 			_acum[k] += placar[_eu.estado.uid][k]
@@ -551,7 +571,7 @@ func _terminar(l: int) -> void:
 
 ## Guarda no perfil uma partida concluída ou em que o jogador já caiu. Abandono em pé não conta.
 func registrar() -> void:
-	if _id == "" or so_bots or em_ciclo or config.modo == "treino" or not is_instance_valid(_eu) or not placar.has(_eu.estado.uid):
+	if _id == "" or so_bots or em_ciclo or config.modo in ["treino", "regiao"] or not is_instance_valid(_eu) or not placar.has(_eu.estado.uid):
 		return
 	if not terminou and (_eu.estado.vivo() or config.retorno > 0.0):
 		return
@@ -560,6 +580,8 @@ func registrar() -> void:
 		"venceu": terminou and venceu(_eu), "empate": terminou and lado_vencedor < 0, "posicao": int(p.posicao), "participantes": int(config.participantes),
 		"eliminacoes": int(p.eliminacoes + _acum.eliminacoes), "dano": int(p.dano + _acum.dano), "tempo": float(p.tempo + _acum.tempo),
 		"armas": _armas_do_jogador, "personagem": config.personagem, "personagem_nome": fichas.get(_eu.estado.uid, {}).get("name", "")}, Dados.catalogo.dados.progression)
+	if config.salao:
+		relato = Jornada.concluir_salao(terminou and venceu(_eu), int(p.posicao), int(p.eliminacoes + _acum.eliminacoes))
 	_id = ""
 	_armas_do_jogador = {}
 
@@ -581,7 +603,7 @@ func _classificar() -> void:
 
 ## Pontos de interesse do modo, para o minimapa: [{pos, nome}].
 func objetivos() -> Array:
-	var r := []
+	var r := marcas.duplicate()
 	if config.inicio == "centralizado" and config.loot and duracao < 60.0:
 		r.append({"pos": _centro, "nome": "Equipamento"})
 	var z := resolver.zona
@@ -636,6 +658,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			assumir(espectador.alvo)
 		else:
 			devolver()
-	if ev.is_action_pressed("reiniciar"):
+	if ev.is_action_pressed("reiniciar") and config.modo != "regiao" and not (config.mundo and (fim_da_serie or not terminou)):
 		if config.modo == "duelo" or terminou or (jogador and not jogador.estado.vivo()):
 			iniciar_rodada(not terminou or fim_da_serie)

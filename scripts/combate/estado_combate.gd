@@ -49,6 +49,7 @@ var revelado_s := 0.0            ## luz: os adversários sabem onde está
 var escudo_magia := {}           ## escudo com elemento: quem bate leva de volta
 var segurando := false           ## mantém o botão da magia: carrega as que têm esse toque
 var carga := 0.0                 ## quanto carregou a magia que acabou de sair (0 a 1)
+var ligadas: Array = [false, false, false]  ## passivas ligadas agora
 var bonus := {}                  ## das passivas e das torres: recalculado a cada passo
 var _sobra_vida := 0.0
 var _sobra_prot := 0.0
@@ -126,27 +127,46 @@ func guarda() -> Dictionary:
 
 func equipar_magias(lista: Array) -> void:
 	magias = lista.slice(0, 3)
+	ligadas = [false, false, false]
+	recargas = [0.0, 0.0, 0.0]
 	energia = energia_max()
 
 
-## As passivas reservam energia enquanto estão equipadas.
 func energia_max() -> float:
-	var r: float = combate.energy_max
-	for m in magias:
-		if m.operation == "passive":
-			r -= m.cost
-	return maxf(r, 0.0)
+	return combate.energy_max
+
+
+## Energia que as passivas ligadas gastam por segundo.
+func gasto_passivas() -> float:
+	var g := 0.0
+	for i in magias.size():
+		if ligadas[i]:
+			g += magias[i].passive.drain_ps
+	return g
+
+
+## Liga ou desliga uma passiva. Não ocupa as mãos: vale em qualquer momento em que se esteja de pé.
+func alternar_passiva(i: int) -> bool:
+	if ligadas[i]:
+		ligadas[i] = false
+		recargas[i] = magias[i].cooldown_s
+		return true
+	if recargas[i] > 0.0 or energia < magias[i].cost:
+		ultima_recusa = "passiva em recarga ou sem energia"
+		return false
+	energia -= magias[i].cost
+	ligadas[i] = true
+	return true
 
 
 func conjurar(i: int) -> bool:
+	if vivo() and not planando and i >= 0 and i < magias.size() and magias[i].operation == "passive":
+		return alternar_passiva(i)
 	if not livre():
 		ultima_recusa = "magia fora do estado livre (%s)" % NOMES_FASE[fase]
 		return false
 	if i < 0 or i >= magias.size() or recargas[i] > 0.0:
 		ultima_recusa = "magia em recarga ou espaço vazio"
-		return false
-	if magias[i].operation == "passive":
-		ultima_recusa = "passiva: já está ligada"
 		return false
 	if energia < magias[i].cost:
 		ultima_recusa = "energia insuficiente"
@@ -314,6 +334,7 @@ func reviver() -> void:
 	_imune_raiz_s = 0.0
 	conjurando = -1
 	recargas = [0.0, 0.0, 0.0]
+	ligadas = [false, false, false]
 	energia = energia_max()
 	bonus = {}
 	_prox_escudo = 0.0
@@ -442,7 +463,12 @@ func avancar(delta: float) -> bool:
 	_imune_raiz_s = maxf(_imune_raiz_s - delta, 0.0)
 	_raiz = maxf(_raiz - delta * 0.25, 0.0)
 	if not magias.is_empty():
-		energia = minf(energia + combate.energy_regen * delta, energia_max())
+		var gasto := gasto_passivas()
+		energia = clampf(energia + (combate.energy_regen if gasto == 0.0 else -gasto) * delta, 0.0, energia_max())
+		if gasto > 0.0 and energia <= 0.0:
+			for i in magias.size():
+				if ligadas[i]:
+					alternar_passiva(i)
 		for i in 3:
 			recargas[i] = maxf(recargas[i] - delta * (1.0 + bonus.get("recharge_pct", 0.0) / 100.0), 0.0)
 	if not bonus.is_empty():

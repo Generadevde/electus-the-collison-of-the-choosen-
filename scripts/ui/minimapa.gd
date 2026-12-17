@@ -32,12 +32,13 @@ static func pintar(m: Dictionary) -> ImageTexture:
 	var n := int(m.size_m * PX_POR_M)
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var grama: bool = m.floor == "grama"
-	img.fill(Color(0.20, 0.27, 0.13) if grama else Color(0.33, 0.31, 0.29))
+	var verde := Color(m.ground.grass_a).darkened(0.35) if m.has("ground") else Color(0.20, 0.27, 0.13)
+	img.fill(verde if grama else Color(0.33, 0.31, 0.29))
 	if m.has("terrain"):
 		# Encosta clara ou escura, conforme a inclinação; alto mais claro.
 		var r := Relevo.de_dados(m.terrain)
 		var lado := ceili(r.passo * PX_POR_M)
-		var base := Color(0.20, 0.27, 0.13)
+		var base := verde
 		for z in r.n - 1:
 			for x in r.n - 1:
 				var luz := (r.amostra(x, z) - r.amostra(x + 1, z + 1)) / r.passo * 0.5 + r.amostra(x, z) * 0.035
@@ -114,7 +115,7 @@ func _draw() -> void:
 	_marcas(c, pt)
 	for o in partida.objetivos():
 		var p := _preso(pt.call(o.pos))
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -7), p + Vector2(6, 0), p + Vector2(0, 7), p + Vector2(-6, 0)]), Color(1.0, 0.84, 0.3))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -7), p + Vector2(6, 0), p + Vector2(0, 7), p + Vector2(-6, 0)]), o.get("cor", Color(1.0, 0.84, 0.3)))
 	var d := Vector2(c.frente.x, c.frente.z)
 	var lado := Vector2(-d.y, d.x)
 	var o := Vector2.ONE * TAM / 2.0

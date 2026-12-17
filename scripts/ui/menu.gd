@@ -23,6 +23,10 @@ func _ready() -> void:
 		return
 	_montar_fundo()
 	_montar_interface()
+	if Sessao.no_salao:
+		_cfg.tema = Jornada.tema()
+		_cfg.modelo = Jornada.d.modelo
+		nova_partida()
 	if op.has("tela"):
 		call(String(op.tela))
 	Fotografo.se_pedido(self, op)
@@ -92,13 +96,15 @@ func _montar_interface() -> void:
 	for b in _itens_do_menu():
 		var bt := Estilo.botao(b[0], b[1])
 		bt.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		bt.custom_minimum_size = Vector2(360, 56)
+		bt.custom_minimum_size = Vector2(360, 52)
 		bt.add_theme_font_size_override("font_size", 23)
 		v.add_child(bt)
 
 
 func _itens_do_menu() -> Array:
-	return [["▶   Jogar", nova_partida], ["⚔   Duelo rápido", _duelo], ["⚒   Criações", criacoes], ["◎   Treinamento", _treinar], ["★   Perfil", perfil], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
+	if Sessao.no_salao:
+		return [["◆   Voltar ao mundo", _mundo], ["⚔   Montar partida", nova_partida]]
+	return [["▶   Jogar", jogar], ["⚒   Criações", criacoes], ["◎   Treinamento", _treinar], ["★   Perfil", perfil], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
 
 
 func _abrir_painel(titulo: String, filhos: Array, largura := 640) -> void:
@@ -288,7 +294,7 @@ func _escolher_magias() -> void:
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_child(Estilo.escolha("", todas.map(func(x): return [x.name, x.id]), m.id, func(x): _trocar_magia(minhas, i, x)))
-		var t := Estilo.rotulo((Magia.explicar(m, cat.dados.magic) if m.has("recipe") else m.text) + ("\nReserva %.0f de energia · Sempre ligada" % m.cost if m.operation == "passive" else "\nEnergia %.0f · Recarga %.0f s" % [m.cost, m.cooldown_s]), 15, Color(0.65, 0.72, 0.74))
+		var t := Estilo.rotulo((Magia.explicar(m, cat.dados.magic) if m.has("recipe") else m.text) + ("\nLigar custa %.0f · Ligada, gasta %.1f de energia por segundo" % [m.cost, m.passive.drain_ps] if m.operation == "passive" else "\nEnergia %.0f · Recarga %.0f s" % [m.cost, m.cooldown_s]), 15, Color(0.65, 0.72, 0.74))
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(t)
 		l.add_child(v)
@@ -382,11 +388,38 @@ func _iniciar() -> void:
 		Sessao.config.modelo = _fichas[_cfg.modelo].model
 	if _cfg.elenco:
 		Sessao.config.elenco = _fichas.keys().filter(func(x): return x != _cfg.modelo)
+	if Sessao.no_salao:
+		Sessao.volta = "res://scenes/Mundo.tscn"
+		Sessao.config.salao = true
 	# Arenas grandes levam alguns segundos para montar: mostra o aviso antes de travar a tela.
 	_abrir_painel("Preparando a arena…", [], 620)
 	for i in 3:
 		await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+
+
+## O jogo é o mundo: continua a jornada guardada ou começa outra.
+func jogar() -> void:
+	if Jornada.d.is_empty() and not Jornada.carregar():
+		_mundo()
+		return
+	var d := Jornada.d
+	var cont := Estilo.principal("Continuar", _mundo)
+	var nova := Estilo.botao("Começar outra jornada", _confirmar_nova)
+	_abrir_painel("O mundo", [Estilo.rotulo("%s  ·  %s  ·  dia %d" % [d.nome, Jornada.posto(), d.dia], 24), Estilo.rotulo("%s  ·  %d moedas" % [Jornada.aqui().name, d.moedas], 19, Color(0.65, 0.72, 0.74)), cont, nova], 560)
+
+
+func _confirmar_nova() -> void:
+	var t := Estilo.rotulo("A jornada de %s será apagada e não dá para desfazer." % Jornada.d.nome, 20)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_abrir_painel("Começar outra?", [t, Estilo.principal("Ficar com a atual", jogar), Estilo.botao("Apagar e começar outra", func():
+		Jornada.apagar()
+		_mundo())], 560)
+
+
+func _mundo() -> void:
+	Sessao.no_salao = false
+	get_tree().change_scene_to_file("res://scenes/Mundo.tscn")
 
 
 func _duelo() -> void:
@@ -407,6 +440,7 @@ func _criar_arma() -> void:
 
 
 func _criar_magia() -> void:
+	Sessao.oficina = false
 	Sessao.magia = EdicaoMagia.por_receita()
 	get_tree().change_scene_to_file("res://scenes/EditorMagia.tscn")
 

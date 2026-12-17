@@ -47,10 +47,34 @@ Em 17/12/2026, depois do Marco 6, o autor pediu personagens mais realistas pelo 
 
 O autor pediu um sistema simples e amplo, com magias diferentes, coerentes e bonitas, e depois acrescentou congelar, invocar, paralisar, torretas, torres de bônus, passivas e automáticas. A magia é elemento + forma + toque especial + força; os números saem dessa receita. Substitui a montagem por blocos da seção de magias, que continua valendo para as criações antigas.
 
-## Mundo principal (ideia do autor, 17/12/2026 — ainda não aprovada para implementar)
+## Mundo principal (ideia do autor, aprovada em 17/12/2026)
 
 - Mapa 2D dividido em células. Cada célula é uma região grande do mundo, com bioma, cidades, comércio, laboratórios de magia, acampamentos e estádios para torneios, onde também se pode jogar como RPG.
 - Outros lutadores andam pelo mundo e podem ser desafiados para duelo ou outros modos.
 - Pontuação em moedas, para comprar magias, criar ou liberar equipamentos e equipamentos iniciais.
 
 Sugestões minhas, a confirmar: elemento dominante por região; moedas separadas de fama; comprar peças de magia (elemento, forma, toque) em vez de magias prontas; mapa com névoa; rivais com memória, já que o jogo é offline; perder custa só parte das moedas. Primeira versão pequena: uma cidade, um laboratório, um acampamento, um estádio e cerca de oito rivais.
+
+### Decisões do mundo
+
+Aprovado pelo autor: células hexagonais, derrota custa só parte das moedas, peças de magia compradas aos poucos. Nas partidas avulsas tudo continua liberado.
+
+Detalhes propostos por mim, em resposta à pergunta do autor sobre o começo e a cidade (a conferir com ele):
+
+- **Começo:** escolher 1 entre 3 kits sorteados, cada um com 2 elementos, 3 formas (ao menos uma de ataque), 1 toque, uma arma simples e 100 moedas. A região inicial combina com um dos elementos.
+- **Cidade:** mercado (estoque muda por dia), escola de magia (peças; o elemento da região é mais barato), ferreiro (melhorias; depois a aba de armas e armaduras), taverna (descanso, boatos que revelam células, aliado contratado), quadro de missões e arena (torneios por fama).
+- **Ciclo:** lutas dão moedas e fama; moedas compram peças e equipamento; fama abre torneios e regiões; regiões novas trazem elementos e rivais mais fortes.
+- **Primeira versão:** uma região completa e as vizinhas simples.
+
+### Pedidos de 17/12/2026, já com o mundo em construção
+
+- **Tamanho do mundo:** pequeno, médio, grande ou enorme, escolhido ao começar.
+- **Tema por região:** medieval, contemporâneo ou futurista. Numa região só se luta com armas, rivais e saqueadores do tema dela.
+- **O mundo é o jogo:** "Jogar" abre o mundo. Duelos, arenas e partida rápida ficam na cidade, no Salão de partidas, cada modo do seu jeito. Torneios no estádio.
+- **Gerador de armas, armaduras e itens por componentes** (referência: Borderlands):
+  - cada arma é feita de vários componentes (espada: lâmina, guarda, cabo, amarração, pomo; pistola: cano, corpo, punho, carregador, mira…), sorteados, com muitas combinações;
+  - cada componente é de uma marca, e a marca dá o jeito dele;
+  - raridades: comum, incomum, rara, épica e lendária. Lendária: uma habilidade ativa e uma passiva. Épica: uma passiva. As outras só mudam o jeito de usar;
+  - algumas armas têm mais de um modo de uso, e algumas dão zoom;
+  - criar e editar também na cidade; tudo tem preço; o jogador descobre componentes e marcas pelo mundo;
+  - vale também para armaduras e outros itens.

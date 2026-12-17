@@ -52,6 +52,10 @@ func arma(arma_id: String) -> String:
 	if armas.has(arma_id) or not _de_algum_tema(arma_id):
 		return arma_id
 	var tipo: String = _cat.arma(arma_id).kind
+	var classe := _classe(arma_id)
+	for a in armas:
+		if classe != "" and _classe(a) == classe:
+			return a
 	for a in armas:
 		if _cat.arma(a).kind == tipo:
 			return a
@@ -60,3 +64,11 @@ func arma(arma_id: String) -> String:
 
 func _de_algum_tema(arma_id: String) -> bool:
 	return _cat.lista("themes").any(func(t): return t.weapons.has(arma_id))
+
+
+func _classe(arma_id: String) -> String:
+	var m: String = _cat.arma(arma_id).model
+	for c in _cat.lista("weapon_classes"):
+		if c.models.has(m):
+			return c.id
+	return ""

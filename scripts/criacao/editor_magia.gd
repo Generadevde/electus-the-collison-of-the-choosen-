@@ -86,16 +86,17 @@ func _montar_receita() -> void:
 	var g := GridContainer.new()
 	g.columns = 4
 	for x in regras.elements:
-		g.add_child(GlifoMagia.Botao.novo(x.name, x.text, Color(x.color), x.id == r.element, func(t, c, raio): GlifoMagia.elemento(t, x.id.trim_prefix("element."), c, raio, Color(x.color)), _mudar.bind("element", x.id)))
+		g.add_child(_travar("elements", x.id, GlifoMagia.Botao.novo(x.name, x.text, Color(x.color), x.id == r.element, func(t, c, raio): GlifoMagia.elemento(t, x.id.trim_prefix("element."), c, raio, Color(x.color)), _mudar.bind("element", x.id))))
 	_esq.add_child(g)
 	_esq.add_child(Estilo.rotulo("2 · Forma", 18, cinza))
 	g = GridContainer.new()
 	g.columns = 4
 	for x in regras.forms:
-		g.add_child(GlifoMagia.Botao.novo(x.name, x.text, cor, x.id == r.form, func(t, c, raio): GlifoMagia.forma(t, x.operation, c, raio, cor), _mudar.bind("form", x.id)))
+		g.add_child(_travar("forms", x.id, GlifoMagia.Botao.novo(x.name, x.text, cor, x.id == r.form, func(t, c, raio): GlifoMagia.forma(t, x.operation, c, raio, cor), _mudar.bind("form", x.id))))
 	_esq.add_child(g)
 	var dado := Estilo.botao("Surpreenda-me", func(): ed.sortear(); _nome.text = ed.magia.name; _relogio = 99.0; _montar.call_deferred())
-	_esq.add_child(dado)
+	if not Sessao.oficina:
+		_esq.add_child(dado)
 	_dir.add_child(Estilo.rotulo("3 · Toque especial", 18, cinza))
 	g = GridContainer.new()
 	g.columns = 2
@@ -107,7 +108,7 @@ func _montar_receita() -> void:
 		b.add_theme_font_size_override("font_size", 17)
 		if x.id == r.touch:
 			b.add_theme_stylebox_override("normal", Estilo.caixa(Color(cor.r * .25, cor.g * .25, cor.b * .25, .95), cor, 2))
-		g.add_child(b)
+		g.add_child(_travar("touches", x.id, b))
 	_dir.add_child(g)
 	_dir.add_child(Estilo.rotulo("4 · Força", 18, cinza))
 	var s := HSlider.new()
@@ -128,7 +129,8 @@ func _montar_receita() -> void:
 	_resumo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_resumo.custom_minimum_size.x = 400
 	_dir.add_child(_resumo)
-	_dir.add_child(Estilo.marcar("Avançado: modo livre", m.balance == "livre", func(x): ed.modo_livre(x); _montar.call_deferred()))
+	if not Sessao.oficina:
+		_dir.add_child(Estilo.marcar("Avançado: modo livre", m.balance == "livre", func(x): ed.modo_livre(x); _montar.call_deferred()))
 	if m.balance == "livre":
 		var caixa := VBoxContainer.new()
 		caixa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -147,6 +149,15 @@ func _montar_receita() -> void:
 	_resumir_receita()
 
 
+## Na jornada, peças ainda não aprendidas aparecem apagadas.
+func _travar(grupo: String, id: String, b: Button) -> Button:
+	if Sessao.oficina and id != "" and not Jornada.tem_peca(grupo, id):
+		b.disabled = true
+		b.modulate = Color(1, 1, 1, 0.28)
+		b.tooltip_text = "Você ainda não aprendeu."
+	return b
+
+
 func _resumir_receita() -> void:
 	var m := ed.magia
 	var b: Dictionary = m[m.operation]
@@ -154,7 +165,7 @@ func _resumir_receita() -> void:
 	for k in ["damage", "count", "amount", "retort", "radius_m", "reach_m", "blast_m", "duration_s", "hp", "dist_m"]:
 		if b.has(k):
 			l.append("%s %s" % [ROTULOS[k][0], ROTULOS[k][1] % b[k]] + (" a cada %.1f s" % b.tick_s if k == "damage" and b.has("tick_s") else ""))
-	var custo := "Reserva %.0f de energia  ·  Sempre ligada" % m.cost if m.operation == "passive" else "Energia %.0f  ·  Recarga %.1f s  ·  Preparo %.2f s" % [m.cost, m.cooldown_s, m.cast_s]
+	var custo := "Ligar custa %.0f  ·  Ligada, gasta %.1f de energia por segundo" % [m.cost, m.passive.drain_ps] if m.operation == "passive" else "Energia %.0f  ·  Recarga %.1f s  ·  Preparo %.2f s" % [m.cost, m.cooldown_s, m.cast_s]
 	_resumo.text = "%s\n\n%s%s" % [Magia.explicar(m, ed.doc.magic), "  ·  ".join(l) + "\n\n" if not l.is_empty() else "", custo]
 
 
@@ -275,6 +286,11 @@ func _palco_de_verdade() -> void:
 
 
 func salvar() -> void:
+	if Sessao.oficina:
+		var x := Jornada.guardar_magia(ed.magia.name, ed.magia.recipe)
+		ed.salvo = x == ""
+		avisar("Magia no livro. Equipe na Mochila." if x == "" else x, x != "")
+		return
 	var e := ed.salvar()
 	avisar("Magia salva. Escolha em Nova partida, no botão Magias." if e.is_empty() else "Não foi salva: " + e[0], not e.is_empty())
 
@@ -293,5 +309,7 @@ func testar() -> void:
 
 func _sair() -> void:
 	if sair(ed.salvo):
+		if Sessao.oficina:
+			get_tree().change_scene_to_file("res://scenes/Mundo.tscn")
 		Sessao.magia = null
 	ed.salvo = true

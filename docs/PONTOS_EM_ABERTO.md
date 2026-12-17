@@ -122,6 +122,15 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Magias do modo antigo** continuam funcionando e podem ser refeitas no modo novo por um botão.
 - **Próximos sistemas, à espera do autor:** aba de armas e armaduras, mundo principal e sistema de pontos. O mundo tem proposta em `ADICOES_AO_DESIGN.md` e só começa depois de o autor aprovar o esboço.
 
+## Mundo: temas, tamanhos e menus (17/12/2026)
+
+- **Temas:** neve, campo e santuário são medievais; planalto, deserto e pântano, contemporâneos; tempestade e vulcão, futuristas. Quem entra numa região sem arma do tema recebe emprestada a mais simples dele, para nunca ficar preso.
+- **Armas e adversários novos** copiam os números dos equivalentes medievais (taco = espada, marreta = martelo, capanga = esqueleto). São novos de verdade: pistola (16 de dano, rápida, 32 m) e espingarda (34, lenta, 16 m, tiro largo). Conferir jogando.
+- **Personagens:** não há modelo contemporâneo próprio; a cidade usa lutador, exploradora e aventureiro. Um novo pelo Tripo depende de autorização.
+- **Tamanhos:** 19, 32, 64 e 116 regiões. O menor é o miolo do maior; o mapa tem zoom (roda) e arrasto.
+- **Salão de partidas:** o equipamento é o do modo e nada da mochila entra em risco. Prêmio: 60 moedas por vitória, 25 e 10 para segundo e terceiro, 8 por eliminação.
+- **Passivas:** antes reservavam energia. A pedido do autor, agora ligam e desligam pela tecla e gastam de 2,5 a 7 de energia por segundo; a energia não volta enquanto houver uma ligada. O bônus subiu (força de 0,6 a 1,4, era 0,4 a 1) para compensar o gasto.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

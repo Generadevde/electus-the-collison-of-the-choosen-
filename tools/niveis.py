@@ -16,9 +16,9 @@ def natural(semente, ondas=2.6, onda_m=70.0):
     return lambda x, z: ondas * sum(a * math.sin(x * fx + z * fz + c) for fx, fz, c, a in comp)
 
 
-def relevo(T, plataos, semente, ondas=2.6, onda_m=70.0, margem=16.0):
-    """Grade de 151 × 151. plataos: (x, z, raio plano, altura). Borda em zero."""
-    n, passo = 151, T / 150
+def relevo(T, plataos, semente, ondas=2.6, onda_m=70.0, margem=16.0, n=151):
+    """Grade de n × n. plataos: (x, z, raio plano, altura). Borda em zero."""
+    passo = T / (n - 1)
     bruto = natural(semente, ondas, onda_m)
 
     for i, a in enumerate(plataos):
@@ -252,11 +252,12 @@ def ruina(m, l, L, g, R, casa):
 CENAS = [(feira, 10.5), (vigia, 10), (lago, 9), (fazenda, 13.5), (caravana, 9), (cemiterio, 10), (lenhadores, 9), (ruina, 10), (circulo, 8.5)]
 
 
-def cenas(T, n, mods, loot, m, l, local, casa, livres, lugares, perto_caminho, nat, R):
+def cenas(T, n, mods, loot, m, l, local, casa, livres, lugares, perto_caminho, nat, R, lista=None, passo=None):
     """Distribui n cenas entre os lugares grandes. Devolve os platôs e os lagos."""
-    passo, plat, aguas, ocup = T / 150, [], [], [(x, z, r + 2) for x, z, r in lugares]
+    lista, passo = lista or CENAS, passo or T / 150
+    plat, aguas, ocup = [], [], [(x, z, r + 2) for x, z, r in lugares]
     for i in range(n):
-        faz, r = CENAS[i % len(CENAS)]
+        faz, r = lista[i % len(lista)]
         melhor = None
         for _ in range(900):
             x, z = R.uniform(-T / 2 + r + 8, T / 2 - r - 8), R.uniform(-T / 2 + r + 8, T / 2 - r - 8)
@@ -289,7 +290,7 @@ def por_agua(terreno, aguas, plat):
 
     def alt(x, z):
         i, j = (x - ox) / p, (z - oz) / p
-        a, b = int(i), int(j)
+        a, b = max(0, min(int(i), n - 2)), max(0, min(int(j), n - 2))
         u, v = i - a, j - b
         H = lambda q, w: terreno['heights'][w * n + q]
         return (H(a, b) * (1 - u) + H(a + 1, b) * u) * (1 - v) + (H(a, b + 1) * (1 - u) + H(a + 1, b + 1) * u) * v
