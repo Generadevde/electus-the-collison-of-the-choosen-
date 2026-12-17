@@ -119,17 +119,22 @@ Design: seções 04, 14, 20.
 - [x] Testes de arquivo corrompido e de versão futura
 
 **Sessão 2 — Relevo**
-- [ ] Grade 51 × 51 a 1 m: malha e colisão das mesmas amostras; módulos, inícios e loot na altura do chão
-- [ ] Elevar, rebaixar, suavizar e nivelar
+- [x] Grade 51 × 51 a 1 m: malha e colisão das mesmas amostras; módulos, inícios e loot na altura do chão
+- [x] Elevar, rebaixar, suavizar e nivelar
 
 **Sessão 3 — Editor de arena**
-- [ ] Posicionar, mover, girar, duplicar, apagar, grade, desfazer e refazer; inícios e loot
-- [ ] Validação com caminhos alcançáveis; Testar e voltar ao ponto de edição
+- [x] Posicionar, mover, girar, duplicar, apagar, grade, desfazer e refazer; inícios e loot
+- [x] Validação com caminhos alcançáveis; Testar e voltar ao ponto de edição
 
 **Sessão 4 — Editor de armas e treinamento**
 - [ ] Classe-base, dano, tempos, alcance, arco, cor e limites do modo equilibrado
 - [ ] Campo de treinamento: alvo parado, bot configurável, registro de dano
 
-**Sessão 5 — Tela Criações e aprovação**
+**Sessão 5 — Modos de início (pedido do autor)**
+- [x] Aleatório inteligente, pontos predefinidos, livre, queda aérea e centralizado, na nova partida
+- [x] Distribuição por equipes pronta para o Marco 4
+- [x] Testes de cada modo e partidas automáticas
+
+**Sessão 6 — Tela Criações e aprovação**
 - [ ] Listar, abrir, duplicar e apagar
 - [ ] Teste completo (criar, salvar, reabrir, jogar), medição, relatório e etiqueta

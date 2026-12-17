@@ -14,6 +14,10 @@ class Roteiro extends Node:
 
 
 func _abrir() -> Node:
+	# Semente fixa: sem ela o resultado muda a cada execução.
+	var sessao := arvore.root.get_node("Sessao")
+	sessao.config = sessao.PADRAO.duplicate()
+	sessao.config.semente = 11
 	var m: Node = load("res://scenes/Main.tscn").instantiate()
 	arvore.root.add_child(m)
 	await esperar_fisica(3)

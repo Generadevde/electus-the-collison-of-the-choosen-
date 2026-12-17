@@ -37,6 +37,7 @@ var _golpe := ""
 var _guarda := 0.0
 var _loco := Vector2.ZERO
 var _piscar := 0.0
+var _caindo := false
 var _barra: MeshInstance3D
 var _mat_barra: ShaderMaterial
 var _passo := 0.0
@@ -240,6 +241,9 @@ func atualizar(delta: float) -> void:
 		if _passo > 2.0:
 			_passo = 0.0
 			Sons.tocar(corpo, "passo", -14.0)
+	if e.planando and not _caindo:
+		tocar("Jump_Idle", 0.6)
+	_caindo = e.planando
 	# Leitura do golpe: arma acende no preparo, marca no chão, rastro na janela ativa.
 	var p := e.progresso_fase()
 	var cor := Color(0, 0, 0, 0)
@@ -320,6 +324,12 @@ func apanhar() -> void:
 ## Câmera colada no corpo (parede atrás): some com o modelo em vez de mostrar por dentro.
 func esconder_de_perto(distancia: float) -> void:
 	_modelo.visible = distancia > 1.3
+
+
+func pousar() -> void:
+	tocar("Jump_Land", 1.2, true)
+	Efeitos.poeira(corpo)
+	Sons.tocar(corpo, "queda", -8.0)
 
 
 func comemorar() -> void:

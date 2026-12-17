@@ -28,8 +28,7 @@ func zoom(f: float) -> void:
 	Preferencias.definir("minimapa_zoom", clampf(Preferencias.obter("minimapa_zoom") * f, 20.0, 160.0))
 
 
-func _pintar_fundo(m: Dictionary) -> void:
-	_mapa_id = m.id
+static func pintar(m: Dictionary) -> ImageTexture:
 	var n := int(m.size_m * PX_POR_M)
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var grama: bool = m.floor == "grama"
@@ -56,7 +55,7 @@ func _pintar_fundo(m: Dictionary) -> void:
 		elif not reg.boxes.is_empty():
 			var b: Array = reg.boxes[0].size_xyz
 			_retangulo(img, pos, Vector2(b[0], b[2]), deg_to_rad(k.rot_deg), Color(0.72, 0.70, 0.66), m.size_m)
-	_fundo = ImageTexture.create_from_image(img)
+	return ImageTexture.create_from_image(img)
 
 
 static func _circulo(img: Image, c: Vector2, r: float, cor: Color, t: float) -> void:
@@ -85,7 +84,8 @@ func _draw() -> void:
 		return
 	var m := partida.arena.mapa
 	if _mapa_id != m.id:
-		_pintar_fundo(m)
+		_mapa_id = m.id
+		_fundo = pintar(m)
 	var raio: float = minf(Preferencias.obter("minimapa_zoom"), m.size_m * 0.75)
 	var esc := TAM / 2.0 / raio
 	var centro := Vector2(c.global_position.x, c.global_position.z)

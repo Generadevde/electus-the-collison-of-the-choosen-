@@ -7,7 +7,9 @@ static func migrar(d: Dictionary) -> Dictionary:
 	if int(d.get("schema_version", 0)) == 1:
 		d = _1_para_2(d)
 	if int(d.get("schema_version", 0)) == 2:
-		d.schema_version = 3  # só campos opcionais novos: creation, terrain e color
+		# Novos: queda aérea em combat; creation, terrain e color são opcionais.
+		d.combat = _padrao().combat.merged(d.get("combat", {}), true)
+		d.schema_version = 3
 	return d
 
 

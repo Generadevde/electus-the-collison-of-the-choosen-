@@ -28,3 +28,10 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Esquema versão 3 (bloco `creation`, relevo e cor de arma, todos opcionais) com migração da versão 2.
 - `Criacoes` grava em temporário, relê, guarda backup e recusa versão futura; `Relevo` gera malha e colisão das mesmas amostras.
 - Testes: 46, com 154 verificações, 0 falhas. Pendente: ligar o relevo à arena e os pincéis à tela.
+
+### Marco 3, sessões 2, 3 e 5
+
+- Relevo ligado à arena, editor de arena com pincéis, miniaturas, desfazer, Verificar e Testar (volta ao ponto de edição).
+- Modos de início pedidos pelo autor: aleatório inteligente, pontos predefinidos, livre, queda aérea e centralizado. Equipes: distribuição pronta, aparece no menu no Marco 4.
+- Testes: 56 sem janela e 3 com janela. Partidas com 16 bots em aleatório, centralizado e queda, duas sementes cada, terminam.
+- O teste do bot que contorna a cobertura falhou uma vez com semente sorteada; agora a semente é fixa. Pendente: editor de armas, treinamento e tela Criações.

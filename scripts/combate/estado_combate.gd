@@ -23,6 +23,7 @@ var desarmado: Dictionary        ## arma usada quando o espaço está vazio
 var espaco := 0
 var fase := Fase.LIVRE
 var tempo_fase := 0.0
+var planando := false            ## queda aérea: só dirige a descida até tocar o chão
 var dir_golpe := Vector3.FORWARD
 var dir_esquiva := Vector3.ZERO
 var desde_esquiva := 999.0
@@ -58,7 +59,7 @@ func vivo() -> bool:
 
 
 func livre() -> bool:
-	return fase == Fase.LIVRE
+	return fase == Fase.LIVRE and not planando
 
 
 func em_golpe() -> bool:
@@ -85,7 +86,7 @@ func guarda() -> Dictionary:
 ## Aplica os comandos do passo. Ataque, esquiva e troca só no estado livre.
 ## `frente`: direção atual do corpo, usada para travar o golpe.
 func aplicar(intencao: Intencao, frente: Vector3) -> void:
-	if not vivo():
+	if not vivo() or planando:
 		return
 	if fase == Fase.GUARDA and not intencao.guardar:
 		fase = Fase.LIVRE
@@ -213,6 +214,8 @@ func avancar(delta: float) -> bool:
 
 ## Velocidade horizontal que o corpo deve ter neste passo.
 func velocidade_desejada(mover: Vector3) -> Vector3:
+	if planando and vivo():
+		return mover.limit_length(1.0) * combate.drop_glide_mps
 	match fase:
 		Fase.MORTO:
 			return Vector3.ZERO

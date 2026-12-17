@@ -44,7 +44,10 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 
 - **Cada criação é um catálogo completo** com um bloco `creation` (id, nome, tipo e alvo), em `user://creations/<id>.json`.
 - **Arquivo corrompido não vira backup:** ao salvar por cima dele, o `.bak` bom é mantido.
-- **Relevo limitado** de −6 a 10 m.
+- **Relevo limitado** de −6 a 10 m, com a borda da grade presa em zero para emendar com o terreno de fora.
+- **Modos de início:** a nova partida abre em "Aleatório inteligente". Na queda aérea todos partem de 60 m, descem a 7 m/s e planam a 13 m/s (valores em `combat` no catálogo); ninguém ataca até pousar.
+- **Centralizado pode acabar muito rápido:** com 16 bots, uma partida durou 27 s. Conferir jogando se é isso que se quer.
+- **Bot contorna a cobertura, caso raro:** uma execução com semente sorteada passou de 15 s. Em 40 sementes fixas o máximo foi 10,2 s, igual ao Marco 2. Não achei a semente que falhou.
 
 ## Anotações de jogo
 

@@ -61,7 +61,8 @@ func pincelar(centro: Vector2, raio: float, forca: float, modo: String, alvo := 
 	for z in n:
 		for x in n:
 			var dist := (origem + Vector2(x, z) * passo).distance_to(centro)
-			if dist >= raio:
+			# A borda fica em zero, para emendar com o terreno de fora.
+			if dist >= raio or x == 0 or z == 0 or x == n - 1 or z == n - 1:
 				continue
 			var i := z * n + x
 			var f := forca * smoothstep(0.0, 1.0, 1.0 - dist / raio)

@@ -16,7 +16,10 @@
   "use_move_factor": 0.4,
   "pickup_m": 2.2,
   "unarmed_weapon": "weapon.punhos",
-  "player_hear_m": 14
+  "player_hear_m": 14,
+  "drop_height_m": 60,
+  "drop_fall_mps": 7,
+  "drop_glide_mps": 13
  },
  "weapons": [
   {

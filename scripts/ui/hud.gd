@@ -30,6 +30,7 @@ var _dano: ColorRect
 var _mira: Mira
 var _forca_dano := 0.0
 var minimapa: Minimapa
+var _escolha: EscolhaInicio
 
 
 func montar(p: MatchController) -> void:
@@ -61,6 +62,21 @@ func montar(p: MatchController) -> void:
 	partida.rodada_iniciada.connect(_ao_iniciar)
 	partida.rodada_terminada.connect(_ao_terminar)
 	partida.aviso.connect(avisar)
+	partida.pedir_inicio.connect(func():
+		if _escolha:
+			return
+		if _resultado:
+			_resultado.queue_free()
+			_resultado = null
+		PlayerInput.mouse_livre = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_escolha = EscolhaInicio.new()
+		_raiz.add_child(_escolha)
+		_escolha.montar(partida.arena.mapa)
+		_escolha.escolhido.connect(func(p):
+			_escolha.queue_free()
+			_escolha = null
+			partida.comecar_em(p)))
 	partida.resolver.impacto.connect(func(a, _b, _d, g): if a and a == partida.jogador: _mira.acertou(g))
 
 
@@ -233,7 +249,7 @@ func _ao_terminar(v: Combatente) -> void:
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha.add_theme_constant_override("separation", 14)
 	linha.add_child(Estilo.botao("Jogar de novo  (Enter)", partida.iniciar_rodada))
-	linha.add_child(Estilo.botao("Menu", _ir_menu))
+	linha.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Menu", _ir_menu))
 	cx.add_child(linha)
 	_resultado = Estilo.painel([cx])
 	_resultado.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -269,7 +285,10 @@ func _ir_menu() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file("res://scenes/Menu.tscn")
+	var para: String = Sessao.volta if Sessao.volta != "" else "res://scenes/Menu.tscn"
+	Sessao.volta = ""
+	Dados.recarregar()
+	get_tree().change_scene_to_file(para)
 
 
 func pausar(sim: bool) -> void:
@@ -288,7 +307,7 @@ func pausar(sim: bool) -> void:
 	v.add_child(t)
 	v.add_child(Estilo.botao("Continuar", pausar.bind(false)))
 	v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
-	v.add_child(Estilo.botao("Sair para o menu", _ir_menu))
+	v.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Sair para o menu", _ir_menu))
 	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\n1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom", 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
@@ -300,7 +319,9 @@ func pausar(sim: bool) -> void:
 func _unhandled_input(ev: InputEvent) -> void:
 	if partida == null:
 		return
-	if ev.is_action_pressed("soltar_mouse"):
+	if ev.is_action_pressed("soltar_mouse") and _escolha:
+		_ir_menu()
+	elif ev.is_action_pressed("soltar_mouse"):
 		pausar(not get_tree().paused)
 	elif ev.is_action_pressed("mapa"):
 		Preferencias.definir("minimapa", not Preferencias.obter("minimapa"))

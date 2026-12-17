@@ -5,6 +5,7 @@ extends Node
 signal rodada_iniciada(numero: int)
 signal rodada_terminada(vencedor: Combatente)   ## null = empate
 signal aviso(texto: String)
+signal pedir_inicio                              ## modo Livre: alguém precisa chamar comecar_em(ponto)
 
 const NOMES := ["Alarico", "Brida", "Caio", "Dalva", "Edgar", "Flora", "Godofredo", "Hilda", "Ivo", "Jacira", "Kael", "Lina", "Morgado", "Nara", "Osvaldo", "Petra", "Quirino", "Rosa", "Sancho", "Tereza", "Ulisses", "Valda", "Xisto", "Zuleica"]
 
@@ -20,9 +21,12 @@ var espectador: Espectador
 var percepcao_jogador: Percepcao
 var so_bots := false
 var em_ciclo := false          ## recomeça sozinho (medição e demonstração)
+var _distribuidor: Inicios
+var _centro := Vector2.ZERO
 var placar := {}               ## uid -> {nome, eliminacoes, dano, tempo, posicao}
 var duracao := 0.0
 var _prox_percepcao := 0.0
+var _escolhido := Vector2.INF
 
 
 func montar(a: Arena, c: Node3D, r: CombatResolver, cfg := {}) -> void:
@@ -46,7 +50,16 @@ func vivos() -> Array:
 	return resolver.participantes.filter(func(c): return c.estado.vivo())
 
 
+## Modo Livre: começa com o jogador no ponto escolhido.
+func comecar_em(p: Vector2) -> void:
+	_escolhido = p
+	iniciar_rodada()
+
+
 func iniciar_rodada() -> void:
+	if config.inicio == "livre" and not so_bots and _escolhido == Vector2.INF:
+		pedir_inicio.emit()
+		return
 	rodada += 1
 	terminou = false
 	vencedor = null
@@ -63,6 +76,7 @@ func iniciar_rodada() -> void:
 	var cat: Catalogo = Dados.catalogo
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (int(config.semente) if int(config.semente) != 0 else randi()) + rodada * 7919
+	_distribuidor = Inicios.criar(cat, arena.mapa, rng)
 	_preparar_itens_e_zona(cat, rng)
 	var ator := cat.ator(config.ator)
 	var n := int(config.participantes)
@@ -79,6 +93,8 @@ func iniciar_rodada() -> void:
 		c.configurar(est, modelo)
 		combatentes.add_child(c)
 		c.global_position = pontos[i]
+		c.meio_mapa = arena.mapa.size_m / 2.0 - 1.5
+		est.planando = config.inicio == "queda"
 		c.olhar_para((pontos[1 - i] if n == 2 else Vector3.ZERO) - pontos[i])
 		resolver.registrar(c)
 		if humano:
@@ -101,6 +117,7 @@ func iniciar_rodada() -> void:
 		placar[est.uid] = {"nome": est.nome, "eliminacoes": 0, "dano": 0, "tempo": 0.0, "posicao": 0}
 	if espectador and jogador == null:
 		espectador.ativar()
+	_escolhido = Vector2.INF
 	rodada_iniciada.emit(rodada)
 
 
@@ -113,6 +130,12 @@ func _preparar_itens_e_zona(cat: Catalogo, rng: RandomNumberGenerator) -> void:
 			resolver.loot.catalogo = cat
 			add_child(resolver.loot)
 		resolver.loot.distribuir(arena.mapa, rng)
+		if config.inicio == "centralizado":
+			var n := int(config.participantes)
+			_centro = _distribuidor.centro_aberto(_distribuidor.raio_centralizado(n))
+			var extra := arena.mapa.duplicate()
+			extra.loot_points = _distribuidor.equipamento(n, _centro)
+			resolver.loot.distribuir(extra, rng)
 	if resolver.zona:
 		resolver.zona.queue_free()
 		resolver.zona = null
@@ -122,16 +145,26 @@ func _preparar_itens_e_zona(cat: Catalogo, rng: RandomNumberGenerator) -> void:
 		add_child(resolver.zona)
 
 
-## Inícios espalhados: pula pontos por igual e sorteia o deslocamento.
-func _pontos_de_inicio(n: int, rng: RandomNumberGenerator) -> Array:
-	var todos := arena.inicios()
-	if n <= 2 and todos.size() == 2:
-		return todos
-	var ini := rng.randi() % todos.size()
-	var r := []
-	for i in n:
-		r.append(todos[(ini + int(i * float(todos.size()) / n)) % todos.size()])
-	return r
+func _pontos_de_inicio(n: int, _rng: RandomNumberGenerator) -> Array:
+	var xz := []
+	match config.inicio:
+		"aleatorio":
+			xz = _distribuidor.aleatorio(n)
+		"livre":
+			if _escolhido == Vector2.INF:
+				xz = _distribuidor.aleatorio(n)
+			else:
+				xz = [_escolhido] + _distribuidor.aleatorio(n - 1, [_escolhido])
+		"centralizado":
+			xz = _distribuidor.centralizado(n, _centro)
+		"queda":
+			# Grupo solto no céu, perto do meio; cada um plana para onde quiser.
+			for i in n:
+				xz.append(Vector2.from_angle(i * 2.4) * (3.0 + 3.0 * sqrt(i)))
+		_:
+			xz = _distribuidor.predefinido(n)
+	var alto: float = Dados.catalogo.dados.combat.drop_height_m if config.inicio == "queda" else 0.0
+	return xz.map(func(p): return Vector3(p.x, arena.altura(p) + alto, p.y))
 
 
 const LENTA_S := 0.9  ## duração real da câmera lenta

@@ -3,7 +3,7 @@ extends Node3D
 
 var _ui: Control
 var _painel: Control
-var _cfg := {"modo": "battle_royale", "mapa": "map.vale", "bots": 15, "dificuldade": "difficulty.normal", "zona": true, "modelo": "cavaleiro"}
+var _cfg := {"modo": "battle_royale", "mapa": "map.vale", "bots": 15, "dificuldade": "difficulty.normal", "zona": true, "inicio": "aleatorio", "modelo": "cavaleiro"}
 var _heroi: Node3D
 
 
@@ -103,7 +103,7 @@ func _montar_interface() -> void:
 
 
 func _itens_do_menu() -> Array:
-	return [["▶   Jogar", nova_partida], ["⚔   Duelo rápido", _duelo], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
+	return [["▶   Jogar", nova_partida], ["⚔   Duelo rápido", _duelo], ["⚒   Criar arena", _criar_arena], ["⚙   Configurações", configuracoes], ["⏻   Sair", func(): get_tree().quit()]]
 
 
 func _abrir_painel(titulo: String, filhos: Array, largura := 640) -> void:
@@ -143,6 +143,7 @@ func nova_partida() -> void:
 		Estilo.escolha("Bots", [["3", 3], ["7", 7], ["11", 11], ["15", 15]], _cfg.bots, func(x): _cfg.bots = x),
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
+		Estilo.escolha("Início", Inicios.MODOS, _cfg.inicio, func(x): _cfg.inicio = x),
 		Estilo.marcar("Zona que fecha", _cfg.zona, func(x): _cfg.zona = x),
 		ini])
 
@@ -150,6 +151,7 @@ func nova_partida() -> void:
 func _iniciar() -> void:
 	Sessao.config = Sessao.battle_royale(_cfg.bots, _cfg.dificuldade, _cfg.zona, _cfg.mapa)
 	Sessao.config.modelo = _cfg.modelo
+	Sessao.config.inicio = _cfg.inicio
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
@@ -157,6 +159,11 @@ func _duelo() -> void:
 	Sessao.config = Sessao.PADRAO.duplicate()
 	Sessao.config.modelo = _cfg.modelo
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+
+
+func _criar_arena() -> void:
+	Sessao.edicao = EdicaoArena.nova("Minha arena")
+	get_tree().change_scene_to_file("res://scenes/EditorArena.tscn")
 
 
 func configuracoes() -> void:

@@ -23,3 +23,18 @@ O autor decidiu, durante a execução, que o jogo não deve usar formas simples:
 - Somente assets de licença livre, conferida no próprio pacote e registrada em `docs/ASSETS.md`.
 - Tripo pago continua exigindo autorização do autor para cada operação.
 - A leitura do golpe continua obrigatória: preparo, janela ativa e recuperação seguem os tempos do catálogo, e a animação se ajusta a eles.
+
+## Modos de início da partida (17/12/2026)
+
+O autor pediu que a nova partida permita escolher como os participantes começam:
+
+| Tipo | Funcionamento |
+|---|---|
+| Aleatório inteligente | Todos espalhados pelo mapa, mantendo distância mínima. |
+| Pontos predefinidos | O criador posiciona os pontos no editor. |
+| Por equipes | Aliados começam próximos e adversários separados. |
+| Livre | O jogador escolhe onde nascer pelo mapa. |
+| Queda aérea | Todos começam no céu e escolhem onde aterrissar. |
+| Centralizado | Todos começam ao redor de uma área central cheia de equipamentos. |
+
+**Quando entra:** o pedido chegou durante o Marco 3 e entra nele, como sessão própria. "Por equipes" depende das equipes do Marco 4: a distribuição dos pontos fica pronta agora e a opção aparece no menu quando houver equipes.

@@ -41,6 +41,7 @@ var _pos_ref := Vector3.ZERO
 var _t_ref := 0.0
 var _desvio_ate := 0.0
 var _desvio := Vector3.ZERO
+var _pouso := Vector3.INF
 var _itens_ruins := {}       ## uid -> até quando ignorar
 
 
@@ -70,6 +71,8 @@ func ler_intencao() -> Intencao:
 	var dt := get_physics_process_delta_time()
 	_relogio += dt
 	sem_ver += dt
+	if corpo.estado.planando:
+		return _planar()
 	if _relogio >= _prox_decisao:
 		_prox_decisao = _relogio + dif.decision_s
 		_decidir()
@@ -110,6 +113,16 @@ func ler_intencao() -> Intencao:
 			_quer_atacar = false
 			var e := deg_to_rad(dif.aim_error_deg)
 			_erro = Vector3(rng.randfn(0, e), rng.randfn(0, e * 0.5), rng.randfn(0, e))
+	return i
+
+
+## Queda aérea: escolhe onde pousar e plana até lá.
+func _planar() -> Intencao:
+	if _pouso == Vector3.INF:
+		_pouso = _novo_lugar()
+	var i := Intencao.new()
+	i.mover = (Regras.horizontal(_pouso - corpo.global_position) / 3.0).limit_length(1.0)
+	i.olhar = i.mover if i.mover.length_squared() > 0.01 else corpo.frente
 	return i
 
 

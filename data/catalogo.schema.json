@@ -37,7 +37,10 @@
         "use_move_factor",
         "pickup_m",
         "unarmed_weapon",
-        "player_hear_m"
+        "player_hear_m",
+        "drop_height_m",
+        "drop_fall_mps",
+        "drop_glide_mps"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -109,6 +112,21 @@
         "player_hear_m": {
           "type": "number",
           "minimum": 0
+        },
+        "drop_height_m": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 200
+        },
+        "drop_fall_mps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "drop_glide_mps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 40
         }
       },
       "additionalProperties": false

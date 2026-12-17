@@ -21,7 +21,7 @@ func limpar() -> void:
 func distribuir(mapa: Dictionary, rng: RandomNumberGenerator) -> void:
 	for p in mapa.loot_points:
 		var e := sortear(catalogo.item(p.table), rng)
-		criar(e.ref, int(e.qty), Vector3(p.pos_xz[0], 0, p.pos_xz[1]))
+		criar(e.ref, int(e.qty), Vector3(p.pos_xz[0], Arena.altura_no_mapa(mapa, Vector2(p.pos_xz[0], p.pos_xz[1])), p.pos_xz[1]))
 
 
 static func sortear(tabela: Dictionary, rng: RandomNumberGenerator) -> Dictionary:

@@ -18,6 +18,7 @@ var intencao := Intencao.new()
 var frente := Vector3.FORWARD
 var modelo := "cavaleiro"
 var controles_ativos := true
+var meio_mapa := INF           ## limite usado na queda, acima das paredes da arena
 var visual: VisualCombatente
 
 
@@ -26,6 +27,7 @@ func configurar(est: EstadoCombate, modelo_visual: String) -> void:
 	modelo = modelo_visual
 	collision_layer = 2
 	collision_mask = 1 | 2
+	floor_snap_length = 0.4  # acompanha descidas do relevo
 	var forma := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = est.combate.capsule_radius_m
@@ -70,11 +72,20 @@ func mover(delta: float) -> void:
 	var v := estado.velocidade_desejada(intencao.mover)
 	velocity.x = v.x
 	velocity.z = v.z
-	if is_on_floor():
+	if estado.planando:
+		velocity.y = -estado.combate.drop_fall_mps
+	elif is_on_floor():
 		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVIDADE * delta
 	move_and_slide()
+	if estado.planando:
+		global_position.x = clampf(global_position.x, -meio_mapa, meio_mapa)
+		global_position.z = clampf(global_position.z, -meio_mapa, meio_mapa)
+		if is_on_floor():
+			estado.planando = false
+			if visual:
+				visual.pousar()
 
 
 func torso() -> Vector3:

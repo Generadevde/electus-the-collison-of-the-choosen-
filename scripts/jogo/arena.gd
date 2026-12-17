@@ -8,6 +8,12 @@ const ALTURA_LIMITE := 8.0  ## parede invisível acima do muro visual
 
 var mapa: Dictionary
 var regiao_nav: NavigationRegion3D
+var relevo: Relevo          ## nulo em mapas planos
+var _chao: MeshInstance3D   ## malha do relevo
+var _corpo_relevo: StaticBody3D
+var _caixas := {}
+var _corpos_mod: Array[Node] = []
+var _pecas_mod: Node3D
 var _rng := RandomNumberGenerator.new()
 
 
@@ -17,12 +23,20 @@ func montar(m: Dictionary) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
+	_corpos_mod.clear()
+	_pecas_mod = null
+	_chao = null
+	_corpo_relevo = null
+	relevo = Relevo.de_dados(m.terrain) if m.has("terrain") else null
 	var t: float = m.size_m
 	_ambiente()
 	regiao_nav = NavigationRegion3D.new()
 	regiao_nav.name = "Navegacao"
 	add_child(regiao_nav)
-	_colisor("Piso", Vector3(t + 2, 1.0, t + 2), Vector3(0, -0.5, 0))
+	if relevo:
+		atualizar_colisao_relevo()
+	else:
+		_colisor("Piso", Vector3(t + 2, 1.0, t + 2), Vector3(0, -0.5, 0))
 	for l in [["LimiteNorte", Vector3(0, 0, -1)], ["LimiteSul", Vector3(0, 0, 1)], ["LimiteOeste", Vector3(-1, 0, 0)], ["LimiteLeste", Vector3(1, 0, 0)]]:
 		var dir: Vector3 = l[1]
 		var tam := Vector3(t + 2, ALTURA_LIMITE, 1) if dir.x == 0 else Vector3(1, ALTURA_LIMITE, t + 2)
@@ -33,22 +47,81 @@ func montar(m: Dictionary) -> void:
 		# Caixa apoiada no piso: Y do centro = metade da altura.
 		_colisor("Cobertura%d" % i, tam, Vector3(c.center_xz[0], tam.y / 2.0, c.center_xz[1]))
 		i += 1
-	var caixas := {}
 	for reg in Dados.catalogo.lista("modules"):
-		caixas[reg.id] = reg.boxes
-	for k in m.modules:
-		_colisor_modulo(k, caixas.get(k.module, []))
+		_caixas[reg.id] = reg.boxes
 	if DisplayServer.get_name() != "headless":
 		if m.border == "muro":
 			_decorar_muros(t)
 		else:
 			_decorar_montanhas(t)
-		if m.floor == "pedra":
+		if m.floor == "pedra" and relevo == null:
 			_piso_pedra(t)
 		else:
 			_piso_grama(t)
-		_decorar_modulos()
+	atualizar_modulos()
 	cozer_navegacao()
+
+
+## Refaz colisores e peças dos módulos. O editor chama a cada mudança; a navegação fica para antes do teste.
+func atualizar_modulos() -> void:
+	for c in _corpos_mod:
+		c.free()
+	_corpos_mod.clear()
+	for i in mapa.modules.size():
+		_colisor_modulo(mapa.modules[i], _caixas.get(mapa.modules[i].module, []), i)
+	if _pecas_mod:
+		_pecas_mod.free()
+	_pecas_mod = null
+	if DisplayServer.get_name() != "headless":
+		_pecas_mod = Node3D.new()
+		add_child(_pecas_mod)
+		_decorar_modulos()
+
+
+func altura(p: Vector2) -> float:
+	return relevo.altura(p) if relevo else 0.0
+
+
+static func altura_no_mapa(m: Dictionary, p: Vector2) -> float:
+	return Relevo.de_dados(m.terrain).altura(p) if m.has("terrain") else 0.0
+
+
+func atualizar_malha_relevo() -> void:
+	if _chao:
+		_chao.mesh = relevo.malha()
+
+
+func atualizar_colisao_relevo() -> void:
+	if _corpo_relevo:
+		_corpo_relevo.free()
+	_corpo_relevo = StaticBody3D.new()
+	_corpo_relevo.name = "Relevo"
+	_corpo_relevo.collision_mask = 0
+	var f := CollisionShape3D.new()
+	f.shape = relevo.forma()
+	f.scale = Vector3(relevo.passo, 1, relevo.passo)
+	f.position = Vector3(relevo.centro().x, 0, relevo.centro().y)
+	_corpo_relevo.add_child(f)
+	regiao_nav.add_child(_corpo_relevo)
+
+
+## Inícios e pontos de loot que não se alcançam a pé a partir do primeiro início.
+## Chamar depois de `await navegacao_pronta()`.
+func inalcancaveis() -> PackedStringArray:
+	var r := PackedStringArray()
+	var nav := regiao_nav.get_navigation_map()
+	var pts := inicios()
+	var alvos := []
+	for i in range(1, pts.size()):
+		alvos.append(["Início %d" % (i + 1), pts[i]])
+	for i in mapa.loot_points.size():
+		var p: Array = mapa.loot_points[i].pos_xz
+		alvos.append(["Ponto de loot %d" % (i + 1), Vector3(p[0], altura(Vector2(p[0], p[1])), p[1])])
+	for a in alvos:
+		var c := NavigationServer3D.map_get_path(nav, pts[0], a[1], true)
+		if c.is_empty() or Regras.distancia_h(c[-1], a[1]) > 1.2:
+			r.append("%s não se alcança a pé" % a[0])
+	return r
 
 
 func _colisor(nome: String, tam: Vector3, pos: Vector3) -> void:
@@ -66,14 +139,16 @@ func _colisor(nome: String, tam: Vector3, pos: Vector3) -> void:
 
 
 ## Um corpo por módulo, com as caixas do catálogo giradas e escaladas.
-func _colisor_modulo(k: Dictionary, caixas: Array) -> void:
+func _colisor_modulo(k: Dictionary, caixas: Array, indice := -1) -> void:
 	if caixas.is_empty():
 		return
 	var esc: float = k.get("scale", 1.0)
 	var corpo := StaticBody3D.new()
 	corpo.collision_layer = 1
 	corpo.collision_mask = 0
-	corpo.position = Vector3(k.pos_xz[0], 0, k.pos_xz[1])
+	corpo.position = Vector3(k.pos_xz[0], altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1])
+	corpo.set_meta("modulo", indice)
+	_corpos_mod.append(corpo)
 	corpo.rotation.y = deg_to_rad(k.rot_deg)
 	for b in caixas:
 		var f := CollisionShape3D.new()
@@ -90,7 +165,7 @@ func _decorar_modulos() -> void:
 	var miudo := LotePecas.new()
 	for k in mapa.modules:
 		var esc: float = k.get("scale", 1.0)
-		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], 0, k.pos_xz[1]))
+		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1]))
 		for p in Aparencia.MODULOS.get(String(k.module).trim_prefix("module."), []):
 			var t := base
 			if p.size() > 1:
@@ -98,8 +173,8 @@ func _decorar_modulos() -> void:
 			(miudo if k.module in ["module.arbusto", "module.pedra_c"] else lote).por(p[0], t)
 	for c in mapa.cover:
 		_vestir_cobertura(lote, Vector3(c.center_xz[0], 0, c.center_xz[1]), Vector3(c.size_xyz[0], c.size_xyz[1], c.size_xyz[2]))
-	lote.construir(self)
-	miudo.construir(self, true, 90.0)
+	lote.construir(_pecas_mod)
+	miudo.construir(_pecas_mod, true, 90.0)
 
 
 func _ambiente() -> void:
@@ -218,7 +293,7 @@ func _piso_grama(t: float) -> void:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(t * 2.4, t * 2.4)
-	mi.mesh = pm
+	mi.mesh = relevo.malha() if relevo else pm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/visual/grama.gdshader")
@@ -226,12 +301,24 @@ func _piso_grama(t: float) -> void:
 	mat.set_shader_parameter("tamanho", t)
 	mi.material_override = mat
 	add_child(mi)
+	if relevo:
+		_chao = mi
+		for k in 4:  # chão plano em volta da grade
+			var fora := MeshInstance3D.new()
+			var pf := PlaneMesh.new()
+			pf.size = Vector2(t * 2.4, t * 0.7)
+			fora.mesh = pf
+			fora.material_override = mat
+			fora.basis = Basis(Vector3.UP, k * PI / 2)
+			fora.position = fora.basis * Vector3(0, -0.01 * (k % 2), -t * 0.85)
+			fora.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(fora)
 	var capim := LotePecas.new()
 	for i in int(t * t * 0.16):
 		var p := Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5)) * t
 		var m := mascara[clampi(int((p.y / t + 0.5) * res), 0, res - 1) * res + clampi(int((p.x / t + 0.5) * res), 0, res - 1)]
 		if m < 0.25 and ruido.get_noise_2d(p.x * 0.6, p.y * 0.6) > -0.25:
-			capim.peca("res://assets/electus/natureza/capim.glb", Vector3(p.x, 0, p.y), _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(0.6, 1.25))
+			capim.peca("res://assets/electus/natureza/capim.glb", Vector3(p.x, altura(p), p.y), _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(0.6, 1.25))
 	var mc := ShaderMaterial.new()
 	mc.shader = preload("res://scripts/visual/capim.gdshader")
 	capim.construir(self, false, 38.0, mc)
@@ -311,9 +398,18 @@ func cozer_navegacao() -> void:
 	nm.cell_height = 0.25
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
+	NavigationServer3D.map_set_use_async_iterations(regiao_nav.get_navigation_map(), false)
+	NavigationServer3D.region_set_use_async_iterations(regiao_nav.get_rid(), false)
 	regiao_nav.navigation_mesh = nm
 	regiao_nav.bake_navigation_mesh(false)
 
 
+## Espera o servidor aplicar a malha cozida. A sincronização em outra linha de execução fica desligada
+## (ver cozer_navegacao), para o resultado não depender da velocidade dos quadros.
+func navegacao_pronta() -> void:
+	for i in 4:
+		await get_tree().physics_frame
+
+
 func inicios() -> Array:
-	return mapa.spawns.map(func(s): return Vector3(s[0], 0.0, s[1]))
+	return mapa.spawns.map(func(s): return Vector3(s[0], altura(Vector2(s[0], s[1])), s[1]))
