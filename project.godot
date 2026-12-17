@@ -6,12 +6,14 @@ config_version=5
 
 config/name="Electus"
 config/description="Combate em arenas contra bots."
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/Menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
 
 Dados="*res://scripts/dados/dados.gd"
+Sessao="*res://scripts/jogo/sessao.gd"
+Preferencias="*res://scripts/util/preferencias.gd"
 Entrada="*res://scripts/util/entrada.gd"
 
 [display]

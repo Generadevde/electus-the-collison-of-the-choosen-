@@ -6,6 +6,9 @@ const TECLAS := {
 	"mover_esquerda": [KEY_A], "mover_direita": [KEY_D],
 	"esquivar": [KEY_ALT],
 	"arma_1": [KEY_1], "arma_2": [KEY_2],
+	"util_1": [KEY_3], "util_2": [KEY_4],
+	"apanhar": [KEY_E], "descartar": [KEY_X],
+	"mapa": [KEY_M], "zoom_mais": [KEY_EQUAL, KEY_KP_ADD], "zoom_menos": [KEY_MINUS, KEY_KP_SUBTRACT],
 	"reiniciar": [KEY_ENTER, KEY_KP_ENTER],
 	"soltar_mouse": [KEY_ESCAPE],
 }

@@ -1,38 +1,69 @@
 class_name BotBrain
 extends Node
-## Decide a cada 0,2 s e emite Intencao a cada passo, pelas mesmas regras do jogador.
-## Só sabe o que vê (linha de visão) ou o que lembra (última posição).
+## Decide em intervalos e emite Intencao a cada passo, pelas mesmas regras do jogador.
+## Só sabe o que a Percepcao diz: visto, ouvido ou lembrado.
 
 var corpo: Combatente
 var resolver: CombatResolver
 var combate: Dictionary
 var rng := RandomNumberGenerator.new()
+var dif: Dictionary          ## dificuldade (reação, precisão, memória)
+var perfil: Dictionary       ## preferências (recuar, engajar, saquear, perseguir)
+var areas: Array = []        ## lugares conhecidos do mapa, para explorar
+var percepcao: Percepcao
 
 var alvo: Combatente
 var ve_alvo := false
 var ultima_pos := Vector3.ZERO
 var sem_ver := 999.0
-var estado_txt := "patrulha"
+var estado_txt := "explorar"
 var _relogio := 0.0
 var _prox_decisao := 0.0
 var _guardar_em := -1.0
 var _ameaca: Combatente
-var _destino := Vector3.ZERO
+var _ignorar_ameaca := 0     ## uid + golpe já avaliado
+var _destino := Vector3.INF
 var _caminho := PackedVector3Array()
 var _ponto := 0
+var _prox_caminho := 0.0
 var _quer_atacar := false
 var _parado_em_alcance := false
-var _patrulha := Vector3.ZERO
+var _explorar := Vector3.INF
+var _lado := 1.0
+var _erro := Vector3.ZERO
+var _trocar := -1
+var _usar := -1
+var _apanhar := false
+var _item_alvo := 0
+var _esquivar := false
+var _recuo_ate := 0.0
+var _pos_ref := Vector3.ZERO
+var _t_ref := 0.0
+var _desvio_ate := 0.0
+var _desvio := Vector3.ZERO
+var _itens_ruins := {}       ## uid -> até quando ignorar
 
 
-func montar(c: Combatente, r: CombatResolver, semente := 0) -> void:
+func montar(c: Combatente, r: CombatResolver, semente := 0, dificuldade := {}, perfil_bot := {}, lugares := []) -> void:
 	corpo = c
 	resolver = r
 	combate = c.estado.combate
 	rng.seed = semente
 	name = "BotBrain"
-	_prox_decisao = rng.randf() * combate.bot_decision_s
+	# Sem dificuldade escolhida valem os números do guia do Marco 1.
+	dif = dificuldade if not dificuldade.is_empty() else {"decision_s": combate.bot_decision_s, "reaction_s": combate.bot_guard_delay_s,
+		"aim_error_deg": 2.0, "memory_s": combate.bot_search_s, "guard_chance": 1.0}
+	perfil = perfil_bot if not perfil_bot.is_empty() else {"retreat_hp": 0.0, "engage_m": 200.0, "loot_m": 20.0, "pursue": 1.0}
+	areas = lugares
+	percepcao = Percepcao.new(c, r, dif.memory_s)
+	_prox_decisao = rng.randf() * dif.decision_s
+	_lado = 1.0 if rng.randf() < 0.5 else -1.0
+	c.atingido.connect(_ao_ser_atingido)
 	c.add_child(self)
+
+
+func _ao_ser_atingido(_d: int, _g: bool, por: Combatente) -> void:
+	percepcao.avisar(por)
 
 
 func ler_intencao() -> Intencao:
@@ -40,20 +71,34 @@ func ler_intencao() -> Intencao:
 	_relogio += dt
 	sem_ver += dt
 	if _relogio >= _prox_decisao:
-		_prox_decisao = _relogio + combate.bot_decision_s
+		_prox_decisao = _relogio + dif.decision_s
 		_decidir()
 	var i := Intencao.new()
 	i.olhar = corpo.frente
+	i.trocar = _trocar
+	i.usar = _usar
+	i.apanhar = _apanhar
+	_trocar = -1
+	_usar = -1
+	_apanhar = false
 	var alvo_ok := is_instance_valid(alvo) and alvo.estado.vivo()
-	if alvo_ok and ve_alvo:
+	i.mover = _direcao_caminho()
+	if alvo_ok and ve_alvo and estado_txt == "combate":
 		i.olhar = Regras.horizontal(alvo.global_position - corpo.global_position)
-		if not _parado_em_alcance:
-			i.mover = _direcao_caminho()
-	else:
-		i.mover = _direcao_caminho()
-		if i.mover.length_squared() > 0.01:
-			i.olhar = i.mover
-	if _deve_guardar():
+		if _parado_em_alcance:
+			i.mover = Vector3.ZERO
+			if corpo.estado.a_distancia():
+				i.mover = i.olhar.normalized().cross(Vector3.UP) * _lado * 0.7
+	elif i.mover.length_squared() > 0.01:
+		i.olhar = i.mover
+	if corpo.estado.a_distancia() and alvo_ok:
+		i.mira = _mirar()
+	if _esquivar:
+		_esquivar = false
+		i.esquivar = true
+		if is_instance_valid(_ameaca):
+			i.mover = (corpo.global_position - _ameaca.global_position).normalized()
+	elif _deve_guardar():
 		i.guardar = true
 		i.mover = Vector3.ZERO
 		if is_instance_valid(_ameaca):
@@ -63,87 +108,350 @@ func ler_intencao() -> Intencao:
 		if ang < 15.0 and corpo.estado.livre():
 			i.atacar = true
 			_quer_atacar = false
+			var e := deg_to_rad(dif.aim_error_deg)
+			_erro = Vector3(rng.randfn(0, e), rng.randfn(0, e * 0.5), rng.randfn(0, e))
 	return i
 
 
+## Ponto de mira: antecipa o movimento visto, compensa a queda e erra conforme a dificuldade.
+func _mirar() -> Vector3:
+	var p: Dictionary = corpo.estado.arma_atual().projectile
+	var de := corpo.torso()
+	var ate := alvo.torso()
+	var t: float = de.distance_to(ate) / p.speed_mps
+	ate += Regras.horizontal(alvo.velocity) * t
+	ate.y += 0.5 * p.gravity * t * t
+	return ate + _erro * de.distance_to(ate)
+
+
 func _decidir() -> void:
+	percepcao.atualizar()
 	_escolher_alvo()
 	_quer_atacar = false
-	if is_instance_valid(alvo) and ve_alvo:
-		estado_txt = "combate"
-		var arma := corpo.estado.arma_atual()
-		var d := Regras.distancia_h(corpo.global_position, alvo.global_position)
-		# Para a 90% do alcance e só volta a andar se o alvo sair do alcance: evita tremer.
-		if d <= arma.reach_m * combate.bot_approach_factor:
-			_parado_em_alcance = true
-		elif d > arma.reach_m:
-			_parado_em_alcance = false
-		_ir_para(alvo.global_position)
+	var e := corpo.estado
+	if ve_alvo:
 		_perceber_ameaca()
-		_quer_atacar = _parado_em_alcance and _guardar_em < 0.0
-	elif sem_ver <= combate.bot_search_s:
+	if _destravar():
+		return
+	var d := INF
+	if is_instance_valid(alvo):
+		d = Regras.distancia_h(corpo.global_position, alvo.global_position if ve_alvo else ultima_pos)
+	var fracao := float(e.vida + e.protecao) / e.vida_max
+	var z := resolver.zona
+	if z and _zona_apertando(z) and not (ve_alvo and d < 3.5):
+		estado_txt = "zona"
+		_parado_em_alcance = false
+		var c := Vector3(z.centro_alvo.x, 0, z.centro_alvo.y)
+		var dir := Regras.horizontal(corpo.global_position - c).limit_length(maxf(z.raio_alvo * 0.6, 0.0))
+		_ir_para(c + dir)
+		_cuidar_de_si(d)
+		return
+	if ve_alvo and perfil.retreat_hp > 0.0 and fracao < perfil.retreat_hp and alvo.estado.vida + alvo.estado.protecao > 30 \
+			and (_tem_util() >= 0 or rng.randf() < 0.6) and _relogio > _recuo_ate + 6.0:
+		_recuo_ate = _relogio + 3.5
+	if _relogio < _recuo_ate and is_instance_valid(alvo):
+		estado_txt = "recuar"
+		_parado_em_alcance = false
+		var fuga := Regras.horizontal(corpo.global_position - (alvo.global_position if ve_alvo else ultima_pos)).normalized()
+		_ir_para(_dentro(corpo.global_position + fuga.rotated(Vector3.UP, 0.5 * _lado) * 14.0))
+		_cuidar_de_si(d)
+		return
+	var desarmado: bool = e.armas[0].is_empty() and e.armas[1].is_empty()
+	if resolver.loot and (not ve_alvo or d > (6.0 if desarmado else 18.0)) and _coletar(desarmado):
+		return
+	if ve_alvo and (d <= perfil.engage_m or sem_ver < 0.5 and d < 12.0):
+		_combater(d)
+		return
+	_parado_em_alcance = false
+	if _cuidar_de_si(d):
+		return
+	if is_instance_valid(alvo) and sem_ver <= dif.memory_s and rng.randf() < maxf(perfil.pursue, 0.05) + (0.5 if estado_txt == "procura" else 0.0):
 		estado_txt = "procura"
-		_parado_em_alcance = false
 		_ir_para(ultima_pos)
-	else:
-		estado_txt = "patrulha"
+		return
+	estado_txt = "explorar"
+	if _explorar == Vector3.INF or Regras.distancia_h(corpo.global_position, _explorar) < 2.5 or _caminho.is_empty():
+		_explorar = _novo_lugar()
+	_ir_para(_explorar)
+
+
+func _combater(d: float) -> void:
+	estado_txt = "combate"
+	var e := corpo.estado
+	var melhor := _melhor_espaco(d)
+	if melhor != e.espaco and e.livre():
+		_trocar = melhor
+	var arma: Dictionary = e.arma_atual()
+	if e.a_distancia():
+		_parado_em_alcance = d > 6.0 and d < 24.0
+		if rng.randf() < 0.12:
+			_lado = -_lado
+		if d <= 6.0:
+			_ir_para(_dentro(corpo.global_position + Regras.horizontal(corpo.global_position - alvo.global_position).normalized() * 6.0))
+		else:
+			_ir_para(alvo.global_position)
+		_quer_atacar = d < minf(arma.reach_m, 36.0) and _guardar_em < 0.0
+		return
+	# Para a 90% do alcance e só volta a andar se o alvo sair do alcance: evita tremer.
+	if d <= arma.reach_m * combate.bot_approach_factor:
+		_parado_em_alcance = true
+	elif d > arma.reach_m:
 		_parado_em_alcance = false
-		if Regras.distancia_h(corpo.global_position, _patrulha) < 1.0 or _caminho.is_empty():
-			_patrulha = Vector3(rng.randf_range(-6, 6), 0, rng.randf_range(-9, 9))
-		_ir_para(_patrulha)
+	_ir_para(alvo.global_position)
+	_quer_atacar = _parado_em_alcance and _guardar_em < 0.0
+
+
+## No duelo mantém a arma da rodada; com loot escolhe pela distância.
+func _melhor_espaco(d: float) -> int:
+	var e := corpo.estado
+	if resolver.loot == null:
+		return e.espaco
+	var melhor := e.espaco
+	var nota := -1.0
+	for i in 2:
+		var a: Dictionary = e.armas[i] if not e.armas[i].is_empty() else e.desarmado
+		var n := valor_arma(a)
+		if a.kind == "projectile":
+			n = 60.0 if d > 7.0 else 5.0
+		if i == e.espaco:
+			n += 4.0
+		if n > nota:
+			nota = n
+			melhor = i
+	return melhor
+
+
+## Nota de uma arma pelo que ela faz por segundo, com bônus para alcance, distância e guarda.
+static func valor_arma(a: Dictionary) -> float:
+	if a.is_empty():
+		return 0.0
+	var v: float = a.damage / maxf(a.windup_s + a.active_s + a.recovery_s, 0.1)
+	if a.kind == "projectile":
+		return v + 18.0
+	v += (a.reach_m - 1.5) * 8.0
+	if a.has("guard"):
+		v += 12.0
+	return v
+
+
+func _tem_util() -> int:
+	for i in 2:
+		var u: Dictionary = corpo.estado.utils[i]
+		if not u.is_empty() and corpo.estado.util_serve(u.reg):
+			return i
+	return -1
+
+
+## Cura ou recarrega a proteção quando vale a pena e ninguém está em cima.
+func _cuidar_de_si(d: float) -> bool:
+	var e := corpo.estado
+	if e.fase == EstadoCombate.Fase.USO:
+		return true
+	if ve_alvo and d < 9.0:
+		return false
+	for i in 2:
+		var u: Dictionary = e.utils[i]
+		if u.is_empty():
+			continue
+		var falta: float = (e.vida_max - e.vida) if u.reg.effect == "heal" else (e.protecao_max - e.protecao)
+		if falta >= u.reg.amount * 0.7:
+			_usar = i
+			return true
+	return false
+
+
+func _coletar(desarmado: bool) -> bool:
+	var loot := resolver.loot
+	var raio: float = Loot.ALCANCE_VER if desarmado else perfil.loot_m
+	var melhor := {}
+	var nota := 0.0
+	for it in loot.itens.values():
+		var d := Regras.distancia_h(corpo.global_position, it.pos)
+		if d > raio or _itens_ruins.get(it.uid, 0.0) > _relogio:
+			continue
+		if resolver.zona and resolver.zona.fora(it.pos, 2.0):
+			continue
+		var v := _interesse(it) / (4.0 + d)
+		if v > nota and _ve_ponto(it.pos):
+			nota = v
+			melhor = it
+	if melhor.is_empty():
+		_item_alvo = 0
+		return false
+	estado_txt = "coletar"
+	if _item_alvo != melhor.uid:
+		_item_alvo = melhor.uid
+		_itens_ruins.erase(melhor.uid)
+	if Regras.distancia_h(corpo.global_position, melhor.pos) <= combate.pickup_m * 0.8:
+		if melhor.ref.begins_with("weapon."):
+			var pior := _pior_espaco()
+			if corpo.estado.espaco != pior and _espaco_vazio() < 0:
+				_trocar = pior  # troca primeiro; apanha na próxima decisão
+				return true
+		_apanhar = true
+		_itens_ruins[melhor.uid] = _relogio + 3.0  # se não der certo, não insiste
+	_ir_para(melhor.pos)
+	return true
+
+
+func _interesse(it: Dictionary) -> float:
+	var e := corpo.estado
+	if it.ref.begins_with("weapon."):
+		var nova := valor_arma(resolver.loot.catalogo.item(it.ref))
+		for a in e.armas:
+			if not a.is_empty() and a.id == it.ref:
+				return 0.0
+		if _espaco_vazio() >= 0:
+			return nova * 2.0
+		return maxf(nova - valor_arma(e.armas[_pior_espaco()]) - 6.0, 0.0)
+	var reg := resolver.loot.catalogo.item(it.ref)
+	for u in e.utils:
+		if not u.is_empty() and u.ref == it.ref:
+			return 25.0 if u.qtd < reg.max_stack else 0.0
+	return 30.0 if e.utils[0].is_empty() or e.utils[1].is_empty() else 0.0
+
+
+func _espaco_vazio() -> int:
+	for i in 2:
+		if corpo.estado.armas[i].is_empty():
+			return i
+	return -1
+
+
+func _pior_espaco() -> int:
+	return 0 if valor_arma(corpo.estado.armas[0]) <= valor_arma(corpo.estado.armas[1]) else 1
+
+
+func _ve_ponto(p: Vector3) -> bool:
+	if Regras.distancia_h(corpo.global_position, p) < 4.0:
+		return true
+	var q := PhysicsRayQueryParameters3D.create(corpo.torso(), p + Vector3.UP * 0.7, 1)
+	return corpo.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _zona_apertando(z: Zona) -> bool:
+	var p := corpo.global_position
+	if z.fora(p, 2.0):
+		return true
+	if z.terminou() or not z.fora_do_alvo(p, 3.0):
+		return false
+	var falta := Vector2(p.x, p.z).distance_to(z.centro_alvo) - z.raio_alvo
+	var tempo := z.restante() if not z.encolhendo else 0.0
+	return tempo < falta / corpo.estado.velocidade * 1.5 + 6.0
 
 
 func _escolher_alvo() -> void:
-	var melhor: Combatente = null
-	var melhor_d := INF
-	for c in resolver.participantes:
-		if c == corpo or not c.estado.vivo() or not corpo.estado.pode_atingir(c.estado):
-			continue
-		var d := Regras.distancia_h(corpo.global_position, c.global_position)
-		if d < melhor_d and CombatResolver.tem_visao(corpo, c):
-			melhor = c
-			melhor_d = d
-	ve_alvo = melhor != null
-	if melhor:
-		alvo = melhor
-		ultima_pos = melhor.global_position
-		sem_ver = 0.0
+	var melhor := {}
+	var nota := INF
+	for k in percepcao.inimigos():
+		var d := Regras.distancia_h(corpo.global_position, k.pos)
+		if not k.visto:
+			d += 25.0
+		if k.quem == alvo:
+			d *= 0.75  # evita trocar de alvo a toda hora
+		if d < nota:
+			nota = d
+			melhor = k
+	ve_alvo = not melhor.is_empty() and melhor.visto
+	if not melhor.is_empty():
+		alvo = melhor.quem
+		ultima_pos = melhor.pos
+		sem_ver = resolver.tempo - melhor.quando
 
 
-## Vê um preparo perto o bastante para ameaçar e agenda a guarda para depois da reação.
+## Vê um preparo perto o bastante para ameaçar e agenda a defesa para depois da reação.
 func _perceber_ameaca() -> void:
 	if _guardar_em >= 0.0:
 		return
 	var e := alvo.estado
-	if e.fase != EstadoCombate.Fase.PREPARO:
+	if e.fase != EstadoCombate.Fase.PREPARO or e.a_distancia():
+		return
+	var golpe := e.uid * 100000 + e.golpes
+	if golpe == _ignorar_ameaca:
 		return
 	var d := Regras.distancia_h(corpo.global_position, alvo.global_position)
 	if d <= e.arma_atual().reach_m + 0.6:
+		if corpo.estado.a_distancia() or rng.randf() > dif.guard_chance:
+			_ignorar_ameaca = golpe
+			_esquivar = corpo.estado.a_distancia() and rng.randf() < dif.guard_chance
+			_ameaca = alvo
+			return
 		_ameaca = alvo
 		# O passo em que vê já conta, como conta o primeiro passo do golpe no EstadoCombate.
-		_guardar_em = _relogio + combate.bot_guard_delay_s - get_physics_process_delta_time()
+		_guardar_em = _relogio + dif.reaction_s - get_physics_process_delta_time()
 
 
 func _deve_guardar() -> bool:
 	if _guardar_em < 0.0:
 		return false
-	var perigo := is_instance_valid(_ameaca) and _ameaca.estado.vivo() \
-			and (_ameaca.estado.fase == EstadoCombate.Fase.PREPARO or _ameaca.estado.fase == EstadoCombate.Fase.ATIVA)
+	var perigo := is_instance_valid(_ameaca) and (_ameaca.estado.fase == EstadoCombate.Fase.PREPARO or _ameaca.estado.fase == EstadoCombate.Fase.ATIVA)
 	if not perigo:
 		_guardar_em = -1.0
 		return false
 	return _relogio >= _guardar_em - 0.0001
 
 
+func _novo_lugar() -> Vector3:
+	if areas.is_empty():
+		return Vector3(rng.randf_range(-6, 6), 0, rng.randf_range(-9, 9))
+	var z := resolver.zona
+	for n in 12:
+		var a: Dictionary = areas[rng.randi() % areas.size()]
+		var r: float = a.radius_m * sqrt(rng.randf())
+		var ang := rng.randf() * TAU
+		var p := Vector3(a.center_xz[0] + cos(ang) * r, 0, a.center_xz[1] + sin(ang) * r)
+		var d := Regras.distancia_h(corpo.global_position, p)
+		if d > 8.0 and (d < 110.0 or n > 6) and not (z and (z.fora(p, 4.0) or z.fora_do_alvo(p))):
+			return p
+	if z:
+		var r := maxf(z.raio_alvo, 1.0) * 0.8 * sqrt(rng.randf())
+		var ang := rng.randf() * TAU
+		return Vector3(z.centro_alvo.x + cos(ang) * r, 0, z.centro_alvo.y + sin(ang) * r)
+	return Vector3.ZERO
+
+
+func _dentro(p: Vector3) -> Vector3:
+	var z := resolver.zona
+	if z and z.fora(p, 3.0):
+		var c := Vector2(z.centro.x, z.centro.y)
+		var v := (Vector2(p.x, p.z) - c).limit_length(maxf(z.raio - 4.0, 0.0)) + c
+		return Vector3(v.x, p.y, v.y)
+	return p
+
+
+## Se quer andar e não sai do lugar, dá um passo de lado e refaz o caminho.
+func _destravar() -> bool:
+	if _relogio - _t_ref < 1.2:
+		return _relogio < _desvio_ate
+	var andou := Regras.distancia_h(corpo.global_position, _pos_ref)
+	_pos_ref = corpo.global_position
+	_t_ref = _relogio
+	var queria: bool = not _parado_em_alcance and not _caminho.is_empty() and _ponto < _caminho.size() and corpo.estado.livre()
+	if queria and andou < 0.4:
+		_desvio = Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU)
+		_desvio_ate = _relogio + 0.5
+		_destino = Vector3.INF
+		_explorar = Vector3.INF
+		if _item_alvo != 0:
+			_itens_ruins[_item_alvo] = _relogio + 15.0
+		return true
+	return false
+
+
 func _ir_para(p: Vector3) -> void:
-	if not _caminho.is_empty() and p.distance_to(_destino) < 0.3 and _ponto < _caminho.size():
+	if p.distance_to(_destino) < 0.4 and not _caminho.is_empty():
+		return
+	if _relogio < _prox_caminho and not _caminho.is_empty() and p.distance_to(_destino) < 4.0:
 		return
 	_destino = p
+	_prox_caminho = _relogio + (0.2 if Regras.distancia_h(corpo.global_position, p) < 10.0 else 0.7)
 	_caminho = NavigationServer3D.map_get_path(corpo.get_world_3d().navigation_map, corpo.global_position, p, true)
 	_ponto = 0
 
 
 func _direcao_caminho() -> Vector3:
+	if _relogio < _desvio_ate:
+		return _desvio
 	while _ponto < _caminho.size() and Regras.distancia_h(corpo.global_position, _caminho[_ponto]) < 0.35:
 		_ponto += 1
 	if _ponto >= _caminho.size():

@@ -33,8 +33,21 @@ func montar(m: Dictionary) -> void:
 		# Caixa apoiada no piso: Y do centro = metade da altura.
 		_colisor("Cobertura%d" % i, tam, Vector3(c.center_xz[0], tam.y / 2.0, c.center_xz[1]))
 		i += 1
+	var caixas := {}
+	for reg in Dados.catalogo.lista("modules"):
+		caixas[reg.id] = reg.boxes
+	for k in m.modules:
+		_colisor_modulo(k, caixas.get(k.module, []))
 	if DisplayServer.get_name() != "headless":
-		_decorar(t)
+		if m.border == "muro":
+			_decorar_muros(t)
+		else:
+			_decorar_montanhas(t)
+		if m.floor == "pedra":
+			_piso_pedra(t)
+		else:
+			_piso_grama(t)
+		_decorar_modulos()
 	cozer_navegacao()
 
 
@@ -50,6 +63,43 @@ func _colisor(nome: String, tam: Vector3, pos: Vector3) -> void:
 	forma.shape = bs
 	corpo.add_child(forma)
 	regiao_nav.add_child(corpo)
+
+
+## Um corpo por módulo, com as caixas do catálogo giradas e escaladas.
+func _colisor_modulo(k: Dictionary, caixas: Array) -> void:
+	if caixas.is_empty():
+		return
+	var esc: float = k.get("scale", 1.0)
+	var corpo := StaticBody3D.new()
+	corpo.collision_layer = 1
+	corpo.collision_mask = 0
+	corpo.position = Vector3(k.pos_xz[0], 0, k.pos_xz[1])
+	corpo.rotation.y = deg_to_rad(k.rot_deg)
+	for b in caixas:
+		var f := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(b.size_xyz[0], b.size_xyz[1], b.size_xyz[2]) * esc
+		f.shape = bs
+		f.position = Vector3(b.center_xyz[0], b.center_xyz[1], b.center_xyz[2]) * esc
+		corpo.add_child(f)
+	regiao_nav.add_child(corpo)
+
+
+func _decorar_modulos() -> void:
+	var lote := LotePecas.new()
+	var miudo := LotePecas.new()
+	for k in mapa.modules:
+		var esc: float = k.get("scale", 1.0)
+		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], 0, k.pos_xz[1]))
+		for p in Aparencia.MODULOS.get(String(k.module).trim_prefix("module."), []):
+			var t := base
+			if p.size() > 1:
+				t = base * Transform3D(Basis(Vector3.UP, deg_to_rad(p[2])).scaled_local(p[3]), p[1])
+			(miudo if k.module in ["module.arbusto", "module.pedra_c"] else lote).por(p[0], t)
+	for c in mapa.cover:
+		_vestir_cobertura(lote, Vector3(c.center_xz[0], 0, c.center_xz[1]), Vector3(c.size_xyz[0], c.size_xyz[1], c.size_xyz[2]))
+	lote.construir(self)
+	miudo.construir(self, true, 90.0)
 
 
 func _ambiente() -> void:
@@ -86,9 +136,8 @@ func _ambiente() -> void:
 	add_child(amb)
 
 
-func _decorar(t: float) -> void:
+func _piso_pedra(t: float) -> void:
 	var piso := LotePecas.new()
-	var alto := LotePecas.new()
 	# Piso em lajes de 4 m, ajustadas para fechar o tamanho exato.
 	var n := int(ceil(t / 4.0))
 	var passo := t / n
@@ -103,6 +152,13 @@ func _decorar(t: float) -> void:
 					piso.peca(M + op[_rng.randi() % op.size()] + ".gltf.glb", sub, 90.0 * _rng.randi_range(0, 3), esc)
 			else:
 				piso.peca(M + "floor_tile_large.gltf.glb", pos, 90.0 * _rng.randi_range(0, 3), esc)
+	piso.construir(self, false)
+
+
+func _decorar_muros(t: float) -> void:
+	var alto := LotePecas.new()
+	var n := int(ceil(t / 4.0))
+	var passo := t / n
 	# Muros: módulos de 4 m nos quatro lados, com variação, estandartes e tochas.
 	for lado in 4:
 		var giro := 90.0 * lado
@@ -122,10 +178,108 @@ func _decorar(t: float) -> void:
 			elif tipo == "wall" and k % 2 == 1:
 				alto.peca(M + "torch_mounted.gltf.glb", face + Vector3.UP * 2.3, giro)
 		alto.peca(M + "pillar.gltf.glb", b * Vector3(-(t / 2 + 0.2), 0, -(t / 2 + 0.2)), giro, Vector3(1, 1.12, 1))
-	for c in mapa.cover:
-		_vestir_cobertura(alto, Vector3(c.center_xz[0], 0, c.center_xz[1]), Vector3(c.size_xyz[0], c.size_xyz[1], c.size_xyz[2]))
-	piso.construir(self, false)
 	alto.construir(self)
+
+
+## Distância de um ponto à trilha mais próxima.
+func _dist_trilha(p: Vector2) -> float:
+	var d := INF
+	for linha in mapa.paths:
+		for i in linha.size() - 1:
+			var a := Vector2(linha[i][0], linha[i][1])
+			var b := Vector2(linha[i + 1][0], linha[i + 1][1])
+			d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)))
+	return d
+
+
+## Grama com trilhas de terra e chão gasto nas áreas, pintados numa máscara; tufos de capim só de perto.
+func _piso_grama(t: float) -> void:
+	var res := 256
+	var img := Image.create(res, res, false, Image.FORMAT_R8)
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 7
+	ruido.frequency = 0.09
+	var mascara := PackedFloat32Array()
+	mascara.resize(res * res)
+	for y in res:
+		for x in res:
+			var p := Vector2((x + 0.5) / res - 0.5, (y + 0.5) / res - 0.5) * t
+			var v := 1.0 - smoothstep(1.4, 3.6, _dist_trilha(p) + ruido.get_noise_2d(p.x, p.y) * 1.6)
+			for a in mapa.areas:
+				var da := p.distance_to(Vector2(a.center_xz[0], a.center_xz[1]))
+				v = maxf(v, (1.0 - smoothstep(a.radius_m * 0.55, a.radius_m * 1.0, da + ruido.get_noise_2d(p.x * 1.7, p.y * 1.7) * 9.0)) * 0.8)
+			mascara[y * res + x] = v
+			img.set_pixel(x, y, Color(v, 0, 0))
+	img.generate_mipmaps()
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(t * 2.4, t * 2.4)
+	mi.mesh = pm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/visual/grama.gdshader")
+	mat.set_shader_parameter("mascara", ImageTexture.create_from_image(img))
+	mat.set_shader_parameter("tamanho", t)
+	mi.material_override = mat
+	add_child(mi)
+	var capim := LotePecas.new()
+	for i in int(t * t * 0.16):
+		var p := Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5)) * t
+		var m := mascara[clampi(int((p.y / t + 0.5) * res), 0, res - 1) * res + clampi(int((p.x / t + 0.5) * res), 0, res - 1)]
+		if m < 0.25 and ruido.get_noise_2d(p.x * 0.6, p.y * 0.6) > -0.25:
+			capim.peca("res://assets/electus/natureza/capim.glb", Vector3(p.x, 0, p.y), _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(0.6, 1.25))
+	var mc := ShaderMaterial.new()
+	mc.shader = preload("res://scripts/visual/capim.gdshader")
+	capim.construir(self, false, 38.0, mc)
+
+
+## Cerca de rochedos no limite e serras ao longe.
+func _decorar_montanhas(t: float) -> void:
+	var lote := LotePecas.new()
+	var n := int(t * 4 / 6.5)
+	for i in n:
+		var u := float(i) / n * 4.0
+		var lado := int(u)
+		var x := (u - lado - 0.5) * t
+		var p := Basis(Vector3.UP, lado * PI / 2) * Vector3(x, -0.4, -(t / 2 + _rng.randf_range(2.2, 4.0)))
+		lote.peca("res://assets/electus/natureza/pedra_b.glb", p, _rng.randf() * 360.0, Vector3(1.5, _rng.randf_range(1.6, 3.2), 1.5))
+	for i in int(t * 0.9):
+		var a := _rng.randf() * TAU
+		var r := t * _rng.randf_range(0.74, 0.95)
+		lote.peca("res://assets/electus/natureza/pinheiro.glb", Vector3(cos(a) * r, 0, sin(a) * r), _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(1.2, 2.2))
+	lote.construir(self, false)
+	add_child(_serra(t * 0.95, t * 0.28, Color(0.30, 0.40, 0.34), 5))
+	add_child(_serra(t * 1.15, t * 0.46, Color(0.44, 0.52, 0.62), 9))
+
+
+func _serra(raio: float, altura: float, cor: Color, semente: int) -> MeshInstance3D:
+	var ruido := FastNoiseLite.new()
+	ruido.seed = semente
+	ruido.frequency = 1.1
+	ruido.fractal_octaves = 4
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 90
+	var pico := func(i: int) -> Vector3:
+		var a := TAU * (i % n) / n
+		var h := (0.35 + 0.65 * absf(ruido.get_noise_2d(cos(a) * 2.2, sin(a) * 2.2)) * 2.0) * altura
+		return Vector3(cos(a) * raio, h, sin(a) * raio)
+	var pe := func(i: int, r: float) -> Vector3:
+		var a := TAU * (i % n) / n
+		return Vector3(cos(a) * r, -2.0, sin(a) * r)
+	for i in n:
+		for v in [pe.call(i, raio * 0.8), pico.call(i), pe.call(i + 1, raio * 0.8), pico.call(i), pico.call(i + 1), pe.call(i + 1, raio * 0.8)]:
+			st.add_vertex(v)
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = cor
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
 
 
 ## Cobre a caixa de colisão com blocos de pedra do mesmo tamanho e objetos em cima.

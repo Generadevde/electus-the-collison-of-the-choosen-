@@ -49,11 +49,11 @@ static func dano_final(dano: float, guardado: bool, fator_guarda: float) -> int:
 ## `participantes`: Array de Dictionary {estado: EstadoCombate, pos: Vector3, frente: Vector3}.
 ## `visao`: Callable(pos_a: Vector3, pos_b: Vector3, a_idx: int, b_idx: int) -> bool
 ## Cada impacto: {atacante: int, alvo: int, dano: int, guardado: bool, arma: String}
-static func impactos_do_passo(participantes: Array, visao: Callable, combate: Dictionary) -> Array:
+static func impactos_do_passo(participantes: Array, visao: Callable, _combate: Dictionary = {}) -> Array:
 	var impactos := []
 	for i in participantes.size():
 		var a: EstadoCombate = participantes[i].estado
-		if a.fase != EstadoCombate.Fase.ATIVA:
+		if a.fase != EstadoCombate.Fase.ATIVA or a.a_distancia():
 			continue
 		var arma := a.arma_atual()
 		for j in participantes.size():
@@ -68,14 +68,38 @@ static func impactos_do_passo(participantes: Array, visao: Callable, combate: Di
 				continue
 			if not visao.call(pa, pb, i, j):
 				continue
-			var guardado: bool = b.fase == EstadoCombate.Fase.GUARDA \
-					and guarda_cobre(pb, participantes[j].frente, pa, combate.guard_arc_deg)
+			var guardado := esta_guardado(b, pb, participantes[j].frente, pa)
 			a.marcar_atingido(b.uid)
 			impactos.append({
 				"atacante": i, "alvo": j, "guardado": guardado, "arma": arma.id,
-				"dano": dano_final(arma.damage * b.fator_dano_recebido(), guardado, combate.guard_damage_factor),
+				"dano": dano_final(arma.damage * b.fator_dano_recebido(), guardado, b.guarda().damage_factor),
 			})
 	return impactos
+
+
+static func esta_guardado(alvo: EstadoCombate, pos: Vector3, frente: Vector3, origem: Vector3) -> bool:
+	return alvo.fase == EstadoCombate.Fase.GUARDA and guarda_cobre(pos, frente, origem, alvo.guarda().arc_deg)
+
+
+## Trecho reto do projétil contra um corpo vertical (cilindro). Devolve 0..1 no ponto de entrada, ou -1.
+static func trecho_atinge(de: Vector3, ate: Vector3, pe: Vector3, raio: float, altura: float) -> float:
+	var d := Vector2(ate.x - de.x, ate.z - de.z)
+	var f := Vector2(de.x - pe.x, de.z - pe.z)
+	var a := d.length_squared()
+	var c := f.length_squared() - raio * raio
+	var t := 0.0
+	if c > 0.0:
+		if a < 0.0000001:
+			return -1.0
+		var b := 2.0 * f.dot(d)
+		var disc := b * b - 4.0 * a * c
+		if disc < 0.0:
+			return -1.0
+		t = (-b - sqrt(disc)) / (2.0 * a)
+		if t < 0.0 or t > 1.0:
+			return -1.0
+	var y := lerpf(de.y, ate.y, t)
+	return t if y >= pe.y and y <= pe.y + altura else -1.0
 
 
 ## Aplica todos os impactos do passo e só depois resolve as mortes.

@@ -8,11 +8,12 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--so="):
 			so = a.trim_prefix("--so=")
+	var prefixo := "janela_" if OS.get_cmdline_user_args().has("--janela") else "teste_"
 	var total := 0
 	var ruins := 0
 	var verif := 0
 	for f in DirAccess.get_files_at("res://tests"):
-		if not (f.begins_with("teste_") and f.ends_with(".gd")) or (so != "" and not f.contains(so)):
+		if not (f.begins_with(prefixo) and f.ends_with(".gd")) or (so != "" and not f.contains(so)):
 			continue
 		var script: GDScript = load("res://tests/" + f)
 		if script == null or not script.can_instantiate():

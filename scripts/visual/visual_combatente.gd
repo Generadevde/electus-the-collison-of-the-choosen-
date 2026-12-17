@@ -40,6 +40,8 @@ var _piscar := 0.0
 var _barra: MeshInstance3D
 var _mat_barra: ShaderMaterial
 var _passo := 0.0
+var _arco_atual := 0.0
+var _visivel: VisibleOnScreenNotifier3D
 
 
 func montar(c: Combatente) -> void:
@@ -88,6 +90,9 @@ func montar(c: Combatente) -> void:
 	add_child(_arco_guarda)
 	_rastro = RastroArma.new()
 	add_child(_rastro)
+	_visivel = VisibleOnScreenNotifier3D.new()
+	_visivel.aabb = AABB(Vector3(-1.5, 0, -1.5), Vector3(3, 3, 3))
+	add_child(_visivel)
 	_barra = MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(1.0, 0.2)
@@ -185,8 +190,8 @@ func _trocar_arma(arma: Dictionary) -> void:
 		return
 	_info_arma = Aparencia.modelo_da_arma(arma)
 	_repouso.animation = _info_arma.repouso
-	_arma = (load(_info_arma.cena) as PackedScene).instantiate()
-	_mao_d.add_child(_arma)
+	_arma = (load(_info_arma.cena) as PackedScene).instantiate() if _info_arma.cena != "" else Node3D.new()
+	(_mao_e if _info_arma.get("mao", "d") == "e" else _mao_d).add_child(_arma)
 	for m in _arma.find_children("*", "MeshInstance3D", true, false):
 		m.material_overlay = _brilho_arma
 	_ponta = Marker3D.new()
@@ -195,7 +200,8 @@ func _trocar_arma(arma: Dictionary) -> void:
 	_base = Marker3D.new()
 	_base.position.y = _info_arma.base
 	_arma.add_child(_base)
-	_setor.mesh = malha_setor(arma.reach_m, arma.arc_deg)
+	if arma.kind == "melee":
+		_setor.mesh = malha_setor(arma.reach_m, arma.arc_deg)
 	_mat_setor.set_shader_parameter("alcance", float(arma.reach_m))
 
 
@@ -207,6 +213,15 @@ func atualizar(delta: float) -> void:
 	if e.fase != _fase_ant:
 		_mudou_fase(_fase_ant, e, arma)
 		_fase_ant = e.fase
+	# Fora da tela ou muito longe, não gasta animação. O combate não depende disto.
+	var cam := get_viewport().get_camera_3d()
+	var perto: bool = cam == null or cam.global_position.distance_squared_to(corpo.global_position) < 8100.0
+	if e.vivo():
+		_arvore.active = perto and (_visivel.is_on_screen() or corpo.controlador is PlayerInput)
+		if not _arvore.active:
+			_setor.visible = false
+			_rastro.atualizar(Vector3.ZERO, Vector3.ZERO, false, delta)
+			return
 	# Locomoção pela velocidade real, no referencial do corpo.
 	var local := corpo.global_transform.basis.inverse() * Regras.horizontal(corpo.velocity)
 	var alvo := Vector2(local.x, -local.z) / maxf(e.velocidade, 0.1)
@@ -217,8 +232,9 @@ func atualizar(delta: float) -> void:
 	_arvore.set("parameters/guarda/blend_amount", _guarda)
 	_arco_guarda.visible = _guarda > 0.02
 	_mat_guarda.set_shader_parameter("forca", _guarda)
-	_barra.visible = e.vivo() and e.vida < e.vida_max and not corpo.controlador is PlayerInput
+	_barra.visible = e.vivo() and (e.vida < e.vida_max or e.protecao > 0) and perto and not corpo.controlador is PlayerInput
 	_mat_barra.set_shader_parameter("vida", float(e.vida) / e.vida_max)
+	_mat_barra.set_shader_parameter("protecao", float(e.protecao) / maxf(e.protecao_max, 1))
 	if e.vivo() and corpo.is_on_floor():
 		_passo += Regras.horizontal(corpo.velocity).length() * delta
 		if _passo > 2.0:
@@ -230,15 +246,17 @@ func atualizar(delta: float) -> void:
 	match e.fase:
 		EstadoCombate.Fase.PREPARO:
 			cor = Color(1.0, 0.5, 0.1, 0.15 + 0.55 * p)
-			_marcar_chao(e, Color(1.0, 0.55, 0.12), p)
+			if not e.a_distancia():
+				_marcar_chao(e, Color(1.0, 0.55, 0.12), p)
 		EstadoCombate.Fase.ATIVA:
 			cor = Color(1.0, 0.75, 0.5, 0.9)
-			_marcar_chao(e, Color(1.0, 0.16, 0.06), 1.0)
+			if not e.a_distancia():
+				_marcar_chao(e, Color(1.0, 0.16, 0.06), 1.0)
 		_:
 			_setor.visible = false
 	_brilho_arma.albedo_color = cor
 	if _arma and _ponta:
-		_rastro.atualizar(_base.global_position, _ponta.global_position, e.fase == EstadoCombate.Fase.ATIVA, delta)
+		_rastro.atualizar(_base.global_position, _ponta.global_position, e.fase == EstadoCombate.Fase.ATIVA and not e.a_distancia(), delta)
 	if _piscar > 0.0:
 		_piscar -= delta
 		_brilho.albedo_color.a = clampf(_piscar / 0.16, 0.0, 1.0) * 0.8
@@ -259,7 +277,7 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 		EstadoCombate.Fase.ATIVA:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[1] - g[0]) / maxf(arma.active_s, 0.01))
-			Sons.tocar(corpo, "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
+			Sons.tocar(corpo, "disparo" if e.a_distancia() else "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
 		EstadoCombate.Fase.RECUPERACAO:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[2] - g[1]) / maxf(arma.recovery_s, 0.01))
@@ -276,11 +294,32 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 			_arvore.active = false
 			_tocador.play("Death_A", 0.1)
 			Sons.tocar(corpo, "queda")
+		EstadoCombate.Fase.USO:
+			tocar("Use_Item", 1.6 / maxf(e.utils[e.util_em_uso].reg.use_s, 0.1), true)
+			Sons.tocar(corpo, "usar")
 		EstadoCombate.Fase.GUARDA:
+			var g := e.guarda()
+			if g.arc_deg != _arco_atual:
+				_arco_atual = g.arc_deg
+				_arco_guarda.mesh = malha_arco_vertical(0.95, _arco_atual, 1.7)
 			Sons.tocar(corpo, "guarda")
 		_:
+			if antes == EstadoCombate.Fase.USO:
+				Efeitos.cura(corpo, e.ultimo_uso == "heal")
+				Sons.tocar(corpo, "cura")
 			if antes >= 0 and antes != EstadoCombate.Fase.GUARDA:
 				parar_acao()
+
+
+func apanhar() -> void:
+	if corpo.estado.livre():
+		tocar("PickUp", 2.6, true)
+	Sons.tocar(corpo, "apanhar")
+
+
+## Câmera colada no corpo (parede atrás): some com o modelo em vez de mostrar por dentro.
+func esconder_de_perto(distancia: float) -> void:
+	_modelo.visible = distancia > 1.3
 
 
 func comemorar() -> void:

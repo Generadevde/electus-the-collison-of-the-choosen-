@@ -30,6 +30,8 @@ const GOLPES := {
 	"Block_Attack": [0.38, 0.50, 1.0],
 	"2H_Ranged_Shoot": [0.10, 0.30, 1.07],
 	"1H_Ranged_Shoot": [0.10, 0.30, 1.07],
+	"Unarmed_Melee_Attack_Punch_A": [0.40, 0.55, 1.2],
+	"Unarmed_Melee_Attack_Kick": [0.30, 0.45, 0.93],
 	"Throw": [0.67, 0.82, 1.3],
 	"Spellcast_Shoot": [0.20, 0.36, 0.93],
 	"Spellcast_Raise": [0.20, 0.50, 1.4],
@@ -41,7 +43,57 @@ const ARMAS := {
 		"ponta": 1.35, "base": 0.35, "guarda": "Blocking", "repouso": "Idle"},
 	"martelo": {"cena": "res://assets/electus/martelo.glb", "golpes": ["2H_Melee_Attack_Chop"],
 		"ponta": 1.75, "base": 1.1, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
+	"punhos": {"cena": "", "golpes": ["Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Kick"],
+		"ponta": 0.2, "base": 0.0, "repouso": "Unarmed_Idle"},
+	"adaga": {"cena": KIT + "armas/dagger.gltf", "golpes": ["1H_Melee_Attack_Stab", "1H_Melee_Attack_Slice_Horizontal"],
+		"ponta": 0.95, "base": 0.2, "repouso": "Idle"},
+	"escudo": {"cena": KIT + "armas/shield_round_color.gltf", "golpes": ["Block_Attack"], "mao": "e",
+		"ponta": 0.4, "base": -0.4, "repouso": "Idle"},
+	"besta": {"cena": KIT + "armas/crossbow_2handed.gltf", "golpes": ["2H_Ranged_Shoot"],
+		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "flecha"},
 }
+
+const N := "res://assets/electus/natureza/"
+const M := KIT + "masmorra/"
+## módulo do catálogo -> peças [cena, posição, giro, escala]. A colisão vem do catálogo, não daqui.
+const MODULOS := {
+	"muro": [[M + "wall.gltf.glb"]],
+	"muro_meio": [[M + "wall_half.gltf.glb"]],
+	"muro_janela": [[M + "wall_archedwindow_open.gltf.glb"]],
+	"muro_porta": [[M + "wall_doorway.glb"]],
+	"muro_quebrado": [[M + "wall_broken.gltf.glb"]],
+	"pilar": [[M + "pillar.gltf.glb"]],
+	"coluna": [[M + "column.gltf.glb"]],
+	"plataforma": [[M + "floor_foundation_allsides.gltf.glb"]],
+	"barricada": [[M + "barrier.gltf.glb"]],
+	"caixas": [[M + "crates_stacked.gltf.glb"]],
+	"caixote": [[M + "box_large.gltf.glb"]],
+	"barril": [[M + "barrel_large.gltf.glb"]],
+	"barris": [[M + "barrel_small_stack.gltf.glb"]],
+	"entulho": [[M + "rubble_large.gltf.glb", Vector3.ZERO, 0.0, Vector3(0.86, 0.75, 0.75)]],
+	"arvore_a": [[N + "arvore_a.glb"]],
+	"arvore_b": [[N + "arvore_b.glb"]],
+	"pinheiro": [[N + "pinheiro.glb"]],
+	"pedra_a": [[N + "pedra_a.glb"]],
+	"pedra_b": [[N + "pedra_b.glb"]],
+	"pedra_c": [[N + "pedra_c.glb"]],
+	"arbusto": [[N + "arbusto.glb"]],
+	"tocha": [[M + "torch_lit.gltf.glb", Vector3(0, 1.2, 0), 0.0, Vector3.ONE * 1.6]],
+	"estandarte": [[M + "banner_patternB_red.gltf.glb", Vector3.ZERO, 0.0, Vector3.ONE * 0.9]],
+}
+const ITENS := {"pocao": N + "pocao.glb", "cristal": N + "cristal_protecao.glb"}
+
+
+static func cena_do_item(reg: Dictionary) -> String:
+	if reg.id.begins_with("weapon."):
+		return modelo_da_arma(reg).cena
+	return ITENS.get(reg.model, ITENS["pocao"])
+
+
+static func cor_do_item(reg: Dictionary) -> Color:
+	if reg.id.begins_with("weapon."):
+		return Color(1.0, 0.72, 0.25) if reg.kind == "melee" else Color(0.75, 0.45, 1.0)
+	return Color(1.0, 0.25, 0.3) if reg.effect == "heal" else Color(0.3, 0.6, 1.0)
 
 
 static func modelo_da_arma(arma: Dictionary) -> Dictionary:

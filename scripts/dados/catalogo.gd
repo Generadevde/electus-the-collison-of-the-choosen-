@@ -3,10 +3,10 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 1
+const VERSAO := 2
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
-const GRUPOS := ["weapons", "actors", "maps", "spells"]
+const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells"]
 
 var dados: Dictionary = {}
 var erros: PackedStringArray = []
@@ -52,6 +52,8 @@ func _validar_e_indexar(d: Dictionary) -> void:
 	if int(versao) > VERSAO:
 		erros.append("schema_version: versão %d é mais nova que a suportada (%d)" % [int(versao), VERSAO])
 		return
+	if int(versao) < VERSAO:
+		d = Migrador.migrar(d)
 	var esquema = JSON.parse_string(FileAccess.get_file_as_string(CAMINHO_ESQUEMA))
 	if not esquema is Dictionary:
 		erros.append("esquema: não foi possível ler %s" % CAMINHO_ESQUEMA)
@@ -66,19 +68,35 @@ func _validar_e_indexar(d: Dictionary) -> void:
 			if _por_id.has(item["id"]):
 				erros.append("id: %s duplicado em %s" % [item["id"], g])
 			_por_id[item["id"]] = item
+	_ref("combat", d["combat"]["unarmed_weapon"])
+	for w in d["weapons"]:
+		if w["kind"] == "projectile" and not w.has("projectile"):
+			erros.append("%s.projectile: arma de projétil sem o bloco projectile" % w["id"])
 	for a in d["actors"]:
-		for g in ["weapons", "spells"]:
-			for ref in a[g]:
-				if not (_por_id.has(ref) and ref.begins_with(g.trim_suffix("s") + ".")):
-					erros.append("%s.%s: referência ausente %s" % [a["id"], g, ref])
+		for ref in a["weapons"] + a["spells"]:
+			_ref(a["id"], ref)
+	for t in d["loot_tables"]:
+		for e in t["entries"]:
+			_ref(t["id"], e["ref"])
 	for m in d["maps"]:
-		erros.append_array(_validar_mapa(m))
+		for x in m["modules"]:
+			_ref(m["id"], x["module"])
+		for x in m["loot_points"]:
+			_ref(m["id"], x["table"])
+		if erros.is_empty():
+			erros.append_array(validar_mapa(m))
 	if not erros.is_empty():
 		dados = {}
 		_por_id.clear()
 
 
-static func _validar_mapa(m: Dictionary) -> PackedStringArray:
+func _ref(dono: String, ref: String) -> void:
+	if not _por_id.has(ref):
+		erros.append("%s: referência ausente %s" % [dono, ref])
+
+
+## Regras de mapa que o esquema não expressa: bordas, inícios e loot desbloqueados.
+func validar_mapa(m: Dictionary) -> PackedStringArray:
 	var e := PackedStringArray()
 	var meio: float = m["size_m"] / 2.0
 	var vistos := {}
@@ -87,16 +105,47 @@ static func _validar_mapa(m: Dictionary) -> PackedStringArray:
 		if vistos.has(chave):
 			e.append("%s.spawns: inícios coincidentes" % m["id"])
 		vistos[chave] = true
+	var pontos := []
+	for s in m["spawns"]:
+		pontos.append(["spawns: início", s])
+	for p in m["loot_points"]:
+		pontos.append(["loot_points: ponto de loot", p["pos_xz"]])
+	for par in pontos:
+		var s: Array = par[1]
 		if max(absf(s[0]), absf(s[1])) > meio - 0.5:
-			e.append("%s.spawns: início na borda (%s, %s)" % [m["id"], s[0], s[1]])
+			e.append("%s.%s na borda (%s, %s)" % [m["id"], par[0], s[0], s[1]])
+		var bloqueado := false
 		for c in m["cover"]:
 			if absf(c["center_xz"][0] - s[0]) <= c["size_xyz"][0] / 2.0 + 0.5 \
 					and absf(c["center_xz"][1] - s[1]) <= c["size_xyz"][2] / 2.0 + 0.5:
-				e.append("%s.spawns: início bloqueado (%s, %s)" % [m["id"], s[0], s[1]])
+				bloqueado = true
+		for k in m["modules"]:
+			if ponto_no_modulo(Vector2(s[0], s[1]), k, 0.45):
+				bloqueado = true
+		if bloqueado:
+			e.append("%s.%s bloqueado (%s, %s)" % [m["id"], par[0], s[0], s[1]])
 	for c in m["cover"]:
 		if max(absf(c["center_xz"][0]), absf(c["center_xz"][1])) > meio:
 			e.append("%s.cover: cobertura fora do mapa" % m["id"])
 	return e
+
+
+## O ponto XZ cai dentro de uma caixa do módulo (com folga) na altura de uma pessoa?
+func ponto_no_modulo(p: Vector2, k: Dictionary, folga: float) -> bool:
+	var esc: float = k.get("scale", 1.0)
+	var local := (p - Vector2(k["pos_xz"][0], k["pos_xz"][1]))
+	if local.length_squared() > 400.0:
+		return false
+	var a := deg_to_rad(k["rot_deg"])
+	local = Vector2(local.x * cos(a) - local.y * sin(a), local.x * sin(a) + local.y * cos(a))
+	for b in item(k["module"]).get("boxes", []):
+		var c: Array = b["center_xyz"]
+		var t: Array = b["size_xyz"]
+		if (c[1] - t[1] / 2.0) * esc > 1.8:
+			continue
+		if absf(local.x - c[0] * esc) <= t[0] * esc / 2.0 + folga and absf(local.y - c[2] * esc) <= t[2] * esc / 2.0 + folga:
+			return true
+	return false
 
 
 ## Acrescenta o ID do item ao erro "$.weapons[1].damage: ..." para o autor achar o registro.

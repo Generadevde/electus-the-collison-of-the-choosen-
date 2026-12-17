@@ -6,6 +6,8 @@ const SENSIBILIDADE := 0.0025
 const PITCH_MIN := -60.0
 const PITCH_MAX := 35.0
 
+static var mouse_livre := false  ## true quando um painel precisa do ponteiro
+
 var corpo: Combatente
 var yaw := 0.0
 var pitch := -10.0
@@ -15,6 +17,10 @@ var _tremor := 0.0
 var _atacar := false
 var _esquivar := false
 var _trocar := -1
+var _apanhar := false
+var _descartar := false
+var _usar := -1
+var _ponto_mira := Vector3.ZERO
 
 
 func montar(c: Combatente) -> void:
@@ -31,6 +37,7 @@ func montar(c: Combatente) -> void:
 	add_child(_braco)
 	camera = Camera3D.new()
 	camera.fov = 70
+	camera.far = 900
 	camera.current = true
 	_braco.add_child(camera)
 	yaw = c.rotation.y
@@ -44,11 +51,10 @@ func _ready() -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= ev.relative.x * SENSIBILIDADE
-		pitch = clampf(pitch - rad_to_deg(ev.relative.y * SENSIBILIDADE), PITCH_MIN, PITCH_MAX)
-	elif ev.is_action_pressed("soltar_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif ev is InputEventMouseButton and ev.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		var sens: float = SENSIBILIDADE * Preferencias.obter("sensibilidade") * (camera.fov / 70.0)
+		yaw -= ev.relative.x * sens
+		pitch = clampf(pitch - rad_to_deg(ev.relative.y * sens), PITCH_MIN, PITCH_MAX)
+	elif ev is InputEventMouseButton and ev.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not mouse_livre:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 		return
@@ -56,6 +62,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_atacar = true
 	if ev.is_action_pressed("esquivar"):
 		_esquivar = true
+	if ev.is_action_pressed("apanhar"):
+		_apanhar = true
+	if ev.is_action_pressed("descartar"):
+		_descartar = true
+	if ev.is_action_pressed("util_1"):
+		_usar = 0
+	if ev.is_action_pressed("util_2"):
+		_usar = 1
 	if ev.is_action_pressed("arma_1"):
 		_trocar = 0
 	if ev.is_action_pressed("arma_2"):
@@ -72,11 +86,29 @@ func _process(delta: float) -> void:
 	global_position = corpo.global_position + Vector3.UP * 1.75
 	rotation = Vector3(deg_to_rad(pitch), yaw, 0)
 	_braco.position = Vector3(0.75, 0, 0)
+	if corpo.visual:
+		corpo.visual.esconder_de_perto(_braco.get_hit_length())
+	# Botão direito com arma de projétil aproxima a mira.
+	var mirando := corpo.estado.vivo() and corpo.estado.a_distancia() and Input.is_action_pressed("guardar") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	camera.fov = lerpf(camera.fov, 45.0 if mirando else 70.0, 1.0 - exp(-14.0 * delta))
+	_braco.spring_length = lerpf(_braco.spring_length, 2.2 if mirando else 3.6, 1.0 - exp(-14.0 * delta))
 
 
 ## Tremor curto da câmera ao dar ou receber um golpe.
 func tremer(f: float) -> void:
 	_tremor = minf(maxf(_tremor, f), 1.0)
+
+
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(corpo) or not corpo.estado.vivo():
+		return
+	# Ponto sob a mira: primeiro corpo ou parede à frente do personagem.
+	var de := camera.global_position
+	var dir := -camera.global_transform.basis.z
+	var ini := de + dir * (_braco.get_hit_length() + 0.6)
+	var q := PhysicsRayQueryParameters3D.create(ini, de + dir * 120.0, 1 | 2, [corpo.get_rid()])
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	_ponto_mira = r.position if r else de + dir * 120.0
 
 
 func frente_camera() -> Vector3:
@@ -94,6 +126,13 @@ func ler_intencao() -> Intencao:
 	i.atacar = _atacar
 	i.esquivar = _esquivar
 	i.trocar = _trocar
+	i.mira = _ponto_mira
+	i.apanhar = _apanhar
+	i.descartar = _descartar
+	i.usar = _usar
+	_apanhar = false
+	_descartar = false
+	_usar = -1
 	_atacar = false
 	_esquivar = false
 	_trocar = -1

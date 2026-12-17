@@ -14,18 +14,25 @@ func _ready() -> void:
 	if not Dados.catalogo.valido():
 		_mostrar_erros()
 		return
-	arena.montar(Dados.catalogo.lista("maps")[0])
-	partida.so_bots = op.has("so-bots")
+	var cfg: Dictionary = Sessao.config.duplicate()
+	if op.has("br"):
+		cfg = Sessao.battle_royale(int(op.br) - 1, "difficulty." + op.get("dificuldade", "normal"), op.get("zona", "1") == "1", "map." + op.get("mapa", "vale"))
+	if op.has("semente"):
+		cfg.semente = int(op.semente)
+	var t0 := Time.get_ticks_msec()
+	arena.montar(Dados.catalogo.mapa(cfg.mapa))
+	if op.has("auto") or op.has("medir"):
+		print("arena montada em %d ms" % (Time.get_ticks_msec() - t0))
+	partida.so_bots = op.has("so-bots") or cfg.so_bots
 	partida.em_ciclo = op.has("medir")
-	partida.montar(arena, $Combatants, resolver)
+	partida.montar(arena, $Combatants, resolver, cfg)
 	hud.montar(partida)
+	var esp := Espectador.new()
+	add_child(esp)
+	esp.montar(resolver)
+	partida.espectador = esp
 	partida.iniciar_rodada()
-	if partida.so_bots:
-		var esp := Espectador.new()
-		add_child(esp)
-		esp.montar(resolver)
-		esp.ativar()
-		partida.espectador = esp
+	PartidaAutomatica.se_pedido(self, op)
 	Fotografo.se_pedido(self, op)
 	Medidor.se_pedido(self, op)
 

@@ -8,9 +8,16 @@ var atacar := false            ## apertou atacar neste passo
 var guardar := false           ## mantém a guarda
 var esquivar := false          ## apertou esquivar neste passo
 var trocar := -1               ## índice da arma pedida (0 ou 1), -1 = nada
+var mira := Vector3.ZERO       ## ponto no mundo para onde o projétil vai (ZERO = em frente)
+var apanhar := false           ## apanhar o item mais próximo neste passo
+var descartar := false         ## largar a arma ativa
+var usar := -1                 ## utilitário a usar (0 ou 1)
 
 
 func limpar_gatilhos() -> void:
 	atacar = false
 	esquivar = false
 	trocar = -1
+	apanhar = false
+	descartar = false
+	usar = -1

@@ -1,0 +1,40 @@
+class_name Migrador
+extends RefCounted
+## Traz catálogos antigos para a versão atual, um passo por versão. Nunca altera o arquivo original.
+
+
+static func migrar(d: Dictionary) -> Dictionary:
+	if int(d.get("schema_version", 0)) == 1:
+		d = _1_para_2(d)
+	return d
+
+
+## Copia do catálogo padrão os grupos que a versão antiga não tinha.
+static func _padrao() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(Catalogo.CAMINHO_PADRAO))
+
+
+static func _1_para_2(d: Dictionary) -> Dictionary:
+	var base := _padrao()
+	if not d.has("combat"):
+		d.combat = {}
+	d.combat = base.combat.merged(d.combat, true)
+	for w in d.get("weapons", []):
+		w.kind = w.get("kind", "melee")
+		w.model = w.get("model", "martelo" if w.get("damage", 0) >= 40 else "espada")
+	var tem: Array = d.get("weapons", []).map(func(w): return w.get("id", ""))
+	for w in base.weapons:
+		if not tem.has(w.id):
+			d.weapons.append(w)
+	for a in d.get("actors", []):
+		a.armor = a.get("armor", 0)
+		a.armor_max = a.get("armor_max", 100)
+	for g in ["items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles"]:
+		if not d.has(g):
+			d[g] = base[g]
+	for m in d.get("maps", []):
+		for par in [["floor", "pedra"], ["border", "muro"], ["modules", []], ["loot_points", []], ["areas", []], ["paths", []]]:
+			if not m.has(par[0]):
+				m[par[0]] = par[1]
+	d.schema_version = 2
+	return d

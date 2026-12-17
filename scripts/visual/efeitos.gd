@@ -114,3 +114,54 @@ static func numero(c: Combatente, dano: int, guardado: bool) -> void:
 	tw.parallel().tween_property(r, "modulate:a", 0.0, 0.3).set_delay(0.45)
 	tw.parallel().tween_property(r, "outline_modulate:a", 0.0, 0.3).set_delay(0.45)
 	tw.tween_callback(r.queue_free)
+
+
+static func faisca_parede(no: Node, pos: Vector3) -> void:
+	rajada(no, pos, {"n": 10, "cor": Color(1.0, 0.8, 0.5), "vel": 4.0, "tam": 0.09, "grav": 9.0})
+	rajada(no, pos, {"aditiva": false, "n": 5, "cor": Color(0.7, 0.66, 0.6, 0.5), "vel": 1.0, "grav": -0.3, "tam": 0.5, "tam_ini": 0.4, "tam_fim": 1.0, "vida": 0.5})
+
+
+static func cura(c: Combatente, vida: bool) -> void:
+	rajada(c, c.global_position + Vector3.UP * 0.4, {"n": 26, "cor": Color(0.35, 1.0, 0.5) if vida else Color(0.35, 0.65, 1.0), "vel": 2.4,
+		"grav": -3.0, "tam": 0.16, "vida": 0.9, "raio": 0.5, "abertura": 40.0, "explosao": 0.4})
+
+
+static func material_feixe(cor: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/visual/feixe.gdshader")
+	m.set_shader_parameter("cor", cor)
+	return m
+
+
+## Corpo visual do projétil, apontando para -Z.
+static func corpo_projetil(modelo: String) -> Node3D:
+	var n := Node3D.new()
+	var tipo: String = Aparencia.ARMAS.get(modelo, {}).get("projetil", "flecha")
+	if tipo == "flecha":
+		var f: Node3D = (load(Aparencia.KIT + "armas/arrow.gltf") as PackedScene).instantiate()
+		f.rotation_degrees.x = -90
+		f.scale = Vector3.ONE * 1.1
+		n.add_child(f)
+	n.add_child(_cauda(Color(1.0, 0.85, 0.6, 0.6), 1.6, 0.05))
+	return n
+
+
+static func _cauda(cor: Color, comprimento: float, largura: float) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = largura
+	c.bottom_radius = 0.0
+	c.height = comprimento
+	c.radial_segments = 6
+	c.cap_top = false
+	m.mesh = c
+	m.rotation_degrees.x = -90
+	m.position.z = comprimento / 2.0
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = cor
+	m.material_override = mat
+	return m

@@ -20,7 +20,8 @@ static func malhas(caminho: String) -> Array:
 static func _coletar(n: Node, t: Transform3D, r: Array) -> void:
 	if n is Node3D:
 		t = t * n.transform
-	if n is MeshInstance3D:
+	# As portas do kit vêm com a folha fechada; aqui o vão fica livre.
+	if n is MeshInstance3D and not String(n.name).ends_with("_door"):
 		r.append([n.mesh, t])
 	for f in n.get_children():
 		_coletar(f, t, r)
@@ -38,7 +39,7 @@ func peca(caminho: String, pos: Vector3, giro := 0.0, escala := Vector3.ONE) -> 
 	por(caminho, Transform3D(Basis(Vector3.UP, deg_to_rad(giro)).scaled_local(escala), pos))
 
 
-func construir(pai: Node3D, sombra := true) -> void:
+func construir(pai: Node3D, sombra := true, ate := 0.0, material: Material = null) -> void:
 	for chave in _itens:
 		var ts: Array = _itens[chave]
 		for par in malhas(chave[0]):
@@ -52,5 +53,9 @@ func construir(pai: Node3D, sombra := true) -> void:
 			mi.multimesh = mm
 			if not sombra:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if ate > 0.0:
+				mi.visibility_range_end = ate + BLOCO * 0.7
+			if material:
+				mi.material_override = material
 			pai.add_child(mi)
 	_itens.clear()

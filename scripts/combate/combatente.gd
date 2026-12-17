@@ -3,11 +3,14 @@ extends CharacterBody3D
 ## Corpo de um participante. Não decide nada: recebe a intenção do controlador
 ## e o CombatResolver aplica as regras a cada passo de física.
 
-signal atingido(dano: int, guardado: bool)
+signal atingido(dano: int, guardado: bool, por: Combatente)
+signal apanhou
 
 const ALTURA := 1.8
 const GRAVIDADE := 20.0
 const GIRO_MAX_GRAUS := 720.0  ## giro do corpo por segundo, igual para jogador e bot
+
+static var com_visual := DisplayServer.get_name() != "headless"  ## sem tela não monta modelos
 
 var estado: EstadoCombate
 var controlador: Node          ## PlayerInput ou BotBrain: precisa de ler_intencao() -> Intencao
@@ -30,10 +33,11 @@ func configurar(est: EstadoCombate, modelo_visual: String) -> void:
 	forma.shape = cap
 	forma.position.y = ALTURA / 2.0
 	add_child(forma)
-	visual = VisualCombatente.new()
-	visual.name = "Visual"
-	add_child(visual)
-	visual.montar(self)
+	if com_visual:
+		visual = VisualCombatente.new()
+		visual.name = "Visual"
+		add_child(visual)
+		visual.montar(self)
 
 
 func olhar_para(dir: Vector3) -> void:
@@ -55,7 +59,9 @@ func coletar_intencao() -> Intencao:
 
 ## Gira o corpo (travado durante o golpe) e move com colisão.
 func mover(delta: float) -> void:
-	if estado.vivo() and not estado.em_golpe() and estado.fase != EstadoCombate.Fase.ESQUIVA:
+	# No corpo a corpo a direção trava no início; com arma de projétil dá para ajustar a mira no preparo.
+	var girando := not estado.em_golpe() or (estado.a_distancia() and estado.fase == EstadoCombate.Fase.PREPARO)
+	if estado.vivo() and girando and estado.fase != EstadoCombate.Fase.ESQUIVA:
 		var alvo := Regras.horizontal(intencao.olhar)
 		if alvo.length_squared() > 0.0001:
 			var ang := frente.signed_angle_to(alvo.normalized(), Vector3.UP)
@@ -75,10 +81,16 @@ func torso() -> Vector3:
 	return global_position + Vector3.UP * estado.combate.torso_height_m
 
 
-func ao_ser_atingido(dano: int, guardado: bool) -> void:
+func ao_apanhar() -> void:
+	if visual:
+		visual.apanhar()
+	apanhou.emit()
+
+
+func ao_ser_atingido(dano: int, guardado: bool, por: Combatente = null) -> void:
 	if visual:
 		visual.reagir(dano, guardado)
-	atingido.emit(dano, guardado)
+	atingido.emit(dano, guardado, por)
 
 
 func _process(delta: float) -> void:

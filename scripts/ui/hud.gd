@@ -1,22 +1,40 @@
 class_name Hud
 extends CanvasLayer
-## HUD conforme 04_Gameplay_Magico: vida embaixo à esquerda, mira no centro, armas à direita.
+## HUD conforme 04_Gameplay_Magico: vida acima da proteção embaixo à esquerda, mira no centro,
+## equipamento à direita, zona e sobreviventes no topo. O que não se aplica fica oculto.
 
 var partida: MatchController
 var _raiz: Control
 var _vida: ProgressBar
 var _vida_txt: Label
+var _prot: ProgressBar
+var _prot_txt: Label
+var _prot_linha: Control
 var _armas: Array = []
-var _resultado: Control
-var _res_titulo: Label
-var _res_sub: Label
-var _rodada: Label
+var _utils: Array = []
+var _caixa_utils: Control
+var _topo: PanelContainer
+var _topo_txt: Label
+var _topo_barra: ProgressBar
+var _sobrev: PanelContainer
+var _sobrev_txt: Label
+var _avisos: VBoxContainer
+var _dica: PanelContainer
+var _dica_txt: Label
+var _uso: ProgressBar
+var _obs: PanelContainer
+var _obs_txt: Label
+var _resultado: PanelContainer
+var _pausa: PanelContainer
 var _dano: ColorRect
-var _mira: Control
+var _mira: Mira
+var _forca_dano := 0.0
+var minimapa: Minimapa
 
 
 func montar(p: MatchController) -> void:
 	partida = p
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_raiz = Control.new()
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -30,116 +48,363 @@ func montar(p: MatchController) -> void:
 	_dano.material = mat
 	_raiz.add_child(_dano)
 	_montar_vida()
-	_montar_armas()
+	_montar_equipamento()
 	_mira = Mira.new()
 	_mira.set_anchors_preset(Control.PRESET_CENTER)
 	_raiz.add_child(_mira)
-	_rodada = Estilo.rotulo("", 20)
-	var pr := Estilo.painel([_rodada])
-	pr.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 22)
-	pr.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_raiz.add_child(pr)
-	_montar_resultado()
+	_montar_topo()
+	_montar_centro()
+	minimapa = Minimapa.new()
+	minimapa.partida = p
+	minimapa.position = Vector2(22, 22)
+	_raiz.add_child(minimapa)
 	partida.rodada_iniciada.connect(_ao_iniciar)
 	partida.rodada_terminada.connect(_ao_terminar)
+	partida.aviso.connect(avisar)
+	partida.resolver.impacto.connect(func(a, _b, _d, g): if a and a == partida.jogador: _mira.acertou(g))
+
+
+func _ancorar(c: Control, preset: int, margem := 22) -> void:
+	c.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, margem)
+	var dir := [Control.PRESET_BOTTOM_RIGHT, Control.PRESET_TOP_RIGHT]
+	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN if preset in dir else (Control.GROW_DIRECTION_END if preset in [Control.PRESET_TOP_LEFT, Control.PRESET_BOTTOM_LEFT] else Control.GROW_DIRECTION_BOTH)
+	c.grow_vertical = Control.GROW_DIRECTION_BEGIN if preset in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT, Control.PRESET_CENTER_BOTTOM] else (Control.GROW_DIRECTION_BOTH if preset == Control.PRESET_CENTER else Control.GROW_DIRECTION_END)
+	_raiz.add_child(c)
 
 
 func _montar_vida() -> void:
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 12)
-	linha.add_child(Estilo.rotulo("✚", 24))
-	_vida = Estilo.barra(Color(0.18, 0.78, 0.47), Vector2(230, 22))
-	linha.add_child(_vida)
-	_vida_txt = Estilo.rotulo("100 / 100", 20)
-	_vida_txt.custom_minimum_size.x = 100
-	linha.add_child(_vida_txt)
-	var p := Estilo.painel([linha])
-	p.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 22)
-	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_raiz.add_child(p)
-
-
-func _montar_armas() -> void:
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 10)
-	for i in 2:
-		var q := PanelContainer.new()
-		q.custom_minimum_size = Vector2(150, 74)
-		var v := VBoxContainer.new()
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		var num := Estilo.rotulo(str(i + 1), 16, Color(0.6, 0.66, 0.7))
-		var nome := Estilo.rotulo("", 18)
-		for r in [num, nome]:
-			r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(r)
-		q.add_child(v)
-		linha.add_child(q)
-		_armas.append({"quadro": q, "nome": nome})
-	var p := Estilo.painel([linha])
-	p.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 22)
-	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_raiz.add_child(p)
-
-
-func _montar_resultado() -> void:
 	var v := VBoxContainer.new()
-	_res_titulo = Estilo.rotulo("", 64)
-	_res_sub = Estilo.rotulo("", 24, Color(0.8, 0.84, 0.86))
-	for r in [_res_titulo, _res_sub]:
-		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(r)
-	_resultado = Estilo.painel([v])
-	_resultado.custom_minimum_size = Vector2(560, 170)
-	_resultado.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 150)
-	_resultado.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_resultado.visible = false
-	_raiz.add_child(_resultado)
+	for k in 2:
+		var linha := HBoxContainer.new()
+		linha.add_theme_constant_override("separation", 12)
+		var ic := Estilo.rotulo("✚" if k == 0 else "⛨", 22, Color(0.5, 0.95, 0.7) if k == 0 else Color(0.5, 0.72, 1.0))
+		ic.custom_minimum_size.x = 26
+		linha.add_child(ic)
+		var b := Estilo.barra(Color(0.18, 0.78, 0.47) if k == 0 else Color(0.27, 0.53, 0.92), Vector2(230, 20 if k == 0 else 15))
+		linha.add_child(b)
+		var t := Estilo.rotulo("", 18)
+		t.custom_minimum_size.x = 96
+		linha.add_child(t)
+		v.add_child(linha)
+		if k == 0:
+			_vida = b
+			_vida_txt = t
+		else:
+			_prot = b
+			_prot_txt = t
+			_prot_linha = linha
+	_ancorar(Estilo.painel([v]), Control.PRESET_BOTTOM_LEFT)
 
 
-func _ao_iniciar(n: int) -> void:
-	_resultado.visible = false
-	_rodada.text = "Rodada %d" % n
-	if partida.jogador:
-		partida.jogador.atingido.connect(func(_d, _g): _forca_dano = 1.0)
+func _espaco(tecla: String) -> Dictionary:
+	var q := PanelContainer.new()
+	q.custom_minimum_size = Vector2(88, 88)
+	var c := Control.new()
+	q.add_child(c)
+	var img := TextureRect.new()
+	img.set_anchors_preset(Control.PRESET_FULL_RECT)
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	c.add_child(img)
+	var t := Estilo.rotulo(tecla, 15, Color(0.75, 0.8, 0.82))
+	c.add_child(t)
+	var n := Estilo.rotulo("", 17)
+	n.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	n.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	n.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	c.add_child(n)
+	return {"quadro": q, "img": img, "num": n}
+
+
+var _nome_arma: Label
+
+
+func _montar_equipamento() -> void:
+	var v := VBoxContainer.new()
+	_nome_arma = Estilo.rotulo("", 18)
+	_nome_arma.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.add_child(_nome_arma)
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 8)
+	for i in 2:
+		var e := _espaco(str(i + 1))
+		linha.add_child(e.quadro)
+		_armas.append(e)
+	var lu := HBoxContainer.new()
+	lu.add_theme_constant_override("separation", 8)
+	lu.add_child(VSeparator.new())
+	for i in 2:
+		var e := _espaco(str(i + 3))
+		lu.add_child(e.quadro)
+		_utils.append(e)
+	_caixa_utils = lu
+	linha.add_child(lu)
+	v.add_child(linha)
+	_ancorar(Estilo.painel([v]), Control.PRESET_BOTTOM_RIGHT)
+
+
+func _montar_topo() -> void:
+	var v := VBoxContainer.new()
+	_topo_txt = Estilo.rotulo("", 20)
+	_topo_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_topo_txt)
+	_topo_barra = Estilo.barra(Estilo.DESTAQUE, Vector2(360, 8))
+	v.add_child(_topo_barra)
+	_topo = Estilo.painel([v])
+	_ancorar(_topo, Control.PRESET_CENTER_TOP)
+	_sobrev_txt = Estilo.rotulo("", 20)
+	_sobrev = Estilo.painel([_sobrev_txt])
+	_ancorar(_sobrev, Control.PRESET_TOP_RIGHT)
+	_avisos = VBoxContainer.new()
+	_avisos.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ancorar(_avisos, Control.PRESET_TOP_RIGHT)
+	_avisos.offset_top = 84
+
+
+func _montar_centro() -> void:
+	_dica_txt = Estilo.rotulo("", 20)
+	_dica = Estilo.painel([_dica_txt])
+	_ancorar(_dica, Control.PRESET_CENTER_BOTTOM, 190)
+	_uso = Estilo.barra(Estilo.DESTAQUE, Vector2(220, 12))
+	_uso.max_value = 1.0
+	_uso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ancorar(_uso, Control.PRESET_CENTER_BOTTOM, 160)
+	_obs_txt = Estilo.rotulo("", 20)
+	_obs = Estilo.painel([_obs_txt])
+	_ancorar(_obs, Control.PRESET_CENTER_BOTTOM, 24)
+
+
+## Linha curta no canto que some sozinha.
+func avisar(txt: String) -> void:
+	var r := Estilo.rotulo(txt, 17)
+	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	r.add_theme_constant_override("outline_size", 6)
+	r.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	_avisos.add_child(r)
+	if _avisos.get_child_count() > 5:
+		_avisos.get_child(0).queue_free()
+	var tw := r.create_tween()
+	tw.tween_interval(5.0)
+	tw.tween_property(r, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(r.queue_free)
+
+
+func _ao_iniciar(_n: int) -> void:
+	if _resultado:
+		_resultado.queue_free()
+		_resultado = null
+	PlayerInput.mouse_livre = false
+	var c := partida.jogador
+	if c:
+		if DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		c.atingido.connect(func(_d, _g, _p): _forca_dano = 1.0)
+
+
+static func tempo_txt(s: float) -> String:
+	return "%02d:%02d" % [int(s) / 60, int(s) % 60]
 
 
 func _ao_terminar(v: Combatente) -> void:
-	_resultado.visible = true
-	if v == null:
-		_res_titulo.text = "Empate"
-	elif v == partida.jogador:
-		_res_titulo.text = "Vitória"
-	elif partida.jogador:
-		_res_titulo.text = "Derrota"
-	else:
-		_res_titulo.text = v.estado.nome + " venceu"
-	_res_titulo.modulate = Color(0.45, 0.95, 0.65) if v and v == partida.jogador else (Color(1, 0.85, 0.5) if v == null else Color(1.0, 0.5, 0.42))
-	_res_sub.text = "Enter para jogar outra rodada"
+	var titulo := "Empate"
+	var cor := Color(1, 0.85, 0.5)
+	if v and v == partida.jogador:
+		titulo = "Vitória"
+		cor = Color(0.45, 0.95, 0.65)
+	elif v and partida.jogador:
+		titulo = "Derrota"
+		cor = Color(1.0, 0.5, 0.42)
+	elif v:
+		titulo = v.estado.nome + " venceu"
+	var cx := VBoxContainer.new()
+	cx.add_theme_constant_override("separation", 12)
+	var t := Estilo.rotulo(titulo, 56, cor)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cx.add_child(t)
+	if partida.placar.size() > 2:
+		cx.add_child(_tabela())
+	var linha := HBoxContainer.new()
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	linha.add_theme_constant_override("separation", 14)
+	linha.add_child(Estilo.botao("Jogar de novo  (Enter)", partida.iniciar_rodada))
+	linha.add_child(Estilo.botao("Menu", _ir_menu))
+	cx.add_child(linha)
+	_resultado = Estilo.painel([cx])
+	_resultado.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resultado.custom_minimum_size.x = 620
+	_ancorar(_resultado, Control.PRESET_CENTER_TOP, 120)
+	PlayerInput.mouse_livre = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-var _forca_dano := 0.0
+func _tabela() -> Control:
+	var g := GridContainer.new()
+	g.columns = 5
+	g.add_theme_constant_override("h_separation", 34)
+	g.add_theme_constant_override("v_separation", 4)
+	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for x in ["", "Nome", "Eliminações", "Dano", "Tempo"]:
+		g.add_child(Estilo.rotulo(x, 16, Color(0.6, 0.68, 0.7)))
+	var linhas := partida.placar.values()
+	linhas.sort_custom(func(a, b): return a.posicao < b.posicao)
+	var n := 0
+	for l in linhas:
+		n += 1
+		var eu: bool = l.nome == "Você"
+		if n > 8 and not eu:
+			continue
+		var cor := Estilo.DESTAQUE if eu else Color(0.93, 0.95, 0.95)
+		for x in ["%dº" % l.posicao, l.nome, str(l.eliminacoes), str(l.dano), tempo_txt(l.tempo)]:
+			g.add_child(Estilo.rotulo(x, 19, cor))
+	return g
+
+
+func _ir_menu() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://scenes/Menu.tscn")
+
+
+func pausar(sim: bool) -> void:
+	if _pausa:
+		_pausa.queue_free()
+		_pausa = null
+	get_tree().paused = sim
+	PlayerInput.mouse_livre = sim or partida.terminou
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if PlayerInput.mouse_livre else Input.MOUSE_MODE_CAPTURED
+	if not sim:
+		return
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var t := Estilo.rotulo("Pausa", 40)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	v.add_child(Estilo.botao("Continuar", pausar.bind(false)))
+	v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
+	v.add_child(Estilo.botao("Sair para o menu", _ir_menu))
+	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\n1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom", 16, Color(0.65, 0.72, 0.74))
+	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(teclas)
+	_pausa = Estilo.painel([v])
+	_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
+	_ancorar(_pausa, Control.PRESET_CENTER)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if partida == null:
+		return
+	if ev.is_action_pressed("soltar_mouse"):
+		pausar(not get_tree().paused)
+	elif ev.is_action_pressed("mapa"):
+		Preferencias.definir("minimapa", not Preferencias.obter("minimapa"))
+	elif ev.is_action_pressed("zoom_mais"):
+		minimapa.zoom(0.75)
+	elif ev.is_action_pressed("zoom_menos"):
+		minimapa.zoom(1.33)
 
 
 func _process(delta: float) -> void:
+	if partida == null:
+		return
 	_forca_dano = move_toward(_forca_dano, 0.0, delta * 2.5)
 	(_dano.material as ShaderMaterial).set_shader_parameter("forca", _forca_dano)
+	var duelo: bool = partida.config.modo == "duelo"
+	minimapa.visible = Preferencias.obter("minimapa") and not duelo
+	_atualizar_topo(duelo)
 	var c := partida.em_foco()
-	_mira.visible = c != null and c == partida.jogador
+	_mira.visible = c != null and c == partida.jogador and c.estado.vivo()
+	_obs.visible = c != null and c != partida.jogador and not partida.terminou
 	if c == null:
 		return
+	if _obs.visible:
+		_obs_txt.text = "Observando %s  ·  clique para trocar%s" % [c.estado.nome, "  ·  Enter: nova partida" if partida.jogador else ""]
 	var e := c.estado
 	_vida.max_value = e.vida_max
 	_vida.value = lerpf(_vida.value, e.vida, 1.0 - exp(-14.0 * delta))
 	_vida_txt.text = "%d / %d" % [e.vida, e.vida_max]
+	_prot_linha.visible = not duelo
+	_prot.max_value = maxf(e.protecao_max, 1)
+	_prot.value = lerpf(_prot.value, e.protecao, 1.0 - exp(-14.0 * delta))
+	_prot_txt.text = "%d / %d" % [e.protecao, e.protecao_max]
+	_nome_arma.text = e.arma_atual().name
+	_caixa_utils.visible = not duelo
 	for i in 2:
-		var tem: bool = i < e.armas.size() and not e.armas[i].is_empty()
-		_armas[i].nome.text = e.armas[i].name if tem else "—"
-		_armas[i].quadro.add_theme_stylebox_override("panel", Estilo.quadro(i == e.espaco))
+		_preencher(_armas[i], e.armas[i], i == e.espaco, 0)
+		_preencher(_utils[i], e.utils[i].get("reg", {}), e.util_em_uso == i, e.utils[i].get("qtd", 0))
+	_uso.visible = e.fase == EstadoCombate.Fase.USO
+	if _uso.visible:
+		_uso.value = e.progresso_fase()
+	_atualizar_dica(c)
+
+
+func _preencher(q: Dictionary, reg: Dictionary, ativo: bool, n: int) -> void:
+	q.img.texture = Estilo.icone(reg.get("model", "")) if not reg.is_empty() else null
+	q.num.text = "×%d" % n if n > 1 else ""
+	if q.get("ativo") != ativo:
+		q.ativo = ativo
+		q.quadro.add_theme_stylebox_override("panel", Estilo.quadro(ativo))
+
+
+func _atualizar_topo(duelo: bool) -> void:
+	var z := partida.resolver.zona
+	_topo_barra.visible = z != null and not z.terminou()
+	_topo.visible = duelo or z != null
+	_sobrev.visible = not duelo
+	_sobrev_txt.text = "Sobreviventes: %d" % partida.vivos().size()
+	if duelo:
+		_topo_txt.text = "Rodada %d" % partida.rodada
+	elif z:
+		if z.terminou():
+			_topo_txt.text = "Zona final"
+		else:
+			_topo_txt.text = "%s  %s" % ["Zona em fechamento" if z.encolhendo else "A zona fecha em", tempo_txt(z.restante())]
+			var f: Dictionary = z.dados.phases[z.fase]
+			_topo_barra.max_value = f.shrink_s if z.encolhendo else f.wait_s
+			_topo_barra.value = z.restante()
+		var c := partida.em_foco()
+		_topo_txt.modulate = Color(1.0, 0.45, 0.35) if c and c.estado.vivo() and z.fora(c.global_position) else Color.WHITE
+
+
+func _atualizar_dica(c: Combatente) -> void:
+	_dica.visible = false
+	var loot := partida.resolver.loot
+	if loot == null or c != partida.jogador or not c.estado.vivo():
+		return
+	var it := loot.mais_proximo(c)
+	if it.is_empty():
+		return
+	_dica.visible = true
+	var reg: Dictionary = Dados.catalogo.item(it.ref)
+	var txt: String = "E   %s" % reg.name
+	if it.qtd > 1:
+		txt += " ×%d" % it.qtd
+	if reg.id.begins_with("weapon."):
+		txt += "   dano %d · %.2f s" % [reg.damage, reg.windup_s + reg.active_s + reg.recovery_s]
+		if not c.estado.armas[0].is_empty() and not c.estado.armas[1].is_empty():
+			txt += "   (troca por %s)" % c.estado.arma_atual().name
+	else:
+		txt += "   +%d de %s" % [reg.amount, "vida" if reg.effect == "heal" else "proteção"]
+	_dica_txt.text = txt
 
 
 class Mira extends Control:
+	var _t := 0.0
+	var _cor := Color.WHITE
+
+	func acertou(guardado: bool) -> void:
+		_t = 0.18
+		_cor = Color(0.5, 0.8, 1.0) if guardado else Color(1.0, 0.45, 0.3)
+
+	func _process(d: float) -> void:
+		if _t > 0.0:
+			_t -= d
+			queue_redraw()
+
 	func _draw() -> void:
 		for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			draw_line(d * 6, d * 15, Color(0, 0, 0, 0.55), 4.0)
 			draw_line(d * 6, d * 15, Color(1, 1, 1, 0.9), 2.0)
+		if _t > 0.0:
+			for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				draw_line(d * 9, d * 17, _cor, 3.0)

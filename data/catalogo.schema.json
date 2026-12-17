@@ -6,12 +6,18 @@
     "combat",
     "weapons",
     "actors",
+    "items",
+    "modules",
+    "loot_tables",
+    "zones",
+    "difficulties",
+    "bot_profiles",
     "maps",
     "spells"
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 2
     },
     "combat": {
       "type": "object",
@@ -27,7 +33,11 @@
         "bot_decision_s",
         "bot_guard_delay_s",
         "bot_search_s",
-        "bot_approach_factor"
+        "bot_approach_factor",
+        "use_move_factor",
+        "pickup_m",
+        "unarmed_weapon",
+        "player_hear_m"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -81,6 +91,24 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 1
+        },
+        "use_move_factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pickup_m": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 5
+        },
+        "unarmed_weapon": {
+          "type": "string",
+          "pattern": "^weapon[.][a-z0-9_]+$"
+        },
+        "player_hear_m": {
+          "type": "number",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -97,7 +125,9 @@
           "active_s",
           "recovery_s",
           "reach_m",
-          "arc_deg"
+          "arc_deg",
+          "kind",
+          "model"
         ],
         "properties": {
           "id": {
@@ -132,11 +162,67 @@
             "type": "number",
             "minimum": 1,
             "maximum": 180
+          },
+          "kind": {
+            "enum": [
+              "melee",
+              "projectile"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "guard": {
+            "type": "object",
+            "required": [
+              "arc_deg",
+              "damage_factor"
+            ],
+            "properties": {
+              "arc_deg": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 360
+              },
+              "damage_factor": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "projectile": {
+            "type": "object",
+            "required": [
+              "speed_mps",
+              "radius_m",
+              "gravity"
+            ],
+            "properties": {
+              "speed_mps": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "radius_m": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 2
+              },
+              "gravity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
       },
-      "minItems": 2,
+      "minItems": 1,
       "maxItems": 100
     },
     "actors": {
@@ -149,7 +235,9 @@
           "hp",
           "speed_mps",
           "weapons",
-          "spells"
+          "spells",
+          "armor",
+          "armor_max"
         ],
         "properties": {
           "id": {
@@ -174,7 +262,7 @@
               "type": "string",
               "pattern": "^weapon[.][a-z0-9_]+$"
             },
-            "minItems": 2,
+            "minItems": 0,
             "maxItems": 2,
             "uniqueItems": true
           },
@@ -186,12 +274,349 @@
             },
             "minItems": 0,
             "maxItems": 3
+          },
+          "armor": {
+            "type": "number",
+            "minimum": 0
+          },
+          "armor_max": {
+            "type": "number",
+            "minimum": 0
           }
         },
         "additionalProperties": false
       },
       "minItems": 1,
       "maxItems": 100
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "effect",
+          "amount",
+          "use_s",
+          "max_stack",
+          "model"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^item[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effect": {
+            "enum": [
+              "heal",
+              "armor"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 1
+          },
+          "use_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_stack": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 100
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "boxes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^module[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "estrutura",
+              "cobertura",
+              "natureza",
+              "decoracao"
+            ]
+          },
+          "boxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "center_xyz",
+                "size_xyz"
+              ],
+              "properties": {
+                "center_xyz": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -300,
+                    "maximum": 300
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "size_xyz": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 300
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 12
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 200
+    },
+    "loot_tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "entries"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^loot[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "weight",
+                "qty"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "pattern": "^(weapon|item)[.][a-z0-9_]+$"
+                },
+                "weight": {
+                  "type": "number",
+                  "minimum": 0.01
+                },
+                "qty": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 20
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 100
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "phases"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^zone[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "wait_s",
+                "shrink_s",
+                "radius_m",
+                "dps"
+              ],
+              "properties": {
+                "wait_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "shrink_s": {
+                  "type": "number",
+                  "minimum": 1
+                },
+                "radius_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "dps": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 12
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 100
+    },
+    "difficulties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "decision_s",
+          "reaction_s",
+          "aim_error_deg",
+          "memory_s",
+          "guard_chance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^difficulty[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decision_s": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 2
+          },
+          "reaction_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "aim_error_deg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 45
+          },
+          "memory_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "guard_chance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "bot_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "retreat_hp",
+          "engage_m",
+          "loot_m",
+          "pursue"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^profile[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "retreat_hp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "engage_m": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "loot_m": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "pursue": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 20
     },
     "maps": {
       "type": "array",
@@ -202,7 +627,13 @@
           "name",
           "size_m",
           "spawns",
-          "cover"
+          "cover",
+          "floor",
+          "border",
+          "modules",
+          "loot_points",
+          "areas",
+          "paths"
         ],
         "properties": {
           "id": {
@@ -214,7 +645,9 @@
             "minLength": 1
           },
           "size_m": {
-            "const": 50
+            "type": "number",
+            "minimum": 20,
+            "maximum": 600
           },
           "spawns": {
             "type": "array",
@@ -222,13 +655,14 @@
               "type": "array",
               "items": {
                 "type": "number",
-                "minimum": -25
+                "minimum": -300,
+                "maximum": 300
               },
               "minItems": 2,
               "maxItems": 2
             },
             "minItems": 2,
-            "maxItems": 2
+            "maxItems": 64
           },
           "cover": {
             "type": "array",
@@ -243,7 +677,8 @@
                   "type": "array",
                   "items": {
                     "type": "number",
-                    "minimum": -25
+                    "minimum": -300,
+                    "maximum": 300
                   },
                   "minItems": 2,
                   "maxItems": 2
@@ -262,6 +697,141 @@
             },
             "minItems": 0,
             "maxItems": 100
+          },
+          "floor": {
+            "enum": [
+              "pedra",
+              "grama"
+            ]
+          },
+          "border": {
+            "enum": [
+              "muro",
+              "montanha"
+            ]
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "module",
+                "pos_xz",
+                "rot_deg"
+              ],
+              "properties": {
+                "module": {
+                  "type": "string",
+                  "pattern": "^module[.][a-z0-9_]+$"
+                },
+                "pos_xz": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -300,
+                    "maximum": 300
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "rot_deg": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                },
+                "scale": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 4
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 4000
+          },
+          "loot_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "pos_xz",
+                "table"
+              ],
+              "properties": {
+                "pos_xz": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -300,
+                    "maximum": 300
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "table": {
+                  "type": "string",
+                  "pattern": "^loot[.][a-z0-9_]+$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 500
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "center_xz",
+                "radius_m"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "center_xz": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -300,
+                    "maximum": 300
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "radius_m": {
+                  "type": "number",
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 40
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -300,
+                  "maximum": 300
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "maxItems": 60
+            },
+            "minItems": 0,
+            "maxItems": 60
           }
         },
         "additionalProperties": false

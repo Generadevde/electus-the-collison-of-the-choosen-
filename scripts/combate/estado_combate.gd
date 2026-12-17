@@ -2,8 +2,8 @@ class_name EstadoCombate
 extends RefCounted
 ## Estado de combate de um participante. Criado a partir do registro do ator; o registro não muda.
 
-enum Fase { LIVRE, GUARDA, PREPARO, ATIVA, RECUPERACAO, ESQUIVA, MORTO }
-const NOMES_FASE := ["livre", "guarda", "preparo", "ativa", "recuperação", "esquiva", "morto"]
+enum Fase { LIVRE, GUARDA, PREPARO, ATIVA, RECUPERACAO, ESQUIVA, MORTO, USO }
+const NOMES_FASE := ["livre", "guarda", "preparo", "ativa", "recuperação", "esquiva", "morto", "uso"]
 
 static var _proximo_uid := 1
 
@@ -13,7 +13,13 @@ var nome := ""
 var vida := 100
 var vida_max := 100
 var velocidade := 5.0
-var armas: Array = []            ## registros do catálogo (Dictionary), um por espaço
+var protecao := 0                ## barra azul: absorve o dano antes da vida
+var protecao_max := 100
+var armas: Array = [{}, {}]      ## registros do catálogo, um por espaço; {} = vazio
+var armas_uid: Array = [0, 0]    ## identidade do item apanhado (para nunca duplicar)
+var utils: Array = [{}, {}]      ## {uid, ref, qtd, reg} por espaço; {} = vazio
+var util_em_uso := -1
+var desarmado: Dictionary        ## arma usada quando o espaço está vazio
 var espaco := 0
 var fase := Fase.LIVRE
 var tempo_fase := 0.0
@@ -22,6 +28,9 @@ var dir_esquiva := Vector3.ZERO
 var desde_esquiva := 999.0
 var combate: Dictionary          ## bloco "combat" do catálogo
 var _atingidos := {}
+var golpes := 0                  ## golpes iniciados
+var ultimo_uso := ""
+var usados := 0                  ## utilitários gastos na partida
 var ultima_recusa := ""          ## motivo do último comando recusado (para testes e depuração)
 
 
@@ -33,14 +42,15 @@ func _init(ator: Dictionary, catalogo: Catalogo) -> void:
 	vida = vida_max
 	velocidade = float(ator.speed_mps)
 	combate = catalogo.dados.combat
-	for id in ator.weapons:
-		armas.append(catalogo.arma(id))
+	protecao = int(ator.get("armor", 0))
+	protecao_max = int(ator.get("armor_max", 100))
+	desarmado = catalogo.arma(combate.unarmed_weapon)
+	for i in ator.weapons.size():
+		armas[i] = catalogo.arma(ator.weapons[i])
 
 
 func arma_atual() -> Dictionary:
-	if armas.is_empty():
-		return {}
-	return armas[espaco]
+	return desarmado if armas[espaco].is_empty() else armas[espaco]
 
 
 func vivo() -> bool:
@@ -63,6 +73,15 @@ func fator_dano_recebido() -> float:
 	return 1.0
 
 
+func a_distancia() -> bool:
+	return arma_atual().get("kind", "melee") == "projectile"
+
+
+## Arco e fator da guarda: da arma, se ela tiver os seus (escudo), ou os gerais.
+func guarda() -> Dictionary:
+	return arma_atual().get("guard", {"arc_deg": combate.guard_arc_deg, "damage_factor": combate.guard_damage_factor})
+
+
 ## Aplica os comandos do passo. Ataque, esquiva e troca só no estado livre.
 ## `frente`: direção atual do corpo, usada para travar o golpe.
 func aplicar(intencao: Intencao, frente: Vector3) -> void:
@@ -77,7 +96,9 @@ func aplicar(intencao: Intencao, frente: Vector3) -> void:
 		esquivar(intencao.mover if intencao.mover.length_squared() > 0.01 else -frente)
 	if intencao.atacar:
 		atacar(frente)
-	if intencao.guardar and fase == Fase.LIVRE:
+	if intencao.usar >= 0:
+		usar_util(intencao.usar)
+	if intencao.guardar and fase == Fase.LIVRE and not a_distancia():
 		fase = Fase.GUARDA
 		tempo_fase = 0.0
 
@@ -86,13 +107,11 @@ func atacar(frente: Vector3) -> bool:
 	if not livre():
 		ultima_recusa = "ataque fora do estado livre (%s)" % NOMES_FASE[fase]
 		return false
-	if armas.is_empty():
-		ultima_recusa = "sem arma"
-		return false
 	fase = Fase.PREPARO
 	tempo_fase = 0.0
 	dir_golpe = Regras.horizontal(frente).normalized()
 	_atingidos.clear()
+	golpes += 1
 	return true
 
 
@@ -100,11 +119,46 @@ func trocar_arma(i: int) -> bool:
 	if not livre():
 		ultima_recusa = "troca fora do estado livre (%s)" % NOMES_FASE[fase]
 		return false
-	if i < 0 or i >= armas.size() or armas[i].is_empty():
+	if i < 0 or i >= armas.size():
 		ultima_recusa = "espaço vazio"
 		return false
 	espaco = i
 	return true
+
+
+## Começa a usar um utilitário. O efeito só vem no fim, se não morrer antes.
+func usar_util(i: int) -> bool:
+	if not livre():
+		ultima_recusa = "uso fora do estado livre (%s)" % NOMES_FASE[fase]
+		return false
+	if i < 0 or i >= utils.size() or utils[i].is_empty():
+		ultima_recusa = "utilitário vazio"
+		return false
+	if not util_serve(utils[i].reg):
+		ultima_recusa = "já está cheio"
+		return false
+	fase = Fase.USO
+	tempo_fase = 0.0
+	util_em_uso = i
+	return true
+
+
+func util_serve(reg: Dictionary) -> bool:
+	return vida < vida_max if reg.effect == "heal" else protecao < protecao_max
+
+
+func _concluir_uso() -> void:
+	var u: Dictionary = utils[util_em_uso]
+	if u.reg.effect == "heal":
+		vida = mini(vida + int(u.reg.amount), vida_max)
+	else:
+		protecao = mini(protecao + int(u.reg.amount), protecao_max)
+	ultimo_uso = u.reg.effect
+	u.qtd -= 1
+	usados += 1
+	if u.qtd <= 0:
+		utils[util_em_uso] = {}
+	util_em_uso = -1
 
 
 func esquivar(direcao: Vector3) -> bool:
@@ -145,6 +199,11 @@ func avancar(delta: float) -> bool:
 			if tempo_fase >= arma.recovery_s - EPS:
 				fase = Fase.LIVRE
 				tempo_fase = 0.0
+		Fase.USO:
+			if tempo_fase >= utils[util_em_uso].reg.use_s - EPS:
+				_concluir_uso()
+				fase = Fase.LIVRE
+				tempo_fase = 0.0
 		Fase.ESQUIVA:
 			if tempo_fase >= combate.dodge_s - EPS:
 				fase = Fase.LIVRE
@@ -161,6 +220,8 @@ func velocidade_desejada(mover: Vector3) -> Vector3:
 			return dir_esquiva * (combate.dodge_m / combate.dodge_s)
 		Fase.PREPARO, Fase.ATIVA, Fase.RECUPERACAO:
 			return mover.limit_length(1.0) * velocidade * combate.attack_move_factor
+		Fase.USO:
+			return mover.limit_length(1.0) * velocidade * combate.use_move_factor
 	return mover.limit_length(1.0) * velocidade
 
 
@@ -173,6 +234,7 @@ func progresso_fase() -> float:
 		Fase.ATIVA: dur = arma.active_s
 		Fase.RECUPERACAO: dur = arma.recovery_s
 		Fase.ESQUIVA: dur = combate.dodge_s
+		Fase.USO: dur = utils[util_em_uso].reg.use_s
 	return clampf(tempo_fase / maxf(dur, 0.001), 0.0, 1.0)
 
 
@@ -185,7 +247,9 @@ func marcar_atingido(alvo_uid: int) -> void:
 
 
 func receber_dano(d: int) -> void:
-	vida = maxi(vida - d, 0)
+	var absorvido := mini(protecao, d)
+	protecao -= absorvido
+	vida = maxi(vida - (d - absorvido), 0)
 
 
 func morrer() -> void:

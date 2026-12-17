@@ -1,14 +1,18 @@
 class_name CombatResolver
 extends Node
 ## Processa todos os participantes a cada passo de física, na mesma ordem:
-## intenções → movimento → tempos → acertos do passo → dano → mortes.
+## intenções → itens → movimento → tempos → projéteis → acertos → zona → dano → mortes.
 
 signal impacto(atacante: Combatente, alvo: Combatente, dano: int, guardado: bool)
 signal caidos(lista: Array)          ## Combatentes que caíram neste passo (empate se mais de um)
-signal golpe_iniciado(quem: Combatente)
+signal eliminado(quem: Combatente, por: Combatente)  ## por = null: zona
 
 var participantes: Array[Combatente] = []
+var projeteis: Array[Projetil] = []
+var loot: Loot
+var zona: Zona
 var ativo := true
+var tempo := 0.0
 
 
 func _ready() -> void:
@@ -20,55 +24,113 @@ func registrar(c: Combatente) -> void:
 		participantes.append(c)
 
 
-func remover(c: Combatente) -> void:
-	participantes.erase(c)
-
-
 func limpar() -> void:
 	participantes.clear()
+	for p in projeteis:
+		p.queue_free()
+	projeteis.clear()
+	tempo = 0.0
 
 
 func _physics_process(delta: float) -> void:
-	if ativo:
+	if ativo and not participantes.is_empty():
 		passo(delta)
 
 
 func passo(delta: float) -> void:
-	var lista := participantes.filter(func(c): return is_instance_valid(c))
+	tempo += delta
+	var lista := participantes
 	for c in lista:
-		var antes: int = c.estado.fase
 		c.estado.aplicar(c.coletar_intencao(), c.frente)
-		if antes != EstadoCombate.Fase.PREPARO and c.estado.fase == EstadoCombate.Fase.PREPARO:
-			golpe_iniciado.emit(c)
-	if lista.is_empty():
-		return
+	if loot:
+		for c in lista:
+			if c.intencao.descartar:
+				loot.descartar_arma(c)
+			if c.intencao.apanhar:
+				loot.apanhar(c)
 	# Mover antes de avançar os tempos: a esquiva de 0,25 s ocupa 15 passos inteiros (2,5 m).
 	for c in lista:
 		c.mover(delta)
-	for c in lista:
-		c.estado.avancar(delta)
 	var dados := []
 	for c in lista:
+		if c.estado.avancar(delta) and c.estado.a_distancia():
+			_disparar(c)
 		dados.append({"estado": c.estado, "pos": c.global_position, "frente": c.frente})
-	var impactos := Regras.impactos_do_passo(dados, _visao.bind(lista), lista[0].estado.combate)
+	var impactos := Regras.impactos_do_passo(dados, func(_a, _b, i, j): return tem_visao(lista[i], lista[j]))
+	impactos.append_array(_mover_projeteis(delta, lista))
+	if zona:
+		impactos.append_array(zona.passo(delta, lista))
 	var idx_caidos := Regras.aplicar_impactos(dados, impactos)
 	for imp in impactos:
 		var alvo: Combatente = lista[imp.alvo]
-		alvo.ao_ser_atingido(imp.dano, imp.guardado)
-		impacto.emit(lista[imp.atacante], alvo, imp.dano, imp.guardado)
-	if not idx_caidos.is_empty():
-		var quem := []
-		for i in idx_caidos:
-			quem.append(lista[i])
-		caidos.emit(quem)
+		var quem: Combatente = lista[imp.atacante] if imp.atacante >= 0 else null
+		alvo.ao_ser_atingido(imp.dano, imp.guardado, quem)
+		impacto.emit(quem, alvo, imp.dano, imp.guardado)
+	if idx_caidos.is_empty():
+		return
+	var quem_caiu := []
+	for i in idx_caidos:
+		var autor: Combatente = null
+		for imp in impactos:
+			if imp.alvo == i and imp.atacante >= 0:
+				autor = lista[imp.atacante]
+		if loot:
+			loot.largar_tudo(lista[i])
+		quem_caiu.append(lista[i])
+		eliminado.emit(lista[i], autor)
+	caidos.emit(quem_caiu)
 
 
-## Linha de visão entre os torsos, só contra o cenário (camada 1).
-func _visao(_pa: Vector3, _pb: Vector3, i: int, j: int, lista: Array) -> bool:
-	return tem_visao(lista[i], lista[j])
+func _disparar(c: Combatente) -> void:
+	var arma := c.estado.arma_atual()
+	var de := c.torso()
+	var alvo: Vector3 = c.intencao.mira if c.intencao.mira != Vector3.ZERO else de + c.frente * 10.0
+	var dir := (alvo - de).normalized()
+	# O tiro não pode sair para trás do corpo.
+	if Regras.horizontal(dir).dot(c.frente) < 0.2:
+		dir = c.frente
+	var p := Projetil.new()
+	p.montar(c, arma, de, dir)
+	add_child(p)
+	projeteis.append(p)
+
+
+func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
+	var impactos := []
+	var voando: Array[Projetil] = projeteis.duplicate()
+	for p in voando:
+		var de := p.global_position
+		p.velocidade.y -= p.arma.projectile.gravity * delta
+		var ate := de + p.velocidade * delta
+		var q := PhysicsRayQueryParameters3D.create(de, ate, 1)
+		var parede := p.get_world_3d().direct_space_state.intersect_ray(q)
+		if parede:
+			ate = parede.position
+		var melhor := 2.0
+		var atingido := -1
+		for j in lista.size():
+			var b := lista[j]
+			if b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado):
+				continue
+			var t := Regras.trecho_atinge(de, ate, b.global_position, b.estado.combate.capsule_radius_m + p.arma.projectile.radius_m, Combatente.ALTURA)
+			if t >= 0.0 and t < melhor:
+				melhor = t
+				atingido = j
+		if atingido >= 0:
+			var b := lista[atingido]
+			var guardado := Regras.esta_guardado(b.estado, b.global_position, b.frente, b.global_position - p.velocidade)
+			impactos.append({"atacante": lista.find(p.dono), "alvo": atingido, "guardado": guardado, "arma": p.arma.id,
+				"dano": Regras.dano_final(p.arma.damage * b.estado.fator_dano_recebido(), guardado, b.estado.guarda().damage_factor)})
+		p.percorrido += de.distance_to(ate)
+		p.global_position = ate
+		if parede and atingido < 0:
+			Efeitos.faisca_parede(self, ate)
+		if atingido >= 0 or parede or p.percorrido > p.arma.reach_m:
+			projeteis.erase(p)
+			p.queue_free()
+	return impactos
 
 
 static func tem_visao(a: Combatente, b: Combatente) -> bool:
-	var espaco := a.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(a.torso(), b.torso(), 1)
-	return espaco.intersect_ray(q).is_empty()
+	return a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
