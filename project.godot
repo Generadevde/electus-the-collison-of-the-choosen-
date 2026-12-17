@@ -15,6 +15,7 @@ Dados="*res://scripts/dados/dados.gd"
 Sessao="*res://scripts/jogo/sessao.gd"
 Preferencias="*res://scripts/util/preferencias.gd"
 Entrada="*res://scripts/util/entrada.gd"
+Trilha="*res://scripts/util/trilha.gd"
 
 [display]
 

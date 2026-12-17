@@ -100,6 +100,8 @@ func _validar_e_indexar(d: Dictionary) -> void:
 			if not item(r).get("include", []).is_empty():
 				erros.append("%s: só pode incluir temas simples" % t["id"])
 	for m in d["maps"]:
+		if m.has("zone"):
+			_ref(m["id"], m["zone"])
 		if m.has("theme"):
 			_ref(m["id"], m["theme"])
 	for m in d["match_modes"]:

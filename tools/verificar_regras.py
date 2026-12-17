@@ -61,6 +61,8 @@ def regras(d):
         if not t['include'] and not (t['weapons'] and t['characters']):
             erros.append(f'{t["id"]}: tema sem armas ou sem personagens')
     for m in d['maps']:
+        if 'zone' in m:
+            ref(m['id'], 'zones', m['zone'])
         if 'theme' in m:
             ref(m['id'], 'themes', m['theme'])
     for m in d['match_modes']:

@@ -59,6 +59,19 @@ func test_magia_efeito_e_perfil() -> void:
 	await _foto("ed_5")
 	arvore.current_scene.criacoes()
 	await _foto("ed_6")
+	arvore.current_scene.configuracoes()
+	await _foto("ed_7")
+	AudioProprio.pasta = "user://teste_janela_audio"
+	var bip := ProjectSettings.globalize_path("user://Sino da torre.wav")
+	Sons.fluxo("onda").save_to_wav(bip)
+	AudioProprio.importar(bip)
+	DirAccess.remove_absolute(bip)
+	arvore.current_scene.meus_sons()
+	await _foto("ed_8")
+	AudioProprio.apagar(AudioProprio.lista()[0].id)
+	DirAccess.remove_absolute(AudioProprio.pasta + "/audio.json")
+	DirAccess.remove_absolute(AudioProprio.pasta)
+	AudioProprio.pasta = "user://audio"
 	for c in Criacoes.listar():
 		Criacoes.apagar(c.id)
 	DirAccess.remove_absolute(Criacoes.pasta)

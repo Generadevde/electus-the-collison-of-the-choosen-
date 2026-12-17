@@ -123,7 +123,14 @@ func inalcancaveis() -> PackedStringArray:
 		var p: Array = mapa.loot_points[i].pos_xz
 		alvos.append(["Ponto de loot %d" % (i + 1), Vector3(p[0], altura(Vector2(p[0], p[1])), p[1])])
 	for a in alvos:
-		var c := NavigationServer3D.map_get_path(nav, pts[0], a[1], true)
+		var q := NavigationPathQueryParameters3D.new()
+		q.map = nav
+		q.start_position = pts[0]
+		q.target_position = a[1]
+		q.path_search_max_polygons = 0  # sem limite: em arena grande a busca normal desiste no meio do caminho
+		var res := NavigationPathQueryResult3D.new()
+		NavigationServer3D.query_path(q, res)
+		var c := res.path
 		if c.is_empty() or Regras.distancia_h(c[-1], a[1]) > 1.2:
 			r.append("%s não se alcança a pé" % a[0])
 	return r

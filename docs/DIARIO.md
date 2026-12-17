@@ -78,3 +78,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Sobrevivência (oito ondas) e Caçada ao chefe; Guardião de Pedra modelado no projeto, com golpe de marreta, pisão e estilhaço, todos avisados no chão.
 - Testes: 95 sem janela, 0 falhas; 20 de 20 partidas de bots dos dois modos terminam com resultado.
 - Pendente para o autor: dizer se o chefe está difícil na medida.
+
+### Marco 6, sessões 2 e 3
+
+- Trilha por estado, ambientes, canais de volume, editor de sons próprios; exportar e importar criações; arena Vastidão de 600 m.
+- Testes: 100 sem janela e 9 com janela, 0 falhas. Três partidas de bots na Vastidão terminaram em cerca de 5 minutos.
+- Pendente para o autor: ouvir tudo.

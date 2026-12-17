@@ -96,6 +96,13 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Com aliados**, os grupos crescem em número e quem vem sozinho cresce em vida.
 - **Números novos** foram ajustados para bots na dificuldade Normal: o grupo venceu 4 de 10 partidas na Sobrevivência e 5 de 10 no chefe. Uma pessoa desvia melhor que os bots, então pode ficar fácil.
 - **No tema Futurista** os adversários das ondas continuam sendo esqueletos e o Guardião.
+- **Trilha sintetizada por código**, em três camadas por tema que tocam juntas; o estado da partida só muda o volume de cada uma. Conferi volume, estouro e afinação por medição, mas **ninguém ouviu**. Se não agradar, dá para trocar em Configurações > Meus sons e músicas.
+- **O tema Misto usa a trilha medieval.**
+- **Sons próprios:** um arquivo por momento. O campo de origem ou licença é só um lembrete.
+- **Faixa de variação e tema por arquivo importado** (Design 14) ficaram de fora do editor simples.
+- **Duplicar uma criação agora dá um ID próprio à cópia.** Antes a cópia tinha o ID da original e não entrava na partida. Cópias feitas antes desta correção continuam com o problema: basta duplicar de novo.
+- **Importar** nunca substitui uma criação existente: se o ID já estiver em uso, entra como cópia.
+- **Vastidão, 600 × 600 m:** entrou porque a medição deixou folga. Tem zona própria (`zone.vasta`), usada quando o modo pede a zona padrão.
 
 ## Anotações de jogo
 

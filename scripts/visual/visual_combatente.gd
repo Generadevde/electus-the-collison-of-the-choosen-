@@ -258,7 +258,7 @@ func atualizar(delta: float) -> void:
 		_passo += Regras.horizontal(corpo.velocity).length() * delta
 		if _passo > 2.0 * e.escala:
 			_passo = 0.0
-			Sons.tocar(corpo, "passo" if not e.firme else "queda", -14.0)
+			Sons.tocar(corpo, "passo" if not e.firme else "queda", -14.0 if not e.firme else -6.0)
 			if e.firme:
 				Efeitos.poeira(corpo)
 	if e.planando and not _caindo:
@@ -422,7 +422,7 @@ func conjurou(m: Dictionary) -> void:
 		"pulse":
 			var fx := Efeitos.vfx(m, "area")
 			Efeitos.pulso(corpo, fx.cor, m.pulse.radius_m, fx.tam, fx.dur)
-			Sons.tocar(corpo, "sopro_pesado")
+			Sons.tocar(corpo, "sopro_pesado" if not corpo.estado.firme else "estrondo")
 		"shield":
 			var fa := Efeitos.vfx(m, "aura")
 			if _domo:
@@ -451,7 +451,7 @@ func reviver() -> void:
 func surgir() -> void:
 	tocar("Spawn_Ground" if not corpo.estado.firme else "Taunt", 1.6 if not corpo.estado.firme else 1.0)
 	Efeitos.area(corpo, corpo.global_position, Color("#8a4bff") if not corpo.estado.firme else Color("#3fd9c2"), 1.2 * corpo.estado.escala)
-	Sons.tocar(corpo, "queda" if corpo.estado.firme else "usar")
+	Sons.tocar(corpo, "estrondo" if corpo.estado.firme else "surgir", 0.0 if corpo.estado.firme else -6.0)
 
 
 func comemorar() -> void:

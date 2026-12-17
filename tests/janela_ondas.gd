@@ -13,6 +13,7 @@ func _partida(modo: String, n: int) -> Node:
 	var s := arvore.root.get_node("Sessao")
 	s.config = s.de_modo(catalogo().item(modo))
 	s.config.merge({"semente": 3, "participantes": n, "modelo": "barbaro"}, true)
+	s.volta = ""
 	arvore.change_scene_to_file("res://scenes/Main.tscn")
 	await arvore.create_timer(1.0).timeout
 	return arvore.current_scene

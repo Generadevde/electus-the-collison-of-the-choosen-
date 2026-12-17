@@ -1009,6 +1009,10 @@
           "theme": {
             "type": "string",
             "pattern": "^theme[.][a-z0-9_]+$"
+          },
+          "zone": {
+            "type": "string",
+            "pattern": "^zone[.][a-z0-9_]+$"
           }
         },
         "additionalProperties": false

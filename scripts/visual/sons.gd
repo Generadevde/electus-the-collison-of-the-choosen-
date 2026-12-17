@@ -21,6 +21,13 @@ const RECEITAS := {
 	"apanhar": {"d": 0.22, "ruido": [0.1, 50.0, 0.5], "tons": [[620, 0.3, 14.0], [930, 0.25, 12.0]], "varre": 0.35},
 	"usar": {"d": 0.5, "ruido": [0.12, -1.0, 0.3], "tons": [[300, 0.12, 4.0]], "varre": 0.6},
 	"cura": {"d": 0.7, "ruido": [0.0, 10.0, 0.5], "tons": [[523, 0.28, 5.0], [659, 0.24, 4.5], [784, 0.22, 4.0]], "varre": 0.0},
+	"estrondo": {"d": 1.1, "ruido": [0.9, 5.5, 0.12], "tons": [[44, 1.0, 4.5], [67, 0.5, 7.0]], "varre": -0.35},
+	"surgir": {"d": 0.8, "ruido": [0.35, -1.0, 0.18], "tons": [[110, 0.3, 3.0], [165, 0.2, 3.5]], "varre": 0.5},
+	"onda": {"d": 1.3, "ruido": [0.05, 4.0, 0.2], "tons": [[147, 0.5, 2.4], [220, 0.35, 2.8], [294, 0.2, 3.4]], "varre": 0.0},
+	"clique": {"d": 0.05, "ruido": [0.15, 90.0, 0.8], "tons": [[880, 0.25, 70.0]], "varre": 0.0},
+	"alerta": {"d": 0.6, "ruido": [0.0, 10.0, 0.5], "tons": [[440, 0.3, 5.0], [466, 0.25, 5.0]], "varre": 0.0},
+	"eliminacao": {"d": 0.5, "ruido": [0.1, 30.0, 0.4], "tons": [[392, 0.3, 7.0], [587, 0.3, 6.0]], "varre": 0.0},
+	"passo_metal": {"d": 0.12, "ruido": [0.25, 55.0, 0.5], "tons": [[310, 0.2, 40.0], [505, 0.12, 45.0]], "varre": 0.0},
 	"passo": {"d": 0.09, "ruido": [0.4, 60.0, 0.2], "tons": [[85, 0.3, 50.0]], "varre": 0.0},
 }
 
@@ -53,17 +60,51 @@ static func fluxo(nome: String) -> AudioStreamWAV:
 	return w
 
 
-## Som posicional no nó; some ao terminar.
+const MAX_VOZES := 28         ## acima disto só tocam os sons importantes
+const COMUNS := ["passo", "passo_metal", "sopro", "esquiva", "guarda", "usar"]
+static var piso := "passo"    ## som de passo do chão da arena
+static var _vozes := 0
+
+
+static func _tela() -> bool:
+	return DisplayServer.get_name() != "headless"
+
+
+## Som posicional no nó; some ao terminar. O arquivo do jogador, se houver um para este som, vale no lugar.
 static func tocar(no: Node3D, nome: String, volume_db := 0.0) -> void:
-	if DisplayServer.get_name() == "headless" or not no.is_inside_tree():
+	if not _tela() or not no.is_inside_tree():
 		return
+	if nome == "passo":
+		nome = piso
+	if _vozes >= MAX_VOZES and nome in COMUNS:
+		return
+	var meu := AudioProprio.para(nome)
 	var p := AudioStreamPlayer3D.new()
-	p.stream = fluxo(nome)
-	p.volume_db = volume_db
+	p.stream = fluxo(nome) if meu.is_empty() else meu.fluxo
+	p.volume_db = volume_db + (0.0 if meu.is_empty() else linear_to_db(maxf(meu.volume, 0.001)))
+	p.bus = "Combate"
 	p.pitch_scale = randf_range(0.93, 1.07)
 	p.unit_size = 8.0
 	p.max_distance = 60.0
 	no.add_child(p)
 	p.position.y = 1.2
+	_vozes += 1
+	p.tree_exiting.connect(func(): _vozes -= 1)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
+## Som sem posição: botões, avisos, vitória e derrota.
+static func interface(nome: String, volume_db := 0.0) -> void:
+	if not _tela():
+		return
+	var arvore := Engine.get_main_loop() as SceneTree
+	var meu := AudioProprio.para(nome)
+	var p := AudioStreamPlayer.new()
+	p.stream = meu.fluxo if not meu.is_empty() else load("res://assets/electus/audio/%s.ogg" % nome) if nome in ["vitoria", "derrota"] else fluxo(nome)
+	p.volume_db = volume_db + (0.0 if meu.is_empty() else linear_to_db(maxf(meu.volume, 0.001)))
+	p.bus = "Interface"
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	arvore.root.add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()

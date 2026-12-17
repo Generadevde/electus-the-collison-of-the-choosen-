@@ -301,6 +301,10 @@ func _iniciar() -> void:
 		Sessao.config.modelo = _fichas[_cfg.modelo].model
 	if _cfg.elenco:
 		Sessao.config.elenco = _fichas.keys().filter(func(x): return x != _cfg.modelo)
+	# Arenas grandes levam alguns segundos para montar: mostra o aviso antes de travar a tela.
+	_abrir_painel("Preparando a arena…", [], 620)
+	for i in 3:
+		await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
@@ -329,6 +333,101 @@ func _criar_magia() -> void:
 func _criar_efeito() -> void:
 	Sessao.efeito = EdicaoEfeito.novo("Meu efeito")
 	get_tree().change_scene_to_file("res://scenes/EditorEfeito.tscn")
+
+
+var _ouvir: AudioStreamPlayer
+
+
+## Editor simples de áudio: importar, ouvir, volume, repetição, origem e em que momento toca.
+func meus_sons() -> void:
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lista.add_theme_constant_override("separation", 12)
+	for r in AudioProprio.lista():
+		var l := HBoxContainer.new()
+		l.add_theme_constant_override("separation", 8)
+		var n := Estilo.rotulo(r.nome, 19)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		n.clip_text = true
+		l.add_child(n)
+		l.add_child(Estilo.botao("Ouvir", _ouvir_som.bind(r.id)))
+		l.add_child(Estilo.marcar("Repetir", r.repetir, func(x): AudioProprio.mudar(r.id, "repetir", x)))
+		var ap := Estilo.botao("Apagar", func(): pass)
+		ap.pressed.connect(func():
+			if ap.text == "Apagar":
+				ap.text = "Confirmar?"
+			else:
+				_parar_som()
+				AudioProprio.apagar(r.id)
+				meus_sons.call_deferred())
+		l.add_child(ap)
+		lista.add_child(l)
+		var l2 := HBoxContainer.new()
+		l2.add_theme_constant_override("separation", 14)
+		for x in [Estilo.escolha("Toca em", AudioProprio.GATILHOS, r.gatilho, func(x): AudioProprio.mudar(r.id, "gatilho", x); meus_sons.call_deferred()),
+				Estilo.deslizador("Volume", 0.0, 1.5, 0.05, r.volume, func(x): AudioProprio.mudar(r.id, "volume", x))]:
+			x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			l2.add_child(x)
+		lista.add_child(l2)
+		var origem := LineEdit.new()
+		origem.placeholder_text = "Autor, origem ou licença (para lembrar depois)"
+		origem.text = r.origem
+		origem.text_changed.connect(func(x): AudioProprio.mudar(r.id, "origem", x))
+		lista.add_child(origem)
+		lista.add_child(HSeparator.new())
+	if AudioProprio.lista().is_empty():
+		lista.add_child(Estilo.rotulo("Nenhum arquivo importado.", 19, Color(0.65, 0.72, 0.74)))
+	var rol := ScrollContainer.new()
+	rol.custom_minimum_size.y = 430
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rol.add_child(lista)
+	_erro = Estilo.rotulo("OGG, MP3 ou WAV de até 20 MB. O arquivo é copiado para a pasta do jogo.", 17, Color(0.65, 0.72, 0.74))
+	var topo := HBoxContainer.new()
+	topo.add_theme_constant_override("separation", 10)
+	topo.add_child(Estilo.principal("+  Importar arquivo", func(): _escolher_arquivo(["*.ogg,*.mp3,*.wav;Áudio"], _importar_som), 220))
+	topo.add_child(Estilo.botao("Parar", _parar_som))
+	topo.add_child(Estilo.botao("Voltar", func(): _parar_som(); configuracoes()))
+	_abrir_painel("Meus sons e músicas", [topo, _erro, rol], 820)
+
+
+func _ouvir_som(id: String) -> void:
+	_parar_som()
+	var f := AudioProprio.abrir(id)
+	if f.is_empty():
+		return
+	_ouvir = AudioStreamPlayer.new()
+	_ouvir.stream = f.fluxo
+	_ouvir.volume_db = linear_to_db(maxf(f.volume, 0.001))
+	add_child(_ouvir)
+	_ouvir.play()
+
+
+func _parar_som() -> void:
+	if is_instance_valid(_ouvir):
+		_ouvir.queue_free()
+
+
+func _importar_som(caminho: String) -> void:
+	var e := AudioProprio.importar(caminho)
+	meus_sons()
+	if e != "":
+		_erro.text = e
+		_erro.modulate = Color(1, 0.6, 0.5)
+
+
+func _escolher_arquivo(filtros: Array, feito: Callable, salvar_como := "") -> void:
+	var d := FileDialog.new()
+	d.access = FileDialog.ACCESS_FILESYSTEM
+	d.use_native_dialog = true
+	d.file_mode = FileDialog.FILE_MODE_OPEN_FILE if salvar_como == "" else FileDialog.FILE_MODE_SAVE_FILE
+	d.filters = PackedStringArray(filtros)
+	d.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	if salvar_como != "":
+		d.current_file = salvar_como
+	d.file_selected.connect(func(c): d.queue_free(); feito.call(c))
+	d.canceled.connect(d.queue_free)
+	add_child(d)
+	d.popup_centered(Vector2i(900, 600))
 
 
 func perfil() -> void:
@@ -415,6 +514,9 @@ func criacoes() -> void:
 	novas.add_theme_constant_override("separation", 8)
 	for n in [["+ Arena", _criar_arena], ["+ Arma", _criar_arma], ["+ Personagem", _criar_personagem], ["+ Magia", _criar_magia], ["+ Efeito visual", _criar_efeito]]:
 		novas.add_child(Estilo.principal(n[0], n[1], 140))
+	_erro = Estilo.rotulo("", 17, Color(1, 0.6, 0.5))
+	var baixo := HBoxContainer.new()
+	baixo.add_child(Estilo.botao("Importar criação de um arquivo", func(): _escolher_arquivo(["*.json;Criação do Electus"], func(c): _avisar_criacao(Criacoes.importar(c), "Criação importada."))))
 	var lista := VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var todas := Criacoes.listar()
@@ -426,7 +528,14 @@ func criacoes() -> void:
 	rol.custom_minimum_size.y = 420
 	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rol.add_child(lista)
-	_abrir_painel("Criações", [novas, rol], 820)
+	_abrir_painel("Criações", [novas, rol, baixo, _erro], 900)
+
+
+func _avisar_criacao(erro: String, certo: String) -> void:
+	criacoes()
+	_erro.text = erro if erro != "" else certo
+	if erro == "":
+		_erro.modulate = Color(0.6, 1.6, 1.4)
 
 
 func _linha_criacao(c: Dictionary) -> Control:
@@ -441,6 +550,7 @@ func _linha_criacao(c: Dictionary) -> Control:
 	if ok:
 		l.add_child(Estilo.botao("Abrir", _abrir_criacao.bind(c)))
 		l.add_child(Estilo.botao("Duplicar", func(): Criacoes.duplicar(c.id); criacoes()))
+		l.add_child(Estilo.botao("Exportar", func(): _escolher_arquivo(["*.json;Criação do Electus"], func(d): _avisar_criacao(Criacoes.exportar(c.id, d), "Criação exportada."), Criacoes.nome_para_exportar(c.id))))
 	elif Criacoes.tem_backup(c.id):
 		l.add_child(Estilo.botao("Restaurar cópia", func(): Criacoes.restaurar(c.id); criacoes()))
 	var ap := Estilo.botao("Apagar", func(): pass)
@@ -477,7 +587,12 @@ func _abrir_criacao(c: Dictionary) -> void:
 
 func configuracoes() -> void:
 	_abrir_painel("Configurações", [
-		Estilo.deslizador("Volume", 0.0, 1.0, 0.05, Preferencias.obter("volume"), func(x): Preferencias.definir("volume", x)),
+		Estilo.deslizador("Volume geral", 0.0, 1.0, 0.05, Preferencias.obter("volume"), func(x): Preferencias.definir("volume", x)),
+		Estilo.deslizador("Música", 0.0, 1.0, 0.05, Preferencias.obter("vol_musica"), func(x): Preferencias.definir("vol_musica", x)),
+		Estilo.deslizador("Ambiente", 0.0, 1.0, 0.05, Preferencias.obter("vol_ambiente"), func(x): Preferencias.definir("vol_ambiente", x)),
+		Estilo.deslizador("Combate", 0.0, 1.0, 0.05, Preferencias.obter("vol_combate"), func(x): Preferencias.definir("vol_combate", x)),
+		Estilo.deslizador("Interface", 0.0, 1.0, 0.05, Preferencias.obter("vol_interface"), func(x): Preferencias.definir("vol_interface", x)),
+		Estilo.botao("♫   Meus sons e músicas", meus_sons),
 		Estilo.deslizador("Mouse", 0.2, 3.0, 0.05, Preferencias.obter("sensibilidade"), func(x): Preferencias.definir("sensibilidade", x)),
 		Estilo.marcar("Minimapa", Preferencias.obter("minimapa"), func(x): Preferencias.definir("minimapa", x)),
 		Estilo.marcar("Efeitos de cinema", Preferencias.obter("cinema"), func(x): Preferencias.definir("cinema", x)),

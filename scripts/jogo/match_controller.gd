@@ -5,6 +5,7 @@ extends Node
 signal rodada_iniciada(numero: int)
 signal rodada_terminada(vencedor: Combatente)   ## null = empate
 signal aviso(texto: String)
+signal onda_iniciada(numero: int)
 signal pedir_inicio                              ## modo Livre: alguém precisa chamar comecar_em(ponto)
 
 const NOMES := ["Alarico", "Brida", "Caio", "Dalva", "Edgar", "Flora", "Godofredo", "Hilda", "Ivo", "Jacira", "Kael", "Lina", "Morgado", "Nara", "Osvaldo", "Petra", "Quirino", "Rosa", "Sancho", "Tereza", "Ulisses", "Valda", "Xisto", "Zuleica"]
@@ -268,7 +269,9 @@ func _preparar_itens_e_zona(cat: Catalogo, rng: RandomNumberGenerator) -> void:
 		resolver.zona = null
 	if config.zona != "":
 		resolver.zona = Zona.new()
-		resolver.zona.montar(cat.item(config.zona), arena.mapa.size_m, rng.randi())
+		# Um mapa pode ter fases próprias para o tamanho dele no lugar da zona padrão.
+		var z: String = arena.mapa.get("zone", config.zona) if config.zona == "zone.padrao" else config.zona
+		resolver.zona.montar(cat.item(z), arena.mapa.size_m, rng.randi())
 		add_child(resolver.zona)
 
 
@@ -351,6 +354,7 @@ func _comecar_onda() -> void:
 			var p := _distribuidor.retorno(grupo, [], func(q): return cheios.all(func(x): return x.distance_to(q) > 2.2))
 			cheios.append(p)
 			_entrar_inimigo(ator, p)
+	onda_iniciada.emit(onda)
 	aviso.emit("Onda %d de %d" % [onda, o.list.size()] if o.list.size() > 1 else "O chefe chegou")
 
 

@@ -14,6 +14,7 @@ var _armas: Array = []
 var _utils: Array = []
 var _caixa_utils: Control
 var _topo: PanelContainer
+var _zona_fechando := false
 var _topo_txt: Label
 var _topo_barra: ProgressBar
 var _sobrev: PanelContainer
@@ -63,6 +64,13 @@ func montar(p: MatchController) -> void:
 	partida.rodada_iniciada.connect(_ao_iniciar)
 	partida.rodada_terminada.connect(_ao_terminar)
 	partida.aviso.connect(avisar)
+	partida.rodada_terminada.connect(func(_v):
+		if partida.jogador and partida.lado_vencedor >= 0:
+			Sons.interface("vitoria" if partida.venceu(partida.jogador) else "derrota", -4.0))
+	partida.resolver.eliminado.connect(func(_q, por):
+		if por and por == partida.jogador:
+			Sons.interface("eliminacao", -6.0))
+	partida.onda_iniciada.connect(func(_n): Sons.interface("onda", -4.0))
 	partida.pedir_inicio.connect(func():
 		if _escolha:
 			return
@@ -474,6 +482,10 @@ func _preencher(q: Dictionary, reg: Dictionary, ativo: bool, n: int) -> void:
 
 func _atualizar_topo(duelo: bool) -> void:
 	var z := partida.resolver.zona
+	if z and z.encolhendo != _zona_fechando:
+		_zona_fechando = z.encolhendo
+		if _zona_fechando:
+			Sons.interface("alerta", -6.0)
 	_topo_barra.visible = z != null and not z.terminou()
 	var treino: bool = partida.config.modo == "treino"
 	_topo.visible = duelo or z != null or treino

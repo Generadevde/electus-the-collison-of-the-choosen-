@@ -183,12 +183,12 @@ Design: seções 04, 14, 20.
 - [x] Chefe grande com três ataques telegrafados, modelo e animação próprios
 
 **Sessão 2 — Áudio**
-- [ ] Volumes por categoria, ambiente, trilha por estado da partida, sons dos golpes novos
-- [ ] Editor simples: importar arquivo próprio, ouvir, categoria, volume, repetição e ligação
+- [x] Volumes por categoria, ambiente, trilha por estado da partida, sons dos golpes novos
+- [x] Editor simples: importar arquivo próprio, ouvir, categoria, volume, repetição e ligação
 
 **Sessão 3 — Arquivos e arena grande**
-- [ ] Exportar e importar criações com verificação
-- [ ] Arena de 600 × 600 m, se a medição deixar
+- [x] Exportar e importar criações com verificação
+- [x] Arena de 600 × 600 m, se a medição deixar
 
 **Sessão 4 — Aprovação**
 - [ ] Partidas em todos os modos, medição, relatório final e etiqueta

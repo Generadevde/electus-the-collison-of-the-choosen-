@@ -129,3 +129,45 @@ func test_relevo_malha_e_colisao_coincidem() -> void:
 	certo(pior < 0.01, "diferença máxima entre colisão e malha: %.4f m" % pior)
 	corpo.queue_free()
 	await arvore.process_frame
+
+
+func test_exportar_importar_e_copias_com_id_proprio() -> void:
+	var antes := Criacoes.pasta
+	Criacoes.pasta = "user://teste_troca"
+	var e := EdicaoArma.nova("Viajante", "class.adaga")
+	igual(Array(e.salvar()), [], "salva")
+	var id: String = e.doc.creation.id
+	var fora := "user://teste_viajante.electus.json"
+	igual(Criacoes.exportar(id, fora), "", "exporta")
+	igual(Criacoes.importar(fora), "", "importa mesmo já tendo a original")
+	igual(Array(Criacoes.duplicar(id)), [], "duplica")
+	var alvos := {}
+	for c in Criacoes.listar():
+		alvos[c.alvo] = true
+	igual(alvos.size(), 3, "cada uma com arma própria")
+	var cat := Criacoes.catalogo_com("", true)
+	certo(alvos.keys().all(func(a): return not cat.arma(a).is_empty()), "as três entram na mesma partida")
+	Criacoes.apagar(id)
+	igual(Criacoes.importar(fora), "", "volta depois de apagada")
+	certo(FileAccess.file_exists(Criacoes.caminho(id)), "com o ID original, que estava livre")
+	var n := Criacoes.listar().size()
+	for ruim in ["{}", "não é json", JSON.stringify(catalogo().dados)]:
+		var f := FileAccess.open(fora, FileAccess.WRITE)
+		f.store_string(ruim)
+		f.close()
+		certo(Criacoes.importar(fora) != "", "recusa arquivo que não é criação")
+	igual(Criacoes.listar().size(), n, "nada entrou")
+	DirAccess.remove_absolute(fora)
+	for c in Criacoes.listar():
+		Criacoes.apagar(c.id)
+	DirAccess.remove_absolute(Criacoes.pasta)
+	Criacoes.pasta = antes
+
+
+func test_arena_de_600_m_tem_tudo_ao_alcance() -> void:
+	var a := Arena.new()
+	arvore.root.add_child(a)
+	a.montar(catalogo().mapa("map.vastidao"))
+	await a.navegacao_pronta()
+	igual(Array(a.inalcancaveis()), [], "inícios e loot alcançáveis")
+	a.free()

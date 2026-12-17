@@ -119,10 +119,56 @@ static func duplicar(id: String) -> PackedStringArray:
 	var c := abrir(id)
 	if not c.valido():
 		return c.erros
-	var d := c.dados.duplicate(true)
-	d.creation.id = novo_id(d.creation.kind)
+	var d := _com_ids_novos(c.dados)
 	d.creation.name = "%s (cópia)" % d.creation.name
 	return salvar(d)
+
+
+## A cópia precisa de IDs próprios: com os mesmos, a original e a cópia não entrariam juntas numa partida.
+static func _com_ids_novos(dados: Dictionary) -> Dictionary:
+	var velho: String = dados.creation.target
+	var novo := velho.get_slice(".", 0) + "." + novo_id(dados.creation.kind)
+	var d: Dictionary = JSON.parse_string(JSON.stringify(dados).replace(JSON.stringify(velho), JSON.stringify(novo)))
+	d.creation.id = novo_id(d.creation.kind)
+	return d
+
+
+const LIMITE_ARQUIVO := 16 * 1024 * 1024
+
+
+static func nome_para_exportar(id: String) -> String:
+	return String(abrir(id).dados.get("creation", {}).get("name", id)).validate_filename().left(40) + ".electus.json"
+
+
+## Grava uma cópia da criação onde o jogador escolheu. Devolve "" ou o motivo.
+static func exportar(id: String, destino: String) -> String:
+	if not abrir(id).valido():
+		return "A criação tem erros e não foi exportada."
+	if not destino.to_lower().ends_with(".json"):
+		destino += ".electus.json"
+	return "" if DirAccess.copy_absolute(caminho(id), destino) == OK else "Não foi possível gravar o arquivo."
+
+
+## Traz uma criação de um arquivo. Só entra se passar na mesma validação de tudo o mais; nunca substitui uma existente.
+static func importar(origem: String) -> String:
+	var f := FileAccess.open(origem, FileAccess.READ)
+	if f == null:
+		return "Não foi possível abrir o arquivo."
+	if f.get_length() > LIMITE_ARQUIVO:
+		return "O arquivo é grande demais para ser uma criação."
+	f.close()
+	if versao_do_arquivo(origem) > Catalogo.VERSAO:
+		return "O arquivo é de uma versão mais nova do jogo."
+	var c := Catalogo.carregar(origem)
+	if not c.valido():
+		return "O arquivo não é uma criação válida: " + c.erros[0]
+	if not c.dados.has("creation"):
+		return "O arquivo não é uma criação do Electus."
+	var d := c.dados
+	if FileAccess.file_exists(caminho(d.creation.id)) or listar().any(func(x): return x.alvo == d.creation.target):
+		d = _com_ids_novos(d)
+	var e := salvar(d)
+	return "" if e.is_empty() else e[0]
 
 
 static func apagar(id: String) -> void:
