@@ -45,7 +45,7 @@ static func rajada(no: Node, pos: Vector3, op: Dictionary) -> void:
 	if sem_tela() or not no.is_inside_tree():
 		return
 	var p := CPUParticles3D.new()
-	p.mesh = _malha(op.get("aditiva", true))
+	p.mesh = op.malha if op.has("malha") else _malha(op.get("aditiva", true))
 	p.one_shot = true
 	p.explosiveness = op.get("explosao", 1.0)
 	p.amount = op.get("n", 16)
@@ -85,7 +85,7 @@ static func _palco(no: Node) -> Node:
 
 
 ## Plano com um dos shaders de tempo (t de 0 a 1); some ao terminar.
-static func _plano(no: Node, shader: Shader, pos: Vector3, tam: float, vida: float, cor: Color, deitado := false) -> void:
+static func _plano(no: Node, shader: Shader, pos: Vector3, tam: float, vida: float, cor: Color, deitado := false, anel := 1.0) -> void:
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2.ONE
@@ -99,6 +99,7 @@ static func _plano(no: Node, shader: Shader, pos: Vector3, tam: float, vida: flo
 	mat.shader = shader
 	mat.set_shader_parameter("cor", cor)
 	mat.set_shader_parameter("semente", randf() * 50.0)
+	mat.set_shader_parameter("forca_anel", anel)
 	m.material_override = mat
 	_palco(no).add_child(m)
 	var tw := m.create_tween()
@@ -165,6 +166,9 @@ static func choque(no: Node, pos: Vector3, raio: float) -> void:
 ## Clarão, anel e faíscas; golpe pesado levanta uma onda de poeira.
 static func impacto(c: Combatente, guardado: bool, dano := 25, arma := {}) -> void:
 	if sem_tela() or not c.is_inside_tree():
+		return
+	if arma.has("recipe"):  # a magia já desenha o próprio impacto
+		rajada(c, c.torso(), {"n": 12, "cor": Color(arma.color), "vel": 4.0, "tam": 0.12, "grav": 5.0, "vida": 0.4})
 		return
 	var pesado := dano >= 35 and not guardado
 	var fx := vfx(arma, "impacto")
@@ -239,6 +243,8 @@ static func vfx(reg: Dictionary, base: String, cor_padrao := Color.WHITE) -> Dic
 
 
 static func corpo_projetil(arma: Dictionary) -> Node3D:
+	if arma.get("magia", {}).has("recipe"):
+		return MagiaVisual.projetil(arma.magia)
 	var fx := vfx(arma, "projetil")
 	var n := Node3D.new()
 	var tipo: String = Aparencia.ARMAS.get(arma.model, {}).get("projetil", "flecha")

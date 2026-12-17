@@ -14,6 +14,7 @@ var descartar := false         ## largar a arma ativa
 var usar := -1                 ## utilitário a usar (0 ou 1)
 
 var conjurar := -1             ## magia pedida (0, 1 ou 2)
+var segurar := false           ## mantém apertado o botão da magia
 
 
 func limpar_gatilhos() -> void:

@@ -46,6 +46,22 @@ def regras(d):
     for m in d['spells']:
         if m['operation'] not in m:
             erros.append(f'{m["id"]}: falta o bloco {m["operation"]}')
+    mg = {g: {x['id']: x for x in d['magic'][g]} for g in ('elements', 'forms', 'touches')}
+    for f in mg['forms'].values():
+        for t in f['touches']:
+            if t not in mg['touches']:
+                erros.append(f'{f["id"]}: referência ausente {t}')
+    for m in d['spells']:
+        r = m.get('recipe')
+        if not r:
+            continue
+        f = mg['forms'].get(r['form'])
+        if not f or r['element'] not in mg['elements']:
+            erros.append(f'{m["id"]}: receita com elemento ou forma que não existe')
+        elif r['touch'] and r['touch'] not in f['touches']:
+            erros.append(f'{m["id"]}: o toque {r["touch"]} não combina com {f["name"]}')
+        elif f['operation'] != m['operation']:
+            erros.append(f'{m["id"]}: operação diferente da forma')
     for t in d['themes']:
         for r in t['include']:
             ref(t['id'], 'themes', r)

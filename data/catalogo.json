@@ -1,5 +1,5 @@
 {
- "schema_version": 12,
+ "schema_version": 13,
  "combat": {
   "guard_arc_deg": 120,
   "guard_damage_factor": 0.5,
@@ -34902,6 +34902,425 @@
     "splash_factor": 0.5
    },
    "reserved": true
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.42,
+   "color": "#ff7a24",
+   "cone": {
+    "arc_deg": 60,
+    "damage": 20,
+    "push_m": 1.1,
+    "reach_m": 6.2
+   },
+   "cooldown_s": 5.5,
+   "cost": 31,
+   "effects": [],
+   "id": "spell.sopro_dragao",
+   "name": "Sopro do Dragão",
+   "operation": "cone",
+   "recipe": {
+    "element": "element.fogo",
+    "form": "form.cone",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Rajada larga e curta à sua frente.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.61,
+   "color": "#ff7a24",
+   "cooldown_s": 10,
+   "cost": 49,
+   "effects": [],
+   "id": "spell.chao_chamas",
+   "name": "Chão em Chamas",
+   "operation": "zone",
+   "recipe": {
+    "element": "element.fogo",
+    "form": "form.area",
+    "power": 0.4,
+    "touch": "touch.explodir"
+   },
+   "text": "Fica onde você mira e fere quem pisa.",
+   "vfx": [],
+   "zone": {
+    "damage": 4,
+    "duration_s": 4.2,
+    "radius_m": 2.72,
+    "reach_m": 18,
+    "tick_s": 0.5
+   }
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.44,
+   "color": "#7fdcff",
+   "cooldown_s": 4.1,
+   "cost": 30,
+   "effects": [],
+   "id": "spell.lanca_gelo",
+   "name": "Lança de Gelo",
+   "operation": "projectile",
+   "projectile": {
+    "damage": 21,
+    "gravity": 0,
+    "radius_m": 0.27,
+    "reach_m": 40,
+    "speed_mps": 25.8,
+    "splash_factor": 0.5,
+    "splash_m": 1.64
+   },
+   "recipe": {
+    "element": "element.gelo",
+    "form": "form.projetil",
+    "power": 0.35,
+    "touch": "touch.ricochetear"
+   },
+   "text": "Voa até o alvo e explode.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.54,
+   "color": "#7fdcff",
+   "cooldown_s": 12,
+   "cost": 43,
+   "effects": [],
+   "id": "spell.muralha_glacial",
+   "name": "Muralha Glacial",
+   "operation": "wall",
+   "recipe": {
+    "element": "element.gelo",
+    "form": "form.parede",
+    "power": 0.4,
+    "touch": "touch.durar"
+   },
+   "text": "Ergue uma barreira onde você mira.",
+   "vfx": [],
+   "wall": {
+    "damage": 7,
+    "duration_s": 9,
+    "height_m": 2.52,
+    "hp": 72,
+    "length_m": 6,
+    "reach_m": 12,
+    "tick_s": 0.5
+   }
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.44,
+   "color": "#9d8bff",
+   "cooldown_s": 4.1,
+   "cost": 33,
+   "effects": [],
+   "id": "spell.esfera_eletrica",
+   "name": "Esfera Elétrica",
+   "operation": "projectile",
+   "projectile": {
+    "damage": 18,
+    "gravity": 0,
+    "radius_m": 0.27,
+    "reach_m": 40,
+    "speed_mps": 25.8,
+    "splash_factor": 0.5,
+    "splash_m": 1.64
+   },
+   "recipe": {
+    "element": "element.raio",
+    "form": "form.projetil",
+    "power": 0.35,
+    "touch": "touch.perseguir"
+   },
+   "text": "Voa até o alvo e explode.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.19,
+   "color": "#9d8bff",
+   "cooldown_s": 6.4,
+   "cost": 31,
+   "dash": {
+    "damage": 17,
+    "dist_m": 5.8,
+    "radius_m": 1.12,
+    "speed_mps": 25.6
+   },
+   "effects": [],
+   "id": "spell.passo_relampago",
+   "name": "Passo do Relâmpago",
+   "operation": "dash",
+   "recipe": {
+    "element": "element.raio",
+    "form": "form.avanco",
+    "power": 0.4,
+    "touch": "touch.explodir"
+   },
+   "text": "Você dispara para a frente e fere quem estiver no caminho.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.64,
+   "color": "#6fdc5a",
+   "cooldown_s": 10.5,
+   "cost": 47,
+   "effects": [],
+   "id": "spell.jardim_selvagem",
+   "name": "Jardim Selvagem",
+   "operation": "zone",
+   "recipe": {
+    "element": "element.natureza",
+    "form": "form.area",
+    "power": 0.45,
+    "touch": "touch.durar"
+   },
+   "text": "Fica onde você mira e fere quem pisa.",
+   "vfx": [],
+   "zone": {
+    "damage": 4,
+    "duration_s": 7,
+    "radius_m": 2.81,
+    "reach_m": 18,
+    "tick_s": 0.5
+   }
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.48,
+   "color": "#6fdc5a",
+   "cooldown_s": 7.2,
+   "cost": 37,
+   "effects": [],
+   "id": "spell.circulo_vida",
+   "name": "Círculo da Vida",
+   "operation": "pulse",
+   "pulse": {
+    "damage": 17,
+    "push_m": 2.5,
+    "radius_m": 4.4
+   },
+   "recipe": {
+    "element": "element.natureza",
+    "form": "form.onda",
+    "power": 0.4,
+    "touch": "touch.carregar"
+   },
+   "text": "Sai de você para todos os lados e empurra.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.61,
+   "color": "#bff0df",
+   "cooldown_s": 10,
+   "cost": 39,
+   "effects": [],
+   "id": "spell.redemoinho",
+   "name": "Redemoinho",
+   "operation": "zone",
+   "recipe": {
+    "element": "element.vento",
+    "form": "form.area",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Fica onde você mira e fere quem pisa.",
+   "vfx": [],
+   "zone": {
+    "damage": 4,
+    "duration_s": 4.2,
+    "radius_m": 2.72,
+    "reach_m": 18,
+    "tick_s": 0.5
+   }
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.39,
+   "color": "#bff0df",
+   "cone": {
+    "arc_deg": 58.75,
+    "damage": 19,
+    "push_m": 1.02,
+    "reach_m": 6.05
+   },
+   "cooldown_s": 5.1,
+   "cost": 32,
+   "effects": [],
+   "id": "spell.rajada",
+   "name": "Rajada",
+   "operation": "cone",
+   "recipe": {
+    "element": "element.vento",
+    "form": "form.cone",
+    "power": 0.35,
+    "touch": "touch.carregar"
+   },
+   "text": "Rajada larga e curta à sua frente.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.52,
+   "color": "#c98d4f",
+   "cooldown_s": 7.6,
+   "cost": 45,
+   "effects": [],
+   "id": "spell.tremor",
+   "name": "Tremor",
+   "operation": "pulse",
+   "pulse": {
+    "damage": 21,
+    "push_m": 2.63,
+    "radius_m": 4.58
+   },
+   "recipe": {
+    "element": "element.terra",
+    "form": "form.onda",
+    "power": 0.45,
+    "touch": "touch.explodir"
+   },
+   "text": "Sai de você para todos os lados e empurra.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.39,
+   "color": "#c98d4f",
+   "cooldown_s": 7.8,
+   "cost": 29,
+   "effects": [],
+   "id": "spell.estacas_ocultas",
+   "name": "Estacas Ocultas",
+   "operation": "trap",
+   "recipe": {
+    "element": "element.terra",
+    "form": "form.armadilha",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Fica escondida no chão e estoura quando um inimigo pisa. Até três ao mesmo tempo.",
+   "trap": {
+    "arm_s": 0.8,
+    "blast_m": 2.76,
+    "damage": 32,
+    "duration_s": 31,
+    "max": 3,
+    "radius_m": 1.26,
+    "reach_m": 8
+   },
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "beam": {
+    "damage": 4,
+    "duration_s": 1.6,
+    "radius_m": 0.38,
+    "reach_m": 14.4,
+    "tick_s": 0.2
+   },
+   "cast_s": 0.39,
+   "color": "#ffd45a",
+   "cooldown_s": 8.2,
+   "cost": 37,
+   "effects": [],
+   "id": "spell.raio_de_sol",
+   "name": "Raio de Sol",
+   "operation": "beam",
+   "recipe": {
+    "element": "element.luz",
+    "form": "form.feixe",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Jorra das suas mãos enquanto você mira.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.29,
+   "color": "#ffd45a",
+   "cooldown_s": 12.6,
+   "cost": 44,
+   "effects": [],
+   "id": "spell.egide_solar",
+   "name": "Égide Solar",
+   "operation": "shield",
+   "recipe": {
+    "element": "element.luz",
+    "form": "form.escudo",
+    "power": 0.4,
+    "touch": "touch.explodir"
+   },
+   "shield": {
+    "amount": 34,
+    "duration_s": 5.2,
+    "radius_m": 3.6,
+    "retort": 5,
+    "retort_m": 3.2
+   },
+   "text": "Protege você e os aliados perto. Quem bate nele de perto leva o elemento de volta.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "beam": {
+    "damage": 4,
+    "duration_s": 1.6,
+    "radius_m": 0.38,
+    "reach_m": 14.4,
+    "tick_s": 0.2
+   },
+   "cast_s": 0.39,
+   "color": "#a24be0",
+   "cooldown_s": 8.2,
+   "cost": 37,
+   "effects": [],
+   "id": "spell.dreno",
+   "name": "Dreno",
+   "operation": "beam",
+   "recipe": {
+    "element": "element.sombra",
+    "form": "form.feixe",
+    "power": 0.4,
+    "touch": ""
+   },
+   "text": "Jorra das suas mãos enquanto você mira.",
+   "vfx": []
+  },
+  {
+   "balance": "equilibrado",
+   "cast_s": 0.68,
+   "color": "#a24be0",
+   "cooldown_s": 12.8,
+   "cost": 53,
+   "effects": [],
+   "id": "spell.chuva_trevas",
+   "name": "Chuva de Trevas",
+   "operation": "rain",
+   "rain": {
+    "blast_m": 1.54,
+    "count": 6,
+    "damage": 10,
+    "duration_s": 1.48,
+    "fall_s": 0.5,
+    "radius_m": 3.28,
+    "reach_m": 24
+   },
+   "recipe": {
+    "element": "element.sombra",
+    "form": "form.chuva",
+    "power": 0.4,
+    "touch": "touch.perseguir"
+   },
+   "text": "Cai do alto, várias vezes, perto de onde você mira.",
+   "vfx": []
   }
  ],
  "weapon_classes": [
@@ -35576,5 +35995,483 @@
    ],
    "cycle_s": 55
   }
- ]
+ ],
+ "magic": {
+  "elements": [
+   {
+    "id": "element.fogo",
+    "name": "Fogo",
+    "text": "Queima aos poucos e destrói madeira. A chuva enfraquece.",
+    "color": "#ff7a24",
+    "damage_factor": 0.85,
+    "params": {
+     "burn_dps": 4,
+     "burn_s": 3,
+     "rain_loss": 0.5,
+     "wood_factor": 2
+    },
+    "names": {
+     "projectile": "Bola de Fogo",
+     "cone": "Sopro do Dragão",
+     "pulse": "Anel de Brasas",
+     "zone": "Chão em Chamas",
+     "wall": "Cortina de Fogo",
+     "dash": "Investida Ígnea",
+     "beam": "Jato de Chamas",
+     "rain": "Chuva de Meteoros",
+     "trap": "Mina Vulcânica",
+     "shield": "Manto de Brasas"
+    }
+   },
+   {
+    "id": "element.gelo",
+    "name": "Gelo",
+    "text": "Deixa lento. Se insistir, congela. Apaga o fogo.",
+    "color": "#7fdcff",
+    "damage_factor": 0.9,
+    "params": {
+     "slow_pct": 35,
+     "slow_s": 2.5,
+     "freeze_s": 0.9,
+     "immune_s": 5,
+     "solid": 1
+    },
+    "names": {
+     "projectile": "Lança de Gelo",
+     "cone": "Sopro Glacial",
+     "pulse": "Nova Congelante",
+     "zone": "Campo Gelado",
+     "wall": "Muralha Glacial",
+     "dash": "Deslize Polar",
+     "beam": "Raio Congelante",
+     "rain": "Granizo",
+     "trap": "Armadilha de Gelo",
+     "shield": "Casco de Gelo"
+    }
+   },
+   {
+    "id": "element.raio",
+    "name": "Raio",
+    "text": "Salta para outro inimigo perto. Na chuva, salta mais longe.",
+    "color": "#9d8bff",
+    "damage_factor": 0.9,
+    "params": {
+     "jump_m": 5,
+     "jump_factor": 0.5,
+     "rain_jump": 0.6
+    },
+    "names": {
+     "projectile": "Esfera Elétrica",
+     "cone": "Descarga",
+     "pulse": "Trovoada",
+     "zone": "Campo Elétrico",
+     "wall": "Cerca Elétrica",
+     "dash": "Passo do Relâmpago",
+     "beam": "Corrente Viva",
+     "rain": "Tempestade Viva",
+     "trap": "Bobina Oculta",
+     "shield": "Manto Elétrico"
+    }
+   },
+   {
+    "id": "element.natureza",
+    "name": "Natureza",
+    "text": "Prende inimigos com raízes e cura você e os aliados na área.",
+    "color": "#6fdc5a",
+    "damage_factor": 0.85,
+    "params": {
+     "root_s": 0.9,
+     "heal_factor": 0.4,
+     "immune_s": 5,
+     "solid": 1
+    },
+    "names": {
+     "projectile": "Semente Viva",
+     "cone": "Vento de Folhas",
+     "pulse": "Círculo da Vida",
+     "zone": "Jardim Selvagem",
+     "wall": "Muro de Espinhos",
+     "dash": "Salto da Mata",
+     "beam": "Sopro de Pólen",
+     "rain": "Chuva de Sementes",
+     "trap": "Semente Voraz",
+     "shield": "Casca de Carvalho"
+    }
+   },
+   {
+    "id": "element.vento",
+    "name": "Vento",
+    "text": "Empurra quem acerta, suga para o meio das áreas e apaga o fogo.",
+    "color": "#bff0df",
+    "damage_factor": 0.85,
+    "params": {
+     "push_m": 2.2,
+     "pull_m": 0.7
+    },
+    "names": {
+     "projectile": "Lâmina de Vento",
+     "cone": "Rajada",
+     "pulse": "Explosão de Ar",
+     "zone": "Redemoinho",
+     "wall": "Muro de Vendaval",
+     "dash": "Passo do Vento",
+     "beam": "Sopro Contínuo",
+     "rain": "Chuva de Ciclones",
+     "trap": "Armadilha de Ar",
+     "shield": "Manto de Vento"
+    }
+   },
+   {
+    "id": "element.terra",
+    "name": "Terra",
+    "text": "Interrompe golpes e quebra a guarda. Suas paredes são as mais fortes.",
+    "color": "#c98d4f",
+    "damage_factor": 1,
+    "params": {
+     "guard_break": 1,
+     "solid": 1,
+     "wall_factor": 1.6
+    },
+    "names": {
+     "projectile": "Pedregulho",
+     "cone": "Onda de Pedras",
+     "pulse": "Tremor",
+     "zone": "Chão Partido",
+     "wall": "Muralha de Rocha",
+     "dash": "Investida de Pedra",
+     "beam": "Jato de Areia",
+     "rain": "Queda de Rochas",
+     "trap": "Estacas Ocultas",
+     "shield": "Pele de Pedra"
+    }
+   },
+   {
+    "id": "element.luz",
+    "name": "Luz",
+    "text": "Cada acerto dá um escudo a quem lançou e mostra o inimigo no minimapa.",
+    "color": "#ffd45a",
+    "damage_factor": 0.85,
+    "params": {
+     "shield_factor": 0.5,
+     "shield_s": 3,
+     "shield_cap": 60,
+     "reveal_s": 5
+    },
+    "names": {
+     "projectile": "Lança Solar",
+     "cone": "Clarão",
+     "pulse": "Aurora",
+     "zone": "Solo Sagrado",
+     "wall": "Véu de Luz",
+     "dash": "Salto Radiante",
+     "beam": "Raio de Sol",
+     "rain": "Chuva de Estrelas",
+     "trap": "Selo de Luz",
+     "shield": "Égide Solar"
+    }
+   },
+   {
+    "id": "element.sombra",
+    "name": "Sombra",
+    "text": "Rouba vida e encurta a visão do inimigo.",
+    "color": "#a24be0",
+    "damage_factor": 0.85,
+    "params": {
+     "steal_factor": 0.35,
+     "blind_s": 3,
+     "blind_factor": 0.45
+    },
+    "names": {
+     "projectile": "Orbe Sombrio",
+     "cone": "Garras da Noite",
+     "pulse": "Eclipse",
+     "zone": "Poço Sombrio",
+     "wall": "Véu Negro",
+     "dash": "Passo Sombrio",
+     "beam": "Dreno",
+     "rain": "Chuva de Trevas",
+     "trap": "Boca da Noite",
+     "shield": "Manto Sombrio"
+    }
+   }
+  ],
+  "forms": [
+   {
+    "id": "form.projetil",
+    "name": "Projétil",
+    "text": "Voa até o alvo e explode.",
+    "operation": "projectile",
+    "touches": [
+     "touch.dividir",
+     "touch.ricochetear",
+     "touch.perseguir",
+     "touch.durar",
+     "touch.carregar"
+    ],
+    "cost": [15, 50],
+    "cooldown_s": [1.5, 9],
+    "cast_s": [0.2, 0.9],
+    "base": {
+     "damage": [12, 44],
+     "speed_mps": [30, 18],
+     "radius_m": [0.2, 0.4],
+     "gravity": [0, 0],
+     "reach_m": [40, 40],
+     "splash_m": [0.8, 3.2],
+     "splash_factor": [0.5, 0.5]
+    }
+   },
+   {
+    "id": "form.cone",
+    "name": "Cone",
+    "text": "Rajada larga e curta à sua frente.",
+    "operation": "cone",
+    "touches": [
+     "touch.explodir",
+     "touch.durar",
+     "touch.carregar"
+    ],
+    "cost": [18, 50],
+    "cooldown_s": [2.5, 10],
+    "cast_s": [0.2, 0.75],
+    "base": {
+     "damage": [13, 40],
+     "reach_m": [5, 8],
+     "arc_deg": [50, 75],
+     "push_m": [0.5, 2]
+    }
+   },
+   {
+    "id": "form.onda",
+    "name": "Onda",
+    "text": "Sai de você para todos os lados e empurra.",
+    "operation": "pulse",
+    "touches": [
+     "touch.explodir",
+     "touch.durar",
+     "touch.carregar"
+    ],
+    "cost": [20, 55],
+    "cooldown_s": [4, 12],
+    "cast_s": [0.2, 0.9],
+    "base": {
+     "damage": [10, 34],
+     "radius_m": [3, 6.5],
+     "push_m": [1.5, 4]
+    }
+   },
+   {
+    "id": "form.area",
+    "name": "Área no chão",
+    "text": "Fica onde você mira e fere quem pisa.",
+    "operation": "zone",
+    "touches": [
+     "touch.dividir",
+     "touch.explodir",
+     "touch.durar"
+    ],
+    "cost": [25, 60],
+    "cooldown_s": [6, 16],
+    "cast_s": [0.35, 1],
+    "base": {
+     "damage": [3, 7],
+     "radius_m": [2, 3.8],
+     "duration_s": [3, 6],
+     "tick_s": [0.5, 0.5],
+     "reach_m": [18, 18]
+    }
+   },
+   {
+    "id": "form.parede",
+    "name": "Parede",
+    "text": "Ergue uma barreira onde você mira.",
+    "operation": "wall",
+    "touches": [
+     "touch.explodir",
+     "touch.durar"
+    ],
+    "cost": [25, 55],
+    "cooldown_s": [8, 18],
+    "cast_s": [0.3, 0.9],
+    "base": {
+     "damage": [5, 12],
+     "length_m": [4, 9],
+     "height_m": [2.2, 3],
+     "duration_s": [4, 8],
+     "hp": [40, 120],
+     "tick_s": [0.5, 0.5],
+     "reach_m": [12, 12]
+    }
+   },
+   {
+    "id": "form.avanco",
+    "name": "Avanço",
+    "text": "Você dispara para a frente e fere quem estiver no caminho.",
+    "operation": "dash",
+    "touches": [
+     "touch.explodir",
+     "touch.durar",
+     "touch.carregar"
+    ],
+    "cost": [15, 40],
+    "cooldown_s": [4, 10],
+    "cast_s": [0.08, 0.35],
+    "base": {
+     "damage": [10, 32],
+     "dist_m": [4, 8.5],
+     "radius_m": [1, 1.3],
+     "speed_mps": [24, 28]
+    }
+   },
+   {
+    "id": "form.feixe",
+    "name": "Feixe",
+    "text": "Jorra das suas mãos enquanto você mira.",
+    "operation": "beam",
+    "touches": [
+     "touch.explodir",
+     "touch.durar"
+    ],
+    "cost": [25, 55],
+    "cooldown_s": [5, 13],
+    "cast_s": [0.25, 0.6],
+    "base": {
+     "damage": [3, 6],
+     "reach_m": [12, 18],
+     "radius_m": [0.3, 0.5],
+     "duration_s": [1.2, 2.2],
+     "tick_s": [0.2, 0.2]
+    }
+   },
+   {
+    "id": "form.chuva",
+    "name": "Chuva do céu",
+    "text": "Cai do alto, várias vezes, perto de onde você mira.",
+    "operation": "rain",
+    "touches": [
+     "touch.perseguir",
+     "touch.explodir",
+     "touch.durar"
+    ],
+    "cost": [30, 65],
+    "cooldown_s": [8, 20],
+    "cast_s": [0.4, 1.1],
+    "base": {
+     "damage": [11, 18],
+     "count": [4, 9],
+     "radius_m": [2.4, 4.6],
+     "blast_m": [1.3, 1.9],
+     "duration_s": [1, 2.2],
+     "fall_s": [0.5, 0.5],
+     "reach_m": [24, 24]
+    }
+   },
+   {
+    "id": "form.armadilha",
+    "name": "Armadilha",
+    "text": "Fica escondida no chão e estoura quando um inimigo pisa. Até três ao mesmo tempo.",
+    "operation": "trap",
+    "touches": [
+     "touch.dividir",
+     "touch.explodir",
+     "touch.durar"
+    ],
+    "cost": [18, 45],
+    "cooldown_s": [5, 12],
+    "cast_s": [0.25, 0.6],
+    "base": {
+     "damage": [20, 50],
+     "radius_m": [1.1, 1.5],
+     "blast_m": [2.2, 3.6],
+     "arm_s": [0.8, 0.8],
+     "max": [3, 3],
+     "duration_s": [25, 40],
+     "reach_m": [8, 8]
+    }
+   },
+   {
+    "id": "form.escudo",
+    "name": "Escudo",
+    "text": "Protege você e os aliados perto. Quem bate nele de perto leva o elemento de volta.",
+    "operation": "shield",
+    "touches": [
+     "touch.explodir",
+     "touch.durar"
+    ],
+    "cost": [22, 55],
+    "cooldown_s": [9, 18],
+    "cast_s": [0.15, 0.5],
+    "base": {
+     "amount": [20, 55],
+     "duration_s": [4, 7],
+     "radius_m": [2, 6],
+     "retort": [4, 10],
+     "retort_m": [3.2, 3.2]
+    }
+   }
+  ],
+  "touches": [
+   {
+    "id": "touch.dividir",
+    "name": "Dividir em três",
+    "text": "Três menores no lugar de uma.",
+    "cost_factor": 1.15,
+    "params": {
+     "count": 3,
+     "spread_deg": 12,
+     "factor": 0.5,
+     "size_factor": 0.62
+    }
+   },
+   {
+    "id": "touch.ricochetear",
+    "name": "Ricochetear",
+    "text": "Bate na parede e volta, até três vezes.",
+    "cost_factor": 1.1,
+    "params": {
+     "count": 3
+    }
+   },
+   {
+    "id": "touch.perseguir",
+    "name": "Perseguir",
+    "text": "Curva atrás do inimigo.",
+    "cost_factor": 1.2,
+    "params": {
+     "turn_deg": 110,
+     "factor": 0.85
+    }
+   },
+   {
+    "id": "touch.explodir",
+    "name": "Explodir no fim",
+    "text": "Termina com uma segunda explosão.",
+    "cost_factor": 1.25,
+    "params": {
+     "radius_m": 2.8,
+     "factor": 0.6,
+     "delay_s": 0.55
+    }
+   },
+   {
+    "id": "touch.durar",
+    "name": "Durar mais",
+    "text": "O efeito fica por mais tempo.",
+    "cost_factor": 1.15,
+    "params": {
+     "factor": 1.6
+    }
+   },
+   {
+    "id": "touch.carregar",
+    "name": "Carregar",
+    "text": "Segure o botão para soltar mais forte.",
+    "cost_factor": 1.1,
+    "params": {
+     "hold_s": 1.1,
+     "bonus": 0.8
+    }
+   }
+  ]
+ }
 }

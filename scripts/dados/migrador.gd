@@ -84,6 +84,15 @@ static func migrar(d: Dictionary) -> Dictionary:
 					x.hp = y.hp
 					x.debris = y.debris
 		d.schema_version = 12
+	if int(d.get("schema_version", 0)) == 12:
+		# Magias por receita: elementos, formas e toques.
+		var novo := _padrao()
+		d.magic = novo.magic
+		var tem_magia := {}
+		for x in d.get("spells", []):
+			tem_magia[x.id] = true
+		d.spells = d.get("spells", []) + novo.spells.filter(func(x): return x.has("recipe") and not tem_magia.has(x.id))
+		d.schema_version = 13
 	return d
 
 

@@ -31,6 +31,46 @@ static func nova(nome: String) -> EdicaoMagia:
 	return e
 
 
+## Magia montada por elemento, forma, toque e força.
+static func por_receita() -> EdicaoMagia:
+	var e := nova("Bola de Fogo")
+	e.magia.erase("projectile")
+	e.magia.recipe = {"element": "element.fogo", "form": "form.projetil", "touch": "", "power": 0.4}
+	e._compor()
+	return e
+
+
+func nome_sugerido() -> String:
+	return Magia.elemento(magia, doc.magic).get("names", {}).get(magia.operation, "Minha magia")
+
+
+## Troca uma parte da receita. O nome acompanha enquanto for o sugerido.
+func receita(campo: String, v: Variant) -> void:
+	var sugerido: bool = magia.name == nome_sugerido()
+	magia.recipe[campo] = v
+	if not Magia.achar(doc.magic, "forms", magia.recipe.form).touches.has(magia.recipe.touch):
+		magia.recipe.touch = ""
+	_compor()
+	if sugerido:
+		renomear(nome_sugerido())
+	salvo = false
+
+
+func sortear() -> void:
+	magia.name = nome_sugerido()
+	var f: Dictionary = doc.magic.forms.pick_random()
+	magia.recipe = {"element": doc.magic.elements.pick_random().id, "form": f.id, "touch": (f.touches + [""]).pick_random(), "power": snappedf(randf_range(0.15, 0.85), 0.05)}
+	_compor()
+	renomear(nome_sugerido())
+
+
+func _compor() -> void:
+	for op in ["projectile", "pulse", "shield", "cone", "zone", "wall", "dash", "beam", "rain", "trap"]:
+		magia.erase(op)
+	magia.merge(Magia.compor(magia.recipe, doc.magic), true)
+	magia.text = Magia.achar(doc.magic, "forms", magia.recipe.form).text
+
+
 static func de_doc(d: Dictionary) -> EdicaoMagia:
 	var e := EdicaoMagia.new()
 	e.doc = d
@@ -63,7 +103,7 @@ static func orcamento(m: Dictionary, regras: Dictionary) -> float:
 
 static func problemas(m: Dictionary, regras: Dictionary) -> PackedStringArray:
 	var e := PackedStringArray()
-	if m.get("balance", "livre") != "equilibrado":
+	if m.has("recipe") or m.get("balance", "livre") != "equilibrado":
 		return e
 	for k in ["cost", "cooldown_s", "cast_s"]:
 		if m[k] < regras[k][0] - 0.0001 or m[k] > regras[k][1] + 0.0001:
@@ -96,6 +136,10 @@ func faixa(campo: String) -> Array:
 
 func modo_livre(sim: bool) -> void:
 	magia.balance = "livre" if sim else "equilibrado"
+	if magia.has("recipe"):
+		_compor()  # volta aos números da receita
+		salvo = false
+		return
 	for g in GERAIS:
 		geral(g[0], clampf(magia[g[0]], faixa(g[0])[0], faixa(g[0])[1]))
 

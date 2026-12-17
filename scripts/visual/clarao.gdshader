@@ -5,6 +5,7 @@ uniform vec3 cor : source_color = vec3(1.0, 0.5, 0.15);
 uniform float t = 0.0;
 uniform float semente = 0.0;
 uniform float pontas = 7.0;
+uniform float forca_anel = 1.0;
 
 float acaso(float x) { return fract(sin(x * 91.17 + semente) * 4375.5); }
 
@@ -24,7 +25,7 @@ void fragment() {
 	float estrela = ponta * smoothstep(raio, 0.0, r) * pow(1.0 - t, 2.5) * 3.0;
 	float miolo = exp(-r * r * mix(14.0, 40.0, t)) * pow(1.0 - t, 2.0) * 2.5;
 	float ra = mix(0.15, 0.92, 1.0 - pow(1.0 - t, 3.0));
-	float anel = smoothstep(0.10 * (1.0 - t) + 0.012, 0.0, abs(r - ra)) * (1.0 - t) * 1.1;
+	float anel = smoothstep(0.10 * (1.0 - t) + 0.012, 0.0, abs(r - ra)) * (1.0 - t) * 1.1 * forca_anel;
 	float f = estrela + miolo + anel;
 	ALBEDO = mix(cor * 1.6, vec3(1.0, 0.97, 0.9) * 2.0, clamp(miolo + estrela * 0.35, 0.0, 1.0));
 	ALPHA = clamp(f, 0.0, 1.0) * smoothstep(1.0, 0.85, r);

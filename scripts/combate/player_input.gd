@@ -135,6 +135,8 @@ func ler_intencao() -> Intencao:
 	i.descartar = _descartar
 	i.usar = _usar
 	i.conjurar = _conjurar
+	for k in 3:
+		i.segurar = i.segurar or Input.is_action_pressed("magia_%d" % (k + 1))
 	_conjurar = -1
 	_apanhar = false
 	_descartar = false

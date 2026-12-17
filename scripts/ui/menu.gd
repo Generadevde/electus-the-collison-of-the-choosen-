@@ -183,7 +183,7 @@ func nova_partida() -> void:
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
 		Estilo.escolha("Início", inicios, r.start, func(x): r.start = x),
-		Estilo.marcar("Magias (Q, F, G)", r.spells, func(x): r.spells = x),
+		_linha_magias(r),
 		Estilo.escolha("Fichas", [["Equilibradas", "equilibrado"], ["Livres", "livre"]], _cfg.regime, func(x): _cfg.regime = x),
 		Estilo.marcar("Só assistir", _cfg.assistir, func(x): _cfg.assistir = x)]
 	var dir := [
@@ -256,6 +256,61 @@ func _ajustar_clima() -> void:
 		+ [Estilo.rotulo("Névoa, chuva e noite encurtam a visão dos bots também.", 16, Color(0.65, 0.72, 0.74)), Estilo.principal("Pronto", nova_partida, 220)], 640)
 
 
+func _linha_magias(r: Dictionary) -> Control:
+	var l := HBoxContainer.new()
+	var m := Estilo.marcar("Magias (Q, F, G)", r.spells, func(x): r.spells = x)
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_child(m)
+	l.add_child(Estilo.botao("Escolher", _escolher_magias))
+	return l
+
+
+## Magias prontas e criadas que o jogador pode levar, pelo catálogo com as criações.
+static func _magias_possiveis() -> Catalogo:
+	return Criacoes.catalogo_com("", false, false)
+
+
+func _escolher_magias() -> void:
+	var cat := _magias_possiveis()
+	var todas := cat.do_jogador("spells")
+	var minhas: Array = Preferencias.obter("magias").filter(func(x): return not cat.item(x).is_empty())
+	while minhas.size() < 3:
+		minhas.append(todas.filter(func(x): return not minhas.has(x.id))[0].id)
+	var linhas := []
+	for i in 3:
+		var m: Dictionary = cat.item(minhas[i])
+		var l := HBoxContainer.new()
+		l.add_theme_constant_override("separation", 14)
+		var ic := IconeMagia.new()
+		ic.tecla = ["Q", "F", "G"][i]
+		ic.fixar(m)
+		l.add_child(ic)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(Estilo.escolha("", todas.map(func(x): return [x.name, x.id]), m.id, func(x): _trocar_magia(minhas, i, x)))
+		var t := Estilo.rotulo((Magia.explicar(m, cat.dados.magic) if m.has("recipe") else m.text) + "\nEnergia %.0f · Recarga %.0f s" % [m.cost, m.cooldown_s], 15, Color(0.65, 0.72, 0.74))
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(t)
+		l.add_child(v)
+		linhas.append(l)
+	var b := HBoxContainer.new()
+	b.add_child(Estilo.botao("Criar magia", _criar_magia))
+	var ok := Estilo.principal("Pronto", nova_partida, 220)
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_child(ok)
+	_abrir_painel("Suas magias", linhas + [b], 720)
+
+
+func _trocar_magia(minhas: Array, i: int, id: String) -> void:
+	var j := minhas.find(id)
+	if j >= 0:
+		minhas[j] = minhas[i]  # já estava em outra tecla: trocam de lugar
+	minhas[i] = id
+	_regras.spells = true
+	Preferencias.definir("magias", minhas)
+	_escolher_magias.call_deferred()
+
+
 func _mudar_vitoria(x: String) -> void:
 	_regras.victory = x
 	if x == "score" and _regras.score_to_win == 0:
@@ -321,6 +376,7 @@ func _iniciar() -> void:
 	Dados.catalogo = c
 	Sessao.config = Sessao.de_modo(_regras)
 	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir, "tema": _cfg.tema, "clima": _cfg.clima, "regime": _cfg.regime}, true)
+	Sessao.config.magias_do_jogador = Preferencias.obter("magias").filter(func(x): return not Dados.catalogo.item(x).is_empty())
 	if _fichas.has(_cfg.modelo):
 		Sessao.config.personagem = _cfg.modelo
 		Sessao.config.modelo = _fichas[_cfg.modelo].model
@@ -351,7 +407,7 @@ func _criar_arma() -> void:
 
 
 func _criar_magia() -> void:
-	Sessao.magia = EdicaoMagia.nova("Minha magia")
+	Sessao.magia = EdicaoMagia.por_receita()
 	get_tree().change_scene_to_file("res://scenes/EditorMagia.tscn")
 
 

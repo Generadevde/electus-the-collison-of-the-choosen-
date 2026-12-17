@@ -40,9 +40,12 @@ var _piscar := 0.0
 var _caindo := false
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
+var _cor_domo := ""
 var _marcas_equipe: Array = []
 var _feixe: MeshInstance3D
 var _gelo := 0.0
+var _no_corpo := {}         ## em chamas, congelado ou preso: peça de cada um
+var _marca: MeshInstance3D  ## onde a área ou a parede vai cair
 var _setor_golpe: ArrayMesh
 var _aviso_id := ""
 var _aviso_malha: ArrayMesh
@@ -272,9 +275,24 @@ func atualizar(delta: float) -> void:
 		if _gelo > 0.15:
 			_gelo = 0.0
 			Efeitos.rajada(corpo, corpo.global_position + Vector3.UP * 0.4, {"n": 5, "cor": Color(0.55, 0.85, 1.0), "vel": 0.8, "grav": -0.6, "tam": 0.12, "vida": 0.6, "raio": 0.45})
+	_mostrar_no_corpo("fogo", e.queima_s > 0.0 and e.vivo())
+	_mostrar_no_corpo("gelo", e.congelado_s > 0.0 and e.vivo())
+	_mostrar_no_corpo("natureza", e.preso_s > 0.0 and e.vivo())
+	_mirar_no_chao(e)
+	if e.canal_s > 0.0 and _golpe != "canal":
+		_golpe = "canal"
+		tocar("Spellcasting", 1.0, true)
+	elif e.canal_s <= 0.0 and _golpe == "canal":
+		_golpe = ""
+		parar_acao()
 	_forca_domo = move_toward(_forca_domo, 1.0 if e.escudo > 0 and e.vivo() else 0.0, delta * 5.0)
-	if _forca_domo > 0.0 and _domo == null:
-		_domo = Efeitos.domo()
+	if _forca_domo > 0.0 and (_domo == null or not _domo.visible and _cor_domo != e.escudo_cor):
+		if _domo:
+			_domo.queue_free()
+		_cor_domo = e.escudo_cor
+		_domo = Efeitos.domo() if _cor_domo == "" else Efeitos.domo(Color(_cor_domo))
+		if not e.escudo_magia.is_empty():
+			_domo.add_child(MagiaVisual.orbita(e.escudo_magia))
 		add_child(_domo)
 	if _domo:
 		_domo.visible = _forca_domo > 0.0
@@ -292,7 +310,7 @@ func atualizar(delta: float) -> void:
 			cor = Color(1.0, 0.75, 0.5, 0.9)
 			if not e.a_distancia():
 				_marcar_chao(e, Color(1.0, 0.16, 0.06), 1.0)
-		EstadoCombate.Fase.CONJURA when e.magias[e.conjurando].has("reserved"):
+		EstadoCombate.Fase.CONJURA when e.magias[e.conjurando].has("reserved") or e.magias[e.conjurando].operation == "cone" or e.magias[e.conjurando].has("recipe") and e.magias[e.conjurando].operation == "pulse":
 			cor = Color(Color(e.magias[e.conjurando].color), 0.2 + 0.6 * p)
 			_marcar_magia(e.magias[e.conjurando], p)
 		_:
@@ -344,8 +362,11 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 			Sons.tocar(corpo, "usar")
 		EstadoCombate.Fase.CONJURA:
 			var m: Dictionary = e.magias[e.conjurando]
-			tocar("Spellcast_Shoot" if m.operation == "projectile" else "Spellcast_Raise", (0.36 if m.operation == "projectile" else 0.5) / m.cast_s, corpo.velocity.length() > 0.6)
-			Efeitos.rajada(corpo, _mao_d.global_position, {"n": 18, "cor": Color(m.color), "vel": 1.2, "grav": -1.0, "tam": 0.13, "vida": m.cast_s + 0.15, "raio": 0.18, "explosao": 0.3})
+			tocar("Spellcast_Shoot" if m.operation in ["projectile", "cone", "beam"] else "Spellcast_Raise", (0.36 if m.operation in ["projectile", "cone"] else 0.5) / m.cast_s, corpo.velocity.length() > 0.6)
+			if m.has("recipe"):
+				MagiaVisual.nas_maos(corpo, _mao_d.global_position, m)
+			else:
+				Efeitos.rajada(corpo, _mao_d.global_position, {"n": 18, "cor": Color(m.color), "vel": 1.2, "grav": -1.0, "tam": 0.13, "vida": m.cast_s + 0.15, "raio": 0.18, "explosao": 0.3})
 			Sons.tocar(corpo, "usar")
 		EstadoCombate.Fase.GUARDA:
 			var g := e.guarda()
@@ -418,8 +439,38 @@ func marcar_equipe(cor: Color, aliado: bool) -> void:
 		_marcas_equipe.append(seta)
 
 
+func _mostrar_no_corpo(qual: String, sim: bool) -> void:
+	if sim and not _no_corpo.has(qual):
+		_no_corpo[qual] = MagiaVisual.no_corpo(qual)
+		add_child(_no_corpo[qual])
+		_no_corpo[qual].scale = Vector3.ONE * corpo.estado.escala
+	if _no_corpo.has(qual) and _no_corpo[qual].visible != sim:
+		_no_corpo[qual].visible = sim
+
+
+## Durante o preparo de uma área ou parede, todos veem onde ela vai cair.
+func _mirar_no_chao(e: EstadoCombate) -> void:
+	var m: Dictionary = e.magias[e.conjurando] if e.fase == EstadoCombate.Fase.CONJURA else {}
+	if not m.get("operation", "") in ["zone", "wall", "rain", "trap"]:
+		if _marca:
+			_marca.queue_free()
+			_marca = null
+		return
+	if _marca == null:
+		_marca = MagiaVisual.marca(m)
+		add_child(_marca)
+	var p := CampoMagico.ponto_mirado(corpo, m[m.operation].reach_m)
+	var d := Regras.horizontal(p - corpo.global_position)
+	_marca.global_position = p + Vector3.UP * 0.12
+	_marca.global_rotation = Vector3(0, atan2(-d.x, -d.z), 0)
+
+
 func conjurou(m: Dictionary) -> void:
 	match m.operation:
+		"pulse" when m.has("recipe"):
+			MagiaVisual.onda(corpo, corpo.global_position, m.pulse.radius_m, m)
+		"cone", "zone", "wall", "dash", "beam", "rain", "trap":
+			pass  # o CampoMagico desenha
 		"pulse":
 			var fx := Efeitos.vfx(m, "area")
 			Efeitos.pulso(corpo, fx.cor, m.pulse.radius_m, fx.tam, fx.dur)
@@ -429,6 +480,12 @@ func conjurou(m: Dictionary) -> void:
 			if _domo:
 				_domo.queue_free()
 			_domo = Efeitos.domo(fa.cor if fa.tem else Color(0.22, 0.48, 1.0).lerp(Color(m.color), 0.5), fa.tam)
+			if m.has("recipe"):
+				_domo.free()
+				_cor_domo = m.color
+				_domo = Efeitos.domo(Color(m.color), 1.0)
+				_domo.add_child(MagiaVisual.orbita(m))
+				Efeitos.area(corpo, corpo.global_position, Color(m.color), 1.6)
 			add_child(_domo)
 			Sons.tocar(corpo, "cura")
 		_:
@@ -464,12 +521,12 @@ func comemorar() -> void:
 func _marcar_magia(m: Dictionary, p: float) -> void:
 	if _aviso_id != m.id:
 		_aviso_id = m.id
-		_aviso_malha = malha_setor(m.pulse.radius_m, 360.0) if m.operation == "pulse" else malha_setor(m.projectile.reach_m * 0.6, 9.0)
+		_aviso_malha = malha_setor(m.pulse.radius_m, 360.0) if m.operation == "pulse" else malha_setor(m.cone.reach_m, m.cone.arc_deg) if m.operation == "cone" else malha_setor(m.projectile.reach_m * 0.6, 9.0)
 	_setor.mesh = _aviso_malha
 	_setor.visible = true
 	_setor.global_position = corpo.global_position + Vector3.UP * 0.06
 	_setor.global_rotation = Vector3(0, atan2(-corpo.frente.x, -corpo.frente.z), 0)
-	_mat_setor.set_shader_parameter("alcance", m.pulse.radius_m if m.operation == "pulse" else m.projectile.reach_m * 0.6)
+	_mat_setor.set_shader_parameter("alcance", m.pulse.radius_m if m.operation == "pulse" else m.cone.reach_m if m.operation == "cone" else m.projectile.reach_m * 0.6)
 	_mat_setor.set_shader_parameter("cor", Color(1.0, 0.3, 0.1))
 	_mat_setor.set_shader_parameter("progresso", p)
 

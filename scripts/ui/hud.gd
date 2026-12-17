@@ -432,9 +432,35 @@ func _unhandled_input(ev: InputEvent) -> void:
 		minimapa.zoom(1.33)
 
 
+var _trevas: ColorRect
+
+
+## Sombra no jogador: a tela fecha em volta, como a visão dos bots.
+func _escurecer(delta: float) -> void:
+	var j := partida.jogador
+	var alvo := 1.0 if is_instance_valid(j) and j.estado.vivo() and j.estado.cego_s > 0.0 else 0.0
+	if _trevas == null:
+		if alvo == 0.0:
+			return
+		_trevas = ColorRect.new()
+		_trevas.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_trevas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://scripts/ui/trevas.gdshader")
+		_trevas.material = m
+		_dano.get_parent().add_child(_trevas)
+		_dano.get_parent().move_child(_trevas, 0)
+		_trevas.set_meta("f", 0.0)
+	var f: float = move_toward(_trevas.get_meta("f"), alvo, delta * 2.5)
+	_trevas.set_meta("f", f)
+	_trevas.visible = f > 0.0
+	(_trevas.material as ShaderMaterial).set_shader_parameter("forca", f)
+
+
 func _process(delta: float) -> void:
 	if partida == null:
 		return
+	_escurecer(delta)
 	_forca_dano = move_toward(_forca_dano, 0.0, delta * 2.5)
 	(_dano.material as ShaderMaterial).set_shader_parameter("forca", _forca_dano)
 	var duelo: bool = partida.config.modo == "duelo"

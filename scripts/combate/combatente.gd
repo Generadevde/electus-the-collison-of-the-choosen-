@@ -114,8 +114,10 @@ func ao_apanhar() -> void:
 	apanhou.emit()
 
 
-func ao_ser_atingido(dano: int, guardado: bool, por: Combatente = null, com := "") -> void:
-	if visual:
+func ao_ser_atingido(dano: int, guardado: bool, por: Combatente = null, com := "", leve := false) -> void:
+	if visual and leve:
+		Efeitos.numero(self, dano, guardado)
+	elif visual:
 		visual.reagir(dano, guardado, Dados.catalogo.item(com))
 	atingido.emit(dano, guardado, por)
 

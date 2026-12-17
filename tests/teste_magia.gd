@@ -117,7 +117,7 @@ func test_bots_usam_as_tres_magias() -> void:
 	while not m.partida.terminou and n < 60 * 200:
 		await arvore.physics_frame
 		n += 1
-	igual(usos.size(), 3, "bots usaram as três: %s" % usos)
+	certo(usos.size() >= 6, "bots usaram magias variadas: %s" % usos)
 	await _fechar(m)
 
 

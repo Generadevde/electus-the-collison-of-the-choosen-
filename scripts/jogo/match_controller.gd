@@ -167,7 +167,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 			if i == 0 and not config.magias_do_jogador.is_empty():
 				lista = config.magias_do_jogador
 			lista = lista.map(func(m): return cat.item(m)).filter(func(m): return config.regime == "livre" or m.get("balance", "") != "livre")
-			est.equipar_magias(lista if not lista.is_empty() else cat.do_jogador("spells"))
+			est.equipar_magias(lista if not lista.is_empty() else cat.do_jogador("spells") if i == 0 and not so_bots else _sortear_magias(cat, rng))
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
 		c.name = "Jogador" if i == 0 else ("Bot" if i == 1 else "Bot%d" % i)
@@ -364,6 +364,17 @@ func _comecar_onda() -> void:
 			_entrar_inimigo(ator, p)
 	onda_iniciada.emit(onda)
 	aviso.emit("Onda %d de %d" % [onda, o.list.size()] if o.list.size() > 1 else "O chefe chegou")
+
+
+## Três magias para um bot: uma para ferir de longe, uma de perto ou de área e uma livre.
+func _sortear_magias(cat: Catalogo, rng: RandomNumberGenerator) -> Array:
+	var todas := cat.do_jogador("spells").filter(func(m): return config.regime == "livre" or m.get("balance", "") != "livre")
+	var r := []
+	for ops in [["projectile", "beam", "rain"], ["cone", "pulse", "zone", "trap"], []]:
+		var l := todas.filter(func(m): return not r.has(m) and (ops.is_empty() or m.operation in ops))
+		if not l.is_empty():
+			r.append(l[rng.randi() % l.size()])
+	return r
 
 
 func _entrar_inimigo(ator: Dictionary, p: Vector2) -> void:

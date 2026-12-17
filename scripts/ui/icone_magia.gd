@@ -14,6 +14,12 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Só o desenho, fora da partida.
+func fixar(m: Dictionary) -> void:
+	_m = m
+	queue_redraw()
+
+
 func mostrar(e: EstadoCombate, i: int) -> void:
 	visible = i < e.magias.size()
 	if not visible:
@@ -31,20 +37,10 @@ func _draw() -> void:
 	draw_style_box(Estilo.quadro(_ativa), Rect2(Vector2.ZERO, size))
 	var c := size / 2.0
 	var cor := Color(_m.color) if _pode and _resta <= 0.0 else Color(0.45, 0.48, 0.5)
-	match _m.operation:
-		"projectile":
-			for k in 5:
-				draw_line(c + Vector2(-20 + k * 3, 20 - k * 3), c + Vector2(2, -2), Color(cor, 0.18 * (k + 1)), 9.0 - k * 1.4, true)
-			draw_circle(c + Vector2(8, -8), 11, cor)
-			draw_circle(c + Vector2(8, -8), 5.5, Color.WHITE)
-		"shield":
-			var p := PackedVector2Array([c + Vector2(0, -23), c + Vector2(19, -15), c + Vector2(17, 6), c + Vector2(0, 24), c + Vector2(-17, 6), c + Vector2(-19, -15)])
-			draw_colored_polygon(p, Color(cor, 0.35))
-			p.append(p[0])
-			draw_polyline(p, cor, 3.5, true)
-		"pulse":
-			for k in 3:
-				draw_arc(c, 8 + k * 7, k * 1.1, k * 1.1 + TAU * 0.72, 32, cor, 3.5, true)
+	GlifoMagia.forma(self, _m.operation, c + Vector2(0, 3), 23, cor)
+	if _m.has("recipe"):
+		draw_circle(Vector2(size.x - 17, 17), 13, Color(0.05, 0.07, 0.08, 0.9))
+		GlifoMagia.elemento(self, _m.recipe.element.trim_prefix("element."), Vector2(size.x - 17, 17), 9, cor)
 	if _resta > 0.0:
 		var f: float = _resta / _m.cooldown_s
 		var pts := PackedVector2Array([c])

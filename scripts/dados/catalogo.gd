@@ -3,7 +3,7 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 12
+const VERSAO := 13
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
 const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes", "themes", "vfx", "weathers"]
@@ -86,8 +86,18 @@ func _validar_e_indexar(d: Dictionary) -> void:
 			if bases.has(item(r).get("base")):
 				erros.append("%s: dois efeitos visuais da mesma base" % x["id"])
 			bases[item(r).get("base")] = true
+	for g in ["elements", "forms", "touches"]:
+		for x in d["magic"][g]:
+			if _por_id.has(x["id"]):
+				erros.append("id: %s duplicado em magic" % x["id"])
+			_por_id[x["id"]] = x
 	for s in d["spells"]:
-		if s.has(s["operation"]):
+		if s.has("recipe"):
+			var ruins := Magia.problemas(s, d["magic"])
+			erros.append_array(ruins)
+			if ruins.is_empty() and s.get("balance", "equilibrado") == "equilibrado":
+				s.merge(Magia.compor(s["recipe"], d["magic"]), true)  # a receita manda: ninguém guarda números próprios
+		elif s.has(s["operation"]):
 			erros.append_array(EdicaoMagia.problemas(s, d["spell_rules"]))
 		if not s.has(s["operation"]):
 			erros.append("%s: falta o bloco %s" % [s["id"], s["operation"]])

@@ -26,10 +26,29 @@ var conjurando := -1
 var conjurou := -1               ## magia que terminou neste passo; o CombatResolver aplica o efeito
 var escudo := 0                  ## domo temporário: absorve antes da proteção
 var escudo_s := 0.0
+var escudo_cor := ""             ## cor do domo, quando vem de um elemento
 var empurrao := Vector3.ZERO
 var empurrao_s := 0.0
 var lento_s := 0.0               ## estado temporário: anda mais devagar
 var lento_fator := 1.0
+var queima_s := 0.0              ## fogo: dano aos poucos
+var queima := {}                 ## {dps, por, magia}
+var _queima_acum := 0.0
+var congelado_s := 0.0           ## gelo: não faz nada
+var preso_s := 0.0               ## raízes: não sai do lugar, mas luta
+var _frio := 0.0                 ## pancadas de gelo seguidas; duas congelam
+var _raiz := 0.0
+var _imune_gelo_s := 0.0
+var _imune_raiz_s := 0.0
+var avanco := Vector3.ZERO       ## velocidade do avanço mágico
+var avanco_s := 0.0
+var canal_s := 0.0               ## raio contínuo saindo: só anda devagar e mira
+var cego_s := 0.0                ## sombra: enxerga menos longe
+var cego_fator := 1.0
+var revelado_s := 0.0            ## luz: os adversários sabem onde está
+var escudo_magia := {}           ## escudo com elemento: quem bate leva de volta
+var segurando := false           ## mantém o botão da magia: carrega as que têm esse toque
+var carga := 0.0                 ## quanto carregou a magia que acabou de sair (0 a 1)
 var firme := false               ## não é empurrado nem interrompido
 var raio := 0.4                  ## metade da largura do corpo
 var escala := 1.0
@@ -76,7 +95,7 @@ func vivo() -> bool:
 
 
 func livre() -> bool:
-	return fase == Fase.LIVRE and not planando
+	return fase == Fase.LIVRE and not planando and congelado_s <= 0.0 and avanco_s <= 0.0 and canal_s <= 0.0
 
 
 func em_golpe() -> bool:
@@ -121,7 +140,8 @@ func conjurar(i: int) -> bool:
 	return true
 
 
-func receber_escudo(quanto: int, segundos: float) -> void:
+func receber_escudo(quanto: int, segundos: float, cor := "") -> void:
+	escudo_cor = cor
 	escudo = maxi(escudo, quanto)
 	escudo_s = maxf(escudo_s, segundos)
 
@@ -131,6 +151,76 @@ func deixar_lento(quanto: float, segundos: float) -> void:
 	var f := clampf(1.0 - quanto / 100.0, 0.1, 1.0)
 	lento_fator = minf(lento_fator, f) if lento_s > 0.0 else f
 	lento_s = maxf(lento_s, segundos)
+
+
+func queimar(dps: float, segundos: float, por: Node3D, magia: String) -> void:
+	if segundos <= 0.0:
+		return
+	if congelado_s > 0.0 or lento_s > 0.0:
+		congelado_s = 0.0  # o calor derrete o gelo
+		lento_s = 0.0
+		_frio = 0.0
+	queima = {"dps": maxf(dps, queima.get("dps", 0.0)) if queima_s > 0.0 else dps, "por": por, "magia": magia}
+	queima_s = maxf(queima_s, segundos)
+
+
+## Dano do fogo a cada meio segundo. Vazio quando não é hora.
+func passo_queima(delta: float) -> Dictionary:
+	if queima_s <= 0.0 or not vivo():
+		_queima_acum = 0.0
+		return {}
+	queima_s = maxf(queima_s - delta, 0.0)
+	_queima_acum += delta
+	if _queima_acum < 0.5 - 0.0001:
+		return {}
+	_queima_acum -= 0.5
+	return {"dano": maxi(roundi(queima.dps * 0.5), 1), "por": queima.por, "magia": queima.magia}
+
+
+## Gelo: apaga o fogo, deixa lento e, na segunda pancada seguida, congela.
+func esfriar(quanto: float, segundos: float, congela_s: float, imune_s: float, peso: float) -> void:
+	queima_s = 0.0
+	_frio = (_frio if lento_s > 0.0 else 0.0) + peso
+	deixar_lento(quanto, segundos)
+	if _frio >= 2.0 and _imune_gelo_s <= 0.0 and not firme:
+		_frio = 0.0
+		congelado_s = congela_s
+		_imune_gelo_s = congela_s + imune_s
+		_interromper()
+
+
+func prender(segundos: float, imune_s: float, peso: float) -> void:
+	_raiz += peso
+	if _raiz >= 1.0 and _imune_raiz_s <= 0.0 and not firme:
+		_raiz = 0.0
+		preso_s = segundos
+		_imune_raiz_s = segundos + imune_s
+
+
+func _interromper() -> void:
+	canal_s = 0.0
+	if vivo() and not planando:
+		fase = Fase.LIVRE
+		tempo_fase = 0.0
+		util_em_uso = -1
+		conjurando = -1
+
+
+func cegar(segundos: float, fator: float) -> void:
+	cego_s = maxf(cego_s, segundos)
+	cego_fator = fator
+
+
+## Terra: para o golpe, a guarda, o uso ou a magia no meio.
+func abalar() -> void:
+	if not firme and fase in [Fase.GUARDA, Fase.PREPARO, Fase.USO, Fase.CONJURA]:
+		_interromper()
+
+
+func avancar_com_magia(v: Vector3, segundos: float) -> void:
+	avanco = v
+	avanco_s = segundos
+	preso_s = 0.0  # arranca as raízes
 
 
 func curar(quanto: float) -> void:
@@ -144,6 +234,8 @@ func empurrar(dir: Vector3, metros: float, interrompe: bool) -> void:
 		return
 	empurrao_s = combate.push_s
 	empurrao = Regras.horizontal(dir).normalized() * metros / empurrao_s
+	if interrompe:
+		canal_s = 0.0
 	if interrompe and fase in [Fase.PREPARO, Fase.USO, Fase.CONJURA]:
 		fase = Fase.LIVRE
 		tempo_fase = 0.0
@@ -156,6 +248,18 @@ func reviver() -> void:
 	escudo_s = 0.0
 	empurrao_s = 0.0
 	lento_s = 0.0
+	queima_s = 0.0
+	congelado_s = 0.0
+	preso_s = 0.0
+	avanco_s = 0.0
+	canal_s = 0.0
+	cego_s = 0.0
+	revelado_s = 0.0
+	escudo_magia = {}
+	_frio = 0.0
+	_raiz = 0.0
+	_imune_gelo_s = 0.0
+	_imune_raiz_s = 0.0
 	conjurando = -1
 	recargas = [0.0, 0.0, 0.0]
 	energia = combate.energy_max
@@ -170,7 +274,8 @@ func reviver() -> void:
 ## Aplica os comandos do passo. Ataque, esquiva e troca só no estado livre.
 ## `frente`: direção atual do corpo, usada para travar o golpe.
 func aplicar(intencao: Intencao, frente: Vector3) -> void:
-	if not vivo() or planando:
+	segurando = intencao.segurar
+	if not vivo() or planando or congelado_s > 0.0:
 		return
 	if fase == Fase.GUARDA and not intencao.guardar:
 		fase = Fase.LIVRE
@@ -252,6 +357,9 @@ func esquivar(direcao: Vector3) -> bool:
 	if not livre():
 		ultima_recusa = "esquiva fora do estado livre (%s)" % NOMES_FASE[fase]
 		return false
+	if preso_s > 0.0:
+		ultima_recusa = "preso por raízes"
+		return false
 	if desde_esquiva < combate.dodge_cooldown_s - 0.0001:
 		ultima_recusa = "esquiva em recarga"
 		return false
@@ -270,6 +378,15 @@ func avancar(delta: float) -> bool:
 		return false
 	empurrao_s = maxf(empurrao_s - delta, 0.0)
 	lento_s = maxf(lento_s - delta, 0.0)
+	congelado_s = maxf(congelado_s - delta, 0.0)
+	preso_s = maxf(preso_s - delta, 0.0)
+	avanco_s = maxf(avanco_s - delta, 0.0)
+	canal_s = maxf(canal_s - delta, 0.0)
+	cego_s = maxf(cego_s - delta, 0.0)
+	revelado_s = maxf(revelado_s - delta, 0.0)
+	_imune_gelo_s = maxf(_imune_gelo_s - delta, 0.0)
+	_imune_raiz_s = maxf(_imune_raiz_s - delta, 0.0)
+	_raiz = maxf(_raiz - delta * 0.25, 0.0)
 	if not magias.is_empty():
 		energia = minf(energia + combate.energy_regen * delta, combate.energy_max)
 		for i in 3:
@@ -303,7 +420,10 @@ func avancar(delta: float) -> bool:
 				fase = Fase.LIVRE
 				tempo_fase = 0.0
 		Fase.CONJURA:
-			if tempo_fase >= magias[conjurando].cast_s - EPS:
+			var passou: float = tempo_fase - magias[conjurando].cast_s
+			var segura: float = Magia.toque(magias[conjurando], "carregar").get("hold_s", 0.0)
+			if passou >= -EPS and not (segurando and passou < segura):
+				carga = clampf(passou / segura, 0.0, 1.0) if segura > 0.0 else 0.0
 				conjurou = conjurando
 				energia -= magias[conjurando].cost
 				recargas[conjurando] = magias[conjurando].cooldown_s
@@ -319,12 +439,18 @@ func avancar(delta: float) -> bool:
 
 ## Velocidade horizontal que o corpo deve ter neste passo.
 func velocidade_desejada(mover: Vector3) -> Vector3:
+	if vivo() and avanco_s > 0.0:
+		return avanco
+	if vivo() and (congelado_s > 0.0 or preso_s > 0.0):
+		return empurrao if empurrao_s > 0.0 else Vector3.ZERO
 	if lento_s > 0.0 and fase != Fase.ESQUIVA and empurrao_s <= 0.0 and not planando:
 		mover = mover.limit_length(1.0) * lento_fator
 	if planando and vivo():
 		return mover.limit_length(1.0) * combate.drop_glide_mps
 	if empurrao_s > 0.0 and vivo():
 		return empurrao
+	if canal_s > 0.0 and vivo():
+		return mover.limit_length(1.0) * velocidade * combate.use_move_factor
 	match fase:
 		Fase.MORTO:
 			return Vector3.ZERO

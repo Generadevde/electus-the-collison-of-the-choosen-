@@ -34,6 +34,7 @@ var _erro := Vector3.ZERO
 var _trocar := -1
 var _usar := -1
 var _conjurar := -1
+var _fugir_da_area := false
 var _apanhar := false
 var _item_alvo := 0
 var _esquivar := false
@@ -137,6 +138,19 @@ func ler_intencao() -> Intencao:
 				i.mover = i.olhar.normalized().cross(Vector3.UP) * _lado * 0.7
 	elif i.mover.length_squared() > 0.01:
 		i.olhar = i.mover
+	if resolver.campo.saida(corpo) != Vector3.ZERO and _fugir_da_area:
+		i.mover = resolver.campo.saida(corpo)
+	elif corpo.estado.livre() and not corpo.estado.a_distancia() and resolver.campo.barrado(corpo.global_position, i.mover):
+		i.atacar = true  # parede mágica no caminho: quebra
+		i.olhar = i.mover
+	if corpo.estado.conjurando >= 0:
+		var mg: Dictionary = corpo.estado.magias[corpo.estado.conjurando]
+		i.segurar = not Magia.toque(mg, "carregar").is_empty() and alvo_ok and ve_alvo
+	if alvo_ok and ve_alvo and (corpo.estado.canal_s > 0.0 or corpo.estado.conjurando >= 0):
+		i.olhar = Regras.horizontal(alvo.global_position - corpo.global_position)
+		i.mira = alvo.torso() + _erro * Regras.distancia_h(corpo.global_position, alvo.global_position)
+		if corpo.estado.conjurando >= 0 and corpo.estado.magias[corpo.estado.conjurando].operation == "wall":
+			i.mira = corpo.global_position.lerp(alvo.global_position, 0.45)
 	var tiro: Dictionary = corpo.estado.magias[corpo.estado.conjurando] if corpo.estado.conjurando >= 0 else corpo.estado.arma_atual()
 	if tiro.has("projectile") and alvo_ok and ve_alvo:
 		i.mira = _mirar(tiro.projectile)
@@ -181,6 +195,7 @@ func _mirar(p: Dictionary) -> Vector3:
 
 
 func _decidir() -> void:
+	_fugir_da_area = rng.randf() < dif.guard_chance + 0.25
 	percepcao.atualizar()
 	if cacador and percepcao.inimigos().is_empty():
 		var perto: Combatente
@@ -253,7 +268,9 @@ func _pensar_magia(d: float) -> void:
 	var e := corpo.estado
 	if e.magias.is_empty() or not e.livre():
 		return
-	for i in e.magias.size():
+	var ini := rng.randi() % e.magias.size() if e.magias.any(func(x): return x.has("recipe")) else 0
+	for k in e.magias.size():
+		var i := (k + ini) % e.magias.size()
 		var m: Dictionary = e.magias[i]
 		if e.recargas[i] > 0.0 or e.energia < m.cost:
 			continue
@@ -265,6 +282,30 @@ func _pensar_magia(d: float) -> void:
 					_conjurar = i
 			"pulse":
 				if d < m.pulse.radius_m * 0.85 and (ataque or e.vida < e.vida_max * 0.4 or m.has("reserved")) and rng.randf() < 0.45:
+					_conjurar = i
+			"cone":
+				if d < m.cone.reach_m * 0.85 and rng.randf() < 0.5:
+					_conjurar = i
+			"zone":
+				if d > 2.5 and d < m.zone.reach_m and rng.randf() < 0.35:
+					_conjurar = i
+			"rain":
+				if d > 4.0 and d < m.rain.reach_m and rng.randf() < 0.4:
+					_conjurar = i
+			"trap":
+				if d < 14.0 and rng.randf() < 0.25:
+					_conjurar = i
+			"beam":
+				if d > 2.5 and d < m.beam.reach_m * 0.85 and rng.randf() < 0.45:
+					_conjurar = i
+					var er := deg_to_rad(dif.aim_error_deg)
+					_erro = Vector3(rng.randfn(0, er), rng.randfn(0, er * 0.5), rng.randfn(0, er))
+			"wall":
+				var foge: bool = e.vida < e.vida_max * 0.5 and d > 3.0 and d < 12.0
+				if (foge or alvo.estado.a_distancia() and d > 6.0 and d < 16.0) and rng.randf() < 0.3:
+					_conjurar = i
+			"dash":
+				if d > 3.0 and d < m.dash.dist_m + 1.5 and rng.randf() < 0.4:
 					_conjurar = i
 			"projectile":
 				if d > 4.0 and d < 24.0 and rng.randf() < 0.5:

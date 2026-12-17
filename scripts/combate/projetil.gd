@@ -6,6 +6,7 @@ var dono: Combatente
 var arma: Dictionary
 var velocidade := Vector3.ZERO
 var percorrido := 0.0
+var quiques := 0
 var origem := Vector3.ZERO
 
 
