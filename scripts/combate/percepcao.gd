@@ -30,6 +30,7 @@ static func ruido(c: Combatente) -> float:
 
 func atualizar() -> void:
 	var agora := resolver.tempo
+	var longe := alcance * (resolver.clima.visao() if resolver.clima else 1.0)
 	for c in resolver.participantes:
 		if c == corpo:
 			continue
@@ -38,7 +39,7 @@ func atualizar() -> void:
 			continue
 		var d := Regras.distancia_h(corpo.global_position, c.global_position)
 		var ve := false
-		if d <= alcance and (d <= PERTO or Regras.angulo_para(corpo.global_position, corpo.frente, c.global_position) <= CAMPO_GRAUS / 2.0):
+		if d <= longe and (d <= PERTO or Regras.angulo_para(corpo.global_position, corpo.frente, c.global_position) <= CAMPO_GRAUS / 2.0):
 			ve = CombatResolver.tem_visao(corpo, c)
 		var ouve := not ve and d <= ruido(c)
 		var k: Dictionary = conhecidos.get(c.estado.uid, {})

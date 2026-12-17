@@ -27,6 +27,7 @@ var _obs: PanelContainer
 var _obs_txt: Label
 var _resultado: PanelContainer
 var _pausa: PanelContainer
+var _clima := ""
 var _dano: ColorRect
 var _mira: Mira
 var _forca_dano := 0.0
@@ -402,6 +403,10 @@ func pausar(sim: bool) -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	v.add_child(Estilo.botao("Continuar", pausar.bind(false)))
+	var climas := [["Como começou", ""]] + Dados.catalogo.lista("weathers").map(func(w): return [w.name, w.id])
+	v.add_child(Estilo.escolha("Clima", climas, _clima, func(x):
+		_clima = x
+		partida.arena.clima.definir(Clima.resolver(Dados.catalogo, partida.arena.mapa, {"base": x} if x != "" else partida.config.get("clima", {})), true)))
 	v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
 	v.add_child(Estilo.botao("Voltar ao editor" if Sessao.volta != "" else "Sair para o menu", _ir_menu))
 	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar · X largar · M minimapa · + − zoom\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))

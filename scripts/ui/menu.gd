@@ -3,7 +3,7 @@ extends Node3D
 
 var _ui: Control
 var _painel: Control
-var _cfg := {"modo": "mode.battle_royale", "dificuldade": "difficulty.normal", "armas": true, "assistir": false, "arenas": {}, "modelo": "cavaleiro", "tema": "", "regime": "equilibrado", "elenco": true}
+var _cfg := {"modo": "mode.battle_royale", "dificuldade": "difficulty.normal", "armas": true, "assistir": false, "arenas": {}, "modelo": "cavaleiro", "tema": "", "clima": {}, "regime": "equilibrado", "elenco": true}
 var _regras := {}            ## cópia editável do modo escolhido (mesmo formato de match_modes)
 var _heroi: Node3D
 var _erro: Label
@@ -192,9 +192,16 @@ func nova_partida() -> void:
 		Estilo.escolha("Quem cai", [["Fica fora", 0.0], ["Volta em 4 s", 4.0], ["Volta em 8 s", 8.0]], float(r.respawn_s), _mudar_retorno),
 		Estilo.escolha("Duração", [["Sem limite", 0.0], ["3 min", 180.0], ["5 min", 300.0], ["10 min", 600.0]], float(r.time_s), func(x): r.time_s = x),
 		Estilo.escolha("Rodadas para vencer", [["Partida única", 0], ["2", 2], ["3", 3]], int(r.rounds_to_win), func(x): r.rounds_to_win = x)]
+	var climas := [["Do mapa", ""]] + cat.lista("weathers").map(func(w): return [w.name, w.id])
+	var linha_clima := HBoxContainer.new()
+	var esc_clima := Estilo.escolha("Clima", climas, _cfg.clima.get("base", ""), func(x): _cfg.clima = {"base": x} if x != "" else {})
+	esc_clima.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	linha_clima.add_child(esc_clima)
+	linha_clima.add_child(Estilo.botao("Ajustar", _ajustar_clima))
 	if ondas:
 		# Nas ondas o grupo é um só e a vitória é vencer todas.
 		dir = [dir[3]]
+	dir.push_front(linha_clima)
 	if not _fichas.is_empty():
 		dir.append(Estilo.marcar("Meus personagens entre os bots", _cfg.elenco, func(x): _cfg.elenco = x))
 	if r.victory == "score":
@@ -234,6 +241,19 @@ func nova_partida() -> void:
 	var ini := Estilo.principal("▶   Iniciar partida", _iniciar, 280)
 	baixo.add_child(ini)
 	_abrir_painel("Nova partida", [desc, colunas, _erro, baixo], 1080)
+
+
+## Névoa, chuva, luz e o resto, um por um. Parte do clima escolhido, ou do que o mapa tem.
+func _ajustar_clima() -> void:
+	var cat := Dados.catalogo
+	if _cfg.clima.is_empty():
+		_cfg.clima = cat.item(_regras.map).get("weather", {"base": "weather.limpo"}).duplicate()
+	if cat.item(_cfg.clima.base).has("cycle"):
+		_cfg.clima = {"base": "weather.limpo"}  # o dinâmico não tem valores fixos para ajustar
+	_abrir_painel("Clima", [Estilo.escolha("Partir de", cat.lista("weathers").filter(func(w): return not w.has("cycle")).map(func(w): return [w.name, w.id]), _cfg.clima.base,
+		func(x): _cfg.clima = {"base": x}; _ajustar_clima.call_deferred())]
+		+ Clima.controles(cat, _cfg.clima, func(): pass)
+		+ [Estilo.rotulo("Névoa, chuva e noite encurtam a visão dos bots também.", 16, Color(0.65, 0.72, 0.74)), Estilo.principal("Pronto", nova_partida, 220)], 640)
 
 
 func _mudar_vitoria(x: String) -> void:
@@ -300,7 +320,7 @@ func _iniciar() -> void:
 		return
 	Dados.catalogo = c
 	Sessao.config = Sessao.de_modo(_regras)
-	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir, "tema": _cfg.tema, "regime": _cfg.regime}, true)
+	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir, "tema": _cfg.tema, "clima": _cfg.clima, "regime": _cfg.regime}, true)
 	if _fichas.has(_cfg.modelo):
 		Sessao.config.personagem = _cfg.modelo
 		Sessao.config.modelo = _fichas[_cfg.modelo].model

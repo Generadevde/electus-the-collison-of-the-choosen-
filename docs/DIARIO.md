@@ -105,3 +105,11 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Testes: 103 (694 verificações) e 9 de janela, sem falhas. Dois foram ajustados ao mapa novo: o do pulso (mudou de lugar, a galeria ocupava o ponto) e o da flecha (agora confere só a direção horizontal até o ponto mirado). 16 de 16 partidas automáticas terminam.
 - Exportado, p95 em 40 s: Vastidão com 24 e magias 14,31 ms (antes 13,34; 2,73% dos quadros acima de 16,7); Vale 9,53; Estação 7,35; Sobrevivência 6,82.
 - Pendente para o autor: jogar nos telhados e galerias e dizer se a altura dá vantagem demais.
+
+## 17/12/2026 — Mapas cheios e clima
+
+- Mapas com vilas, mobília, cenas pequenas, lagos, flores e construções no horizonte (`tools/blender/modelar_campo.py`, `tools/niveis.py`). Clima em `scripts/visual/clima.gd`: névoa, chuva, neve, nuvens, noite, vento, raios e o dinâmico; sons por `tools/gerar_sons_clima.py`.
+- Testes: 107 (741 verificações) e 9 de janela, sem falhas. O conjunto passou a levar cerca de 6 minutos, e o limite em `tools/testar.sh` subiu de 5 para 15. 16 de 16 partidas automáticas terminam.
+- Exportado, p95 em 40 s: Vastidão com 24, magias e tempestade 15,80 ms (3,92% dos quadros acima de 16,7); Vale 10,84; Estação 10,34; Sobrevivência 8,75; Duelo à noite 6,88. A Vastidão está perto do limite: não cabe muito mais nela.
+- Linha de comando: `--clima=chuva` (ou limpo, neblina, nevoa, nublado, tempestade, neve, noite, noite_chuva, dinamico).
+- Pendente para o autor: conferir visibilidade na névoa e à noite, e a quantidade de itens.

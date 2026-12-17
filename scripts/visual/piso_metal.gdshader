@@ -1,8 +1,18 @@
 shader_type spatial;
 render_mode cull_back;
 // Piso de chapas de metal em coordenadas do mundo.
+global uniform float molhado;
+global uniform float nevado;
 varying vec3 w;
 float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+// Anéis de pingos: um por célula, cada um no seu tempo.
+float pingos(vec2 p) {
+	vec2 i = floor(p);
+	float s = fract(sin(dot(i, vec2(91.7, 47.3))) * 4758.5);
+	float t = fract(TIME * 1.3 + s);
+	float d = length(fract(p) - vec2(0.3 + 0.4 * s, 0.3 + 0.4 * fract(s * 17.0)));
+	return (1.0 - smoothstep(0.0, 0.05, abs(d - t * 0.28))) * (1.0 - t);
+}
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 c = floor(w.xz / 4.0);
@@ -24,8 +34,10 @@ void fragment() {
 	float fx = 1.0 - smoothstep(0.14, 0.14 + aa, min(r.x, r.y));
 	float traco = step(0.35, fract((r.x < r.y ? w.z : w.x) / 4.0));
 	cor = mix(cor, vec3(0.72, 0.23, 0.04), fx * traco * 0.9);
-	ALBEDO = cor;
+	float poca = molhado * smoothstep(0.35, 0.6, h(floor(w.xz * 0.5)) * 0.3 + 0.35 + 0.35 * sin(w.x * 0.31) * sin(w.z * 0.27));
+	cor = cor * (1.0 - molhado * 0.25) + pingos(w.xz * 2.0) * molhado * 0.16;
+	ALBEDO = mix(cor, vec3(0.82, 0.86, 0.93), nevado * 0.7);
 	METALLIC = 0.25;
-	ROUGHNESS = mix(0.5, 0.7, q);
+	ROUGHNESS = mix(mix(0.5, 0.7, q), 0.16, poca);
 	SPECULAR = 0.5;
 }

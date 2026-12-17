@@ -41,3 +41,18 @@ renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 lights_and_shadows/directional_shadow/size=2048
 anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+molhado={
+"type": "float",
+"value": 0.0
+}
+nevado={
+"type": "float",
+"value": 0.0
+}
+vento={
+"type": "float",
+"value": 0.0
+}

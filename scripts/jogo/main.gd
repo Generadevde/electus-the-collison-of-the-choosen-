@@ -32,7 +32,9 @@ func _ready() -> void:
 		cfg.tema = "theme." + op.tema
 	if op.has("mapa"):
 		cfg.mapa = "map." + op.mapa
-	arena.montar(Dados.catalogo.mapa(cfg.mapa), Tema.da_partida(Dados.catalogo, cfg))
+	if op.has("clima"):
+		cfg.clima = {"base": "weather." + op.clima}
+	arena.montar(Dados.catalogo.mapa(cfg.mapa), Tema.da_partida(Dados.catalogo, cfg), cfg.get("clima", {}))
 	if op.has("auto") or op.has("medir"):
 		print("arena montada em %d ms" % (Time.get_ticks_msec() - t0))
 	partida.so_bots = op.has("so-bots") or cfg.so_bots

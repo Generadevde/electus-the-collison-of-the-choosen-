@@ -2,7 +2,8 @@
 Uso: python3 tools/gerar_estacao.py"""
 import json, re
 from pathlib import Path
-from niveis import gravar
+from niveis import gravar, encher
+import random
 
 P = Path(__file__).resolve().parent.parent / 'data' / 'catalogo.json'
 mods, loot, spawns, areas = [], [], [], []
@@ -101,9 +102,17 @@ for x, z, g in [(-20, -44, 0), (20, -46, 0), (47, -20, 90), (-47, -18, 90)]:
 for x, z in [(-47, -47), (47, -47), (-15, -46), (9, -46), (47, -13), (-47, -12), (-20, -26), (20, -27), (21, 13), (-21, 12)]:
     ini(x, z)
 
+# Veículos, cargas e máquinas: enchem o espaço deixando sempre passagem. Cada uma sai com o seu espelho.
+R = random.Random(77)
+mr = lambda n, x, z, g: m(n, round(x, 2), round(z, 2), g)
+perto = [(*s, 2.5) for s in spawns] + [(0, 0, 9)]
+encher(mods, loot, mr, 0, 0, 45, 6, ['carga', 'carroca', 'poco'], R, perto, 2.2, True, 15)
+print(encher(mods, loot, mr, 0, 0, 46, 30, ['caixotes', 'carroca', 'tonel', 'feno', 'bau', 'banca', 'mesa', 'caixotes', 'fogueira', 'cama'], R, perto, 1.5, True, 15), 'pares')
+
 d = json.loads(P.read_text(encoding='utf-8'))
 mapa = {'id': 'map.estacao', 'name': 'Estação Cobalto', 'size_m': 100, 'theme': 'theme.futurista', 'floor': 'pedra', 'border': 'muro', 'spawns': spawns, 'cover': [],
         'modules': mods, 'loot_points': loot, 'areas': [{'name': n, 'center_xz': [x, z], 'radius_m': r} for n, x, z, r in areas], 'paths': []}
+mapa['weather'] = next((x['weather'] for x in d['maps'] if x['id'] == 'map.estacao' and 'weather' in x), {'base': 'weather.limpo'})
 d['maps'] = [x for x in d['maps'] if x['id'] != 'map.estacao'] + [mapa]
 gravar(P, d)
 print(len(mods), 'módulos,', len(loot), 'pontos de loot,', len(spawns), 'inícios')

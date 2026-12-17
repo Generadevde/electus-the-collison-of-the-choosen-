@@ -13,12 +13,17 @@ var relevo: Relevo          ## nulo em mapas planos
 var _chao: MeshInstance3D   ## malha do relevo
 var _corpo_relevo: StaticBody3D
 var _caixas := {}
+var _categoria := {}
+var clima: Clima
+var _tochas := []           ## tochas do muro: acendem à noite
+var _clima_pedido := {}
 var _corpos_mod: Array[Node] = []
 var _pecas_mod: Node3D
 var _rng := RandomNumberGenerator.new()
 
 
-func montar(m: Dictionary, t_visual: Tema = null) -> void:
+func montar(m: Dictionary, t_visual: Tema = null, clima_pedido := {}) -> void:
+	_clima_pedido = clima_pedido
 	mapa = m
 	tema = t_visual if t_visual else Tema.criar(Dados.catalogo, m.get("theme", ""))
 	_rng.seed = hash(m.id)  # decoração sempre igual para o mesmo mapa
@@ -29,6 +34,7 @@ func montar(m: Dictionary, t_visual: Tema = null) -> void:
 	_pecas_mod = null
 	_chao = null
 	_corpo_relevo = null
+	_tochas = []
 	relevo = Relevo.de_dados(m.terrain) if m.has("terrain") else null
 	var t: float = m.size_m
 	_ambiente()
@@ -51,6 +57,7 @@ func montar(m: Dictionary, t_visual: Tema = null) -> void:
 		i += 1
 	for reg in Dados.catalogo.lista("modules"):
 		_caixas[reg.id] = reg.boxes
+		_categoria[reg.id] = reg.category
 	if DisplayServer.get_name() != "headless":
 		if m.border == "muro":
 			_decorar_muros(t)
@@ -63,6 +70,7 @@ func montar(m: Dictionary, t_visual: Tema = null) -> void:
 				_piso_pedra(t)
 		else:
 			_piso_grama(t)
+		_aguas()
 	atualizar_modulos()
 	cozer_navegacao()
 
@@ -172,6 +180,8 @@ func _colisor_modulo(k: Dictionary, caixas: Array, indice := -1) -> void:
 func _decorar_modulos() -> void:
 	var lote := LotePecas.new()
 	var miudo := LotePecas.new()
+	var medio := LotePecas.new()
+	var mato := LotePecas.new()
 	for k in mapa.modules:
 		var esc: float = k.get("scale", 1.0)
 		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], k.get("y_m", 0.0) + altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1]))
@@ -179,10 +189,26 @@ func _decorar_modulos() -> void:
 			var t := base
 			if p.size() > 1:
 				t = base * Transform3D(Basis(Vector3.UP, deg_to_rad(p[2])).scaled_local(p[3]), p[1])
-			(miudo if k.module in ["module.arbusto", "module.pedra_c"] else lote).por(p[0], t)
+			var onde := lote
+			if k.module in ["module.arbusto", "module.pedra_c", "module.trigo", "module.lapide"]:
+				onde = miudo
+			elif _categoria.get(k.module) == "natureza":
+				onde = mato
+			elif _categoria.get(k.module) != "estrutura":
+				onde = medio
+			onde.por(p[0], t)
 	for c in mapa.cover:
 		_vestir_cobertura(lote, Vector3(c.center_xz[0], 0, c.center_xz[1]), Vector3(c.size_xyz[0], c.size_xyz[1], c.size_xyz[2]))
+	var fogos := _tochas.duplicate()
+	for k in mapa.modules:
+		if k.module in ["module.tocha", "module.fogueira", "module.obelisco"]:
+			var p := Vector2(k.pos_xz[0], k.pos_xz[1])
+			var frio: bool = k.module == "module.obelisco" or Aparencia.pele_em(tema.pele, p) == "futurista"
+			fogos.append([Vector3(p.x, altura(p) + k.get("y_m", 0.0) + (1.0 if k.module == "module.fogueira" else 2.4), p.y), Color(0.45, 0.9, 1.0) if frio else Color(1.0, 0.62, 0.28)])
+	clima.por_fogos(fogos)
 	lote.construir(_pecas_mod)
+	medio.construir(_pecas_mod, true, 130.0)
+	mato.construir(_pecas_mod, true, 260.0)
 	miudo.construir(_pecas_mod, true, 90.0)
 
 
@@ -221,10 +247,14 @@ func _ambiente() -> void:
 	amb.name = "Ambiente"
 	amb.environment = env
 	add_child(amb)
+	var cinema: Cinema
 	if DisplayServer.get_name() != "headless":
-		var cinema := Cinema.new()
+		cinema = Cinema.new()
 		cinema.montar(luz)
 		add_child(cinema)
+	clima = Clima.new()
+	add_child(clima)
+	clima.montar(Dados.catalogo, Clima.resolver(Dados.catalogo, mapa, _clima_pedido), luz, env, ceu, cinema, tema)
 
 
 func _piso_pedra(t: float) -> void:
@@ -284,8 +314,48 @@ func _decorar_muros(t: float) -> void:
 				alto.peca(M + ["banner_patternA_blue", "banner_patternA_red", "banner_shield_green", "banner_shield_yellow"][lado] + ".gltf.glb", face, giro)
 			elif tipo == "wall" and k % 2 == 1:
 				alto.peca(M + "torch_mounted.gltf.glb", face + Vector3.UP * 2.3, giro)
+				_tochas.append([face + Vector3.UP * 2.9 + b * Vector3(0, 0, 0.7), Color(1.0, 0.62, 0.28)])
 		alto.peca(M + "pillar.gltf.glb", b * Vector3(-(t / 2 + 0.2), 0, -(t / 2 + 0.2)), giro, Vector3(1, 1.12, 1))
 	alto.construir(self)
+	_chao_de_fora(t, Color(0.40, 0.40, 0.24))
+	# Vila e mata além do muro, só para o horizonte.
+	var fora := LotePecas.new()
+	for i in int(t * 1.6):
+		var a := _rng.randf() * TAU
+		var p := _fora_do_muro(a, t, _rng.randf_range(6.0, t * 0.9))
+		fora.peca("res://assets/electus/natureza/%s.glb" % ["pinheiro", "arvore_a", "arvore_b"][_rng.randi() % 3], p, _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(1.2, 2.1))
+	for i in 18:
+		var p := _fora_do_muro(TAU * (i + _rng.randf() * 0.5) / 18.0, t, _rng.randf_range(8.0, 26.0))
+		var e := _rng.randf_range(1.1, 1.7)
+		var giro := _rng.randi_range(0, 3) * 90.0
+		for k in 4:
+			var b := Basis(Vector3.UP, deg_to_rad(giro + k * 90.0))
+			for x in [-2.0, 2.0]:
+				fora.peca(M + ("wall_window_closed" if x > 0 else "wall") + ".gltf.glb", p + b * Vector3(x, 0, -4) * e, giro + k * 90.0, Vector3(1, 1.3, 1) * e)
+		fora.peca(Aparencia.K + "telhado.glb", p + Vector3.UP * 5.2 * e, giro, Vector3.ONE * e)
+	fora.construir(self, false)
+	add_child(_serra(t * 2.2, t * 0.6, Color(0.36, 0.42, 0.40), 5))
+	add_child(_serra(t * 2.7, t * 1.0, Color(0.48, 0.52, 0.62), 9))
+
+
+## Ponto a `longe` metros além do muro quadrado, na direção `a`.
+func _fora_do_muro(a: float, t: float, longe: float) -> Vector3:
+	var d := Vector3(cos(a), 0, sin(a))
+	return d * ((t / 2.0) / maxf(absf(d.x), absf(d.z)) + longe)
+
+
+func _chao_de_fora(t: float, cor: Color) -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(t, t) * 6.0
+	mi.mesh = pm
+	mi.position.y = -0.3
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = cor
+	mat.roughness = 1.0
+	mi.material_override = mat
+	add_child(mi)
 
 
 func _decorar_muros_metal(t: float) -> void:
@@ -302,6 +372,17 @@ func _decorar_muros_metal(t: float) -> void:
 				lote.peca(Aparencia.F + "painel_holo.glb", b * Vector3(x, 0, -(t / 2 - 0.2)), giro)
 		lote.peca(Aparencia.F + "pilar.glb", b * Vector3(-(t / 2 + 0.2), 0, -(t / 2 + 0.2)), giro, Vector3(1.2, 1.15, 1.2))
 	lote.construir(self)
+	_chao_de_fora(t, Color(0.30, 0.27, 0.27))
+	# A colônia em volta da estação, só para o horizonte.
+	var fora := LotePecas.new()
+	var E := Aparencia.E
+	for i in 46:
+		var p := _fora_do_muro(TAU * (i + _rng.randf() * 0.6) / 46.0, t, _rng.randf_range(9.0, 60.0))
+		var op: Array = [["basemodule_A", 7.0], ["basemodule_C", 8.0], ["structure_tall", 6.0], ["windturbine_tall", 7.0], ["cargodepot_B", 7.0], ["lander_A", 9.0], ["drill_structure", 8.0], ["windturbine_tall", 9.0]][_rng.randi() % 8]
+		fora.peca(E + op[0] + ".gltf", p, _rng.randf() * 360.0, Vector3.ONE * op[1] * _rng.randf_range(0.85, 1.25))
+	fora.construir(self, false)
+	add_child(_serra(t * 1.6, t * 0.3, Color(0.42, 0.36, 0.38), 5))
+	add_child(_serra(t * 2.0, t * 0.5, Color(0.52, 0.48, 0.56), 9))
 
 
 ## Distância de um ponto à trilha mais próxima.
@@ -366,6 +447,42 @@ func _piso_grama(t: float) -> void:
 	var mc := ShaderMaterial.new()
 	mc.shader = preload("res://scripts/visual/capim.gdshader")
 	capim.construir(self, false, 38.0, mc)
+	# Flores em canteiros, samambaias e cogumelos: só desenho, sem colisão.
+	var flores := LotePecas.new()
+	for i in int(t * t * 0.035):
+		var p := Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5)) * (t - 4.0)
+		var m := mascara[clampi(int((p.y / t + 0.5) * res), 0, res - 1) * res + clampi(int((p.x / t + 0.5) * res), 0, res - 1)]
+		var campo := ruido.get_noise_2d(p.x * 0.45 + 300.0, p.y * 0.45)
+		if m > 0.2:
+			continue
+		var tipo := ""
+		if campo > 0.16:
+			tipo = ["flor_a", "flor_b", "flor_c"][int(absf(ruido.get_noise_2d(p.x * 0.12, p.y * 0.12 + 90.0)) * 9.0) % 3]
+		elif campo < -0.22:
+			tipo = "samambaia" if _rng.randf() < 0.8 else "cogumelo"
+		elif _rng.randf() < 0.05:
+			tipo = "toco"
+		if tipo != "":
+			flores.peca(Aparencia.K + tipo + ".glb", Vector3(p.x, altura(p), p.y), _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(0.8, 1.4))
+	flores.construir(self, false, 45.0)
+
+
+## Lagos rasos, que se atravessa a pé: um disco de água; a margem é o próprio relevo.
+func _aguas() -> void:
+	for a in mapa.get("water", []):
+		var mi := MeshInstance3D.new()
+		var disco := CylinderMesh.new()
+		disco.top_radius = a.radius_m
+		disco.bottom_radius = a.radius_m
+		disco.height = 0.02
+		disco.radial_segments = 48
+		mi.mesh = disco
+		mi.position = Vector3(a.center_xz[0], a.level_m, a.center_xz[1])
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://scripts/visual/agua.gdshader")
+		mi.material_override = mat
+		add_child(mi)
 
 
 ## Cerca de rochedos no limite e serras ao longe.

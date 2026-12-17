@@ -2,7 +2,7 @@ extends Node3D
 ## Editor de arena (referência 08): paleta à esquerda, ferramentas no topo, Salvar e Testar embaixo.
 
 const CATEGORIAS := [["⛰   Terreno", "terreno"], ["▦   Estruturas", "estrutura"], ["▣   Objetos", "cobertura"], ["♣   Natureza", "natureza"],
-	["✦   Decoração", "decoracao"], ["◆   Loot", "loot"], ["⚑   Inícios", "inicio"]]
+	["✦   Decoração", "decoracao"], ["◆   Loot", "loot"], ["⚑   Inícios", "inicio"], ["☁   Clima", "clima"]]
 const PINCEIS := [["Elevar", "elevar"], ["Rebaixar", "rebaixar"], ["Suavizar", "suavizar"], ["Nivelar", "nivelar"]]
 
 var ed: EdicaoArena
@@ -189,6 +189,22 @@ func _abrir(cat: String) -> void:
 		"loot":
 			for t in Dados.catalogo.lista("loot_tables"):
 				_opcao(String(t.id).trim_prefix("loot.").capitalize(), g, func(x): _por = t.id if x else "")
+		"clima":
+			g.allow_unpress = false
+			for w in Dados.catalogo.lista("weathers"):
+				var b := _opcao(w.name, g, func(x):
+					if x:
+						ed.marcar()
+						ed.mapa.weather = {"base": w.id}
+						_ver_clima()
+						_abrir.call_deferred("clima"))
+				b.set_pressed_no_signal(ed.mapa.weather.base == w.id)
+			if not Dados.catalogo.item(ed.mapa.weather.base).has("cycle"):
+				for l in Clima.controles(Dados.catalogo, ed.mapa.weather, func(): ed.salvo = false; _ver_clima()):
+					l.add_theme_constant_override("separation", 6)
+					l.get_child(0).custom_minimum_size.x = 92
+					l.get_child(1).custom_minimum_size.x = 90
+					_ajustes.add_child(l)
 		"inicio":
 			_opcao("Início", g, func(x): _por = "inicio" if x else "")
 		_:
@@ -199,13 +215,17 @@ func _abrir(cat: String) -> void:
 					b.icon = _miniaturas.get(m.id)
 
 
+func _ver_clima() -> void:
+	arena.clima.definir(Clima.resolver(Dados.catalogo, ed.mapa), true)
+
+
 func _opcao(txt: String, g: ButtonGroup, acao: Callable) -> Button:
 	var b := Button.new()
 	b.text = txt
 	b.toggle_mode = true
 	b.button_group = g
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(140, 112 if _categoria not in ["terreno", "loot", "inicio"] else 46)
+	b.custom_minimum_size = Vector2(140, 112 if _categoria not in ["terreno", "loot", "inicio", "clima"] else 46)
 	b.add_theme_font_size_override("font_size", 14)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -397,6 +417,7 @@ func _mudou(sim := true) -> void:
 		arena.atualizar_malha_relevo()
 		arena.atualizar_colisao_relevo()
 		_atualizar()
+		_ver_clima()
 
 
 func _atualizar() -> void:

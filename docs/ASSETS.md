@@ -16,6 +16,8 @@ Todo modelo, textura, som ou animação que não foi feito dentro do projeto ent
 | `assets/electus/itens/` e `objetos/` (poção, cristal, célula, kit, caixote, barril, barreira, pedra) | Itens e cenário | Os três | Tripo HD v3.1, dos recortes | 240 | Tripo, ver abaixo |
 | `addons/edgeflux_fx`, `blastlux_fx`, `terralux_fx` | Efeitos visuais | Os três | "Free Godot 4 VFX", gennai, github.com/kai777123/godot-4-free-vfx | 0 | MIT (texto em cada pasta) |
 | `assets/electus/futurista/{terraco,escada,escada_alta,piso}.glb` | Andares do tema futurista | Estação e tema futurista | Próprio: `tools/blender/modelar_niveis.py` | 0 | Do projeto |
+| `assets/electus/campo/` (19 peças) | Cenário de campo e vila | Medieval | Próprio: `tools/blender/modelar_campo.py` | 0 | Do projeto |
+| `assets/electus/audio/{chuva,vento,trovao}.ogg` | Sons do clima | Os três | Próprio, por síntese: `tools/gerar_sons_clima.py` | 0 | Do projeto |
 
 **Tripo, em 17/12/2026:** 940 créditos no total (saldo de 2280 para 1340, conferido no site); o autor autorizou até 1.000. Variações feitas sem custo a partir das mesmas peças: espada larga, escudo-torre, machado de duas mãos, besta leve, três tamanhos de pedra, poção vermelha e as cores dos inimigos.
 

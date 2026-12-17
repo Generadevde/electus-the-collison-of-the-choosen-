@@ -61,6 +61,19 @@ static func migrar(d: Dictionary) -> Dictionary:
 		d.schema_version = 9
 	if int(d.get("schema_version", 0)) == 9:
 		d.schema_version = 10  # só campos novos opcionais
+	if int(d.get("schema_version", 0)) == 10:
+		# Andares, peças de cenário novas e clima. O que o arquivo já tem fica como está.
+		var novo := _padrao()
+		d.combat = novo.combat.merged(d.get("combat", {}), true)
+		if not d.has("weathers"):
+			d.weathers = novo.weathers
+		if not d.has("modules"):
+			d.modules = []
+		var tem_mod := {}
+		for x in d.modules:
+			tem_mod[x.id] = true
+		d.modules.append_array(novo.modules.filter(func(x): return not tem_mod.has(x.id)))
+		d.schema_version = 11
 	return d
 
 

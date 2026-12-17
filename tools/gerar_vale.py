@@ -84,6 +84,9 @@ for x, z, nx, nz, g, p in [(-96, -86, 3, 2, 12, {(2, 1), (1, 0)}), (-70, -90, 2,
         telhado(m, L, nx, nz, g)
         escada_fora(mods, m, L, nx, nz, g, lado, k)
         l(*L(2, 0), 'armas', 4)
+    else:
+        m('telhado', *L(0, 0), g + (0 if nx == nz else 90), y=4)
+    mobiliar(mods, loot, m, L, nx, nz, g, p, R)
 for x, z, t, g in [(-82, -72, 'plataforma', 45), (-76, -74, 'caixas', 15), (-88, -70, 'barris', 60), (-84, -80, 'barricada', 20), (-74, -66, 'barricada', 100), (-90, -60, 'caixote', 0)]:
     m(t, x, z, g)
 l(-80, -69, 'suprimentos')
@@ -147,6 +150,7 @@ for nome, x, z, g in [('Posto da Estrada', 2, 98, 10), ('Vigia do Leste', 122, -
     m('barricada', *L(0, -5.6), g, y=4)
     m('barricada', *L(5.6, 0), g + 90, y=4)
     l(*L(3, 3), 'armas', 4)
+    mobiliar(mods, loot, m, L, 3, 3, g, {(0, 1), (2, 1), (1, 0)}, R, 3)
 
 paths = [
     [[0, 12], [-3, 45], [4, 70], [2, 90]], [[0, -32], [4, -60], [0, -85], [2, -104]],
@@ -167,20 +171,31 @@ def perto_caminho(x, z, r):
     return any(dist_seg(x, z, p[i], p[i + 1]) < r for p in paths for i in range(len(p) - 1))
 
 
+# O que enche os lugares grandes, e as cenas pequenas entre eles
+trilhas = [(*[a + (b - a) * k / 12 for a, b in zip(p[i], p[i + 1])], 1.6) for p in paths for i in range(len(p) - 1) for k in range(13)]
+for nome, n, coisas in [('Fortaleza', 12, ['caixotes', 'tenda', 'carroca', 'banca', 'feno', 'fogueira', 'tonel', 'bau']), ('Vila dos Mercadores', 13, ['banca', 'poco', 'carroca', 'tonel', 'feno', 'banca', 'caixotes', 'fogueira']),
+                        ('Arena Antiga', 5, ['obelisco', 'entulho', 'coluna', 'bau']), ('Acampamento', 12, ['tenda', 'tenda', 'fogueira', 'carroca', 'caixotes', 'feno', 'mesa']),
+                        ('Templo Caído', 8, ['obelisco', 'coluna', 'lapide', 'entulho', 'bau'])]:
+    a = next(a for a in areas if a['name'] == nome)
+    encher(mods, loot, m, *a['center_xz'], a['radius_m'] - 3, n, coisas, R, trilhas)
+plat, aguas = cenas(T, 20, mods, loot, m, l, local, recinto, livres, [(*a['center_xz'], a['radius_m']) for a in areas], perto_caminho, natural(11), R)
+
 # Inícios num anel, longe uns dos outros, com algo por perto
 spawns = []
 for k in range(20):
     a = k * math.tau / 20 + .08
-    for tent in range(60):
-        r = R.uniform(118, 136)
-        b = a + R.uniform(-.09, .09)
+    for tent in range(3000):
+        r = R.uniform(112, 138)
+        b = a + R.uniform(-.14, .14)
         x, z = round(math.cos(b) * r, 1), round(math.sin(b) * r, 1)
-        if all(math.hypot(x - c[0], z - c[1]) > c[2] + 3 for c in livres if c[2] > 5):
+        g = math.atan2(-z, -x) + R.uniform(-1.2, 1.2)
+        lx, lz = x + math.cos(g) * 9, z + math.sin(g) * 9
+        if all(math.hypot(x - c[0], z - c[1]) > c[2] + 1.5 for c in livres) and folga_de(mods, lx, lz) > 1.2 and folga_de(mods, x, z) > 2.5:
             break
+    else:
+        print('início apertado', k)
     spawns.append([x, z])
     livres.append((x, z, 3.5))
-    g = math.atan2(-z, -x) + R.uniform(-.5, .5)
-    lx, lz = x + math.cos(g) * 9, z + math.sin(g) * 9
     l(lx, lz, 'comum')
     livres.append((lx, lz, 2.5))
 
@@ -195,7 +210,7 @@ def cabe(x, z, r):
 
 bosques = [(R.uniform(-125, 125), R.uniform(-125, 125), R.uniform(14, 24)) for _ in range(16)]
 for _ in range(9000):
-    if len(postos) >= 520:
+    if len(postos) >= 680:
         break
     if R.random() < .72:
         b = R.choice(bosques)
@@ -210,11 +225,13 @@ for _ in range(9000):
         postos.append((x, z, r))
 
 ALTURA = {'Fortaleza': 6, 'Vila dos Mercadores': -1.5, 'Arena Antiga': -4, 'Acampamento': 3, 'Templo Caído': 4.5, 'Posto da Estrada': 1, 'Vigia do Leste': 4, 'Vigia do Oeste': 4, 'Capela do Norte': 2}
-ALTURAS = [(*a['center_xz'], a['radius_m'] + 2, ALTURA[a['name']]) for a in areas]
+ALTURAS = [(*a['center_xz'], a['radius_m'] + 2, ALTURA[a['name']]) for a in areas] + plat
+terreno = relevo(T, conciliar(ALTURAS, T / 150), 11)
 
 d = json.loads(P.read_text(encoding='utf-8'))
 vale = {'id': 'map.vale', 'name': 'Vale das Ruínas', 'size_m': T, 'floor': 'grama', 'border': 'montanha', 'spawns': spawns, 'cover': [],
-        'terrain': relevo(T, ALTURAS, 11), 'modules': mods, 'loot_points': loot, 'areas': areas, 'paths': paths}
+        'terrain': terreno, 'water': por_agua(terreno, aguas, plat), 'modules': mods, 'loot_points': loot, 'areas': areas, 'paths': paths}
+vale['weather'] = next((x['weather'] for x in d['maps'] if x['id'] == 'map.vale' and 'weather' in x), {'base': 'weather.limpo'})
 d['maps'] = [x for x in d['maps'] if x['id'] != 'map.vale'] + [vale]
 gravar(P, d)
 print(len(mods), 'módulos,', len(loot), 'pontos de loot,', len(spawns), 'inícios')

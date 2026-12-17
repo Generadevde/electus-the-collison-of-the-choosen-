@@ -131,9 +131,51 @@ const MODULOS := {
 	"pedra_c": [[O + "pedra_c.glb"]],
 	"arbusto": [[N + "arbusto.glb"]],
 	"tocha": [[M + "torch_lit.gltf.glb", Vector3(0, 1.2, 0), 0.0, Vector3.ONE * 1.6]],
+	"telhado": [[K + "telhado.glb"]],
+	"torre": [[K + "torre.glb"]],
+	"obelisco": [[K + "obelisco.glb"]],
+	"poco": [[K + "poco.glb"]],
+	"tenda": [[K + "tenda.glb"]],
+	"banca": [[K + "banca.glb"]],
+	"carroca": [[K + "carroca.glb"]],
+	"fogueira": [[K + "fogueira.glb"]],
+	"cerca": [[K + "cerca.glb"]],
+	"tronco": [[K + "tronco.glb"]],
+	"lapide": [[K + "lapide.glb"]],
+	"feno": [[K + "feno.glb"]],
+	"trigo": [[K + "trigo.glb"]],
+	"mesa": [[M + "table_long_decorated_A.gltf.glb"]],
+	"cama": [[M + "bed_decorated.gltf.glb", Vector3(-0.55, 0, 0), 0.0, Vector3.ONE]],
+	"bau": [[M + "chest_gold.glb"]],
+	"tonel": [[M + "keg_decorated.gltf.glb"]],
+	"caixotes": [[M + "crates_stacked.gltf.glb"]],
+	"carga": [[M + "box_stacked.gltf.glb", Vector3.ZERO, 0.0, Vector3(0.96, 0.74, 0.94)]],
 	"estandarte": [[M + "banner_patternB_red.gltf.glb", Vector3.ZERO, 0.0, Vector3.ONE * 0.9]],
 }
+const K := "res://assets/electus/campo/"
+const E := KIT + "espaco/"
 const FUTURISTA := {"tocha": "poste", "estandarte": "painel_holo"}   ## nomes diferentes; os demais têm o mesmo do módulo
+## Módulos que no futurista usam a base espacial do KayKit, na medida da caixa do catálogo.
+const FUTURISTA_PECAS := {
+	"telhado": [[E + "roofmodule_solarpanels.gltf", Vector3(0, 0.55, 0), 0.0, Vector3(6.6, 5, 6.6)]],
+	"torre": [[E + "structure_tall.gltf", Vector3.ZERO, 0.0, Vector3(2.27, 2, 2.27)], [O + "barreira.glb", Vector3(-1, 4, -1.85), 0.0, Vector3.ONE],
+		[O + "barreira.glb", Vector3(1, 4, -1.85), 0.0, Vector3.ONE], [O + "barreira.glb", Vector3(-1.85, 4, 0), 90.0, Vector3.ONE], [O + "barreira.glb", Vector3(1.85, 4, 0), 90.0, Vector3.ONE]],
+	"obelisco": [[E + "windturbine_tall.gltf", Vector3.ZERO, 0.0, Vector3.ONE * 1.55]],
+	"poco": [[E + "drill_structure.gltf", Vector3.ZERO, 0.0, Vector3.ONE * 1.15]],
+	"tenda": [[E + "basemodule_garage.gltf", Vector3.ZERO, 90.0, Vector3(1.5, 2.1, 1.7)]],
+	"banca": [[E + "cargodepot_A.gltf", Vector3.ZERO, 0.0, Vector3(1.5, 2.3, 0.75)]],
+	"carroca": [[E + "spacetruck.gltf", Vector3(0, 0.28, 0), 0.0, Vector3.ONE * 3.5]],
+	"fogueira": [[E + "lights.gltf", Vector3.ZERO, 0.0, Vector3(1.7, 1.7, 1.7)]],
+	"cerca": [[O + "barreira.glb", Vector3(-1, 0, 0), 0.0, Vector3.ONE], [O + "barreira.glb", Vector3(1, 0, 0), 180.0, Vector3.ONE]],
+	"lapide": [[E + "solarpanel.gltf", Vector3.ZERO, 0.0, Vector3(1, 2.8, 1)]],
+	"feno": [[E + "containers_B.gltf", Vector3.ZERO, 0.0, Vector3(2.9, 4, 2.9)], [E + "containers_A.gltf", Vector3(0, 0.78, 0), 45.0, Vector3(2.4, 3.6, 2.4)]],
+	"mesa": [[E + "cargo_B_stacked.gltf", Vector3(0, 0, -1), 0.0, Vector3(2, 1, 1.9)], [E + "cargo_A_stacked.gltf", Vector3(0, 0, 1), 0.0, Vector3(2, 1, 1.9)]],
+	"cama": [[E + "roofmodule_cargo_A.gltf", Vector3(0, 0.16, 0), 0.0, Vector3(1.85, 1.6, 2.1)]],
+	"bau": [[E + "containers_D.gltf", Vector3.ZERO, 0.0, Vector3(3.3, 6, 2.8)]],
+	"tonel": [[E + "tunnel_straight_A.gltf", Vector3(0, -0.6, 0), 0.0, Vector3(1.75, 3.1, 2.1)]],
+	"caixotes": [[E + "cargo_A_stacked.gltf", Vector3.ZERO, 0.0, Vector3.ONE * 2.05]],
+	"carga": [[E + "cargodepot_B.gltf", Vector3.ZERO, 0.0, Vector3(1.62, 2.35, 1.6)]],
+}
 const ITENS := {"pocao": I + "pocao.glb", "cristal": I + "cristal.glb", "kit_medico": I + "kit_medico.glb", "celula": I + "celula.glb"}
 
 
@@ -141,10 +183,12 @@ const ITENS := {"pocao": I + "pocao.glb", "cristal": I + "cristal.glb", "kit_med
 static func pecas(modulo: String, pele: String, onde: Vector2) -> Array:
 	var nome := modulo.trim_prefix("module.")
 	var base: Array = MODULOS.get(nome, [])
-	if base.is_empty() or String(base[0][0]).begins_with(N) or nome.begins_with("pedra_") or pele_em(pele, onde) == "medieval":
+	if base.is_empty() or String(base[0][0]).begins_with(N) or nome in ["tronco", "trigo"] or nome.begins_with("pedra_") or pele_em(pele, onde) == "medieval":
 		return base
 	if nome == "barricada":
 		return [[O + "barreira.glb", Vector3(-1, 0, 0), 0.0, Vector3.ONE], [O + "barreira.glb", Vector3(1, 0, 0), 180.0, Vector3.ONE]]
+	if FUTURISTA_PECAS.has(nome):
+		return FUTURISTA_PECAS[nome]
 	return [[F + FUTURISTA.get(nome, nome) + ".glb"]]
 
 

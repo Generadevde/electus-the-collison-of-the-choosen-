@@ -31,20 +31,22 @@ static func de_doc(d: Dictionary) -> EdicaoArena:
 			e.mapa = m
 	if not e.mapa.has("terrain"):
 		e.mapa.terrain = Relevo.plano(int(e.mapa.size_m) + 1).para_dados()
+	if not e.mapa.has("weather"):
+		e.mapa.weather = {"base": "weather.limpo"}
 	e.relevo = Relevo.de_dados(e.mapa.terrain)
 	return e
 
 
 func _foto() -> Dictionary:
 	var f := {"h": relevo.h.duplicate()}
-	for k in ["modules", "spawns", "loot_points"]:
+	for k in ["modules", "spawns", "loot_points", "weather"]:
 		f[k] = mapa[k].duplicate(true)
 	return f
 
 
 func _por_foto(f: Dictionary) -> void:
 	relevo.h = f.h.duplicate()
-	for k in ["modules", "spawns", "loot_points"]:
+	for k in ["modules", "spawns", "loot_points", "weather"]:
 		mapa[k] = f[k].duplicate(true)
 	sel = {}
 	salvo = false

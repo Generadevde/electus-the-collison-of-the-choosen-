@@ -13,6 +13,7 @@ var projeteis: Array[Projetil] = []
 var loot: Loot
 var zona: Zona
 var relevo: Relevo  ## altura do chão para os bots; null = plano
+var clima: Clima     ## nulo = visibilidade cheia
 var ativo := true
 var tempo := 0.0
 

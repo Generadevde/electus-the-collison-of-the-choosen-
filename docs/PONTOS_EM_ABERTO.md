@@ -113,6 +113,10 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 
 - **Reforma dos mapas: relevo, escadas e andares (17/12/2026, a pedido do autor).** Decisões: (1) no Pátio, as galerias elevadas ficam nas bordas e o meio continua plano e aberto, porque é a arena do duelo; conferir se alguém abusa da galeria com arma de projétil. (2) Golpe corpo a corpo não acerta quem está mais de 2,2 m acima ou abaixo (`combat.melee_height_m`) e não se apanha item a mais de 1,8 m de altura (`combat.pickup_height_m`); são valores novos, só para os andares. (3) A magia de pulso continua medindo só a distância no chão, desde que haja visão. (4) A Estação ganhou andares e passarela, mas o piso continua plano: chão de metal não combina com colina. (5) O minimapa mostra as encostas, mas não os telhados. (6) Cair de um telhado não machuca. (7) O editor usa as peças novas, mas ainda não tem campo para escolher a altura de uma peça.
 
+- **Mapas cheios (17/12/2026, a pedido do autor).** 19 peças novas no catálogo, casas com telhado e mobília, e cenas pequenas entre os lugares grandes (feira, torre de vigia, lago, fazenda, caravana, cemitério, lenhadores, ruína, círculo de pedras). Com elas há mais itens no chão: Vale de 75 para 109 pontos, Vastidão de 171 para 261; conferir se ficou fácil demais se armar. Os lagos são rasos e não freiam ninguém. Árvores somem além de 260 m e objetos além de 130 m, para manter os quadros.
+- **Clima (17/12/2026, a pedido do autor).** Dez climas em `weathers`, ajustáveis no menu, no editor de arenas e na pausa. Padrões: Pátio limpo, Vale neblina leve, Estação chuva, Vastidão dinâmico. Névoa, chuva e noite encurtam a visão de todos os bots e a do minimapa do jogador (`combat.sight_loss_*`; valores escolhidos por mim, a conferir jogando). Chuva não apaga fogo nem deixa ninguém escorregar. A neve cobre o chão e o capim, mas não as árvores nem os telhados. Raios piscam a tela: quem tem sensibilidade pode zerar "Raios".
+- **Formato 11 do catálogo.** Criações antigas ganham peças, climas e limites novos ao abrir; o arquivo original não muda.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

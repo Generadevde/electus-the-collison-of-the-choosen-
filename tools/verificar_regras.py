@@ -1,7 +1,7 @@
 """Regras do catálogo que o JSON Schema não expressa: IDs únicos, referências e mapas."""
 import math
 
-GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes', 'match_modes', 'themes', 'vfx')
+GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes', 'match_modes', 'themes', 'vfx', 'weathers')
 
 
 def regras(d):
@@ -65,6 +65,11 @@ def regras(d):
             ref(m['id'], 'zones', m['zone'])
         if 'theme' in m:
             ref(m['id'], 'themes', m['theme'])
+        if 'weather' in m:
+            ref(m['id'], 'weathers', m['weather']['base'])
+    for w in d['weathers']:
+        for r in w.get('cycle', []):
+            ref(w['id'], 'weathers', r)
     for m in d['match_modes']:
         ref(m['id'], 'maps', m['map'])
         ref(m['id'], 'actors', m['actor'])
