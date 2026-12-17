@@ -167,12 +167,17 @@ func nova_partida() -> void:
 		r.start = "aleatorio"
 	var ondas: bool = r.has("waves")
 	var numeros := [1, 3, 5, 7, 9, 11, 15].filter(func(n): return n + 1 >= r.teams) if not ondas else [0, 1, 2, 3]
+	# 24 participantes só onde foi medido a mais de 60 quadros por segundo.
+	if r.map == "map.vastidao" and not ondas:
+		numeros.append(23)
+	elif r.participants > 16:
+		r.participants = 16
 	if not numeros.has(int(r.participants) - 1):
 		numeros.append(int(r.participants) - 1)
 	numeros.sort()
 	var esq := [
 		Estilo.escolha("Modo", modos, _cfg.modo, func(x): _escolher_modo(x, registros[x])),
-		Estilo.escolha("Mapa", mapas, r.map, func(x): r.map = x),
+		Estilo.escolha("Mapa", mapas, r.map, func(x): refaz.call("map", x)),
 		Estilo.escolha("Tema", temas, _cfg.tema, func(x): _cfg.tema = x),
 		Estilo.escolha("Aliados" if ondas else "Bots", numeros.map(func(n): return [str(n), n]), int(r.participants) - 1, func(x): r.participants = x + 1),
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
@@ -450,7 +455,7 @@ func perfil() -> void:
 	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(barra)
 	topo.add_child(Estilo.rotulo("%d / %d XP" % [n.tem, n.falta], 17, cinza))
-	var resumo := Estilo.rotulo("%d partidas   ·   %d vitórias   ·   %d eliminações   ·   %d de dano   ·   %d min" % [d.partidas, d.vitorias, d.eliminacoes, d.dano, d.tempo / 60.0], 19)
+	var resumo := Estilo.rotulo("Partidas: %d   ·   Vitórias: %d   ·   Eliminações: %d   ·   Dano: %d   ·   %d min" % [d.partidas, d.vitorias, d.eliminacoes, d.dano, d.tempo / 60.0], 19)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 34)
 	var temas := {}

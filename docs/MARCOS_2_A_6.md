@@ -191,4 +191,4 @@ Design: seções 04, 14, 20.
 - [x] Arena de 600 × 600 m, se a medição deixar
 
 **Sessão 4 — Aprovação**
-- [ ] Partidas em todos os modos, medição, relatório final e etiqueta
+- [x] Partidas em todos os modos, medição, relatório final e etiqueta

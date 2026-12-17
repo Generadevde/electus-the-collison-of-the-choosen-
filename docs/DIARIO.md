@@ -84,3 +84,8 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Trilha por estado, ambientes, canais de volume, editor de sons próprios; exportar e importar criações; arena Vastidão de 600 m.
 - Testes: 100 sem janela e 9 com janela, 0 falhas. Três partidas de bots na Vastidão terminaram em cerca de 5 minutos.
 - Pendente para o autor: ouvir tudo.
+
+### Marco 6, fechamento
+
+- 27 de 27 partidas de bots terminam, em todos os modos. Exportado: p95 de 6,2 a 12,0 ms. 23 bots liberados só na Vastidão.
+- Os seis marcos estão fechados. O que falta depende de alguém jogar e ouvir: lista no `RELATORIO_MARCO_6.md`.
