@@ -4,8 +4,8 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 
 ## Para decidir jogando
 
-1. **O bot nunca defende a espada.** O bot tenta guardar 0,3 s depois de ver o preparo. A espada tem 0,20 s de preparo e 0,10 s de janela ativa, então o golpe termina no mesmo instante em que a guarda subiria. Só o martelo (0,55 s) dá tempo. Pode ser intencional (espada rápida fura a defesa); se o bot parecer indefeso demais contra a espada, o ajuste é o tempo de reação dele.
-2. **Leitura do golpe com formas simples.** O Marco 1 usa primitivas no lugar de personagem animado. Se o preparo da espada (0,20 s) for difícil de enxergar, a solução pode ser exagerar o movimento da arma antes de mexer nos números.
+1. **O bot defende a espada só às vezes.** Em 17/12/2026 o autor aumentou o preparo da espada de 0,20 s para 0,30 s (golpe de 0,40 s até o fim da janela ativa). O bot tenta guardar 0,3 s depois de ver o preparo, ou seja, bem no começo da janela ativa: defende quando reage no tempo e perde quando a decisão dele (a cada 0,2 s) atrasa. O martelo (0,55 s) ele defende com folga. Conferir jogando se a chance ficou boa.
+2. **Leitura do golpe com formas simples.** O Marco 1 usa primitivas no lugar de personagem animado. Se o preparo da espada (0,30 s) for difícil de enxergar, a solução pode ser exagerar o movimento da arma antes de mexer nos números.
 3. **Guarda sem custo.** Não há stamina nem quebra de guarda neste marco. Se segurar o botão direito o tempo todo virar a melhor estratégia, anotar aqui.
 4. **Esquiva de 10 m/s.** São 2,5 m em 0,25 s, o dobro da velocidade de corrida, sem invulnerabilidade. Verificar se ela serve para sair do alcance do martelo (2,5 m).
 

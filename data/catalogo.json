@@ -5,7 +5,7 @@
       "id": "weapon.espada",
       "name": "Espada curta",
       "damage": 25,
-      "windup_s": 0.2,
+      "windup_s": 0.3,
       "active_s": 0.1,
       "recovery_s": 0.35,
       "reach_m": 2.1,

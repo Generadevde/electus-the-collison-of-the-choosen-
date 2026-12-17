@@ -9,7 +9,7 @@ Uma partida local em terceira pessoa no Pátio. O jogador e um bot usam cópias 
 
 | Arma | Dano | Preparo | Janela ativa | Recuperação | Alcance | Arco total | Acertos para vencer |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Espada curta | 25 | 0,20 s | 0,10 s | 0,35 s | 2,1 m | 100° | 4 |
+| Espada curta | 25 | 0,30 s | 0,10 s | 0,35 s | 2,1 m | 100° | 4 |
 | Martelo de guarda | 45 | 0,55 s | 0,15 s | 0,65 s | 2,5 m | 75° | 3 |
 
 Valores de teste para ataques sem bloqueio. A espada permite corrigir erros mais cedo. O martelo alcança além da ponta da espada e deixa uma abertura quando erra.
