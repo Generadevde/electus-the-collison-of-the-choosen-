@@ -8,7 +8,7 @@ Responda sempre em português. Nomes de menus e textos do jogo também em portug
 
 1. `docs/GUIA_v0.5_MARCO_1.md` — o que construir agora. É a fonte de verdade do Marco 1.
 2. `docs/MARCO_1_TAREFAS.md` — a ordem das sessões e o que já foi feito. Marque as caixas ao concluir.
-3. `docs/PONTOS_EM_ABERTO.md` — dúvidas que só se resolvem jogando. Não decida por conta própria; registre o que observou.
+3. `docs/PONTOS_EM_ABERTO.md` — dúvidas que só se resolvem jogando. Não mude os números do catálogo por conta própria; registre o que observou e o que decidiu.
 4. `docs/DESIGN_v0.4.md` — visão de longo prazo. Consulte só quando precisar de contexto; nada dali entra antes da hora.
 5. `docs/ADICOES_AO_DESIGN.md` — decisões do autor posteriores à v0.4 (ex.: minimapa opcional), cada uma com o marco em que entra.
 
@@ -16,14 +16,22 @@ Responda sempre em português. Nomes de menus e textos do jogo também em portug
 
 - Implemente **somente o Marco 1** (duelo no Pátio). Pare antes de iniciar o Battle Royale.
 - Não adicione sistemas que o guia adia: golpe pesado, salto, magia, loot, zona, inventário, editores, progressão.
-- Se algo do guia parecer errado ou impossível, pare e pergunte em vez de improvisar.
+- Se algo do guia parecer errado ou impossível, não invente um sistema novo: faça a versão mais simples que cumpre o guia e registre em `docs/PONTOS_EM_ABERTO.md`.
 
 ## Como trabalhar
 
-- O autor mexe em sessões curtas, de 20 a 30 minutos. Faça uma etapa de `MARCO_1_TAREFAS.md` por vez e termine cada uma com o jogo abrindo e rodando.
-- Ao fim de cada sessão: diga como abrir e testar, liste os testes que você executou, separe o que precisa ser avaliado jogando, e acrescente três ou quatro linhas em `docs/DIARIO.md` (data, o que mudou, o que ficou pendente).
-- Faça commit ao fim de cada etapa concluída, com mensagem em português. Não faça push sem o autor pedir.
+O autor não fica acompanhando. Trabalhe sozinho, do começo ao fim do Marco 1, e deixe tudo pronto para ele revisar e corrigir quando voltar.
+
+- Faça as sessões de `MARCO_1_TAREFAS.md` em ordem, uma após a outra, **sem esperar aprovação entre elas**. Marque as caixas conforme conclui.
+- **Não pare para perguntar.** Diante de uma dúvida, escolha a leitura mais simples e fiel ao guia, siga em frente e anote em `docs/PONTOS_EM_ABERTO.md` o que decidiu e por quê, para o autor rever.
+- Antes de passar para a sessão seguinte: rode os testes automáticos, confirme que o projeto abre sem erros (`godot --headless`, alguns segundos) e faça commit com mensagem em português. Faça `git push` ao fim de cada sessão, para o trabalho ficar salvo e visível de fora.
+- Se algo travar depois de três tentativas sérias, desfaça o que quebrou, registre o problema em `PONTOS_EM_ABERTO.md` e continue pelo que não depende dele.
+- Se o Godot não estiver disponível na linha de comando, escreva o código assim mesmo e registre que os testes não foram executados. Não instale nem atualize programas do sistema.
+- Ao fim de cada sessão, acrescente três ou quatro linhas em `docs/DIARIO.md`: data, o que mudou, testes executados, o que ficou pendente.
+- Na Sessão 7, faça tudo o que não depende de uma pessoa jogando. O que depende (os duelos de avaliação e a medição na versão exportada, se não der para automatizar) fica listado para o autor.
+- Ao terminar o Marco 1, escreva `docs/RELATORIO_MARCO_1.md`: como abrir e jogar, comandos e teclas, o que foi testado e o resultado, as decisões que você tomou sozinho, e o que o autor precisa conferir jogando. **Depois pare.** Não inicie o Marco 2.
 - Preserve o trabalho existente: inspecione o projeto antes de criar ou mover arquivos.
+- Fique dentro da pasta do projeto. Não apague arquivos fora dela e não gaste nada (ver Tripo abaixo).
 
 ## Motor
 

@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão do autor. O Claude Code não deve decidir sozinho: implementa como o guia manda e registra aqui o que observou.
+Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão do autor. O Claude Code implementa como o guia manda, sem mudar os números do catálogo, e registra aqui o que observou e as decisões que tomou sozinho.
 
 ## Para decidir jogando
 
@@ -13,6 +13,10 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 
 - `spawns` e `center_xz` têm mínimo de −25 mas não têm máximo. `tools/verificar.py` confere os inícios, mas não as coberturas. Vale acrescentar `"maximum": 25` nos dois.
 - O esquema só aceita `effect: "push"` e mapas de 50 m. O guia já avisa que isso deve ser ampliado antes de outros tamanhos e efeitos.
+
+## Decisões tomadas pelo Claude Code sem o autor
+
+(Uma linha por decisão, com data e motivo.)
 
 ## Anotações de jogo
 
