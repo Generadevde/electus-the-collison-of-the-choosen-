@@ -72,3 +72,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Perfil local (nível, histórico, estatísticas, conquistas, vários perfis), editor de magias e editor de efeitos visuais. Números de dano simultâneos não se juntam mais.
 - Testes: 91 sem janela e 8 com janela, 0 falhas; 20 de 20 partidas de bots terminam nos três temas. Exportado: p95 de 8,2 a 9,0 ms.
 - Pendente para o autor: lista no `RELATORIO_MARCO_5.md`.
+
+### Marco 6, sessão 1
+
+- Sobrevivência (oito ondas) e Caçada ao chefe; Guardião de Pedra modelado no projeto, com golpe de marreta, pisão e estilhaço, todos avisados no chão.
+- Testes: 95 sem janela, 0 falhas; 20 de 20 partidas de bots dos dois modos terminam com resultado.
+- Pendente para o autor: dizer se o chefe está difícil na medida.

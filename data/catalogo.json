@@ -1,5 +1,5 @@
 {
- "schema_version": 9,
+ "schema_version": 10,
  "combat": {
   "guard_arc_deg": 120,
   "guard_damage_factor": 0.5,
@@ -140,6 +140,83 @@
    "color": "#40e0ff",
    "class": "class.feixe",
    "balance": "equilibrado"
+  },
+  {
+   "id": "weapon.lamina_osso",
+   "name": "Lâmina de osso",
+   "damage": 12,
+   "windup_s": 0.45,
+   "active_s": 0.12,
+   "recovery_s": 0.55,
+   "reach_m": 1.9,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "espada_osso",
+   "reserved": true
+  },
+  {
+   "id": "weapon.machado_osso",
+   "name": "Machado de osso",
+   "damage": 24,
+   "windup_s": 0.65,
+   "active_s": 0.15,
+   "recovery_s": 0.7,
+   "reach_m": 2.1,
+   "arc_deg": 80,
+   "kind": "melee",
+   "model": "faca",
+   "reserved": true
+  },
+  {
+   "id": "weapon.besta_osso",
+   "name": "Besta de osso",
+   "damage": 13,
+   "windup_s": 0.8,
+   "active_s": 0.1,
+   "recovery_s": 1.0,
+   "reach_m": 32,
+   "arc_deg": 10,
+   "kind": "projectile",
+   "model": "besta_leve",
+   "reserved": true,
+   "projectile": {
+    "speed_mps": 26,
+    "radius_m": 0.1,
+    "gravity": 2
+   }
+  },
+  {
+   "id": "weapon.cajado_osso",
+   "name": "Cajado sombrio",
+   "damage": 17,
+   "windup_s": 0.9,
+   "active_s": 0.1,
+   "recovery_s": 1.1,
+   "reach_m": 28,
+   "arc_deg": 10,
+   "kind": "projectile",
+   "model": "cajado",
+   "reserved": true,
+   "projectile": {
+    "speed_mps": 14,
+    "radius_m": 0.25,
+    "gravity": 0
+   },
+   "color": "#8a4bff"
+  },
+  {
+   "id": "weapon.marreta_guardiao",
+   "name": "Marreta do Guardião",
+   "damage": 36,
+   "windup_s": 0.95,
+   "active_s": 0.25,
+   "recovery_s": 0.9,
+   "reach_m": 4.2,
+   "arc_deg": 150,
+   "kind": "melee",
+   "model": "marreta_pedra",
+   "reserved": true,
+   "color": "#3fd9c2"
   }
  ],
  "actors": [
@@ -165,6 +242,92 @@
    "spells": [],
    "armor": 0,
    "armor_max": 100
+  },
+  {
+   "id": "actor.lacaio",
+   "name": "Lacaio",
+   "hp": 45,
+   "speed_mps": 4.4,
+   "weapons": [
+    "weapon.lamina_osso"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "esqueleto_lacaio",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0
+  },
+  {
+   "id": "actor.guerreiro",
+   "name": "Guerreiro ossudo",
+   "hp": 95,
+   "speed_mps": 4.2,
+   "weapons": [
+    "weapon.machado_osso"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "esqueleto_guerreiro",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.5
+  },
+  {
+   "id": "actor.atirador",
+   "name": "Atirador ossudo",
+   "hp": 55,
+   "speed_mps": 4,
+   "weapons": [
+    "weapon.besta_osso"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "esqueleto_ladino",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.4
+  },
+  {
+   "id": "actor.feiticeiro",
+   "name": "Feiticeiro ossudo",
+   "hp": 75,
+   "speed_mps": 3.8,
+   "weapons": [
+    "weapon.cajado_osso"
+   ],
+   "spells": [],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "esqueleto_mago",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0.4
+  },
+  {
+   "id": "actor.guardiao",
+   "name": "Guardião de Pedra",
+   "hp": 950,
+   "speed_mps": 3.6,
+   "weapons": [
+    "weapon.marreta_guardiao"
+   ],
+   "spells": [
+    "spell.pisao",
+    "spell.estilhaco"
+   ],
+   "armor": 0,
+   "armor_max": 100,
+   "model": "guardiao",
+   "profile": "profile.agressivo",
+   "reserved": true,
+   "guard": 0,
+   "steady": true,
+   "scale": 2.1,
+   "radius_m": 0.95
   }
  ],
  "items": [
@@ -10824,6 +10987,42 @@
     "push_m": 4,
     "damage": 8
    }
+  },
+  {
+   "id": "spell.pisao",
+   "name": "Pisão",
+   "text": "Golpe no chão que atinge tudo em volta.",
+   "operation": "pulse",
+   "cost": 20,
+   "cooldown_s": 8,
+   "cast_s": 1.25,
+   "color": "#3fd9c2",
+   "pulse": {
+    "radius_m": 6.5,
+    "push_m": 5,
+    "damage": 30
+   },
+   "reserved": true
+  },
+  {
+   "id": "spell.estilhaco",
+   "name": "Estilhaço",
+   "text": "Cristal que explode onde cai.",
+   "operation": "projectile",
+   "cost": 20,
+   "cooldown_s": 5,
+   "cast_s": 1.1,
+   "color": "#3fd9c2",
+   "projectile": {
+    "damage": 28,
+    "speed_mps": 17,
+    "radius_m": 0.45,
+    "gravity": 0,
+    "reach_m": 45,
+    "splash_m": 3,
+    "splash_factor": 0.5
+   },
+   "reserved": true
   }
  ],
  "weapon_classes": [
@@ -11141,6 +11340,158 @@
    "zone": "zone.padrao",
    "spells": true,
    "start": "equipes"
+  },
+  {
+   "id": "mode.sobrevivencia",
+   "name": "Sobrevivência",
+   "text": "Resista a oito ondas. Entre elas você recupera vida, e os aliados caídos voltam.",
+   "participants": 3,
+   "time_s": 0,
+   "start": "equipes",
+   "teams": 0,
+   "rounds_to_win": 0,
+   "respawn_s": 0,
+   "victory": "waves",
+   "score_to_win": 0,
+   "weapons": [
+    "weapon.espada",
+    "weapon.besta"
+   ],
+   "loot": false,
+   "items": [],
+   "zone": "",
+   "spells": true,
+   "actor": "actor.duelista",
+   "map": "map.patio",
+   "waves": {
+    "pause_s": 6,
+    "heal": 40,
+    "armor": 25,
+    "per_ally": 0.45,
+    "list": [
+     [
+      {
+       "actor": "actor.lacaio",
+       "count": 3
+      }
+     ],
+     [
+      {
+       "actor": "actor.lacaio",
+       "count": 3
+      },
+      {
+       "actor": "actor.atirador",
+       "count": 1
+      }
+     ],
+     [
+      {
+       "actor": "actor.guerreiro",
+       "count": 2
+      },
+      {
+       "actor": "actor.lacaio",
+       "count": 2
+      }
+     ],
+     [
+      {
+       "actor": "actor.guerreiro",
+       "count": 2
+      },
+      {
+       "actor": "actor.atirador",
+       "count": 2
+      }
+     ],
+     [
+      {
+       "actor": "actor.lacaio",
+       "count": 5
+      },
+      {
+       "actor": "actor.feiticeiro",
+       "count": 1
+      }
+     ],
+     [
+      {
+       "actor": "actor.guerreiro",
+       "count": 3
+      },
+      {
+       "actor": "actor.feiticeiro",
+       "count": 1
+      },
+      {
+       "actor": "actor.atirador",
+       "count": 1
+      }
+     ],
+     [
+      {
+       "actor": "actor.lacaio",
+       "count": 4
+      },
+      {
+       "actor": "actor.guerreiro",
+       "count": 2
+      },
+      {
+       "actor": "actor.feiticeiro",
+       "count": 1
+      }
+     ],
+     [
+      {
+       "actor": "actor.guardiao",
+       "count": 1
+      },
+      {
+       "actor": "actor.lacaio",
+       "count": 2
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "mode.chefe",
+   "name": "Caçada ao chefe",
+   "text": "Derrube o Guardião de Pedra em dez minutos. O chão mostra onde cada ataque vai acertar.",
+   "participants": 4,
+   "time_s": 600,
+   "start": "equipes",
+   "teams": 0,
+   "rounds_to_win": 0,
+   "respawn_s": 0,
+   "victory": "waves",
+   "score_to_win": 0,
+   "weapons": [
+    "weapon.espada",
+    "weapon.besta"
+   ],
+   "loot": false,
+   "items": [],
+   "zone": "",
+   "spells": true,
+   "actor": "actor.duelista",
+   "map": "map.patio",
+   "waves": {
+    "pause_s": 4,
+    "heal": 0,
+    "armor": 0,
+    "per_ally": 0.5,
+    "list": [
+     [
+      {
+       "actor": "actor.guardiao",
+       "count": 1
+      }
+     ]
+    ]
+   }
   }
  ],
  "themes": [

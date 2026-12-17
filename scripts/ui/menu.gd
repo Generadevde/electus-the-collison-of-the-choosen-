@@ -162,10 +162,11 @@ func nova_partida() -> void:
 	var pers := Aparencia.PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize(), k])
 	for f in _fichas.values():
 		pers.push_front(["★ " + f.name, f.id])
-	var inicios := Inicios.MODOS.filter(func(x): return x[1] != "equipes" or r.teams > 0)
-	if r.teams == 0 and r.start == "equipes":
+	var inicios := Inicios.MODOS.filter(func(x): return x[1] != "equipes" or r.teams > 0 or r.has("waves"))
+	if r.teams == 0 and not r.has("waves") and r.start == "equipes":
 		r.start = "aleatorio"
-	var numeros := [1, 3, 5, 7, 9, 11, 15].filter(func(n): return n + 1 >= r.teams)
+	var ondas: bool = r.has("waves")
+	var numeros := [1, 3, 5, 7, 9, 11, 15].filter(func(n): return n + 1 >= r.teams) if not ondas else [0, 1, 2, 3]
 	if not numeros.has(int(r.participants) - 1):
 		numeros.append(int(r.participants) - 1)
 	numeros.sort()
@@ -173,7 +174,7 @@ func nova_partida() -> void:
 		Estilo.escolha("Modo", modos, _cfg.modo, func(x): _escolher_modo(x, registros[x])),
 		Estilo.escolha("Mapa", mapas, r.map, func(x): r.map = x),
 		Estilo.escolha("Tema", temas, _cfg.tema, func(x): _cfg.tema = x),
-		Estilo.escolha("Bots", numeros.map(func(n): return [str(n), n]), int(r.participants) - 1, func(x): r.participants = x + 1),
+		Estilo.escolha("Aliados" if ondas else "Bots", numeros.map(func(n): return [str(n), n]), int(r.participants) - 1, func(x): r.participants = x + 1),
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
 		Estilo.escolha("Início", inicios, r.start, func(x): r.start = x),
@@ -186,6 +187,9 @@ func nova_partida() -> void:
 		Estilo.escolha("Quem cai", [["Fica fora", 0.0], ["Volta em 4 s", 4.0], ["Volta em 8 s", 8.0]], float(r.respawn_s), _mudar_retorno),
 		Estilo.escolha("Duração", [["Sem limite", 0.0], ["3 min", 180.0], ["5 min", 300.0], ["10 min", 600.0]], float(r.time_s), func(x): r.time_s = x),
 		Estilo.escolha("Rodadas para vencer", [["Partida única", 0], ["2", 2], ["3", 3]], int(r.rounds_to_win), func(x): r.rounds_to_win = x)]
+	if ondas:
+		# Nas ondas o grupo é um só e a vitória é vencer todas.
+		dir = [dir[3]]
 	if not _fichas.is_empty():
 		dir.append(Estilo.marcar("Meus personagens entre os bots", _cfg.elenco, func(x): _cfg.elenco = x))
 	if r.victory == "score":

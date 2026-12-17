@@ -92,7 +92,7 @@ func _conjurar(c: Combatente, m: Dictionary, lista: Array[Combatente]) -> Array:
 	var bloco: Dictionary = m[m.operation]
 	match m.operation:
 		"projectile":
-			var tiro := {"id": m.id, "model": "cajado", "color": m.color, "damage": bloco.damage, "reach_m": bloco.reach_m, "projectile": bloco, "magia": m, "vfx": m.get("vfx", [])}
+			var tiro := {"id": m.id, "model": "cajado", "color": m.color, "damage": bloco.damage, "reach_m": bloco.reach_m, "projectile": bloco, "name": m.name, "magia": m, "vfx": m.get("vfx", [])}
 			_disparar(c, tiro)
 		"shield":
 			for b in lista:
@@ -162,7 +162,7 @@ func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]
 		var b := lista[j]
 		if raio <= 0.0 or j == direto or b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado):
 			continue
-		if b.torso().distance_to(onde) > raio + b.estado.combate.capsule_radius_m:
+		if b.torso().distance_to(onde) > raio + b.estado.raio:
 			continue
 		var de := onde - p.velocidade.normalized() * 0.15
 		if not get_viewport().world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(de, b.torso(), 1)).is_empty():
@@ -206,7 +206,7 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 			var b := lista[j]
 			if b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado):
 				continue
-			var t := Regras.trecho_atinge(de, ate, b.global_position, b.estado.combate.capsule_radius_m + p.arma.projectile.radius_m, Combatente.ALTURA)
+			var t := Regras.trecho_atinge(de, ate, b.global_position, b.estado.raio + p.arma.projectile.radius_m, b.altura())
 			if t >= 0.0 and t < melhor:
 				melhor = t
 				atingido = j

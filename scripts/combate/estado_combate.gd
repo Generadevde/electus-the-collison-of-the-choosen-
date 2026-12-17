@@ -30,6 +30,9 @@ var empurrao := Vector3.ZERO
 var empurrao_s := 0.0
 var lento_s := 0.0               ## estado temporário: anda mais devagar
 var lento_fator := 1.0
+var firme := false               ## não é empurrado nem interrompido
+var raio := 0.4                  ## metade da largura do corpo
+var escala := 1.0
 var desarmado: Dictionary        ## arma usada quando o espaço está vazio
 var espaco := 0
 var fase := Fase.LIVRE
@@ -56,6 +59,9 @@ func _init(ator: Dictionary, catalogo: Catalogo) -> void:
 	combate = catalogo.dados.combat
 	protecao = int(ator.get("armor", 0))
 	protecao_max = int(ator.get("armor_max", 100))
+	firme = ator.get("steady", false)
+	raio = ator.get("radius_m", combate.capsule_radius_m)
+	escala = ator.get("scale", 1.0)
 	desarmado = catalogo.arma(combate.unarmed_weapon)
 	for i in ator.weapons.size():
 		armas[i] = catalogo.arma(ator.weapons[i])
@@ -134,6 +140,8 @@ func curar(quanto: float) -> void:
 
 ## Empurra por `metros`. Sem guarda, interrompe preparo, uso e conjuração.
 func empurrar(dir: Vector3, metros: float, interrompe: bool) -> void:
+	if firme:
+		return
 	empurrao_s = combate.push_s
 	empurrao = Regras.horizontal(dir).normalized() * metros / empurrao_s
 	if interrompe and fase in [Fase.PREPARO, Fase.USO, Fase.CONJURA]:

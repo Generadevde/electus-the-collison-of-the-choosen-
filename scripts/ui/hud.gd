@@ -274,6 +274,9 @@ func _ao_terminar(v: Combatente) -> void:
 	var t := Estilo.rotulo(titulo, 56, cor)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cx.add_child(t)
+	if partida.tem_ondas():
+		titulo = "Vocês resistiram" if partida.lado_vencedor == 0 else "A horda venceu" if partida.lado_vencedor == 1 else titulo
+		t.text = titulo
 	if partida.config.equipes > 0 or partida.config.rodadas > 0:
 		var sub := Estilo.rotulo(_placar_txt(), 24)
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -309,6 +312,20 @@ func _placar_txt() -> String:
 	var c := partida.config
 	var t := PackedStringArray()
 	var conta := func(d: Dictionary, l: int) -> int: return d.get(l, 0)
+	if partida.tem_ondas():
+		var total: int = c.ondas.list.size()
+		var falta := partida.proxima_onda_em()
+		if total > 1:
+			t.append("Onda %d de %d" % [partida.onda + int(falta >= 0.0 and not partida.terminou), total])
+		if falta >= 0.0 and not partida.terminou:
+			t.append("começa em %d" % ceili(falta))
+		elif not partida.terminou:
+			var ch := partida.chefe()
+			var n := partida.vivos().filter(func(x): return partida.lado(x) == 1).size()
+			t.append(ch.estado.nome if ch else "%d adversário%s" % [n, "" if n == 1 else "s"])
+		if c.tempo > 0.0:
+			t.append(tempo_txt(maxf(c.tempo - partida.duracao, 0.0)))
+		return "   ·   ".join(t)
 	if c.equipes > 0 or c.participantes == 2:
 		var fonte: Dictionary = partida.pontos if c.vitoria == "score" else partida.serie
 		if c.vitoria == "score" or c.rodadas > 0:
@@ -465,7 +482,15 @@ func _atualizar_topo(duelo: bool) -> void:
 		_topo_txt.text = "Campo de treinamento  ·  T: opções"
 	var pl := _placar_txt()
 	_sobrev.visible = _sobrev.visible and partida.config.retorno == 0.0
-	if partida.config.equipes > 0:
+	if partida.tem_ondas():
+		_sobrev_txt.text = "De pé: %d de %d" % [partida.vivos().filter(func(x): return partida.lado(x) == 0).size(), partida.config.participantes]
+		var ch := partida.chefe()
+		if ch:
+			_topo_barra.visible = true
+			_topo_barra.self_modulate = Color(1.0, 0.35, 0.28)
+			_topo_barra.max_value = ch.estado.vida_max
+			_topo_barra.value = ch.estado.vida
+	elif partida.config.equipes > 0:
 		var n := {}
 		for v in partida.vivos():
 			n[partida.lado(v)] = n.get(partida.lado(v), 0) + 1

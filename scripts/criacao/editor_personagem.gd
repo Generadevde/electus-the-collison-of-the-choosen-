@@ -116,8 +116,8 @@ func _mostrar_aba() -> void:
 	match aba:
 		0: _aba_aparencia()
 		1: _aba_atributos()
-		2: _aba_lista("weapons", ed.doc.weapons.filter(func(w): return w.id != ed.doc.combat.unarmed_weapon), 2, "Até duas armas. Nos modos de saque todos começam sem arma.")
-		3: _aba_lista("spells", ed.doc.spells, 3, "Até três magias, nas teclas Q, F e G.")
+		2: _aba_lista("weapons", ed.doc.weapons.filter(func(w): return w.id != ed.doc.combat.unarmed_weapon and not w.has("reserved")), 2, "Até duas armas. Nos modos de saque todos começam sem arma.")
+		3: _aba_lista("spells", ed.doc.spells.filter(func(m): return not m.has("reserved")), 3, "Até três magias, nas teclas Q, F e G.")
 		4: _aba_comportamento()
 
 

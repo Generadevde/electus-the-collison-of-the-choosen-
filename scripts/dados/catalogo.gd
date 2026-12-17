@@ -3,7 +3,7 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 9
+const VERSAO := 10
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
 const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes", "themes", "vfx"]
@@ -109,6 +109,13 @@ func _validar_e_indexar(d: Dictionary) -> void:
 			erros.append("%s: vitória por pontos sem limite de pontos nem de tempo" % m["id"])
 		if m["victory"] == "last" and m["respawn_s"] > 0 and m["time_s"] == 0:
 			erros.append("%s: com retorno e último de pé, precisa de tempo" % m["id"])
+		if (m["victory"] == "waves") != m.has("waves"):
+			erros.append("%s: vitória por ondas e lista de ondas andam juntas" % m["id"])
+		if not m.has("waves") and m["participants"] < 2:
+			erros.append("%s: precisa de pelo menos dois participantes" % m["id"])
+		for onda in m.get("waves", {}).get("list", []):
+			for x in onda:
+				_ref(m["id"], x["actor"])
 		if m["teams"] > m["participants"]:
 			erros.append("%s: mais equipes do que participantes" % m["id"])
 	for a in d["actors"]:
@@ -224,3 +231,8 @@ func mapa(id: String) -> Dictionary:
 
 func lista(grupo: String) -> Array:
 	return dados.get(grupo, [])
+
+
+## Só o que o jogador pode usar: fica de fora o que é reservado aos adversários das ondas.
+func do_jogador(grupo: String) -> Array:
+	return lista(grupo).filter(func(x): return not x.get("reserved", false))

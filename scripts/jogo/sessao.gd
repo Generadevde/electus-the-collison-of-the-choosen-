@@ -3,7 +3,7 @@ extends Node
 
 const PADRAO := {"modo": "duelo", "mapa": "map.patio", "ator": "actor.duelista", "participantes": 2, "dificuldade": "", "zona": "", "loot": false, "semente": 0, "so_bots": false, "modelo": "cavaleiro", "inicio": "predefinido",
 	"armas": [], "magias": false, "equipes": 0, "rodadas": 0, "tempo": 0.0, "retorno": 0.0, "vitoria": "last", "pontos": 0, "itens": [], "assumir": true, "tema": "",
-	"personagem": "", "elenco": [], "regime": "equilibrado", "magias_do_jogador": []}
+	"personagem": "", "elenco": [], "regime": "equilibrado", "magias_do_jogador": [], "ondas": {}}
 
 var config: Dictionary = PADRAO.duplicate()
 var edicao: EdicaoArena      ## arena aberta no editor; sobrevive ao Testar
@@ -34,6 +34,8 @@ func de_modo(m: Dictionary) -> Dictionary:
 		"rodadas": int(m.rounds_to_win), "tempo": float(m.time_s), "retorno": float(m.respawn_s), "vitoria": m.victory,
 		"pontos": int(m.score_to_win), "itens": m.items.duplicate()}, true)
 	c.nome_modo = m.name
+	if m.has("waves"):
+		c.merge({"ondas": m.waves.duplicate(true), "equipes": 2, "assumir": false}, true)
 	# Sem saque e sem arma inicial ninguém teria com que lutar.
 	if not m.loot and c.armas.is_empty() and Dados.catalogo.ator(m.actor).weapons.is_empty():
 		c.armas = ["weapon.espada"]

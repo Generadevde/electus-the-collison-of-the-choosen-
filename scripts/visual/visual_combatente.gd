@@ -43,6 +43,9 @@ var _forca_domo := 0.0
 var _marcas_equipe: Array = []
 var _feixe: MeshInstance3D
 var _gelo := 0.0
+var _setor_golpe: ArrayMesh
+var _aviso_id := ""
+var _aviso_malha: ArrayMesh
 var _barra: MeshInstance3D
 var _mat_barra: ShaderMaterial
 var _passo := 0.0
@@ -52,9 +55,9 @@ var _visivel: VisibleOnScreenNotifier3D
 
 func montar(c: Combatente) -> void:
 	corpo = c
-	var caminho: String = Aparencia.PERSONAGENS.get(c.modelo, Aparencia.PERSONAGENS["cavaleiro"])
+	var caminho := Aparencia.corpo(c.modelo)
 	_modelo = (load(caminho) as PackedScene).instantiate()
-	_modelo.scale = Vector3.ONE * Aparencia.ESCALA_PERSONAGEM
+	_modelo.scale = Vector3.ONE * Aparencia.ESCALA_PERSONAGEM * c.estado.escala
 	_modelo.rotation.y = PI  # o modelo olha para +Z; o jogo usa -Z como frente
 	add_child(_modelo)
 	Aparencia.pintar(_modelo, c.cores)
@@ -98,13 +101,13 @@ func montar(c: Combatente) -> void:
 	_rastro = RastroArma.new()
 	add_child(_rastro)
 	_visivel = VisibleOnScreenNotifier3D.new()
-	_visivel.aabb = AABB(Vector3(-1.5, 0, -1.5), Vector3(3, 3, 3))
+	_visivel.aabb = AABB(Vector3(-1.5, 0, -1.5) * c.estado.escala, Vector3(3, 3, 3) * c.estado.escala)
 	add_child(_visivel)
 	_barra = MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(1.0, 0.2)
 	_barra.mesh = q
-	_barra.position.y = 2.25
+	_barra.position.y = 2.25 * c.estado.escala
 	_barra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mat_barra = ShaderMaterial.new()
 	_mat_barra.shader = preload("res://scripts/visual/barra_vida.gdshader")
@@ -217,7 +220,7 @@ func _trocar_arma(arma: Dictionary) -> void:
 	_base.position.y = _info_arma.base
 	_arma.add_child(_base)
 	if arma.kind == "melee":
-		_setor.mesh = malha_setor(arma.reach_m, arma.arc_deg)
+		_setor_golpe = malha_setor(arma.reach_m, arma.arc_deg)
 	_mat_setor.set_shader_parameter("alcance", float(arma.reach_m))
 
 
@@ -248,14 +251,16 @@ func atualizar(delta: float) -> void:
 	_arvore.set("parameters/guarda/blend_amount", _guarda)
 	_arco_guarda.visible = _guarda > 0.02
 	_mat_guarda.set_shader_parameter("forca", _guarda)
-	_barra.visible = e.vivo() and (e.vida < e.vida_max or e.protecao > 0) and perto and not corpo.controlador is PlayerInput
+	_barra.visible = e.vivo() and not e.firme and (e.vida < e.vida_max or e.protecao > 0) and perto and not corpo.controlador is PlayerInput
 	_mat_barra.set_shader_parameter("vida", float(e.vida) / e.vida_max)
 	_mat_barra.set_shader_parameter("protecao", float(e.protecao) / maxf(e.protecao_max, 1))
 	if e.vivo() and corpo.is_on_floor():
 		_passo += Regras.horizontal(corpo.velocity).length() * delta
-		if _passo > 2.0:
+		if _passo > 2.0 * e.escala:
 			_passo = 0.0
-			Sons.tocar(corpo, "passo", -14.0)
+			Sons.tocar(corpo, "passo" if not e.firme else "queda", -14.0)
+			if e.firme:
+				Efeitos.poeira(corpo)
 	if e.planando and not _caindo:
 		tocar("Jump_Idle", 0.6)
 	_caindo = e.planando
@@ -286,6 +291,9 @@ func atualizar(delta: float) -> void:
 			cor = Color(1.0, 0.75, 0.5, 0.9)
 			if not e.a_distancia():
 				_marcar_chao(e, Color(1.0, 0.16, 0.06), 1.0)
+		EstadoCombate.Fase.CONJURA when e.magias[e.conjurando].has("reserved"):
+			cor = Color(Color(e.magias[e.conjurando].color), 0.2 + 0.6 * p)
+			_marcar_magia(e.magias[e.conjurando], p)
 		_:
 			_setor.visible = false
 	_brilho_arma.albedo_color = cor
@@ -439,12 +447,35 @@ func reviver() -> void:
 	_fase_ant = -1
 
 
+## Entrada de um adversário de onda: levanta do chão num clarão.
+func surgir() -> void:
+	tocar("Spawn_Ground" if not corpo.estado.firme else "Taunt", 1.6 if not corpo.estado.firme else 1.0)
+	Efeitos.area(corpo, corpo.global_position, Color("#8a4bff") if not corpo.estado.firme else Color("#3fd9c2"), 1.2 * corpo.estado.escala)
+	Sons.tocar(corpo, "queda" if corpo.estado.firme else "usar")
+
+
 func comemorar() -> void:
 	if corpo.estado.vivo():
 		tocar("Cheer")
 
 
+## Aviso no chão de uma magia de adversário: círculo do pulso ou faixa na direção do tiro.
+func _marcar_magia(m: Dictionary, p: float) -> void:
+	if _aviso_id != m.id:
+		_aviso_id = m.id
+		_aviso_malha = malha_setor(m.pulse.radius_m, 360.0) if m.operation == "pulse" else malha_setor(m.projectile.reach_m * 0.6, 9.0)
+	_setor.mesh = _aviso_malha
+	_setor.visible = true
+	_setor.global_position = corpo.global_position + Vector3.UP * 0.06
+	_setor.global_rotation = Vector3(0, atan2(-corpo.frente.x, -corpo.frente.z), 0)
+	_mat_setor.set_shader_parameter("alcance", m.pulse.radius_m if m.operation == "pulse" else m.projectile.reach_m * 0.6)
+	_mat_setor.set_shader_parameter("cor", Color(1.0, 0.3, 0.1))
+	_mat_setor.set_shader_parameter("progresso", p)
+
+
 func _marcar_chao(e: EstadoCombate, c: Color, p: float) -> void:
+	_setor.mesh = _setor_golpe
+	_mat_setor.set_shader_parameter("alcance", float(e.arma_atual().reach_m))
 	_setor.visible = true
 	_setor.global_position = corpo.global_position + Vector3.UP * 0.05
 	_setor.global_rotation = Vector3(0, atan2(-e.dir_golpe.x, -e.dir_golpe.z), 0)
@@ -469,7 +500,7 @@ func reagir(dano: int, guardado: bool, arma := {}) -> void:
 static func malha_setor(raio: float, arco_graus: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := 28
+	var n := maxi(28, int(arco_graus / 5.0))
 	var meio := deg_to_rad(arco_graus / 2.0)
 	for i in n:
 		var a0 := -meio + 2.0 * meio * i / n

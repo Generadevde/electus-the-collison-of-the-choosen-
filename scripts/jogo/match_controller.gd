@@ -41,6 +41,9 @@ var lado_vencedor := -1
 var fim_da_serie := true
 var _voltam := {}              ## Combatente -> instante do retorno
 var _nova_serie := true
+var onda := 0                  ## onda atual, a partir de 1 (0 = antes da primeira)
+var _prox_onda := -1.0         ## instante da próxima onda; -1 = há luta
+var _rng_ondas := RandomNumberGenerator.new()
 var _assumido: BotBrain        ## IA guardada enquanto o jogador controla o corpo dela
 
 const CORES_EQUIPE := [Color(0.30, 0.62, 1.0), Color(1.0, 0.36, 0.28), Color(1.0, 0.80, 0.25), Color(0.45, 0.88, 0.40)]
@@ -85,9 +88,15 @@ func venceu(c: Combatente) -> bool:
 
 
 func nome_lado(l: int) -> String:
+	if tem_ondas():
+		return ["O grupo", "A horda"][l] if l >= 0 else ""
 	if config.equipes > 0:
 		return "Equipe " + NOMES_EQUIPE[l]
 	return resolver.participantes[l].estado.nome if l >= 0 and l < resolver.participantes.size() else ""
+
+
+func tem_ondas() -> bool:
+	return not config.ondas.is_empty()
 
 
 func iniciar_rodada(nova_serie := true) -> void:
@@ -108,6 +117,8 @@ func iniciar_rodada(nova_serie := true) -> void:
 	fichas.clear()
 	pontos.clear()
 	_voltam.clear()
+	onda = 0
+	_prox_onda = 3.0 if tem_ondas() else -1.0
 	_assumido = null
 	lado_vencedor = -1
 	fim_da_serie = false
@@ -126,6 +137,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 	var cat: Catalogo = Dados.catalogo
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (int(config.semente) if int(config.semente) != 0 else randi()) + rodada * 7919
+	_rng_ondas.seed = rng.seed + 31
 	_distribuidor = Inicios.criar(cat, arena.mapa, rng)
 	_preparar_itens_e_zona(cat, rng)
 	var ator := cat.ator(config.ator)
@@ -140,7 +152,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 		fichas[est.uid] = ficha
 		_armar(est)
 		if config.equipes > 0:
-			est.equipe = i % int(config.equipes)
+			est.equipe = i % int(config.equipes) if not tem_ondas() else 0
 		lado_de[est.uid] = est.equipe if est.equipe >= 0 else i
 		pontos[lado_de[est.uid]] = 0
 		if config.magias:
@@ -148,7 +160,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 			if i == 0 and not config.magias_do_jogador.is_empty():
 				lista = config.magias_do_jogador
 			lista = lista.map(func(m): return cat.item(m)).filter(func(m): return config.regime == "livre" or m.get("balance", "") != "livre")
-			est.equipar_magias(lista if not lista.is_empty() else cat.lista("spells"))
+			est.equipar_magias(lista if not lista.is_empty() else cat.do_jogador("spells"))
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
 		c.name = "Jogador" if i == 0 else ("Bot" if i == 1 else "Bot%d" % i)
@@ -182,7 +194,8 @@ func iniciar_rodada(nova_serie := true) -> void:
 			var bot := BotBrain.new()
 			var perfis := cat.lista("bot_profiles").filter(func(x): return x.get("support", 0) == 0)
 			# Cada equipe tem um suporte, se houver três ou mais nela.
-			if est.equipe >= 0 and n / int(config.equipes) >= 3 and i / int(config.equipes) == 1:
+			var lados := 1 if tem_ondas() else int(config.equipes)
+			if est.equipe >= 0 and n / lados >= 3 and i / lados == 1:
 				perfis = cat.lista("bot_profiles").filter(func(x): return x.get("support", 0) > 0)
 			if ficha.has("profile"):
 				perfis = [cat.item(ficha.profile)]
@@ -265,7 +278,7 @@ func _pontos_de_inicio(n: int, _rng: RandomNumberGenerator) -> Array:
 		"aleatorio":
 			xz = _distribuidor.aleatorio(n)
 		"equipes" when config.equipes > 0:
-			xz = _distribuidor.equipes(range(n).map(func(i): return i % int(config.equipes)))
+			xz = _distribuidor.equipes(range(n).map(func(i): return i % int(config.equipes) if not tem_ondas() else 0))
 		"equipes":
 			xz = _distribuidor.aleatorio(n)
 		"livre":
@@ -296,12 +309,91 @@ func _physics_process(delta: float) -> void:
 		if duracao >= _voltam[c]:
 			_voltam.erase(c)
 			_devolver_ao_jogo(c)
+	if _prox_onda >= 0.0 and duracao >= _prox_onda:
+		_comecar_onda()
 	if config.tempo > 0.0 and duracao >= config.tempo:
 		_terminar(_lado_na_frente())
 		return
 	if percepcao_jogador and is_instance_valid(jogador) and jogador.estado.vivo() and duracao >= _prox_percepcao:
 		_prox_percepcao = duracao + 0.2
 		percepcao_jogador.atualizar()
+
+
+## Aliados caídos voltam, quem está de pé se recupera e os adversários entram longe do grupo.
+func _comecar_onda() -> void:
+	_prox_onda = -1.0
+	onda += 1
+	var o: Dictionary = config.ondas
+	for c in resolver.participantes.duplicate():
+		if lado(c) == 1:
+			# O corpo só é apagado no fim da rodada: outros ainda podem se lembrar dele.
+			resolver.participantes.erase(c)
+			c.visible = false
+			c.process_mode = Node.PROCESS_MODE_DISABLED
+		elif onda > 1 and not c.estado.vivo():
+			_devolver_ao_jogo(c)
+			if c == jogador and espectador:
+				espectador.desativar()
+		elif onda > 1:
+			c.estado.curar(o.heal)
+			c.estado.protecao = mini(c.estado.protecao + int(o.armor), c.estado.protecao_max)
+			Efeitos.cura(c, true)
+	var cat: Catalogo = Dados.catalogo
+	var mais: float = 1.0 + o.per_ally * (int(config.participantes) - 1)
+	var cheios := []
+	var grupo := vivos().map(func(c): return Vector2(c.global_position.x, c.global_position.z))
+	for g in o.list[onda - 1]:
+		# Grupos crescem em número com os aliados; quem vem sozinho cresce em vida.
+		for k in int(round(g.count * mais)) if g.count > 1 else 1:
+			var ator := cat.ator(g.actor).duplicate()
+			if g.count == 1:
+				ator.hp = int(ator.hp * mais)
+			var p := _distribuidor.retorno(grupo, [], func(q): return cheios.all(func(x): return x.distance_to(q) > 2.2))
+			cheios.append(p)
+			_entrar_inimigo(ator, p)
+	aviso.emit("Onda %d de %d" % [onda, o.list.size()] if o.list.size() > 1 else "O chefe chegou")
+
+
+func _entrar_inimigo(ator: Dictionary, p: Vector2) -> void:
+	var cat: Catalogo = Dados.catalogo
+	var est := EstadoCombate.new(ator, cat)
+	est.equipe = 1
+	lado_de[est.uid] = 1
+	if not ator.spells.is_empty():
+		est.equipar_magias(ator.spells.map(func(m): return cat.item(m)))
+	var c := Combatente.new()
+	c.name = "Inimigo%d" % est.uid
+	c.cores = ator.get("colors", {})
+	c.configurar(est, ator.get("model", "esqueleto_guerreiro"))
+	combatentes.add_child(c)
+	c.global_position = Vector3(p.x, arena.altura(p), p.y)
+	c.meio_mapa = arena.mapa.size_m / 2.0 - 1.5
+	c.olhar_para(-c.global_position)
+	resolver.registrar(c)
+	var dif := cat.item(config.dificuldade if config.dificuldade != "" else "difficulty.normal").duplicate()
+	dif.guard_chance *= ator.get("guard", 1.0)
+	var perfil := cat.item(ator.profile).duplicate() if ator.has("profile") else {}
+	perfil.merge({"retreat_hp": 0.0, "engage_m": 200.0, "pursue": 1.0, "loot_m": 0.0}, true)
+	var bot := BotBrain.new()
+	bot.montar(c, resolver, _rng_ondas.randi(), dif, perfil, arena.mapa.areas)
+	bot.cacador = true
+	c.controlador = bot
+	c.percepcao = bot.percepcao
+	if c.visual:
+		c.visual.surgir()
+
+
+## Adversário grande em jogo, para a barra do topo.
+func chefe() -> Combatente:
+	for c in resolver.participantes:
+		if c.estado.firme and c.estado.vivo():
+			return c
+	return null
+
+
+## Segundos até a próxima onda, ou -1 durante a luta.
+func proxima_onda_em() -> float:
+	return maxf(_prox_onda - duracao, 0.0) if _prox_onda >= 0.0 else -1.0
 
 
 ## Quem caiu volta no mesmo corpo, longe dos adversários, com as armas iniciais.
@@ -327,17 +419,18 @@ func volta_em(c: Combatente) -> float:
 
 
 func _ao_eliminar(quem: Combatente, por: Combatente) -> void:
-	var q: Dictionary = placar[quem.estado.uid]
-	q.tempo = duracao
-	q.quedas += 1
-	q.posicao = vivos().size() + 1
-	if por and por != quem:
+	if placar.has(quem.estado.uid):
+		var q: Dictionary = placar[quem.estado.uid]
+		q.tempo = duracao
+		q.quedas += 1
+		q.posicao = vivos().size() + 1
+	if por and por != quem and placar.has(por.estado.uid):
 		placar[por.estado.uid].eliminacoes += 1
 		if por == _eu:
 			var a: String = por.estado.arma_atual().name
 			_armas_do_jogador[a] = _armas_do_jogador.get(a, 0) + 1
 		pontos[lado(por)] = pontos.get(lado(por), 0) + 1
-	if resolver.participantes.size() > 2:
+	if resolver.participantes.size() > 2 and not (tem_ondas() and lado(quem) == 1):
 		aviso.emit("%s eliminou %s" % [por.estado.nome, quem.estado.nome] if por else "%s ficou fora da zona" % quem.estado.nome)
 
 
@@ -346,6 +439,21 @@ func _ao_cairem(lista: Array) -> void:
 		return
 	if config.vitoria == "score" and config.pontos > 0 and pontos.values().max() >= config.pontos:
 		_terminar(_lado_na_frente())
+		return
+	if tem_ondas():
+		var restam := [0, 0]
+		for c in vivos():
+			restam[lado(c)] += 1
+		if restam[1] == 0 and _prox_onda < 0.0 and onda > 0:
+			if onda >= config.ondas.list.size():
+				_terminar(0 if restam[0] > 0 else -1)
+				return
+			if restam[0] > 0:
+				_prox_onda = duracao + config.ondas.pause_s
+		if restam[0] == 0:
+			_terminar(1)
+		elif jogador and lista.has(jogador):
+			_assistir_em_breve()
 		return
 	if config.retorno > 0.0:
 		for c in lista:
@@ -356,14 +464,22 @@ func _ao_cairem(lista: Array) -> void:
 		restam[lado(c)] = true
 	if restam.size() > 1:
 		if jogador and lista.has(jogador) and espectador:
-			espectador.alvo = null
-			get_tree().create_timer(1.6).timeout.connect(func(): if not terminou and is_instance_valid(jogador) and not jogador.estado.vivo(): espectador.ativar())
+			_assistir_em_breve()
 		return
 	_terminar(restam.keys()[0] if restam.size() == 1 else -1)
 
 
+func _assistir_em_breve() -> void:
+	if espectador == null:
+		return
+	espectador.alvo = null
+	get_tree().create_timer(1.6).timeout.connect(func(): if not terminou and is_instance_valid(jogador) and not jogador.estado.vivo(): espectador.ativar())
+
+
 ## Lado com mais pontos ou, no último de pé, com mais gente viva e mais vida. Igualdade = empate (-1).
 func _lado_na_frente() -> int:
+	if tem_ondas():
+		return 1  # o tempo acabou sem vencer todas as ondas
 	var nota := {}
 	for l in pontos:
 		nota[l] = pontos[l] if config.vitoria == "score" else 0
@@ -381,11 +497,11 @@ func _terminar(l: int) -> void:
 	vencedor = null
 	for c in resolver.participantes:
 		c.controles_ativos = false
-		if c.estado.vivo():
+		if c.estado.vivo() and placar.has(c.estado.uid):
 			placar[c.estado.uid].tempo = duracao
 			placar[c.estado.uid].posicao = 1
 		if lado(c) == l:
-			if vencedor == null or placar[c.estado.uid].eliminacoes > placar[vencedor.estado.uid].eliminacoes:
+			if vencedor == null or placar.has(c.estado.uid) and placar[c.estado.uid].eliminacoes > placar[vencedor.estado.uid].eliminacoes:
 				vencedor = c
 			if c.estado.vivo() and c.visual:
 				c.visual.comemorar()

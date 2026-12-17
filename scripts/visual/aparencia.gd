@@ -4,6 +4,8 @@ extends RefCounted
 
 const KIT := "res://assets/kaykit/"
 const F := "res://assets/electus/futurista/"
+## Corpos só de adversários: não aparecem nas escolhas do jogador.
+const INIMIGOS := {"guardiao": "res://assets/electus/guardiao/guardiao.glb"}
 const PERSONAGENS := {
 	"cavaleiro": KIT + "personagens/Knight.glb",
 	"barbaro": KIT + "personagens/Barbarian.glb",
@@ -72,6 +74,8 @@ const ARMAS := {
 		"ponta": 0.0, "base": 0.0, "repouso": "1H_Ranged_Aiming", "projetil": "flecha"},
 	"cajado": {"cena": KIT + "armas/staff.gltf", "golpes": ["Spellcast_Shoot"],
 		"ponta": 1.2, "base": 0.0, "repouso": "Idle", "projetil": "energia"},
+	"marreta_pedra": {"cena": "res://assets/electus/guardiao/marreta_pedra.glb", "golpes": ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Chop"],
+		"ponta": 1.7, "base": 0.9, "repouso": "2H_Melee_Idle"},
 	"rifle": {"cena": F + "rifle.glb", "golpes": ["2H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "raio", "som": "laser"},
 	"feixe": {"cena": F + "feixe.glb", "golpes": ["2H_Ranged_Shoot"],
@@ -164,9 +168,13 @@ static func tingir(no: Node, arma: Dictionary) -> void:
 				m.set_surface_override_material(i, mat)
 
 
+static func corpo(modelo: String) -> String:
+	return INIMIGOS.get(modelo, PERSONAGENS.get(modelo, PERSONAGENS.cavaleiro))
+
+
 ## Personagem parado com a arma na mão, para menus e editores.
 static func boneco(modelo: String, cores := {}, arma := {}) -> Node3D:
-	var b: Node3D = (load(PERSONAGENS.get(modelo, PERSONAGENS.cavaleiro)) as PackedScene).instantiate()
+	var b: Node3D = (load(corpo(modelo)) as PackedScene).instantiate()
 	b.scale = Vector3.ONE * ESCALA_PERSONAGEM
 	pintar(b, cores)
 	var info := modelo_da_arma(arma) if not arma.is_empty() else {}

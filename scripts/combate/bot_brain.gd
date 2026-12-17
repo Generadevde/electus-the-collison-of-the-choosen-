@@ -44,6 +44,7 @@ var _desvio_ate := 0.0
 var _desvio := Vector3.ZERO
 var _pouso := Vector3.INF
 var arma_fixa := true        ## no duelo a arma é a da rodada
+var cacador := false         ## adversário de onda: sabe por onde anda o alvo mais próximo
 var _itens_ruins := {}       ## uid -> até quando ignorar
 
 
@@ -181,6 +182,12 @@ func _mirar(p: Dictionary) -> Vector3:
 
 func _decidir() -> void:
 	percepcao.atualizar()
+	if cacador and percepcao.inimigos().is_empty():
+		var perto: Combatente
+		for c in resolver.participantes:
+			if c.estado.vivo() and corpo.estado.pode_atingir(c.estado) and (perto == null or Regras.distancia_h(corpo.global_position, c.global_position) < Regras.distancia_h(corpo.global_position, perto.global_position)):
+				perto = c
+		percepcao.avisar(perto)
 	_escolher_alvo()
 	_quer_atacar = false
 	var e := corpo.estado
@@ -220,6 +227,10 @@ func _decidir() -> void:
 	_parado_em_alcance = false
 	if _cuidar_de_si(d):
 		return
+	if is_instance_valid(alvo) and cacador:
+		estado_txt = "procura"
+		_ir_para(ultima_pos)
+		return
 	if is_instance_valid(alvo) and sem_ver <= dif.memory_s and rng.randf() < maxf(perfil.pursue, 0.05) + (0.5 if estado_txt == "procura" else 0.0):
 		estado_txt = "procura"
 		_ir_para(ultima_pos)
@@ -251,7 +262,7 @@ func _pensar_magia(d: float) -> void:
 				if socorro or e.escudo == 0 and (ataque or e.vida < e.vida_max * 0.6) and d < 12.0 and rng.randf() < 0.5:
 					_conjurar = i
 			"pulse":
-				if d < m.pulse.radius_m * 0.85 and (ataque or e.vida < e.vida_max * 0.4) and rng.randf() < 0.45:
+				if d < m.pulse.radius_m * 0.85 and (ataque or e.vida < e.vida_max * 0.4 or m.has("reserved")) and rng.randf() < 0.45:
 					_conjurar = i
 			"projectile":
 				if d > 4.0 and d < 24.0 and rng.randf() < 0.5:
@@ -462,6 +473,11 @@ func _perceber_ameaca() -> void:
 	if _guardar_em >= 0.0:
 		return
 	var e := alvo.estado
+	if e.fase == EstadoCombate.Fase.CONJURA and e.magias[e.conjurando].operation == "pulse" and e.magias[e.conjurando].cast_s > 0.6:
+		# Golpe de área lento: sai da marca, se a dificuldade deixar.
+		if Regras.distancia_h(corpo.global_position, alvo.global_position) < e.magias[e.conjurando].pulse.radius_m + 0.5 and rng.randf() < dif.guard_chance * 0.5:
+			_recuo_ate = _relogio + 0.9
+		return
 	if e.fase != EstadoCombate.Fase.PREPARO or e.a_distancia():
 		return
 	var golpe := e.uid * 100000 + e.golpes

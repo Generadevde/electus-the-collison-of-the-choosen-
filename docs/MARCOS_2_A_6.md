@@ -179,8 +179,8 @@ Design: seções 04, 14, 20.
 ### Marco 6 — Expansão
 
 **Sessão 1 — Sobrevivência e chefe**
-- [ ] Ondas de inimigos como dados do modo, solo ou em equipe, com resultado válido
-- [ ] Chefe grande com três ataques telegrafados, modelo e animação próprios
+- [x] Ondas de inimigos como dados do modo, solo ou em equipe, com resultado válido
+- [x] Chefe grande com três ataques telegrafados, modelo e animação próprios
 
 **Sessão 2 — Áudio**
 - [ ] Volumes por categoria, ambiente, trilha por estado da partida, sons dos golpes novos

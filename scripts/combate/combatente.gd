@@ -32,10 +32,10 @@ func configurar(est: EstadoCombate, modelo_visual: String) -> void:
 	floor_snap_length = 0.4  # acompanha descidas do relevo
 	var forma := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = est.combate.capsule_radius_m
-	cap.height = ALTURA
+	cap.radius = est.raio
+	cap.height = altura()
 	forma.shape = cap
-	forma.position.y = ALTURA / 2.0
+	forma.position.y = altura() / 2.0
 	add_child(forma)
 	if com_visual:
 		visual = VisualCombatente.new()
@@ -100,8 +100,12 @@ func reviver(pos: Vector3) -> void:
 		visual.reviver()
 
 
+func altura() -> float:
+	return ALTURA * estado.escala
+
+
 func torso() -> Vector3:
-	return global_position + Vector3.UP * estado.combate.torso_height_m
+	return global_position + Vector3.UP * estado.combate.torso_height_m * estado.escala
 
 
 func ao_apanhar() -> void:

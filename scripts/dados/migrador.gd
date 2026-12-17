@@ -59,13 +59,15 @@ static func migrar(d: Dictionary) -> Dictionary:
 			if not d.has(g):
 				d[g] = _padrao()[g]
 		d.schema_version = 9
+	if int(d.get("schema_version", 0)) == 9:
+		d.schema_version = 10  # só campos novos opcionais
 	return d
 
 
 ## Modos padrão apontando só para o que o catálogo antigo tem.
 static func _modos_para(d: Dictionary, modos: Array) -> Array:
 	var tem := func(grupo: String, id: String) -> bool: return d.get(grupo, []).any(func(x): return x.id == id)
-	for m in modos:
+	for m in modos.filter(func(x): return not x.has("waves")):
 		if not tem.call("maps", m.map):
 			m.map = d.maps[0].id
 		if not tem.call("actors", m.actor):
@@ -73,7 +75,7 @@ static func _modos_para(d: Dictionary, modos: Array) -> Array:
 		if not tem.call("zones", m.zone):
 			m.zone = ""
 		m.weapons = m.weapons.filter(func(w): return tem.call("weapons", w))
-	return modos
+	return modos.filter(func(x): return not x.has("waves"))  # as ondas usam atores que a versão antiga não tem
 
 
 ## Copia do catálogo padrão os grupos que a versão antiga não tinha.

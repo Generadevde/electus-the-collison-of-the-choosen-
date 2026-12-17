@@ -87,6 +87,16 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Perfil:** nível e título não dão vantagem. Conta partida terminada, ou em que o jogador já caiu. Sair em pé, treinamento e partida só de bots não contam.
 - **Conquista retroativa:** criações salvas antes do perfil existir não dão "Primeira criação"; a próxima que for salva dá.
 
+### Marco 6
+
+- **Catálogo versão 10:** `waves` nos modos; `reserved`, `steady`, `scale`, `radius_m` e `guard` para adversários.
+- **Um só sistema de ondas:** a caçada ao chefe é um modo com uma onda. O Guardião golpeia com a marreta e usa duas magias, pelo mesmo `CombatResolver`.
+- **"Firme" vale só para o chefe:** ele não é empurrado nem interrompido. Sem isso, o Pulso o travaria para sempre.
+- **Adversários de onda sabem onde está o alvo mais próximo** quando não percebem ninguém, para a onda não ficar parada num canto. Os outros bots seguem só com a percepção.
+- **Com aliados**, os grupos crescem em número e quem vem sozinho cresce em vida.
+- **Números novos** foram ajustados para bots na dificuldade Normal: o grupo venceu 4 de 10 partidas na Sobrevivência e 5 de 10 no chefe. Uma pessoa desvia melhor que os bots, então pode ficar fácil.
+- **No tema Futurista** os adversários das ondas continuam sendo esqueletos e o Guardião.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

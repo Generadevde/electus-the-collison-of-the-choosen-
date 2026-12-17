@@ -74,6 +74,13 @@ def regras(d):
             erros.append(f'{m["id"]}: vitória por pontos sem limite de pontos nem de tempo')
         if m['victory'] == 'last' and m['respawn_s'] and not m['time_s']:
             erros.append(f'{m["id"]}: com retorno e último de pé, precisa de tempo')
+        if (m['victory'] == 'waves') != ('waves' in m):
+            erros.append(f'{m["id"]}: vitória por ondas e lista de ondas andam juntas')
+        if 'waves' not in m and m['participants'] < 2:
+            erros.append(f'{m["id"]}: precisa de pelo menos dois participantes')
+        for onda in m.get('waves', {}).get('list', []):
+            for x in onda:
+                ref(m['id'], 'actors', x['actor'])
         if m['teams'] > m['participants']:
             erros.append(f'{m["id"]}: mais equipes do que participantes')
     for a in d['actors']:
