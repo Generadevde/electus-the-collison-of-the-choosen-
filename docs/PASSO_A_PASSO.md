@@ -19,9 +19,9 @@ O `electus` no fim do primeiro comando dá um nome curto à pasta. O modo `auto`
 Cole isto e pode sair:
 
 ```
-Leia o CLAUDE.md e faça o Marco 1 inteiro, sozinho, do jeito que ele manda.
+Leia o CLAUDE.md e faça os seis marcos em ordem, sozinho, do jeito que ele manda.
 Eu não vou estar aqui. Não pare para me perguntar nada: decida, anote e siga.
-Quando terminar, escreva o relatório e pare.
+Feche cada marco com relatório e etiqueta antes de começar o próximo.
 ```
 
 Deixe o notebook ligado, na tomada, sem suspender ao fechar a tampa.
@@ -34,9 +34,10 @@ Guia: https://code.claude.com/docs/pt/remote-control
 
 ## 4. Quando voltar
 
-1. Leia `docs/RELATORIO_MARCO_1.md` e a parte de decisões em `docs/PONTOS_EM_ABERTO.md`.
-2. Abra o jogo e jogue três duelos com cada arma.
-3. Peça as correções em linguagem normal:
+1. Leia os `docs/RELATORIO_MARCO_N.md` que existirem e a parte de decisões em `docs/PONTOS_EM_ABERTO.md`.
+2. Comece pelo duelo: jogue três vezes com cada arma. Se o combate não agradar, corrija isso antes de olhar o resto, porque todos os marcos dependem dele.
+3. Para ver o jogo como estava no fim de um marco: `git checkout marco-1` (e `git checkout main` para voltar).
+4. Peça as correções em linguagem normal:
 
 ```
 Joguei. O preparo da espada está difícil de ver e o bot fica parado
@@ -48,15 +49,12 @@ atrás da caixa. Corrija os dois e me diga como testar.
 Abra a pasta de novo, rode `claude --permission-mode auto --continue` e diga:
 
 ```
-Continue o Marco 1 de onde parou, pelo docs/MARCO_1_TAREFAS.md.
+Continue de onde parou. Veja o docs/DIARIO.md e as caixas marcadas.
 ```
 
-## 6. Depois do Marco 1
+## 6. Depois
 
-Se, depois das correções, der vontade de jogar mais uma rodada, o núcleo passou. Só então:
-
-- conectar o Tripo (ver `docs/TRIPO.md`) para trocar as formas simples por modelos;
-- pedir o Marco 2 (Battle Royale com 8 participantes).
+Com o jogo do seu gosto, conecte o Tripo (ver `docs/TRIPO.md`) para trocar as formas simples por modelos.
 
 ## Onde está cada coisa
 
@@ -64,8 +62,9 @@ Se, depois das correções, der vontade de jogar mais uma rodada, o núcleo pass
 |---|---|
 | `CLAUDE.md` | Regras que o Claude Code lê sozinho ao abrir |
 | `docs/GUIA_v0.5_MARCO_1.md` | O que construir agora |
-| `docs/MARCO_1_TAREFAS.md` | As sete sessões, com caixas para marcar |
-| `docs/RELATORIO_MARCO_1.md` | Aparece no fim: o que foi feito e o que conferir |
+| `docs/MARCO_1_TAREFAS.md` | As sete sessões do Marco 1 |
+| `docs/MARCOS_2_A_6.md` | O que entra em cada marco seguinte |
+| `docs/RELATORIO_MARCO_N.md` | Um por marco, aparece quando ele fecha |
 | `docs/PONTOS_EM_ABERTO.md` | Dúvidas para resolver jogando |
 | `docs/DESIGN_v0.4.md` | Visão completa do jogo |
 | `docs/ADICOES_AO_DESIGN.md` | Ideias novas depois da v0.4 (minimapa) |

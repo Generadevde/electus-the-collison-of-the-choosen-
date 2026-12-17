@@ -70,7 +70,7 @@ Sete sessões, feitas em sequência pelo Claude Code sem esperar o autor. Cada u
 - [ ] Exportar e medir 60 s após aquecimento: tempo de quadro mediano e p95 (alvo 16,7 ms)
 - [ ] Se houver quedas, comparar em 1280 × 720 e com sombras reduzidas
 - [ ] Escrever `docs/RELATORIO_MARCO_1.md`
-- [ ] Parar aqui. Não iniciar o Marco 2 sem o autor pedir.
+- [ ] `git tag marco-1`, `git push --tags` e seguir para o Marco 2 em `MARCOS_2_A_6.md`
 
 **Fica para o autor:** jogar três duelos com cada arma e anotar em `PONTOS_EM_ABERTO.md` onde foi difícil reconhecer o preparo ou entender um acerto.
 

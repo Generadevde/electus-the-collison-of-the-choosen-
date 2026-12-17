@@ -2,6 +2,8 @@
 Proposta para o protótipo no Godot | 17 de dezembro de 2026
 
 ## Pedido para o Claude Code
+> Atualização de 17/12/2026: o autor liberou os seis marcos em sequência. Este guia continua valendo para o Marco 1; ao concluí-lo, siga para `MARCOS_2_A_6.md` em vez de parar.
+
 Inspecione primeiro o projeto e preserve o trabalho existente. Implemente somente o Marco 1 descrito abaixo. Use catalogo.json como fonte de valores. Mostre como abrir o duelo, relate testes executados e separe os pontos que precisam de avaliação jogando. Pare antes de iniciar o Battle Royale.
 
 ## O que abrir e jogar
