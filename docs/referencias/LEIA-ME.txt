@@ -1,0 +1,3 @@
+ELECTUS — 15 referências visuais
+
+Estas imagens foram geradas por IA para orientar o desenvolvimento: não são capturas reais do jogo nem arquivos de modelos 3D. Use-as junto ao documento de design. Reaproveite kits modulares, materiais e esqueletos de personagens. Preserve a estética 3D estilizada e a interface limpa. Logos, textos, valores e detalhes visuais são sugestões; mantenha as regras oficiais do documento. Priorize assets licenciados para uso no projeto, desempenho e jogabilidade; não tente replicar cada imagem pixel por pixel.

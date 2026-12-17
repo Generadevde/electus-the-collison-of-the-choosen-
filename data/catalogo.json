@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "weapons": [
+    {
+      "id": "weapon.espada",
+      "name": "Espada curta",
+      "damage": 25,
+      "windup_s": 0.2,
+      "active_s": 0.1,
+      "recovery_s": 0.35,
+      "reach_m": 2.1,
+      "arc_deg": 100
+    },
+    {
+      "id": "weapon.martelo",
+      "name": "Martelo de guarda",
+      "damage": 45,
+      "windup_s": 0.55,
+      "active_s": 0.15,
+      "recovery_s": 0.65,
+      "reach_m": 2.5,
+      "arc_deg": 75
+    }
+  ],
+  "actors": [
+    {
+      "id": "actor.duelista",
+      "name": "Duelista",
+      "hp": 100,
+      "speed_mps": 5,
+      "weapons": [
+        "weapon.espada",
+        "weapon.martelo"
+      ],
+      "spells": []
+    }
+  ],
+  "maps": [
+    {
+      "id": "map.patio",
+      "name": "Pátio",
+      "size_m": 50,
+      "spawns": [
+        [
+          -8,
+          0
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "cover": [
+        {
+          "center_xz": [
+            0,
+            -5
+          ],
+          "size_xyz": [
+            3,
+            2,
+            2
+          ]
+        },
+        {
+          "center_xz": [
+            0,
+            5
+          ],
+          "size_xyz": [
+            3,
+            2,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "spells": [
+    {
+      "id": "spell.pulso",
+      "name": "Pulso",
+      "effect": "push",
+      "radius_m": 4,
+      "push_m": 2,
+      "cooldown_s": 8
+    }
+  ]
+}

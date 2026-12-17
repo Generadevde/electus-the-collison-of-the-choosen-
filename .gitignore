@@ -1,0 +1,15 @@
+# Godot 4
+.godot/
+*.translation
+export_presets.cfg
+
+# Exportações
+/build/
+/export/
+
+# Python
+__pycache__/
+
+# Sistema
+.DS_Store
+*~

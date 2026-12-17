@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "weapons",
+    "actors",
+    "maps",
+    "spells"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "weapons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "damage",
+          "windup_s",
+          "active_s",
+          "recovery_s",
+          "reach_m",
+          "arc_deg"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^weapon[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "damage": {
+            "type": "number",
+            "minimum": 1
+          },
+          "windup_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "active_s": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "recovery_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reach_m": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "arc_deg": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 180
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 100
+    },
+    "actors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "hp",
+          "speed_mps",
+          "weapons",
+          "spells"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^actor[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hp": {
+            "type": "number",
+            "minimum": 1
+          },
+          "speed_mps": {
+            "type": "number",
+            "minimum": 1
+          },
+          "weapons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^weapon[.][a-z0-9_]+$"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "spells": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^spell[.][a-z0-9_]+$"
+            },
+            "minItems": 0,
+            "maxItems": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "maps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "size_m",
+          "spawns",
+          "cover"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^map[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size_m": {
+            "const": 50
+          },
+          "spawns": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -25
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "cover": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "center_xz",
+                "size_xyz"
+              ],
+              "properties": {
+                "center_xz": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -25
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "size_xyz": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0.1
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "spells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "effect",
+          "radius_m",
+          "push_m",
+          "cooldown_s"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^spell[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effect": {
+            "const": "push"
+          },
+          "radius_m": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "push_m": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "cooldown_s": {
+            "type": "number",
+            "minimum": 0.1
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 100
+    }
+  },
+  "additionalProperties": false
+}
