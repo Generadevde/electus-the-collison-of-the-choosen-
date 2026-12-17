@@ -37,6 +37,19 @@ static func migrar(d: Dictionary) -> Dictionary:
 		if not d.bot_profiles.any(func(x): return x.id == "profile.suporte"):
 			d.bot_profiles.append_array(_padrao().bot_profiles.filter(func(x): return x.id == "profile.suporte"))
 		d.schema_version = 6
+	if int(d.get("schema_version", 0)) == 6:
+		# Temas e o que eles usam entram juntos; nada do arquivo antigo é trocado.
+		var novo := _padrao()
+		for g in ["weapons", "items", "loot_tables", "weapon_classes", "themes"]:
+			if not d.has(g):
+				d[g] = []
+			var tem := {}
+			for x in d[g]:
+				tem[x.id] = true
+			for x in novo[g]:
+				if not tem.has(x.id):
+					d[g].append(x)
+		d.schema_version = 7
 	return d
 
 

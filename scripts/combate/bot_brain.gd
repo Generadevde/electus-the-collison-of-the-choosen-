@@ -212,7 +212,7 @@ func _decidir() -> void:
 		_cuidar_de_si(d)
 		return
 	var desarmado: bool = e.armas[0].is_empty() and e.armas[1].is_empty()
-	if resolver.loot and (not ve_alvo or d > (6.0 if desarmado else 18.0)) and _coletar(desarmado):
+	if resolver.loot and (not ve_alvo or d > (2.0 if desarmado else 18.0) or desarmado and _arma_a_mao()) and _coletar(desarmado):
 		return
 	if ve_alvo and (d <= perfil.engage_m or sem_ver < 0.5 and d < 12.0):
 		_combater(d)
@@ -316,7 +316,7 @@ static func valor_arma(a: Dictionary) -> float:
 	var v: float = a.damage / maxf(a.windup_s + a.active_s + a.recovery_s, 0.1)
 	if a.kind == "projectile":
 		return v + 18.0
-	v += (a.reach_m - 1.5) * 8.0
+	v += minf(a.reach_m - 1.5, 2.0) * 8.0
 	if a.has("guard"):
 		v += 12.0
 	return v
@@ -380,6 +380,11 @@ func _coletar(desarmado: bool) -> bool:
 		_itens_ruins[melhor.uid] = _relogio + 3.0  # se não der certo, não insiste
 	_ir_para(melhor.pos)
 	return true
+
+
+## Há arma no chão a um passo? Desarmado, vale pegar mesmo sob ataque.
+func _arma_a_mao() -> bool:
+	return resolver.loot.itens.values().any(func(it): return it.ref.begins_with("weapon.") and Regras.distancia_h(corpo.global_position, it.pos) < 2.5)
 
 
 func _interesse(it: Dictionary) -> float:

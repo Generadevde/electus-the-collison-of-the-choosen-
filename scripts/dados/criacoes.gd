@@ -136,6 +136,6 @@ static func catalogo_com(arena_id: String, com_armas: bool) -> Catalogo:
 		else:
 			d.weapons.append(reg)
 			for t in d.loot_tables:
-				if t.id == "loot.armas":
+				if t.id in ["loot.armas", "loot.f_armas"]:
 					t.entries.append({"ref": reg.id, "weight": 3, "qty": 1})
 	return Catalogo.de_dicionario(d)

@@ -3,7 +3,7 @@ extends Node3D
 
 var _ui: Control
 var _painel: Control
-var _cfg := {"modo": "mode.battle_royale", "dificuldade": "difficulty.normal", "armas": true, "assistir": false, "arenas": {}, "modelo": "cavaleiro"}
+var _cfg := {"modo": "mode.battle_royale", "dificuldade": "difficulty.normal", "armas": true, "assistir": false, "arenas": {}, "modelo": "cavaleiro", "tema": ""}
 var _regras := {}            ## cópia editável do modo escolhido (mesmo formato de match_modes)
 var _heroi: Node3D
 var _erro: Label
@@ -162,6 +162,7 @@ func nova_partida() -> void:
 	if not mapas.any(func(m): return m[1] == r.map):
 		r.map = mapas[0][1]
 	var refaz := func(campo: String, x): r[campo] = x; nova_partida.call_deferred()
+	var temas := [["Do mapa", ""]] + cat.lista("themes").map(func(t): return [t.name, t.id])
 	var pers := Aparencia.PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize(), k])
 	var inicios := Inicios.MODOS.filter(func(x): return x[1] != "equipes" or r.teams > 0)
 	if r.teams == 0 and r.start == "equipes":
@@ -173,6 +174,7 @@ func nova_partida() -> void:
 	var esq := [
 		Estilo.escolha("Modo", modos, _cfg.modo, func(x): _escolher_modo(x, registros[x])),
 		Estilo.escolha("Mapa", mapas, r.map, func(x): r.map = x),
+		Estilo.escolha("Tema", temas, _cfg.tema, func(x): _cfg.tema = x),
 		Estilo.escolha("Bots", numeros.map(func(n): return [str(n), n]), int(r.participants) - 1, func(x): r.participants = x + 1),
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
@@ -288,7 +290,7 @@ func _iniciar() -> void:
 		return
 	Dados.catalogo = c
 	Sessao.config = Sessao.de_modo(_regras)
-	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir}, true)
+	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir, "tema": _cfg.tema}, true)
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 

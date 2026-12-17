@@ -3,10 +3,10 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 6
+const VERSAO := 7
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
-const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes"]
+const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes", "themes"]
 
 var dados: Dictionary = {}
 var erros: PackedStringArray = []
@@ -82,6 +82,17 @@ func _validar_e_indexar(d: Dictionary) -> void:
 	for s in d["spells"]:
 		if not s.has(s["operation"]):
 			erros.append("%s: falta o bloco %s" % [s["id"], s["operation"]])
+	for t in d["themes"]:
+		for r in t["include"] + t["weapons"] + t["items"] + t["loot"].map(func(x): return x["from"]) + t["loot"].map(func(x): return x["to"]):
+			_ref(t["id"], r)
+		if t["include"].is_empty() and (t["weapons"].is_empty() or t["characters"].is_empty()):
+			erros.append("%s: tema sem armas ou sem personagens" % t["id"])
+		for r in t["include"]:
+			if not item(r).get("include", []).is_empty():
+				erros.append("%s: só pode incluir temas simples" % t["id"])
+	for m in d["maps"]:
+		if m.has("theme"):
+			_ref(m["id"], m["theme"])
 	for m in d["match_modes"]:
 		for r in [m["map"], m["actor"]] + m["weapons"] + ([m["zone"]] if m["zone"] != "" else []):
 			_ref(m["id"], r)

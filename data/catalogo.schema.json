@@ -15,11 +15,12 @@
     "maps",
     "spells",
     "weapon_classes",
-    "match_modes"
+    "match_modes",
+    "themes"
   ],
   "properties": {
     "schema_version": {
-      "const": 6
+      "const": 7
     },
     "combat": {
       "type": "object",
@@ -931,6 +932,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "theme": {
+            "type": "string",
+            "pattern": "^theme[.][a-z0-9_]+$"
           }
         },
         "additionalProperties": false
@@ -1374,6 +1379,144 @@
               "centralizado",
               "equipes"
             ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "themes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "text",
+          "skin",
+          "include",
+          "weapons",
+          "items",
+          "characters",
+          "loot",
+          "palette"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^theme[.][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "skin": {
+            "enum": [
+              "medieval",
+              "futurista",
+              "misto"
+            ]
+          },
+          "include": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "pattern": "^theme[.][a-z0-9_]+$"
+            }
+          },
+          "weapons": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 60,
+            "items": {
+              "type": "string",
+              "pattern": "^weapon[.][a-z0-9_]+$"
+            }
+          },
+          "items": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 60,
+            "items": {
+              "type": "string",
+              "pattern": "^item[.][a-z0-9_]+$"
+            }
+          },
+          "characters": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 60,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "loot": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^loot[.][a-z0-9_]+$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^loot[.][a-z0-9_]+$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "palette": {
+            "type": "object",
+            "required": [
+              "sun",
+              "sky_top",
+              "sky_horizon",
+              "cloud",
+              "ambient",
+              "fog"
+            ],
+            "properties": {
+              "sun": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "sky_top": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "sky_horizon": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "cloud": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "ambient": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "fog": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false

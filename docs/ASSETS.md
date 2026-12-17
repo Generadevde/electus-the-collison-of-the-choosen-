@@ -18,6 +18,7 @@ O texto da licença está em cada pasta (`LICENSE.txt`).
 |---|---|
 | `assets/electus/martelo.glb` | Blender, por `tools/blender/modelar_martelo.py` |
 | `assets/electus/natureza/` (árvores, pedras, capim, poção, cristal) | Blender, por `tools/blender/modelar_natureza.py` |
+| `assets/electus/futurista/` (16 peças de cenário, 3 armas, 2 itens, 2 androides) | Blender, por `tools/blender/modelar_futurista.py`; os androides usam o esqueleto e as animações do Knight do KayKit (CC0) |
 | `assets/electus/icones/` | Imagens dos próprios modelos, por `tools/gerar_icones.gd` |
 | Sons do combate | Sintetizados por código em `scripts/visual/sons.gd` |
 | Céu, marcas de alcance, guarda, rastros e partículas | Shaders e código em `scripts/visual/` |

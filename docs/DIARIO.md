@@ -54,3 +54,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Bots seguem, avisam e dividem alvos; perfil Suporte. Câmera livre, assumir e devolver um bot. Aliados e objetivos no minimapa.
 - Testes: 74 sem janela e 6 com janela, 0 falhas. Exportado: p95 entre 6,5 e 9,1 ms.
 - Pendente para o autor: jogar cada modo e dizer se duração e magias agradam.
+
+### Marco 5, sessão 1
+
+- Temas Medieval, Futurista e Misto como dados; arena Estação Cobalto; rifle de energia, emissor de feixe, dois itens e dois androides modelados no projeto.
+- Testes: 80 sem janela, 0 falhas, incluindo partidas nos três temas.
+- Pendente para o autor: dizer se o estilo futurista agrada.

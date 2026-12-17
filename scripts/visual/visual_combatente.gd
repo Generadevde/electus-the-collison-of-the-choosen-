@@ -41,6 +41,7 @@ var _caindo := false
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
 var _marcas_equipe: Array = []
+var _feixe: MeshInstance3D
 var _barra: MeshInstance3D
 var _mat_barra: ShaderMaterial
 var _passo := 0.0
@@ -193,6 +194,13 @@ func _trocar_arma(arma: Dictionary) -> void:
 	if arma.is_empty():
 		return
 	_info_arma = Aparencia.modelo_da_arma(arma)
+	if _feixe:
+		_feixe.queue_free()
+		_feixe = null
+	if _info_arma.has("feixe"):
+		_feixe = Efeitos.feixe(Color(arma.get("color", "#40e0ff")))
+		_feixe.visible = false
+		add_child(_feixe)
 	_repouso.animation = _info_arma.repouso
 	_arma = (load(_info_arma.cena) as PackedScene).instantiate() if _info_arma.cena != "" else Node3D.new()
 	(_mao_e if _info_arma.get("mao", "d") == "e" else _mao_d).add_child(_arma)
@@ -274,6 +282,8 @@ func atualizar(delta: float) -> void:
 		_:
 			_setor.visible = false
 	_brilho_arma.albedo_color = cor
+	if _feixe:
+		_mostrar_feixe(e)
 	if _arma and _ponta:
 		_rastro.atualizar(_base.global_position, _ponta.global_position, e.fase == EstadoCombate.Fase.ATIVA and not e.a_distancia(), delta)
 	if _piscar > 0.0:
@@ -296,7 +306,7 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 		EstadoCombate.Fase.ATIVA:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[1] - g[0]) / maxf(arma.active_s, 0.01))
-			Sons.tocar(corpo, "disparo" if e.a_distancia() else "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
+			Sons.tocar(corpo, _info_arma.som if _info_arma.has("som") else "disparo" if e.a_distancia() else "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
 		EstadoCombate.Fase.RECUPERACAO:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[2] - g[1]) / maxf(arma.recovery_s, 0.01))
@@ -333,6 +343,22 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 				Sons.tocar(corpo, "cura")
 			if antes >= 0 and antes != EstadoCombate.Fase.GUARDA and antes != EstadoCombate.Fase.CONJURA:
 				parar_acao()
+
+
+## O feixe sai do cano e vai até o alcance ou a primeira parede. Só desenho: quem acerta é o CombatResolver.
+func _mostrar_feixe(e: EstadoCombate) -> void:
+	_feixe.visible = e.fase == EstadoCombate.Fase.ATIVA
+	if not _feixe.visible:
+		return
+	var de: Vector3 = _arma.global_transform * _info_arma.feixe
+	var alcance: float = e.arma_atual().reach_m
+	var ate := corpo.torso() + e.dir_golpe * alcance
+	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(corpo.torso(), ate, 1))
+	if r:
+		ate = r.position
+	var y := (ate - de).normalized()
+	var x := y.cross(Vector3.UP).normalized()
+	_feixe.global_transform = Transform3D(Basis(x, y * de.distance_to(ate), x.cross(y)), (de + ate) / 2.0)
 
 
 func apanhar() -> void:

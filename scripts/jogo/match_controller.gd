@@ -27,6 +27,7 @@ var placar := {}               ## uid -> {nome, eliminacoes, dano, tempo, posica
 var duracao := 0.0
 var _prox_percepcao := 0.0
 var _escolhido := Vector2.INF
+var tema: Tema
 var lado_de := {}              ## uid -> equipe, ou o próprio índice quando é cada um por si
 var pontos := {}               ## lado -> eliminações válidas
 var serie := {}                ## lado -> rodadas vencidas
@@ -46,6 +47,7 @@ func montar(a: Arena, c: Node3D, r: CombatResolver, cfg := {}) -> void:
 	resolver = r
 	config = Sessao.PADRAO.duplicate()
 	config.merge(cfg, true)
+	tema = Tema.da_partida(Dados.catalogo, config)
 	resolver.caidos.connect(_ao_cairem)
 	resolver.impacto.connect(_ao_impactar)
 	resolver.eliminado.connect(_ao_eliminar)
@@ -118,7 +120,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 	var ator := cat.ator(config.ator)
 	var n := int(config.participantes)
 	var inicio := _pontos_de_inicio(n, rng)
-	var elenco := Aparencia.PERSONAGENS.keys()
+	var elenco := tema.personagens
 	var nomes := NOMES.duplicate()
 	var duelo: bool = config.modo == "duelo"
 	for i in n:
@@ -133,7 +135,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
 		c.name = "Jogador" if i == 0 else ("Bot" if i == 1 else "Bot%d" % i)
-		var modelo: String = config.modelo if i == 0 else ("esqueleto_guerreiro" if duelo else elenco[rng.randi() % elenco.size()])
+		var modelo: String = config.modelo if i == 0 and not so_bots else ("esqueleto_guerreiro" if duelo and tema.pele == "medieval" else elenco[rng.randi() % elenco.size()])
 		c.configurar(est, modelo)
 		combatentes.add_child(c)
 		c.global_position = inicio[i]
@@ -151,7 +153,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 			c.percepcao = percepcao_jogador
 			c.atingido.connect(func(_d, _g, por): if percepcao_jogador: percepcao_jogador.avisar(por))
 		else:
-			est.nome = ("Esqueleto" if i == 1 else "Cavaleiro") if duelo else nomes.pop_at(rng.randi() % nomes.size()) if not nomes.is_empty() else "Bot %d" % i
+			est.nome = (("Esqueleto" if i == 1 else "Cavaleiro") if tema.pele == "medieval" else ("Sentinela" if i == 1 else "Androide")) if duelo else nomes.pop_at(rng.randi() % nomes.size()) if not nomes.is_empty() else "Bot %d" % i
 			if duelo:
 				# Espada nas rodadas ímpares, martelo nas pares, antes de liberar o controle.
 				est.trocar_arma((rodada + 1) % 2)
@@ -178,7 +180,7 @@ func _armar(est: EstadoCombate) -> void:
 	var cat: Catalogo = Dados.catalogo
 	var lista: Array = config.armas if not config.armas.is_empty() else cat.ator(config.ator).weapons
 	for k in 2:
-		est.armas[k] = cat.arma(lista[k]) if k < lista.size() else {}
+		est.armas[k] = cat.arma(tema.arma(lista[k])) if k < lista.size() else {}
 		est.armas_uid[k] = 0
 	est.espaco = 0
 
@@ -191,6 +193,7 @@ func _preparar_itens_e_zona(cat: Catalogo, rng: RandomNumberGenerator) -> void:
 			resolver.loot = Loot.new()
 			resolver.loot.catalogo = cat
 			add_child(resolver.loot)
+		resolver.loot.tema = tema
 		resolver.loot.permitidos = config.itens
 		resolver.loot.some_inicial = config.retorno > 0.0
 		resolver.loot.distribuir(arena.mapa, rng)

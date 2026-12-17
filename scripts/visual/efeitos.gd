@@ -175,6 +175,21 @@ static func corpo_projetil(arma: Dictionary) -> Node3D:
 		f.scale = Vector3.ONE * 1.1
 		n.add_child(f)
 	var cor := Color(arma.color) if arma.has("color") else Color(0.35, 0.9, 1.0) if tipo == "energia" else Color(1.0, 0.85, 0.6)
+	if tipo == "raio":
+		for par in [[0.035, 1.0, cor.lerp(Color.WHITE, 0.7) * 1.6], [0.09, 1.15, Color(cor, 0.45)]]:
+			var r := MeshInstance3D.new()
+			var cp := CapsuleMesh.new()
+			cp.radius = par[0]
+			cp.height = par[1]
+			r.mesh = cp
+			r.rotation_degrees.x = 90
+			r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var mr := StandardMaterial3D.new()
+			mr.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mr.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mr.albedo_color = par[2]
+			r.material_override = mr
+			n.add_child(r)
 	if tipo == "energia":
 		var b := MeshInstance3D.new()
 		var e := SphereMesh.new()
@@ -255,5 +270,25 @@ static func domo() -> MeshInstance3D:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/visual/domo.gdshader")
+	m.material_override = mat
+	return m
+
+
+## Feixe contínuo de arma: cilindro de 1 m esticado até onde o feixe chega.
+static func feixe(cor: Color) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.16
+	c.bottom_radius = 0.16
+	c.height = 1.0
+	c.radial_segments = 12
+	c.cap_top = false
+	c.cap_bottom = false
+	m.mesh = c
+	m.top_level = true
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/visual/feixe.gdshader")
+	mat.set_shader_parameter("cor", cor)
 	m.material_override = mat
 	return m

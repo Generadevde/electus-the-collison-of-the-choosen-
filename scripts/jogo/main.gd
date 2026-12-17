@@ -28,7 +28,11 @@ func _ready() -> void:
 	if op.has("semente"):
 		cfg.semente = int(op.semente)
 	var t0 := Time.get_ticks_msec()
-	arena.montar(Dados.catalogo.mapa(cfg.mapa))
+	if op.has("tema"):
+		cfg.tema = "theme." + op.tema
+	if op.has("mapa"):
+		cfg.mapa = "map." + op.mapa
+	arena.montar(Dados.catalogo.mapa(cfg.mapa), Tema.da_partida(Dados.catalogo, cfg))
 	if op.has("auto") or op.has("medir"):
 		print("arena montada em %d ms" % (Time.get_ticks_msec() - t0))
 	partida.so_bots = op.has("so-bots") or cfg.so_bots

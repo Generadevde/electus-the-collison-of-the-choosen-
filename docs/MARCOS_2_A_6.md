@@ -155,3 +155,23 @@ Design: seções 04, 14, 20.
 **Sessão 4 — Espectador, presets e aprovação**
 - [x] Câmera livre, assumir e devolver um bot; salvar regras como preset
 - [x] Partidas automáticas em cada modo, medição, relatório e etiqueta
+
+### Marco 5 — Temas
+
+**Sessão 1 — Tema futurista e misto**
+- [x] Temas no catálogo (versão 7): armas, itens, personagens, loot, peles dos módulos e paleta
+- [x] Cenário, armas de energia, itens e androides modelados no projeto; arena Estação Cobalto
+- [x] Escolha do tema na nova partida; testes
+
+**Sessão 2 — Personagens**
+- [ ] Ficha de personagem: nome, modelo, cores, atributos, armas, magias, perfil; equilibrada ou livre
+- [ ] Editor, uso pelo jogador e pelos bots
+
+**Sessão 3 — Perfil local**
+- [ ] Nível, XP, histórico e estatísticas, sem recompensa duplicada
+
+**Sessão 4 — Magias e efeitos**
+- [ ] Editor de magias com até três efeitos encadeados e editor de efeitos visuais
+
+**Sessão 5 — Aprovação**
+- [ ] Partidas em cada tema, medição, relatório e etiqueta

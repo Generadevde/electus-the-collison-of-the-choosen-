@@ -1,7 +1,7 @@
 """Regras do catálogo que o JSON Schema não expressa: IDs únicos, referências e mapas."""
 import math
 
-GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes', 'match_modes')
+GRUPOS = ('weapons', 'actors', 'items', 'modules', 'loot_tables', 'zones', 'difficulties', 'bot_profiles', 'maps', 'spells', 'weapon_classes', 'match_modes', 'themes')
 
 
 def regras(d):
@@ -38,6 +38,23 @@ def regras(d):
     for m in d['spells']:
         if m['operation'] not in m:
             erros.append(f'{m["id"]}: falta o bloco {m["operation"]}')
+    for t in d['themes']:
+        for r in t['include']:
+            ref(t['id'], 'themes', r)
+            if any(x['id'] == r and x['include'] for x in d['themes']):
+                erros.append(f'{t["id"]}: só pode incluir temas simples')
+        for r in t['weapons']:
+            ref(t['id'], 'weapons', r)
+        for r in t['items']:
+            ref(t['id'], 'items', r)
+        for r in t['loot']:
+            ref(t['id'], 'loot_tables', r['from'])
+            ref(t['id'], 'loot_tables', r['to'])
+        if not t['include'] and not (t['weapons'] and t['characters']):
+            erros.append(f'{t["id"]}: tema sem armas ou sem personagens')
+    for m in d['maps']:
+        if 'theme' in m:
+            ref(m['id'], 'themes', m['theme'])
     for m in d['match_modes']:
         ref(m['id'], 'maps', m['map'])
         ref(m['id'], 'actors', m['actor'])

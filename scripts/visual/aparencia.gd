@@ -3,6 +3,7 @@ extends RefCounted
 ## Liga IDs do catálogo a modelos e animações. Só apresentação: nenhum número de equilíbrio aqui.
 
 const KIT := "res://assets/kaykit/"
+const F := "res://assets/electus/futurista/"
 const PERSONAGENS := {
 	"cavaleiro": KIT + "personagens/Knight.glb",
 	"barbaro": KIT + "personagens/Barbarian.glb",
@@ -13,6 +14,8 @@ const PERSONAGENS := {
 	"esqueleto_ladino": KIT + "esqueletos/Skeleton_Rogue.glb",
 	"esqueleto_mago": KIT + "esqueletos/Skeleton_Mage.glb",
 	"esqueleto_lacaio": KIT + "esqueletos/Skeleton_Minion.glb",
+	"androide": F + "androide.glb",
+	"sentinela": F + "sentinela.glb",
 }
 const ESCALA_PERSONAGEM := 0.75
 
@@ -69,6 +72,12 @@ const ARMAS := {
 		"ponta": 0.0, "base": 0.0, "repouso": "1H_Ranged_Aiming", "projetil": "flecha"},
 	"cajado": {"cena": KIT + "armas/staff.gltf", "golpes": ["Spellcast_Shoot"],
 		"ponta": 1.2, "base": 0.0, "repouso": "Idle", "projetil": "energia"},
+	"rifle": {"cena": F + "rifle.glb", "golpes": ["2H_Ranged_Shoot"],
+		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "raio", "som": "laser"},
+	"feixe": {"cena": F + "feixe.glb", "golpes": ["2H_Ranged_Shoot"],
+		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "feixe": Vector3(0, 0.1, 1.0), "som": "feixe"},
+	"lamina_energia": {"cena": F + "lamina_energia.glb", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal"],
+		"ponta": 1.4, "base": 0.35, "guarda": "Blocking", "repouso": "Idle"},
 }
 
 const N := "res://assets/electus/natureza/"
@@ -99,7 +108,23 @@ const MODULOS := {
 	"tocha": [[M + "torch_lit.gltf.glb", Vector3(0, 1.2, 0), 0.0, Vector3.ONE * 1.6]],
 	"estandarte": [[M + "banner_patternB_red.gltf.glb", Vector3.ZERO, 0.0, Vector3.ONE * 0.9]],
 }
-const ITENS := {"pocao": N + "pocao.glb", "cristal": N + "cristal_protecao.glb"}
+const FUTURISTA := {"tocha": "poste", "estandarte": "painel_holo"}   ## nomes diferentes; os demais têm o mesmo do módulo
+const ITENS := {"pocao": N + "pocao.glb", "cristal": N + "cristal_protecao.glb", "kit_medico": F + "kit_medico.glb", "celula": F + "celula.glb"}
+
+
+## Peças de um módulo na pele do tema. A colisão é a mesma em todas. No misto, cada quarteirão de 24 m sorteia a sua.
+static func pecas(modulo: String, pele: String, onde: Vector2) -> Array:
+	var nome := modulo.trim_prefix("module.")
+	var base: Array = MODULOS.get(nome, [])
+	if base.is_empty() or String(base[0][0]).begins_with(N) or pele_em(pele, onde) == "medieval":
+		return base
+	return [[F + FUTURISTA.get(nome, nome) + ".glb"]]
+
+
+static func pele_em(pele: String, onde: Vector2) -> String:
+	if pele != "misto":
+		return pele
+	return "futurista" if hash(Vector2i((onde / 24.0).floor())) % 2 == 0 else "medieval"
 
 
 static func cena_do_item(reg: Dictionary) -> String:
@@ -124,6 +149,14 @@ static func tingir(no: Node, arma: Dictionary) -> void:
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
 			if mat:
 				mat = mat.duplicate()
+				if mat.resource_name.begins_with("f_"):
+					# Peças futuristas: só a parte luminosa muda de cor.
+					if mat.resource_name != "f_luz":
+						continue
+					mat.albedo_color = cor
+					mat.emission = cor
+					m.set_surface_override_material(i, mat)
+					continue
 				mat.albedo_color = Color.WHITE.lerp(cor, 0.65)
 				mat.emission_enabled = true
 				mat.emission = cor

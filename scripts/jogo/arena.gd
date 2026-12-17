@@ -7,6 +7,7 @@ const M := "res://assets/kaykit/masmorra/"
 const ALTURA_LIMITE := 8.0  ## parede invisível acima do muro visual
 
 var mapa: Dictionary
+var tema: Tema              ## pele das peças e paleta; não muda a geometria
 var regiao_nav: NavigationRegion3D
 var relevo: Relevo          ## nulo em mapas planos
 var _chao: MeshInstance3D   ## malha do relevo
@@ -17,8 +18,9 @@ var _pecas_mod: Node3D
 var _rng := RandomNumberGenerator.new()
 
 
-func montar(m: Dictionary) -> void:
+func montar(m: Dictionary, t_visual: Tema = null) -> void:
 	mapa = m
+	tema = t_visual if t_visual else Tema.criar(Dados.catalogo, m.get("theme", ""))
 	_rng.seed = hash(m.id)  # decoração sempre igual para o mesmo mapa
 	for c in get_children():
 		remove_child(c)
@@ -55,7 +57,10 @@ func montar(m: Dictionary) -> void:
 		else:
 			_decorar_montanhas(t)
 		if m.floor == "pedra" and relevo == null:
-			_piso_pedra(t)
+			if tema.pele == "futurista":
+				_piso_metal(t)
+			else:
+				_piso_pedra(t)
 		else:
 			_piso_grama(t)
 	atualizar_modulos()
@@ -166,7 +171,7 @@ func _decorar_modulos() -> void:
 	for k in mapa.modules:
 		var esc: float = k.get("scale", 1.0)
 		var base := Transform3D(Basis(Vector3.UP, deg_to_rad(k.rot_deg)).scaled_local(Vector3.ONE * esc), Vector3(k.pos_xz[0], altura(Vector2(k.pos_xz[0], k.pos_xz[1])), k.pos_xz[1]))
-		for p in Aparencia.MODULOS.get(String(k.module).trim_prefix("module."), []):
+		for p in Aparencia.pecas(k.module, tema.pele, Vector2(k.pos_xz[0], k.pos_xz[1])):
 			var t := base
 			if p.size() > 1:
 				t = base * Transform3D(Basis(Vector3.UP, deg_to_rad(p[2])).scaled_local(p[3]), p[1])
@@ -181,7 +186,7 @@ func _ambiente() -> void:
 	var luz := DirectionalLight3D.new()
 	luz.name = "Sol"
 	luz.rotation_degrees = Vector3(-48, -38, 0)
-	luz.light_color = Color(1.0, 0.9, 0.76)
+	luz.light_color = Color(tema.paleta.sun)
 	luz.light_energy = 1.35
 	luz.shadow_enabled = true
 	luz.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -190,19 +195,22 @@ func _ambiente() -> void:
 	add_child(luz)
 	var ceu := ShaderMaterial.new()
 	ceu.shader = preload("res://scripts/visual/ceu.gdshader")
+	ceu.set_shader_parameter("topo", Color(tema.paleta.sky_top))
+	ceu.set_shader_parameter("horizonte", Color(tema.paleta.sky_horizon))
+	ceu.set_shader_parameter("nuvem", Color(tema.paleta.cloud))
 	var env := Environment.new()
 	env.sky = Sky.new()
 	env.sky.sky_material = ceu
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.68, 0.85)
+	env.ambient_light_color = Color(tema.paleta.ambient)
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
 	env.glow_intensity = 0.65
 	env.glow_hdr_threshold = 1.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.80, 0.72, 0.66)
+	env.fog_light_color = Color(tema.paleta.fog)
 	env.fog_density = 0.0015
 	env.fog_sky_affect = 0.0
 	var amb := WorldEnvironment.new()
@@ -234,7 +242,23 @@ func _piso_pedra(t: float) -> void:
 	piso.construir(self, false)
 
 
+## Chapas de metal de 4 m com juntas, faixas laranja e luzes, desenhadas num só plano.
+func _piso_metal(t: float) -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(t, t)
+	mi.mesh = pm
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/visual/piso_metal.gdshader")
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
 func _decorar_muros(t: float) -> void:
+	if tema.pele == "futurista":
+		_decorar_muros_metal(t)
+		return
 	var alto := LotePecas.new()
 	var n := int(ceil(t / 4.0))
 	var passo := t / n
@@ -258,6 +282,22 @@ func _decorar_muros(t: float) -> void:
 				alto.peca(M + "torch_mounted.gltf.glb", face + Vector3.UP * 2.3, giro)
 		alto.peca(M + "pillar.gltf.glb", b * Vector3(-(t / 2 + 0.2), 0, -(t / 2 + 0.2)), giro, Vector3(1, 1.12, 1))
 	alto.construir(self)
+
+
+func _decorar_muros_metal(t: float) -> void:
+	var lote := LotePecas.new()
+	var n := int(ceil(t / 4.0))
+	var passo := t / n
+	for lado in 4:
+		var giro := 90.0 * lado
+		var b := Basis(Vector3.UP, deg_to_rad(giro))
+		for k in n:
+			var x := -t / 2 + (k + 0.5) * passo
+			lote.peca(Aparencia.F + "muro.glb", b * Vector3(x, 0, -(t / 2 + 0.5)), giro + (180.0 if k % 2 else 0.0), Vector3(passo / 4.0, 1, 1))
+			if k % 4 == 1:
+				lote.peca(Aparencia.F + "painel_holo.glb", b * Vector3(x, 0, -(t / 2 - 0.2)), giro)
+		lote.peca(Aparencia.F + "pilar.glb", b * Vector3(-(t / 2 + 0.2), 0, -(t / 2 + 0.2)), giro, Vector3(1.2, 1.15, 1.2))
+	lote.construir(self)
 
 
 ## Distância de um ponto à trilha mais próxima.
@@ -375,6 +415,9 @@ func _serra(raio: float, altura: float, cor: Color, semente: int) -> MeshInstanc
 
 ## Cobre a caixa de colisão com blocos de pedra do mesmo tamanho e objetos em cima.
 func _vestir_cobertura(lote: LotePecas, pos: Vector3, tam: Vector3) -> void:
+	if Aparencia.pele_em(tema.pele, Vector2(pos.x, pos.z)) == "futurista":
+		lote.peca(Aparencia.F + "plataforma.glb", pos, 0.0, tam / Vector3(2.2, 2.0, 2.2))
+		return
 	var nx := maxi(1, roundi(tam.x / 2.4))
 	var nz := maxi(1, roundi(tam.z / 2.4))
 	var cel := Vector3(tam.x / nx, tam.y, tam.z / nz)

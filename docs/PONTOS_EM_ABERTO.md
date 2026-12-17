@@ -67,6 +67,16 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Objetivos no minimapa:** centro da zona segura quando você está fora dela e o centro de equipamentos no início centralizado.
 - **Regras salvas sobre uma arena criada** guardam o Vale como mapa, porque a arena vive em outro arquivo. Basta escolher a arena de novo ao jogar.
 
+### Marco 5
+
+- **Catálogo versão 7:** grupo `themes`. Um tema lista armas, itens e personagens, troca tabelas de loot e escolhe a pele dos módulos e a paleta. A colisão é a mesma em todos (há teste).
+- **Emissor de feixe é corpo a corpo** para as regras: alcance de 6 m, arco de 14°, com guarda e linha de visão como qualquer golpe. Não existe código de combate próprio para ele.
+- **Arma inicial do modo fora do tema** é trocada pela primeira do mesmo tipo: espada vira feixe, besta vira rifle.
+- **Adaga e escudo valem nos dois temas**, com o mesmo registro.
+- **Misto** sorteia a pele por quarteirão de 24 m, sempre igual para o mesmo mapa.
+- **Androides** usam o esqueleto e as animações do cavaleiro do KayKit (CC0); as peças foram modeladas no projeto.
+- **IA dos bots:** desarmado, o bot agora pega uma arma próxima mesmo com inimigo por perto. Antes lutava de mãos vazias ao lado de armas. Vale para todos os modos; os números de equilíbrio não mudaram.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)
