@@ -3,10 +3,11 @@ extends Node3D
 
 var _ui: Control
 var _painel: Control
-var _cfg := {"modo": "mode.battle_royale", "dificuldade": "difficulty.normal", "armas": true, "assistir": false, "arenas": {}, "modelo": "cavaleiro", "tema": ""}
+var _cfg := {"modo": "mode.battle_royale", "dificuldade": "difficulty.normal", "armas": true, "assistir": false, "arenas": {}, "modelo": "cavaleiro", "tema": "", "regime": "equilibrado", "elenco": true}
 var _regras := {}            ## cópia editável do modo escolhido (mesmo formato de match_modes)
 var _heroi: Node3D
 var _erro: Label
+var _fichas := {}            ## id -> registro dos personagens criados
 
 
 func _ready() -> void:
@@ -46,20 +47,12 @@ func _por_heroi(modelo: String) -> void:
 		return
 	if _heroi:
 		_heroi.queue_free()
-	_heroi = (load(Aparencia.PERSONAGENS[modelo]) as PackedScene).instantiate()
-	_heroi.scale = Vector3.ONE * Aparencia.ESCALA_PERSONAGEM
+	var ficha: Dictionary = _fichas.get(modelo, {})
+	var arma: Dictionary = {} if ficha.get("weapons", [0]).is_empty() else Dados.catalogo.arma("weapon.rifle" if modelo in ["androide", "sentinela"] else "weapon.espada")
+	_heroi = Aparencia.boneco(ficha.get("model", modelo), ficha.get("colors", {}), arma)
 	_heroi.position = Vector3(-4.75, 0, 0.5)
 	_heroi.rotation_degrees.y = -18
 	add_child(_heroi)
-	for n in _heroi.find_children("*", "BoneAttachment3D", true, false):
-		if String(n.bone_name).begins_with("handslot"):
-			for m in n.get_children():
-				m.visible = false
-			if String(n.bone_name).ends_with("r"):
-				n.add_child((load(Aparencia.ARMAS.espada.cena) as PackedScene).instantiate())
-	var ap: AnimationPlayer = _heroi.find_children("*", "AnimationPlayer", true, false)[0]
-	ap.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
-	ap.play("Idle")
 
 
 func _montar_interface() -> void:
@@ -150,12 +143,15 @@ func nova_partida() -> void:
 		registros[m.id] = m
 	var mapas := cat.lista("maps").filter(func(m): return not m.loot_points.is_empty() or not r.loot or not r.weapons.is_empty()).map(func(m): return [m.name, m.id])
 	_cfg.arenas = {}
+	_fichas = {}
 	for c in Criacoes.listar():
 		if not c.erros.is_empty():
 			continue
 		if c.tipo == "arena":
 			mapas.append(["★ " + c.nome, c.alvo])
 			_cfg.arenas[c.alvo] = c.id
+		elif c.tipo == "personagem":
+			_fichas[c.alvo] = Criacoes.abrir(c.id).item(c.alvo)
 		elif c.tipo == "regras":
 			modos.append(["★ " + c.nome, c.alvo])
 			registros[c.alvo] = Criacoes.abrir(c.id).item(c.alvo)
@@ -164,6 +160,8 @@ func nova_partida() -> void:
 	var refaz := func(campo: String, x): r[campo] = x; nova_partida.call_deferred()
 	var temas := [["Do mapa", ""]] + cat.lista("themes").map(func(t): return [t.name, t.id])
 	var pers := Aparencia.PERSONAGENS.keys().map(func(k): return [String(k).replace("_", " ").capitalize(), k])
+	for f in _fichas.values():
+		pers.push_front(["★ " + f.name, f.id])
 	var inicios := Inicios.MODOS.filter(func(x): return x[1] != "equipes" or r.teams > 0)
 	if r.teams == 0 and r.start == "equipes":
 		r.start = "aleatorio"
@@ -180,6 +178,7 @@ func nova_partida() -> void:
 		Estilo.escolha("Personagem", pers, _cfg.modelo, func(x): _cfg.modelo = x; _por_heroi(x)),
 		Estilo.escolha("Início", inicios, r.start, func(x): r.start = x),
 		Estilo.marcar("Magias (Q, F, G)", r.spells, func(x): r.spells = x),
+		Estilo.escolha("Fichas", [["Equilibradas", "equilibrado"], ["Livres", "livre"]], _cfg.regime, func(x): _cfg.regime = x),
 		Estilo.marcar("Só assistir", _cfg.assistir, func(x): _cfg.assistir = x)]
 	var dir := [
 		Estilo.escolha("Equipes", [["Cada um por si", 0], ["2", 2], ["3", 3], ["4", 4]], int(r.teams), func(x): refaz.call("teams", x)),
@@ -187,6 +186,8 @@ func nova_partida() -> void:
 		Estilo.escolha("Quem cai", [["Fica fora", 0.0], ["Volta em 4 s", 4.0], ["Volta em 8 s", 8.0]], float(r.respawn_s), _mudar_retorno),
 		Estilo.escolha("Duração", [["Sem limite", 0.0], ["3 min", 180.0], ["5 min", 300.0], ["10 min", 600.0]], float(r.time_s), func(x): r.time_s = x),
 		Estilo.escolha("Rodadas para vencer", [["Partida única", 0], ["2", 2], ["3", 3]], int(r.rounds_to_win), func(x): r.rounds_to_win = x)]
+	if not _fichas.is_empty():
+		dir.append(Estilo.marcar("Meus personagens entre os bots", _cfg.elenco, func(x): _cfg.elenco = x))
 	if r.victory == "score":
 		dir.insert(2, Estilo.escolha("Limite", [["Só o tempo", 0], ["10", 10], ["15", 15], ["25", 25], ["40", 40]], int(r.score_to_win), func(x): r.score_to_win = x))
 	dir.append(Estilo.marcar("Itens pelo mapa", r.loot, func(x): refaz.call("loot", x)))
@@ -290,14 +291,19 @@ func _iniciar() -> void:
 		return
 	Dados.catalogo = c
 	Sessao.config = Sessao.de_modo(_regras)
-	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir, "tema": _cfg.tema}, true)
+	Sessao.config.merge({"dificuldade": _cfg.dificuldade, "modelo": _cfg.modelo, "so_bots": _cfg.assistir, "tema": _cfg.tema, "regime": _cfg.regime}, true)
+	if _fichas.has(_cfg.modelo):
+		Sessao.config.personagem = _cfg.modelo
+		Sessao.config.modelo = _fichas[_cfg.modelo].model
+	if _cfg.elenco:
+		Sessao.config.elenco = _fichas.keys().filter(func(x): return x != _cfg.modelo)
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
 func _duelo() -> void:
 	Sessao.config = Sessao.de_modo(Dados.catalogo.item("mode.duelo"))
 	Sessao.config.dificuldade = ""
-	Sessao.config.modelo = _cfg.modelo
+	Sessao.config.modelo = _fichas[_cfg.modelo].model if _fichas.has(_cfg.modelo) else _cfg.modelo
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
@@ -311,9 +317,14 @@ func _criar_arma() -> void:
 	get_tree().change_scene_to_file("res://scenes/EditorArma.tscn")
 
 
+func _criar_personagem() -> void:
+	Sessao.personagem = EdicaoPersonagem.nova("Meu personagem")
+	get_tree().change_scene_to_file("res://scenes/EditorPersonagem.tscn")
+
+
 func _treinar() -> void:
 	Sessao.config = Sessao.treino()
-	Sessao.config.modelo = _cfg.modelo
+	Sessao.config.modelo = _fichas[_cfg.modelo].model if _fichas.has(_cfg.modelo) else _cfg.modelo
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
@@ -322,6 +333,7 @@ func criacoes() -> void:
 	novas.alignment = BoxContainer.ALIGNMENT_CENTER
 	novas.add_child(Estilo.principal("+  Nova arena", _criar_arena, 220))
 	novas.add_child(Estilo.principal("+  Nova arma", _criar_arma, 220))
+	novas.add_child(Estilo.principal("+  Novo personagem", _criar_personagem, 250))
 	var lista := VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var todas := Criacoes.listar()
@@ -339,7 +351,7 @@ func criacoes() -> void:
 func _linha_criacao(c: Dictionary) -> Control:
 	var l := HBoxContainer.new()
 	var ok: bool = c.erros.is_empty()
-	var t := Estilo.rotulo("%s  %s" % ["▦" if c.tipo == "arena" else "⚔" if c.tipo == "arma" else "☰" if c.tipo == "regras" else "⚠", c.nome], 20, Color.WHITE if ok else Color(1, 0.6, 0.5))
+	var t := Estilo.rotulo("%s  %s" % ["▦" if c.tipo == "arena" else "⚔" if c.tipo == "arma" else "☰" if c.tipo == "regras" else "♟" if c.tipo == "personagem" else "⚠", c.nome], 20, Color.WHITE if ok else Color(1, 0.6, 0.5))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.clip_text = true
 	t.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -365,6 +377,9 @@ func _abrir_criacao(c: Dictionary) -> void:
 	var d := Criacoes.abrir(c.id).dados
 	if c.tipo == "regras":
 		_escolher_modo(c.alvo, Criacoes.abrir(c.id).item(c.alvo))
+	elif c.tipo == "personagem":
+		Sessao.personagem = EdicaoPersonagem.de_doc(d)
+		get_tree().change_scene_to_file("res://scenes/EditorPersonagem.tscn")
 	elif c.tipo == "arena":
 		Sessao.edicao = EdicaoArena.de_doc(d)
 		get_tree().change_scene_to_file("res://scenes/EditorArena.tscn")

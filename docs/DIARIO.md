@@ -60,3 +60,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Temas Medieval, Futurista e Misto como dados; arena Estação Cobalto; rifle de energia, emissor de feixe, dois itens e dois androides modelados no projeto.
 - Testes: 80 sem janela, 0 falhas, incluindo partidas nos três temas.
 - Pendente para o autor: dizer se o estilo futurista agrada.
+
+### Marco 5, sessão 2
+
+- Editor de personagens: 11 corpos, cores de roupa e metal, atributos por pontos, armas, magias e perfil. O jogador e os bots usam a mesma ficha.
+- Testes: 83 sem janela e 7 com janela, 0 falhas.
+- Pendente para o autor: dizer se os limites da ficha equilibrada fazem sentido.

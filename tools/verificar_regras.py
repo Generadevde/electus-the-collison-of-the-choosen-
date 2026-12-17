@@ -69,6 +69,17 @@ def regras(d):
         if m['teams'] > m['participants']:
             erros.append(f'{m["id"]}: mais equipes do que participantes')
     for a in d['actors']:
+        if 'profile' in a:
+            ref(a['id'], 'bot_profiles', a['profile'])
+        if a.get('sheet') == 'equilibrada':
+            cr = d['character_rules']
+            for k in ('hp', 'speed_mps', 'armor'):
+                if not cr[k][0] - 1e-6 <= a[k] <= cr[k][1] + 1e-6:
+                    erros.append(f'{a["id"]}.{k}: fora da ficha equilibrada')
+            pp = cr['per_point']
+            if (a['hp'] - 100) / pp['hp'] + (a['speed_mps'] - 5) / pp['speed_mps'] + a['armor'] / pp['armor'] > cr['points'] + 1e-6:
+                erros.append(f'{a["id"]}: pontos acima da ficha equilibrada')
+    for a in d['actors']:
         for r in a['weapons']:
             ref(a['id'], 'weapons', r)
         for r in a['spells']:
@@ -79,7 +90,7 @@ def regras(d):
     caixas = {m['id']: m['boxes'] for m in d['modules']}
     if 'creation' in d:
         alvo = d['creation']['target']
-        ref('creation', {'map': 'maps', 'weapon': 'weapons', 'mode': 'match_modes'}[alvo.split('.')[0]], alvo)
+        ref('creation', {'map': 'maps', 'weapon': 'weapons', 'mode': 'match_modes', 'actor': 'actors'}[alvo.split('.')[0]], alvo)
     for m in d['maps']:
         meio = m['size_m'] / 2
         if 'terrain' in m and len(m['terrain']['heights']) != m['terrain']['size'] ** 2:

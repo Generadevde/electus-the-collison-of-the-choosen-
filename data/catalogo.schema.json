@@ -16,11 +16,12 @@
     "spells",
     "weapon_classes",
     "match_modes",
-    "themes"
+    "themes",
+    "character_rules"
   ],
   "properties": {
     "schema_version": {
-      "const": 7
+      "const": 8
     },
     "combat": {
       "type": "object",
@@ -303,11 +304,13 @@
           },
           "hp": {
             "type": "number",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 1000
           },
           "speed_mps": {
             "type": "number",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 12
           },
           "weapons": {
             "type": "array",
@@ -330,11 +333,45 @@
           },
           "armor": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 500
           },
           "armor_max": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 500
+          },
+          "text": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^profile[.][a-z0-9_]+$"
+          },
+          "sheet": {
+            "enum": [
+              "equilibrada",
+              "livre"
+            ]
+          },
+          "colors": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "cloth": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "metal": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -1124,12 +1161,13 @@
           "enum": [
             "arena",
             "arma",
-            "regras"
+            "regras",
+            "personagem"
           ]
         },
         "target": {
           "type": "string",
-          "pattern": "^(map|weapon|mode)[.][a-z0-9_]+$"
+          "pattern": "^(map|weapon|mode|actor)[.][a-z0-9_]+$"
         }
       },
       "additionalProperties": false
@@ -1521,6 +1559,70 @@
         },
         "additionalProperties": false
       }
+    },
+    "character_rules": {
+      "type": "object",
+      "required": [
+        "hp",
+        "speed_mps",
+        "armor",
+        "points",
+        "per_point"
+      ],
+      "properties": {
+        "hp": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "speed_mps": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "armor": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "per_point": {
+          "type": "object",
+          "required": [
+            "hp",
+            "speed_mps",
+            "armor"
+          ],
+          "properties": {
+            "hp": {
+              "type": "number",
+              "minimum": 0.01
+            },
+            "speed_mps": {
+              "type": "number",
+              "minimum": 0.01
+            },
+            "armor": {
+              "type": "number",
+              "minimum": 0.01
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

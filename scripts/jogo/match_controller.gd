@@ -28,6 +28,7 @@ var duracao := 0.0
 var _prox_percepcao := 0.0
 var _escolhido := Vector2.INF
 var tema: Tema
+var fichas := {}               ## uid -> registro do personagem criado, quando há
 var lado_de := {}              ## uid -> equipe, ou o próprio índice quando é cada um por si
 var pontos := {}               ## lado -> eliminações válidas
 var serie := {}                ## lado -> rodadas vencidas
@@ -95,6 +96,7 @@ func iniciar_rodada(nova_serie := true) -> void:
 			rodada = 0
 	rodada += 1
 	lado_de.clear()
+	fichas.clear()
 	pontos.clear()
 	_voltam.clear()
 	_assumido = null
@@ -124,18 +126,22 @@ func iniciar_rodada(nova_serie := true) -> void:
 	var nomes := NOMES.duplicate()
 	var duelo: bool = config.modo == "duelo"
 	for i in n:
-		var est := EstadoCombate.new(ator, cat)
+		var ficha := _ficha(i)
+		var est := EstadoCombate.new(_base(ficha, ator), cat)
+		fichas[est.uid] = ficha
 		_armar(est)
 		if config.equipes > 0:
 			est.equipe = i % int(config.equipes)
 		lado_de[est.uid] = est.equipe if est.equipe >= 0 else i
 		pontos[lado_de[est.uid]] = 0
 		if config.magias:
-			est.equipar_magias(cat.lista("spells"))
+			est.equipar_magias(ficha.spells.map(func(m): return cat.item(m)) if not ficha.get("spells", []).is_empty() else cat.lista("spells"))
 		var c := Combatente.new()
 		var humano := i == 0 and not so_bots
 		c.name = "Jogador" if i == 0 else ("Bot" if i == 1 else "Bot%d" % i)
 		var modelo: String = config.modelo if i == 0 and not so_bots else ("esqueleto_guerreiro" if duelo and tema.pele == "medieval" else elenco[rng.randi() % elenco.size()])
+		modelo = ficha.get("model", modelo)
+		c.cores = ficha.get("colors", {})
 		c.configurar(est, modelo)
 		combatentes.add_child(c)
 		c.global_position = inicio[i]
@@ -157,11 +163,15 @@ func iniciar_rodada(nova_serie := true) -> void:
 			if duelo:
 				# Espada nas rodadas ímpares, martelo nas pares, antes de liberar o controle.
 				est.trocar_arma((rodada + 1) % 2)
+			if not ficha.is_empty():
+				est.nome = ficha.name
 			var bot := BotBrain.new()
 			var perfis := cat.lista("bot_profiles").filter(func(x): return x.get("support", 0) == 0)
 			# Cada equipe tem um suporte, se houver três ou mais nela.
 			if est.equipe >= 0 and n / int(config.equipes) >= 3 and i / int(config.equipes) == 1:
 				perfis = cat.lista("bot_profiles").filter(func(x): return x.get("support", 0) > 0)
+			if ficha.has("profile"):
+				perfis = [cat.item(ficha.profile)]
 			bot.montar(c, resolver, rng.randi(), cat.item(config.dificuldade), {} if duelo else perfis[rng.randi() % perfis.size()], [] if duelo else arena.mapa.areas)
 			bot.arma_fixa = duelo
 			c.controlador = bot
@@ -175,10 +185,33 @@ func iniciar_rodada(nova_serie := true) -> void:
 	rodada_iniciada.emit(rodada)
 
 
+## Personagem do participante i: o escolhido pelo jogador ou os criados que entram como bots.
+func _ficha(i: int) -> Dictionary:
+	if i == 0 and not so_bots:
+		return Dados.catalogo.item(config.personagem) if config.personagem != "" else {}
+	var k := i if so_bots else i - 1
+	return Dados.catalogo.item(config.elenco[k]) if k < config.elenco.size() else {}
+
+
+## No regime equilibrado, ficha livre entra só com a aparência: os atributos são os do modo.
+func _base(ficha: Dictionary, ator: Dictionary) -> Dictionary:
+	if ficha.is_empty() or (config.regime == "equilibrado" and ficha.get("sheet", "livre") == "livre"):
+		return ator
+	var b := ator.duplicate()
+	for k in ["hp", "speed_mps", "armor", "armor_max"]:
+		b[k] = ficha[k]
+	return b
+
+
 ## Armas com que se começa e se volta: as do modo ou, sem elas, as do ator.
 func _armar(est: EstadoCombate) -> void:
 	var cat: Catalogo = Dados.catalogo
 	var lista: Array = config.armas if not config.armas.is_empty() else cat.ator(config.ator).weapons
+	# Personagem criado leva as próprias armas, se o modo dá arma inicial. Ninguém começa armado onde o modo é de saque.
+	var minhas: Array = fichas.get(est.uid, {}).get("weapons", [])
+	if not lista.is_empty() and not minhas.is_empty() and config.modo != "treino":
+		minhas = minhas.filter(func(w): return config.regime == "livre" or cat.arma(w).get("balance") != "livre")
+		lista = minhas if not minhas.is_empty() else lista
 	for k in 2:
 		est.armas[k] = cat.arma(tema.arma(lista[k])) if k < lista.size() else {}
 		est.armas_uid[k] = 0
@@ -265,7 +298,7 @@ func _devolver_ao_jogo(c: Combatente) -> void:
 	var z := resolver.zona
 	var p := _distribuidor.retorno(inimigos, aliados, func(q): return z == null or not z.fora(Vector3(q.x, 0, q.y), 3.0))
 	_armar(c.estado)
-	c.estado.protecao = int(Dados.catalogo.ator(config.ator).armor)
+	c.estado.protecao = int(_base(fichas.get(c.estado.uid, {}), Dados.catalogo.ator(config.ator)).armor)
 	c.reviver(Vector3(p.x, arena.altura(p), p.y))
 	c.olhar_para(-c.global_position)
 	if c.controlador is BotBrain:

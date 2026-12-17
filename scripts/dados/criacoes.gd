@@ -5,6 +5,7 @@ extends RefCounted
 
 const PASTA_PADRAO := "user://creations"
 static var pasta := PASTA_PADRAO
+static var _cache := {}      ## caminho -> [modificado, tamanho, Catalogo]
 
 
 static func caminho(id: String) -> String:
@@ -63,7 +64,12 @@ static func versao_do_arquivo(c: String) -> int:
 
 
 static func abrir(id: String) -> Catalogo:
-	var c := Catalogo.carregar(caminho(id))
+	var cam := caminho(id)
+	var marca := [FileAccess.get_modified_time(cam), FileAccess.get_md5(cam)]
+	if _cache.has(cam) and _cache[cam][0] == marca:
+		return _cache[cam][1]
+	var c := Catalogo.carregar(cam)
+	_cache[cam] = [marca, c]
 	if c.valido() and not c.dados.has("creation"):
 		c.erros.append("creation: o arquivo não é uma criação")
 	return c
@@ -116,26 +122,38 @@ static func apagar(id: String) -> void:
 
 ## Catálogo-base da sessão mais o bloco da criação, pronto para editar.
 static func nova(tipo: String, nome: String, registro: Dictionary) -> Dictionary:
-	var d: Dictionary = Catalogo.carregar().dados.duplicate(true)
-	d[{"arena": "maps", "arma": "weapons", "regras": "match_modes"}[tipo]].append(registro)
+	var d: Dictionary = (Catalogo.carregar() if tipo != "personagem" else catalogo_com("", true, false)).dados.duplicate(true)
+	d[{"arena": "maps", "arma": "weapons", "regras": "match_modes", "personagem": "actors"}[tipo]].append(registro)
 	d.creation = {"id": novo_id(tipo), "name": nome, "kind": tipo, "target": registro.id}
 	return d
 
 
-## Catálogo padrão mais a arena pedida e, se quiser, todas as armas criadas no arsenal do loot.
-## Criação com erro fica de fora; o resultado é sempre validado.
-static func catalogo_com(arena_id: String, com_armas: bool) -> Catalogo:
+## Catálogo padrão mais a arena pedida, os personagens criados (com as armas e magias que usam)
+## e, se quiser, todas as armas criadas no arsenal do loot. Criação com erro fica de fora; o resultado é validado.
+static func catalogo_com(arena_id: String, com_armas: bool, no_loot := true) -> Catalogo:
 	var d: Dictionary = Catalogo.carregar().dados.duplicate(true)
 	for c in listar():
-		if not c.erros.is_empty() or not (c.id == arena_id or (com_armas and c.tipo == "arma")):
+		if not c.erros.is_empty() or c.tipo == "regras" or (c.tipo == "arena" and c.id != arena_id) or (c.tipo == "arma" and not com_armas):
 			continue
 		var fonte := abrir(c.id)
-		var reg: Dictionary = fonte.item(c.alvo).duplicate(true)
-		if c.tipo == "arena":
-			d.maps.append(reg)
-		else:
-			d.weapons.append(reg)
-			for t in d.loot_tables:
-				if t.id in ["loot.armas", "loot.f_armas"]:
-					t.entries.append({"ref": reg.id, "weight": 3, "qty": 1})
+		var reg: Dictionary = fonte.item(c.alvo)
+		match c.tipo:
+			"arena":
+				_juntar(d, "maps", reg)
+			"arma":
+				_juntar(d, "weapons", reg)
+				for t in d.loot_tables if no_loot else []:
+					if t.id in ["loot.armas", "loot.f_armas"]:
+						t.entries.append({"ref": reg.id, "weight": 3, "qty": 1})
+			"personagem":
+				for w in reg.weapons:
+					_juntar(d, "weapons", fonte.arma(w))
+				for m in reg.spells:
+					_juntar(d, "spells", fonte.item(m))
+				_juntar(d, "actors", reg)
 	return Catalogo.de_dicionario(d)
+
+
+static func _juntar(d: Dictionary, grupo: String, reg: Dictionary) -> void:
+	if not d[grupo].any(func(x): return x.id == reg.id):
+		d[grupo].append(reg.duplicate(true))

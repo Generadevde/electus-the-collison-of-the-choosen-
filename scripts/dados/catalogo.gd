@@ -3,7 +3,7 @@ extends RefCounted
 ## Catálogo de dados lido de JSON. Só leitura durante a partida.
 ## Vida atual, recarga e alvo vivem em EstadoCombate, nunca aqui.
 
-const VERSAO := 7
+const VERSAO := 8
 const CAMINHO_PADRAO := "res://data/catalogo.json"
 const CAMINHO_ESQUEMA := "res://data/catalogo.schema.json"
 const GRUPOS := ["weapons", "actors", "items", "modules", "loot_tables", "zones", "difficulties", "bot_profiles", "maps", "spells", "weapon_classes", "match_modes", "themes"]
@@ -103,6 +103,9 @@ func _validar_e_indexar(d: Dictionary) -> void:
 		if m["teams"] > m["participants"]:
 			erros.append("%s: mais equipes do que participantes" % m["id"])
 	for a in d["actors"]:
+		if a.has("profile"):
+			_ref(a["id"], a["profile"])
+		erros.append_array(EdicaoPersonagem.problemas(a, d["character_rules"]))
 		for ref in a["weapons"] + a["spells"]:
 			_ref(a["id"], ref)
 	for t in d["loot_tables"]:

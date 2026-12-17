@@ -50,6 +50,10 @@ static func migrar(d: Dictionary) -> Dictionary:
 				if not tem.has(x.id):
 					d[g].append(x)
 		d.schema_version = 7
+	if int(d.get("schema_version", 0)) == 7:
+		if not d.has("character_rules"):
+			d.character_rules = _padrao().character_rules
+		d.schema_version = 8
 	return d
 
 

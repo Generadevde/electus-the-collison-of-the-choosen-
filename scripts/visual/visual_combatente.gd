@@ -56,6 +56,7 @@ func montar(c: Combatente) -> void:
 	_modelo.scale = Vector3.ONE * Aparencia.ESCALA_PERSONAGEM
 	_modelo.rotation.y = PI  # o modelo olha para +Z; o jogo usa -Z como frente
 	add_child(_modelo)
+	Aparencia.pintar(_modelo, c.cores)
 	_tocador = _modelo.find_children("*", "AnimationPlayer", true, false)[0]
 	var esqueleto: Skeleton3D = _modelo.find_children("*", "Skeleton3D", true, false)[0]
 	for n in _modelo.find_children("*", "BoneAttachment3D", true, false):

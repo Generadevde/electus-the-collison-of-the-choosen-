@@ -164,8 +164,8 @@ Design: seções 04, 14, 20.
 - [x] Escolha do tema na nova partida; testes
 
 **Sessão 2 — Personagens**
-- [ ] Ficha de personagem: nome, modelo, cores, atributos, armas, magias, perfil; equilibrada ou livre
-- [ ] Editor, uso pelo jogador e pelos bots
+- [x] Ficha de personagem: nome, modelo, cores, atributos, armas, magias, perfil; equilibrada ou livre
+- [x] Editor, uso pelo jogador e pelos bots
 
 **Sessão 3 — Perfil local**
 - [ ] Nível, XP, histórico e estatísticas, sem recompensa duplicada

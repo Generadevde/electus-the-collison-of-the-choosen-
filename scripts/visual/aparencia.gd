@@ -164,6 +164,68 @@ static func tingir(no: Node, arma: Dictionary) -> void:
 				m.set_surface_override_material(i, mat)
 
 
+## Personagem parado com a arma na mão, para menus e editores.
+static func boneco(modelo: String, cores := {}, arma := {}) -> Node3D:
+	var b: Node3D = (load(PERSONAGENS.get(modelo, PERSONAGENS.cavaleiro)) as PackedScene).instantiate()
+	b.scale = Vector3.ONE * ESCALA_PERSONAGEM
+	pintar(b, cores)
+	var info := modelo_da_arma(arma) if not arma.is_empty() else {}
+	var osso := "handslot.l" if info.get("mao", "d") == "e" else "handslot.r"
+	var mao: Node3D
+	for n in b.find_children("*", "BoneAttachment3D", true, false):
+		if String(n.bone_name).begins_with("handslot"):
+			for m in n.get_children():
+				m.visible = false
+			if n.bone_name == osso:
+				mao = n
+	if mao == null:
+		mao = BoneAttachment3D.new()
+		b.find_children("*", "Skeleton3D", true, false)[0].add_child(mao)
+		mao.bone_name = osso
+	if info.get("cena", "") != "":
+		var a: Node3D = (load(info.cena) as PackedScene).instantiate()
+		tingir(a, arma)
+		mao.add_child(a)
+	var ap: AnimationPlayer = b.find_children("*", "AnimationPlayer", true, false)[0]
+	var pose: String = info.get("repouso", "Idle")
+	ap.get_animation(pose).loop_mode = Animation.LOOP_LINEAR
+	ap.play(pose)
+	return b
+
+
+## Pinta o personagem: `cloth` troca a cor do tecido e `metal` tinge o que é cinza. Pele e couro não mudam.
+static func pintar(no: Node, cores: Dictionary) -> void:
+	if cores.is_empty():
+		return
+	var feitos := {}
+	for m in no.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count() if m.mesh else 0:
+			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
+			if mat == null:
+				continue
+			if not feitos.has(mat):
+				feitos[mat] = _pintado(mat, cores)
+			m.set_surface_override_material(i, feitos[mat])
+
+
+static func _pintado(mat: BaseMaterial3D, cores: Dictionary) -> Material:
+	if mat.resource_name.begins_with("f_"):
+		var chave: String = {"f_laranja": "cloth", "f_branco": "metal", "f_medio": "metal"}.get(mat.resource_name, "")
+		if not cores.has(chave):
+			return mat
+		var c: BaseMaterial3D = mat.duplicate()
+		c.albedo_color = Color(cores[chave]).lerp(mat.albedo_color, 0.25)
+		return c
+	var s := ShaderMaterial.new()
+	s.shader = preload("res://scripts/visual/pintura.gdshader")
+	s.set_shader_parameter("textura", mat.albedo_texture)
+	s.set_shader_parameter("rugosidade", mat.roughness)
+	for k in ["cloth", "metal"]:
+		s.set_shader_parameter("usa_" + k, cores.has(k))
+		s.set_shader_parameter(k, Color(cores.get(k, "#ffffff")))
+	return s
+
+
 static func modelo_da_arma(arma: Dictionary) -> Dictionary:
 	var chave: String = arma.get("model", String(arma.get("id", "")).trim_prefix("weapon."))
 	return ARMAS.get(chave, ARMAS["espada"])

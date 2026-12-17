@@ -17,6 +17,7 @@ var controlador: Node          ## PlayerInput ou BotBrain: precisa de ler_intenc
 var intencao := Intencao.new()
 var frente := Vector3.FORWARD
 var modelo := "cavaleiro"
+var cores := {}
 var controles_ativos := true
 var meio_mapa := INF           ## limite usado na queda, acima das paredes da arena
 var visual: VisualCombatente

@@ -76,6 +76,9 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Misto** sorteia a pele por quarteirão de 24 m, sempre igual para o mesmo mapa.
 - **Androides** usam o esqueleto e as animações do cavaleiro do KayKit (CC0); as peças foram modeladas no projeto.
 - **IA dos bots:** desarmado, o bot agora pega uma arma próxima mesmo com inimigo por perto. Antes lutava de mãos vazias ao lado de armas. Vale para todos os modos; os números de equilíbrio não mudaram.
+- **Catálogo versão 8:** `character_rules` e campos opcionais em `actors` (modelo, cores, perfil, ficha). Ficha equilibrada: 100 de vida, 5 m/s e 0 de proteção; ganhar num atributo custa em outro (10 de vida = 0,25 m/s = 10 de proteção).
+- **Regime de fichas na nova partida:** em "Equilibradas", um personagem de ficha livre joga com os atributos do modo e mantém só a aparência.
+- **Armas do personagem** valem nos modos que dão arma inicial. No Battle Royale todos começam sem arma, como antes.
 
 ## Anotações de jogo
 

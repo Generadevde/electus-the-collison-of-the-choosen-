@@ -2,10 +2,12 @@ extends Node
 ## Autoload: configuração escolhida no menu, passada para a cena da partida.
 
 const PADRAO := {"modo": "duelo", "mapa": "map.patio", "ator": "actor.duelista", "participantes": 2, "dificuldade": "", "zona": "", "loot": false, "semente": 0, "so_bots": false, "modelo": "cavaleiro", "inicio": "predefinido",
-	"armas": [], "magias": false, "equipes": 0, "rodadas": 0, "tempo": 0.0, "retorno": 0.0, "vitoria": "last", "pontos": 0, "itens": [], "assumir": true, "tema": ""}
+	"armas": [], "magias": false, "equipes": 0, "rodadas": 0, "tempo": 0.0, "retorno": 0.0, "vitoria": "last", "pontos": 0, "itens": [], "assumir": true, "tema": "",
+	"personagem": "", "elenco": [], "regime": "equilibrado"}
 
 var config: Dictionary = PADRAO.duplicate()
 var edicao: EdicaoArena      ## arena aberta no editor; sobrevive ao Testar
+var personagem: EdicaoPersonagem
 var arma: EdicaoArma         ## arma aberta no editor
 var volta := ""              ## cena para onde a partida volta, se não for o menu
 
