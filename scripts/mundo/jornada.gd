@@ -47,6 +47,7 @@ static func carregar() -> bool:
 	if d.is_empty():
 		return false
 	d.luta = {}  # o jogo fechou no meio de uma luta: ela não conta
+	Ferraria.completar()
 	return true
 
 
@@ -129,6 +130,7 @@ static func comecar(kit: Dictionary, nome: String, modelo: String, semente: int,
 		"pos": [int(kit.cell[0]), int(kit.cell[1])], "tamanho": tamanho, "vistos": {}, "pecas": {"elements": kit.elements.duplicate(), "forms": kit.forms.duplicate(), "touches": kit.touches.duplicate()},
 		"magias": [], "equipadas": [0, 1, 2], "armas": [kit.weapon], "empunhadas": [kit.weapon], "itens": s.items.duplicate(), "rivais": {}, "missoes": [], "feitas": [], "chefes": [], "torneio": {}, "aliado": false,
 		"comprados": {}, "evento": {}, "luta": {}}
+	Ferraria.completar()
 	for i in kit.forms.size():
 		var rec := {"element": kit.elements[i % kit.elements.size()], "form": kit.forms[i], "touch": "", "power": s.power}
 		d.magias.append({"nome": nome_da(rec), "recipe": rec})
@@ -242,6 +244,7 @@ static func viajar(p: Array) -> String:
 	d.onde = []
 	d.entrada = []
 	_revelar(d.pos)
+	Ferraria.completar()
 	d.passos += 1
 	if int(d.passos) % int(regras().steps_per_day) == 0:
 		_novo_dia()
@@ -380,6 +383,8 @@ static func comprar(ref: String) -> String:
 
 ## Só se luta numa região com armas do tema dela.
 static func arma_serve(ref: String, t := "") -> bool:
+	if ref.begins_with("weapon.forja_"):
+		return Ferraria.serve(Ferraria.da_arma(ref), t if t != "" else tema())
 	return _item(t if t != "" else tema()).weapons.has(ref)
 
 
@@ -392,7 +397,15 @@ static func armas_daqui(t := "") -> Array:
 	return l if not l.is_empty() else [regras().start.weapons[t if t != "" else tema()][0]]
 
 
+## Registro de uma arma do jogador, forjada ou comum.
+static func arma(ref: String) -> Dictionary:
+	var it := Ferraria.da_arma(ref)
+	return _item(ref) if it.is_empty() else Forja.arma(it, (Engine.get_main_loop() as SceneTree).root.get_node("Dados").catalogo.dados)
+
+
 static func vender_arma(ref: String) -> String:
+	if ref.begins_with("weapon.forja_"):
+		return Ferraria.vender(Ferraria.da_arma(ref))
 	if not d.armas.has(ref):
 		return "Você não tem essa arma."
 	if d.armas.size() == 1:
@@ -644,8 +657,8 @@ static func inimigo(papel: String) -> String:
 	return "actor." + regras().enemy_prefix[tema()] + papel
 
 
-static func _ficha(id: String, nome: String, modelo: String, armas: Array, magias: Array, hp: int, protecao: int) -> Dictionary:
-	return {"id": "actor." + id, "name": nome, "hp": hp, "speed_mps": 5.0, "weapons": armas, "spells": magias, "armor": protecao, "armor_max": 100, "sheet": "livre", "model": modelo}
+static func _ficha(id: String, nome: String, modelo: String, armas: Array, magias: Array, hp: int, protecao: int, gear := []) -> Dictionary:
+	return {"gear": gear, "id": "actor." + id, "name": nome, "hp": hp, "speed_mps": 5.0, "weapons": armas, "spells": magias, "armor": protecao, "armor_max": 100, "sheet": "livre", "model": modelo}
 
 
 static func _por_magia(cat: Dictionary, id: String, nome: String, rec: Dictionary) -> String:
@@ -662,7 +675,13 @@ static func _por_rival(cat: Dictionary, r: Dictionary) -> String:
 		var rec: Dictionary = r.recipes[i].duplicate()
 		rec.power = minf(rec.power + 0.1 * (n - int(r.level)), 0.9)
 		ms.append(_por_magia(cat, "rival_%s_%d" % [r.id, i], nome_da(rec), rec))
-	var f := _ficha("rival_" + r.id, r.name, r.model, [r.weapon], ms, 90 + 8 * n, 10 * n)
+	var x := Ferraria.de_rival(r, n, _item(r.weapon), tema())
+	var arma_dele: String = r.weapon
+	if x.has("arma"):
+		x.arma.uid = "r" + x.arma.uid
+		cat.weapons.append(Forja.arma(x.arma, cat))
+		arma_dele = cat.weapons[-1].id
+	var f := _ficha("rival_" + r.id, r.name, r.model, [arma_dele], ms, 90 + 8 * n, 10 * n, x.gear)
 	cat.actors.append(f)
 	return f.id
 
@@ -679,7 +698,9 @@ static func magias_equipadas() -> Array:
 static func _por_jogador(cat: Dictionary) -> void:
 	for i in d.magias.size():
 		_por_magia(cat, "jornada_%d" % i, d.magias[i].nome, d.magias[i].recipe)
-	cat.actors.append(_ficha("jornada", d.nome, d.modelo, armas_daqui(), magias_equipadas(), 100, mini(int(d.armadura) * int(regras().prices.armor_step), 100)))
+	for it in Ferraria.armas():
+		cat.weapons.append(Forja.arma(it, cat))
+	cat.actors.append(_ficha("jornada", d.nome, d.modelo, armas_daqui(), magias_equipadas(), 100, mini(int(d.armadura) * int(regras().prices.armor_step), 100), Ferraria.traje(tema())))
 
 
 static func _dificuldade(nivel: int) -> String:
@@ -849,6 +870,7 @@ static func concluir(venceu: bool, vida := 0, itens := {}) -> PackedStringArray:
 	d.moedas += p.moedas
 	d.fama += p.fama
 	t.append("+%d moedas   ·   +%d de fama" % [p.moedas, p.fama])
+	t.append_array(Ferraria.cair(l.tipo, int(l.nivel), tema(celula(l.cel))))
 	if l.tipo == "boss" and not d.chefes.has(chave(l.cel)):
 		d.chefes.append(chave(l.cel))
 		var el: String = bioma(celula(l.cel)).element
@@ -877,6 +899,12 @@ const MAPAS_SALAO := {"theme.medieval": "map.vale", "theme.contemporaneo": "map.
 static func preparar_salao(modo: String) -> Dictionary:
 	var cat: Dictionary = Catalogo.carregar().dados.duplicate(true)
 	_por_jogador(cat)
+	# No salão todos usam o equipamento do modo: nada forjado entra.
+	var eu: Dictionary = cat.actors[-1]
+	eu.gear = []
+	eu.weapons = eu.weapons.filter(func(w): return not w.begins_with("weapon.forja_"))
+	if eu.weapons.is_empty():
+		eu.weapons = [regras().start.weapons[tema()][0]]
 	var reg: Dictionary = cat.match_modes.filter(func(x): return x.id == modo)[0]
 	if reg.map == "map.vale":
 		reg.map = MAPAS_SALAO[tema()]

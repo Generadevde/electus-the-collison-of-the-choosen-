@@ -242,12 +242,54 @@ static func vfx(reg: Dictionary, base: String, cor_padrao := Color.WHITE) -> Dic
 	return {"cor": Color(reg.color) if reg.has("color") else cor_padrao, "tam": 1.0, "dur": 1.0, "tem": false}
 
 
+## Meia-lua deitada e brilhante, para o golpe que voa.
+static func _onda_de_corte(cor: Color) -> Node3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 12:
+		for q in [[k, 0], [k + 1, 0], [k, 1], [k + 1, 0], [k + 1, 1], [k, 1]]:
+			var a := lerpf(-1.15, 1.15, q[0] / 12.0)
+			var grosso := 0.26 * cos(a * 1.3)
+			var r: float = 0.75 - (grosso if q[1] == 1 else 0.0)
+			st.set_color(Color(cor, 0.95 if q[1] == 0 else 0.05))
+			st.add_vertex(Vector3(sin(a) * r, 0, 0.55 - cos(a) * r))
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color(1.6, 1.6, 1.6)
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var n := Node3D.new()
+	n.add_child(m)
+	var m2 := m.duplicate()
+	m2.rotation_degrees.z = 14
+	m2.scale = Vector3.ONE * 0.85
+	n.add_child(m2)
+	return n
+
+
 static func corpo_projetil(arma: Dictionary) -> Node3D:
 	if arma.get("magia", {}).has("recipe"):
 		return MagiaVisual.projetil(arma.magia)
 	var fx := vfx(arma, "projetil")
 	var n := Node3D.new()
-	var tipo: String = Aparencia.ARMAS.get(arma.model, {}).get("projetil", "flecha")
+	var tipo: String = Aparencia.modelo_da_arma(arma).get("projetil", "flecha")
+	match String(Forja.dados().modes[arma.mode].get("look", "")) if arma.has("mode") else "":
+		"onda":
+			n.add_child(_onda_de_corte(Color(arma.get("color", "#ffd890"))))
+			return n
+		"arma":
+			var a := Aparencia.no_da_arma(arma)
+			a.rotation_degrees = Vector3(-90, 0, 0)
+			n.add_child(a)
+			n.add_child(_cauda(Color(arma.get("color", "#ffd890"), 0.5), 1.6, 0.06))
+			return n
+		"granada": tipo = "energia"
 	if tipo == "flecha":
 		var f: Node3D = (load(Aparencia.KIT + "armas/arrow.gltf") as PackedScene).instantiate()
 		f.rotation_degrees.x = -90

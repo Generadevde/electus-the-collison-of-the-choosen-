@@ -151,10 +151,13 @@ func entrar() -> void:
 	Sessao.config = r.config
 	Sessao.volta = "res://scenes/Mundo.tscn"
 	_abrir("%s…" % Jornada.aqui().name, Jornada.bioma(Jornada.aqui()).name, [], false)
+	var arvore := get_tree()
 	for i in 3:
-		await get_tree().process_frame
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+		await arvore.process_frame
+	if not is_inside_tree():  # dois cliques seguidos: a primeira troca de cena já aconteceu
+		return
+	arvore.paused = false
+	arvore.change_scene_to_file("res://scenes/Main.tscn")
 
 
 func montar() -> void:
@@ -237,7 +240,7 @@ func atualizar() -> void:
 				"cidade":
 					_linha("mercado", "Mercado", "armas e poções; muda todo dia", mercado)
 					_linha("laboratorio", "Escola de magia", "aprender peças e montar magias", escola)
-					_linha("ferreiro", "Ferreiro", "reforçar a proteção e vender armas", ferreiro)
+					_linha("ferreiro", "Ferreiro", "criar, editar, comprar e vender armas e armaduras", ferreiro)
 					_linha("taverna", "Taverna", "descansar, boatos e aliado", taverna)
 					_linha("salao", "Salão de partidas", "Battle Royale, duelo, equipes e mais", salao)
 					_linha("missoes", "Quadro de missões", "trabalhos que pagam bem", missoes)
@@ -423,9 +426,17 @@ func ferreiro() -> void:
 	var p := Jornada.preco_armadura()
 	var passo := int(Jornada.regras().prices.armor_step)
 	var l := [_oferta("Reforçar a proteção", "Você entra em cada luta com %d de proteção%s." % [int(Jornada.d.armadura) * passo, "" if p == 0 else "; passaria a %d" % ((int(Jornada.d.armadura) + 1) * passo)], "No máximo" if p == 0 else "%d moedas" % p, func(): _refazer(Jornada.reforcar(), "Proteção reforçada.", ferreiro), p > 0 and Jornada.d.moedas >= p)]
-	for a in Jornada.d.armas:
+	l.push_front(Estilo.principal("Abrir a forja: criar, editar e comprar peças", forja))
+	for a in Jornada.d.armas.filter(func(x): return not x.begins_with("weapon.forja_")):
 		l.append(_oferta("Vender: " + Dados.catalogo.item(a).name, "", "+%d moedas" % Jornada.preco_venda(a), func(): _refazer(Jornada.vender_arma(a), "Vendida.", ferreiro), Jornada.d.armas.size() > 1))
-	_abrir("Ferreiro", "Em breve: criar as suas armas e armaduras.", l)
+	_abrir("Ferreiro", "Na forja, cada peça é montada com componentes das marcas que você descobriu.", l)
+
+
+func forja() -> void:
+	pode_fechar = true
+	var b := Bancada.new()
+	b.fechou.connect(func(): ferreiro.call_deferred())
+	_por_janela(b)
 
 
 func taverna() -> void:
@@ -479,6 +490,7 @@ func montar_partida() -> void:
 	Jornada.salvar()
 	get_tree().paused = false
 	Sessao.no_salao = true
+	Dados.recarregar()  # dentro da região o catálogo em uso é só o daquela região
 	get_tree().change_scene_to_file("res://scenes/Menu.tscn")
 
 
@@ -541,8 +553,20 @@ func mochila() -> void:
 	var armas := HFlowContainer.new()
 	armas.add_child(Estilo.rotulo("Armas (até duas):", 18, CINZA))
 	for a in d.armas:
-		armas.add_child(Estilo.marcar(Dados.catalogo.item(a).name + ("" if Jornada.arma_serve(a) else " (outro tema)"), d.empunhadas.has(a), func(_x): Jornada.empunhar(a); mochila.call_deferred()))
+		armas.add_child(Estilo.marcar(Jornada.arma(a).name + ("" if Jornada.arma_serve(a) else " (outro tema)"), d.empunhadas.has(a), func(_x): Jornada.empunhar(a); mochila.call_deferred()))
 	l.append(armas)
+	var traje := HFlowContainer.new()
+	traje.add_child(Estilo.rotulo("Vestir:", 18, CINZA))
+	for it in d.forjados:
+		if not Forja.e_arma(it):
+			var cb := Estilo.marcar(it.name + ("" if Ferraria.serve(it, Jornada.tema()) else " (outro tema)"), Ferraria.vestido(it), func(_x): Ferraria.alternar_vestido(it); mochila.call_deferred())
+			cb.tooltip_text = "\n".join(Forja.ficha(it, Dados.catalogo.dados))
+			cb.add_theme_color_override("font_color", Color(Forja.raridade(it.rarity).color))
+			traje.add_child(cb)
+	if traje.get_child_count() > 1:
+		l.append(traje)
+	else:
+		traje.free()
 	l.append(_oferta("Poções de cura: %d   ·   Cristais de proteção: %d" % [d.itens.get("item.pocao", 0), d.itens.get("item.cristal", 0)], "Na luta, use com 3 e 4.", "Beber poção", func(): _refazer(Jornada.beber(), "Vida: %d." % Jornada.d.vida, mochila), d.itens.get("item.pocao", 0) > 0 and d.vida < 100))
 	for g in Jornada.GRUPOS:
 		l.append(_rotulo("%ss: %s" % [Jornada.GRUPOS[g], ", ".join(d.pecas[g].map(func(x): return Jornada.nome_peca(g, x)))], 16, CINZA))
@@ -564,10 +588,13 @@ func _comecar_luta(r: Dictionary, texto: String) -> void:
 	Sessao.config = r.config
 	Sessao.volta = "res://scenes/Mundo.tscn"
 	_abrir(texto, "", [], false)
+	var arvore := get_tree()
 	for i in 3:
-		await get_tree().process_frame
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+		await arvore.process_frame
+	if not is_inside_tree():  # dois cliques seguidos: a primeira troca de cena já aconteceu
+		return
+	arvore.paused = false
+	arvore.change_scene_to_file("res://scenes/Main.tscn")
 
 
 func _menu() -> void:

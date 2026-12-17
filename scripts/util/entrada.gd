@@ -7,7 +7,7 @@ const TECLAS := {
 	"esquivar": [KEY_ALT],
 	"arma_1": [KEY_1], "arma_2": [KEY_2],
 	"util_1": [KEY_3], "util_2": [KEY_4],
-	"apanhar": [KEY_E], "descartar": [KEY_X],
+	"trocar_modo": [KEY_Z], "recarregar": [KEY_R], "ativa_arma": [KEY_V], "ativa_traje": [KEY_C], "apanhar": [KEY_E], "descartar": [KEY_X],
 	"magia_1": [KEY_Q], "magia_2": [KEY_F], "magia_3": [KEY_G], "assumir": [KEY_B], "camera_livre": [KEY_C], "treino": [KEY_T], "mapa": [KEY_M], "zoom_mais": [KEY_EQUAL, KEY_KP_ADD], "zoom_menos": [KEY_MINUS, KEY_KP_SUBTRACT],
 	"reiniciar": [KEY_ENTER, KEY_KP_ENTER],
 	"soltar_mouse": [KEY_ESCAPE],

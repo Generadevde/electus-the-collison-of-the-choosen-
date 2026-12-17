@@ -257,11 +257,12 @@ func dar_bonus(gente: Array[Combatente]) -> void:
 		for a in lista:
 			if a.op == "totem" and (a.c == c or a.c.estado.equipe >= 0 and a.c.estado.equipe == c.estado.equipe) and Regras.distancia_h(a.pos, c.global_position) <= a.m.totem.radius_m and absf(a.pos.y - c.global_position.y) < 3.0:
 				por_el[a.m.recipe.element] = maxf(por_el.get(a.m.recipe.element, 0.0), a.m.totem.strength)
-		if por_el.is_empty():
-			if not c.estado.bonus.is_empty():
-				c.estado.bonus = {}
-			continue
 		var b := {}
+		Habilidades.fixos(c.estado, b)
+		if por_el.is_empty():
+			if not c.estado.bonus.is_empty() or not b.is_empty():
+				c.estado.bonus = b
+			continue
 		for el in por_el:
 			var x := Magia.achar(Magia._vigentes(), "elements", el)
 			for k in x.boon:

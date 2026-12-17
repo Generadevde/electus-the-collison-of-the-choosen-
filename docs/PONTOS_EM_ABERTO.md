@@ -131,6 +131,28 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 - **Salão de partidas:** o equipamento é o do modo e nada da mochila entra em risco. Prêmio: 60 moedas por vitória, 25 e 10 para segundo e terceiro, 8 por eliminação.
 - **Passivas:** antes reservavam energia. A pedido do autor, agora ligam e desligam pela tecla e gastam de 2,5 a 7 de energia por segundo; a energia não volta enquanto houver uma ligada. O bônus subiu (força de 0,6 a 1,4, era 0,4 a 1) para compensar o gasto.
 
+### Forja: peças por componentes (17/12/2026)
+
+Decidido sem perguntar, para o autor rever jogando:
+
+- **Equilíbrio**: todo componente troca uma coisa por outra. O dano por segundo de qualquer arma sorteada fica entre 0,66 e 1,3 do valor da família; raridade não aumenta dano, só dá habilidade. Alcance maior custa dano. Armaduras somadas têm teto (`Forja.TETOS`).
+- **Pente e recarga** existem só nas armas forjadas. As armas de fogo comuns seguem como estavam, sem pente.
+- **Teclas**: Z troca o modo, R recarrega, V usa a ativa da arma e C a da armadura. O zoom é o botão de mirar, com a força da mira montada.
+- **Aprender**: em cada tema o jogador começa sabendo um componente de cada encaixe, todos de uma marca. O resto vem de projetos à venda e de desmontar peças achadas. Habilidades de épica e lendária também precisam ser aprendidas para forjar.
+- **Fama** para forjar: rara pede Conhecido, épica Respeitado, lendária Temido. Achar ou comprar pronta não pede fama.
+- **Tema**: arma e armadura forjadas só valem nas regiões do tema delas, como as outras armas.
+- **Salão de partidas**: as peças do jogador não entram, porque lá o equipamento é o do modo. No chão das partidas com saque aparecem armas forjadas sorteadas e as salvas no menu Criações › Forja.
+- **Rivais** de nível 2 para cima usam arma forjada; do nível 3 em diante, também elmo e peitoral. Conferir se ficaram difíceis demais.
+- **Visual**: cabelo volumoso pode atravessar alguns elmos. Forro, fecho e sola contam nos números, mas não aparecem no corpo.
+- Números a avaliar: preços (`economy` em `data/forja.json`), chance de queda (chefe e torneio sempre; bandidos 55%; duelo 40%) e recargas das ativas.
+
+### Mãos na arma e teste geral (17/12/2026)
+
+- **Postura por código** (`scripts/visual/pose_arma.gd`): as animações do pacote não seguram arma de fogo. Depois da animação, um ajuste leva a coronha ao ombro, a mão esquerda ao cano, acompanha a mira para cima e para baixo, dá coice e faz a recarga. Arma de uma mão fica erguida, cajado em pé, cabo longo nas duas mãos, e na guarda a arma cruza na frente do peito. É só visual: mira e acerto não mudaram.
+- **Rifle e feixe comuns** eram modelos fora de escala (1,5 m). Passaram a ser montados com as peças futuristas da forja. A cor escolhida no editor muda a luz (futuristas) ou a pintura (as outras).
+- **Erros achados pelo jogador maluco** (`tools/maluco.gd`) e corrigidos: saída para região que não existe nos mundos Pequeno, Médio e Grande (o resto das saídas não era montado); fechar janela da cidade sem corpo pronto; dois cliques seguidos em lutar; "Montar a partida" no Salão aberto de dentro da região abria com a lista de mapas vazia.
+- **Fica em aberto**: de vez em quando o Godot avisa "most reachable polygons" quando um bot pede caminho de fora da malha de navegação, nas lutas do mundo (a luta segue). No pior caso medido (Vastidão, 24, magias, tempestade) o p95 ficou em 17,3 a 17,7 ms, um pouco acima dos 16,7; com e sem armas forjadas dá o mesmo, então não vem da forja. Nos outros casos sobra folga.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

@@ -132,3 +132,11 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - O mundo é o jogo: `scripts/mundo/` (jornada, mapa, regiões a pé), `data/mundo.json` e 116 regiões geradas por `tools/dados_mundo.py` e `tools/gerar_regioes.py`. Quatro tamanhos, tema por região, Salão de partidas na cidade e menu inicial com um só Jogar.
 - Tema contemporâneo completo, modelado em `tools/blender/modelar_contemporaneo.py`; armas e adversários em `tools/dados_temas.py`. Passivas agora ligam, desligam e gastam energia.
 - Testes: 133 na suíte e 9 de janela; `test_pulso_empurra…` falhou uma vez na suíte completa e passou sozinho (a observar). 4 de 4 partidas automáticas terminam. `--so=jornada` confere uma região por bioma; com `--todas`, as 116.
+
+## 17/12/2026 — Forja, armas mais reais e mãos na arma
+
+- Forja por componentes: `data/forja.json` (de `tools/dados_forja.py`), `scripts/forja/` (regras, habilidades, visual e bancada) e `scripts/mundo/ferraria.gd`. 12 marcas, 194 peças modeladas em `tools/blender/modelar_pecas.py`, cinco raridades, modos de uso, pente, zoom, ativas e passivas, armaduras e relíquias; criar, editar, comprar projetos e desmontar no Ferreiro.
+- Armas mais reais (aço gasto, madeira, couro, shader próprio) e postura das mãos por código em `scripts/visual/pose_arma.gd`, conferida por foto em cada tipo de arma e corpo.
+- Teste geral novo: `XDG_DATA_HOME=$(mktemp -d) tools/godot.sh --headless --fixed-fps 60 --path . -s res://tools/maluco.gd -- semente passos` clica e tecla ao acaso sem tocar nos salvos. 22 rodadas (menus, cinco editores e mundo nos quatro tamanhos) acharam quatro erros, todos corrigidos.
+- Testes: 143 na suíte (3.632 verificações) e 9 de janela, sem falhas; 7 de 7 partidas automáticas terminam (três temas, misto, equipes, Vastidão com 16). Exportado, p95 em 40 s: Vale com 16 e magias 13,12 ms; Vastidão com 24, magias e tempestade 17,3 a 17,7 ms (5,9 a 6,8% acima de 16,7).
+- Pendente para o autor: jogar a forja e dizer se preços, quedas e habilidades estão bons; ver a lista em `PONTOS_EM_ABERTO.md`.

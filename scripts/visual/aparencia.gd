@@ -94,7 +94,7 @@ const ARMAS := {
 	"rifle": {"cena": A + "rifle.glb", "golpes": ["2H_Ranged_Shoot"],
 		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "projetil": "raio", "som": "laser"},
 	"feixe": {"cena": A + "feixe.glb", "golpes": ["2H_Ranged_Shoot"],
-		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "feixe": Vector3(0, 0.1, 1.0), "som": "feixe"},
+		"ponta": 0.0, "base": 0.0, "repouso": "2H_Ranged_Aiming", "feixe": Vector3(0, 0.09, 0.85), "som": "feixe"},
 	"taco": {"cena": C + "taco.glb", "golpes": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal"], "ponta": 1.1, "base": 0.4, "guarda": "Blocking", "repouso": "Idle"},
 	"facao": {"cena": C + "facao.glb", "golpes": ["1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop"], "ponta": 0.9, "base": 0.2, "repouso": "Idle"},
 	"marreta": {"cena": C + "marreta.glb", "golpes": ["2H_Melee_Attack_Chop"], "ponta": 1.2, "base": 0.8, "guarda": "Blocking", "repouso": "2H_Melee_Idle"},
@@ -218,6 +218,8 @@ static func cena_do_item(reg: Dictionary) -> String:
 
 
 static func cor_do_item(reg: Dictionary) -> Color:
+	if reg.has("rarity"):
+		return Color(Forja.raridade(reg.rarity).color)
 	if reg.id.begins_with("weapon."):
 		return Color(1.0, 0.72, 0.25) if reg.kind == "melee" else Color(0.75, 0.45, 1.0)
 	return Color(1.0, 0.25, 0.3) if reg.effect == "heal" else Color(0.3, 0.6, 1.0)
@@ -266,10 +268,11 @@ static func corpo(modelo: String) -> String:
 
 
 ## Personagem parado com a arma na mão, para menus e editores.
-static func boneco(modelo: String, cores := {}, arma := {}) -> Node3D:
+static func boneco(modelo: String, cores := {}, arma := {}, traje := []) -> Node3D:
 	var b: Node3D = (load(corpo(modelo)) as PackedScene).instantiate()
 	b.scale = Vector3.ONE * ESCALA_PERSONAGEM
 	pintar(b, cores)
+	ForjaVisual.vestir(b, traje)
 	var info := modelo_da_arma(arma) if not arma.is_empty() else {}
 	var osso := "handslot.l" if info.get("mao", "d") == "e" else "handslot.r"
 	var mao: Node3D
@@ -284,10 +287,20 @@ static func boneco(modelo: String, cores := {}, arma := {}) -> Node3D:
 		b.find_children("*", "Skeleton3D", true, false)[0].add_child(mao)
 		mao.bone_name = osso
 	if info.get("cena", "") != "":
-		var a: Node3D = (load(info.cena) as PackedScene).instantiate()
-		tingir(a, arma)
+		var a := no_da_arma(arma)
 		a.scale *= escala_da_arma(modelo, info)
 		mao.add_child(a)
+		var pg := pegada(arma, info)
+		if pg.tipo != PoseArma.Tipo.NENHUM:
+			var esq: Skeleton3D = b.find_children("*", "Skeleton3D", true, false)[0]
+			var pose_arma := PoseArma.new()
+			esq.add_child(pose_arma)
+			pose_arma.arma = a
+			for k in pg:
+				pose_arma.set(k, pg[k])
+			if pg.tipo in [PoseArma.Tipo.LONGA, PoseArma.Tipo.CURTA]:
+				PoseArma.alinhar(esq, a)
+				info = info.merged({"repouso": "Idle"}, true)
 	var ap: AnimationPlayer = b.find_children("*", "AnimationPlayer", true, false)[0]
 	var pose: String = info.get("repouso", "Idle")
 	ap.get_animation(pose).loop_mode = Animation.LOOP_LINEAR
@@ -344,4 +357,47 @@ static func escala_da_arma(modelo: String, info: Dictionary) -> float:
 
 static func modelo_da_arma(arma: Dictionary) -> Dictionary:
 	var chave: String = arma.get("model", String(arma.get("id", "")).trim_prefix("weapon."))
-	return ARMAS.get(chave, ARMAS["espada"])
+	var info: Dictionary = ARMAS.get(chave, ARMAS["espada"])
+	if arma.has("build"):
+		info = info.duplicate()
+		info.erase("feixe")
+		if arma.kind == "projectile" and arma.build.theme == "futurista" and info.ponta == 0.0:
+			info.merge({"som": "laser", "projetil": "raio"}, true)
+		if info.ponta > 0.0 and DisplayServer.get_name() != "headless":
+			info.ponta = ForjaVisual.malha(arma.build).get_aabb().end.y
+	return info
+
+
+## Como as mãos seguram esta arma, para a PoseArma.
+static func pegada(arma: Dictionary, info: Dictionary) -> Dictionary:
+	if arma.is_empty() or info.get("cena", "") == "" or info.get("mao", "d") == "e":
+		return {"tipo": PoseArma.Tipo.NENHUM}
+	if info.ponta > 0.0:
+		return {"tipo": PoseArma.Tipo.HASTE if String(info.repouso).begins_with("2H") else PoseArma.Tipo.CAJADO if info.get("projetil", "") == "energia" else PoseArma.Tipo.UMA}
+	var familia: String = arma.get("build", {}).get("family", "")
+	if familia == "pistola" or familia == "" and arma.get("model", "") in ["pistola", "besta_leve"]:
+		return {"tipo": PoseArma.Tipo.CURTA, "apoio": Vector3(0.02, -0.07, 0.015), "pente": Vector3(0, -0.2, -0.04)}
+	var partes: Dictionary = arma.get("build", {}).get("parts", {})
+	var sob := 0.03 if familia == "besta" or familia == "" else 0.055
+	var r := {"tipo": PoseArma.Tipo.LONGA, "apoio": Vector3(0, sob, 0.4), "pente": Vector3(0, -0.06, 0.25)}
+	if String(partes.get("acess", "")).begins_with("empunhadura@"):
+		r.apoio = Vector3(0, 0.0, 0.46)
+	return r
+
+
+## Modelo da arma pronto para pôr na mão, no chão ou numa vitrine.
+static func no_da_arma(arma: Dictionary) -> Node3D:
+	if arma.has("build"):
+		return ForjaVisual.no(arma.build)
+	var pronta := ForjaVisual.pronta(arma.get("model", ""))
+	if not pronta.is_empty():
+		var f := ForjaVisual.no(pronta)
+		if arma.has("color"):
+			ForjaVisual.recolorir(f, Color(arma.color), pronta.theme == "futurista")
+		return f
+	var info := modelo_da_arma(arma)
+	if info.cena == "":
+		return Node3D.new()
+	var n: Node3D = (load(info.cena) as PackedScene).instantiate()
+	tingir(n, arma)
+	return n

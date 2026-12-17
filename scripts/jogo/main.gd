@@ -27,6 +27,12 @@ func _ready() -> void:
 		cfg.magias = true
 	if op.has("semente"):
 		cfg.semente = int(op.semente)
+	var base_cat := Dados.catalogo
+	if cfg.loot and cfg.get("forjadas", true) and not op.has("sem-forja"):
+		if cfg.semente == 0:
+			cfg.semente = randi() % 1000000 + 1
+		Dados.catalogo = base_cat.com_forjadas(cfg.semente)
+		tree_exited.connect(func(): Dados.catalogo = base_cat)
 	var t0 := Time.get_ticks_msec()
 	if op.has("tema"):
 		cfg.tema = "theme." + op.tema

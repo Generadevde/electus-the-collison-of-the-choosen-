@@ -18,6 +18,9 @@ func _initialize() -> void:
 	vp.add_child(luz)
 	var we := WorldEnvironment.new()
 	we.environment = Environment.new()
+	we.environment.sky = Sky.new()
+	we.environment.sky.sky_material = ProceduralSkyMaterial.new()
+	we.environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	we.environment.ambient_light_color = Color(0.7, 0.8, 1.0)
 	we.environment.ambient_light_energy = 0.8
@@ -35,7 +38,8 @@ func _initialize() -> void:
 	for nome in alvos:
 		var piv := Node3D.new()
 		vp.add_child(piv)
-		var n: Node3D = load(alvos[nome]).instantiate()
+		var pronta := ForjaVisual.pronta(nome)
+		var n: Node3D = ForjaVisual.no(pronta) if not pronta.is_empty() else load(alvos[nome]).instantiate()
 		piv.add_child(n)
 		var arma: bool = Aparencia.ARMAS.has(nome)
 		var deitada: bool = arma and Aparencia.ARMAS[nome].ponta <= 0.0

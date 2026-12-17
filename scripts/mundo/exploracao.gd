@@ -123,6 +123,8 @@ func _povoar() -> void:
 		_ponto(r.name, _chao(p.x, p.y), _abrir.bind(_mundo.encontro.bind(r)), Color(Magia.achar(Dados.catalogo.dados.magic, "elements", r.recipes[0].element).color).lightened(0.3), c)
 	for g in _dados.gates:
 		var c := Jornada.celula(g.to)
+		if c.is_empty():  # nos mundos menores, a borda não tem vizinha deste lado
+			continue
 		var livre: bool = Jornada.nivel_fama() >= int(c.fame)
 		var p := _chao(g.pos[0], g.pos[1])
 		_ponto("Ir para " + c.name if livre else "%s  (pede fama: %s)" % [c.name, Jornada.regras().ranks[int(c.fame)][1]], p, _viajar.bind(g.to), Estilo.DESTAQUE if livre else Color(1, 0.55, 0.45), null)
@@ -217,7 +219,7 @@ func _ao_cairem(lista: Array) -> void:
 			grupos.erase(g)
 			Jornada.abrir_luta("bandits")
 			_guardar_corpo()
-			for t in Jornada.concluir(true, _eu().estado.vida, _itens()):
+			for t in Jornada.concluir(true, _eu().estado.vida_pct(), _itens()):
 				partida.aviso.emit(t)
 			Sons.interface("vitoria", -8.0)
 			_escrever_titulo()
@@ -250,17 +252,26 @@ func _guardar_corpo() -> void:
 	var c := _eu()
 	if c == null or not c.estado.vivo():
 		return
-	Jornada.d.vida = c.estado.vida
+	Jornada.d.vida = c.estado.vida_pct()
 	Jornada.d.itens.merge(_itens(), true)
 	Jornada.d.onde = [snappedf(c.global_position.x, 0.1), snappedf(c.global_position.z, 0.1)]
 
 
 ## O que foi comprado, bebido ou trocado nas janelas passa para o corpo.
 func vestir() -> void:
+	if _eu() == null:
+		return
 	var e := _eu().estado
 	var d := Jornada.d
 	var cat: Catalogo = Dados.catalogo
-	e.vida = clampi(int(d.vida), 1, e.vida_max)
+	var traje := Ferraria.traje(Jornada.tema())
+	if traje != e.itens_traje:
+		e.vestir(traje)
+		if _eu().visual:
+			_eu().visual.trocar_traje(traje)
+	for it in Ferraria.armas():
+		Ferraria.registrar(it)
+	e.vida = clampi(roundi(d.vida * e.vida_max / 100.0), 1, e.vida_max)
 	partida.config.utils = Jornada.utils()
 	var armas := Jornada.armas_daqui()
 	for k in 2:

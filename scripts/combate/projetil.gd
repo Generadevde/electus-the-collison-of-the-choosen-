@@ -7,6 +7,7 @@ var arma: Dictionary
 var velocidade := Vector3.ZERO
 var percorrido := 0.0
 var quiques := 0
+var furados: Array = []      ## uids que o tiro já atravessou
 var origem := Vector3.ZERO
 
 

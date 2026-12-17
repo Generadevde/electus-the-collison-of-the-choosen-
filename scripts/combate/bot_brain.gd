@@ -34,6 +34,9 @@ var _erro := Vector3.ZERO
 var _trocar := -1
 var _usar := -1
 var _conjurar := -1
+var _ativa := -1
+var _trocar_modo := false
+var _segurar_ate := 0.0      ## arma automática: solta o gatilho depois deste instante
 var _fugir_da_area := false
 var _apanhar := false
 var _item_alvo := 0
@@ -124,6 +127,10 @@ func ler_intencao() -> Intencao:
 	i.usar = _usar
 	i.conjurar = _conjurar
 	_conjurar = -1
+	i.ativa = _ativa
+	_ativa = -1
+	i.trocar_modo = _trocar_modo
+	_trocar_modo = false
 	i.apanhar = _apanhar
 	_trocar = -1
 	_usar = -1
@@ -169,11 +176,14 @@ func ler_intencao() -> Intencao:
 		i.mover = Vector3.ZERO
 		if is_instance_valid(_ameaca):
 			i.olhar = Regras.horizontal(_ameaca.global_position - corpo.global_position)
+	elif _relogio < _segurar_ate and alvo_ok and ve_alvo and corpo.estado.arma_atual().get("auto", false):
+		i.atacando = Regras.angulo_para(corpo.global_position, corpo.frente, alvo.global_position) < 15.0
 	elif _quer_atacar and alvo_ok and ve_alvo:
 		var ang := Regras.angulo_para(corpo.global_position, corpo.frente, alvo.global_position)
 		if ang < 15.0 and corpo.estado.livre():
 			i.atacar = true
 			_quer_atacar = false
+			_segurar_ate = _relogio + 0.7
 			var e := deg_to_rad(dif.aim_error_deg)
 			_erro = Vector3(rng.randfn(0, e), rng.randfn(0, e * 0.5), rng.randfn(0, e))
 	return i
@@ -340,6 +350,7 @@ func _combater(d: float) -> void:
 	estado_txt = "combate"
 	var e := corpo.estado
 	_pensar_magia(d)
+	_pensar_forja(d)
 	var melhor := _melhor_espaco(d)
 	if melhor != e.espaco and e.livre():
 		_trocar = melhor
@@ -383,11 +394,28 @@ func _melhor_espaco(d: float) -> int:
 	return melhor
 
 
+## Habilidade lendária e modo de uso das armas forjadas.
+func _pensar_forja(d: float) -> void:
+	var e := corpo.estado
+	for k in 2:
+		var h := e.habilidade(k)
+		if h != "" and e.ativas_s.get(h, 0.0) <= 0.0 and d < 12.0 and rng.randf() < 0.25:
+			_ativa = k
+	var a: Dictionary = e.armas[e.espaco]
+	if a.has("modes"):
+		var m: String = a.modes[0]
+		var serve := d < 3.0 if m in ["baioneta", "giro"] else d > 4.0 and d < 11.0 if m in ["onda", "arremesso"] else d > 8.0 if m in ["preciso", "granada"] else rng.randf() < 0.5
+		if serve != (e.modo[e.espaco] > 0) and rng.randf() < 0.3:
+			_trocar_modo = true
+
+
 ## Nota de uma arma pelo que ela faz por segundo, com bônus para alcance, distância e guarda.
 static func valor_arma(a: Dictionary) -> float:
 	if a.is_empty():
 		return 0.0
-	var v: float = a.damage / maxf(a.windup_s + a.active_s + a.recovery_s, 0.1)
+	var v: float = Forja.dps(a)
+	if a.has("rarity"):
+		v += 3.0 * Forja.ordem(a.rarity)
 	if a.kind == "projectile":
 		return v + 18.0
 	v += minf(a.reach_m - 1.5, 2.0) * 8.0

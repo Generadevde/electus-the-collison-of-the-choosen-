@@ -33,6 +33,7 @@ O texto da licença do KayKit está em cada pasta (`LICENSE.txt`).
 | `assets/electus/natureza/` (árvores, pedras, capim, poção, cristal) | Blender, por `tools/blender/modelar_natureza.py` |
 | `assets/electus/futurista/` (16 peças de cenário, 3 armas, 2 itens, 2 androides) | Blender, por `tools/blender/modelar_futurista.py`; os androides usam o esqueleto e as animações do Knight do KayKit (CC0) |
 | `assets/electus/contemporaneo/` (32 peças de rua, 7 armas de hoje e 3 de energia) | Blender, por `tools/blender/modelar_contemporaneo.py` |
+| `assets/electus/forja/` (194 componentes de armas, armaduras e relíquias; texturas de aço, madeira, couro e manchas; shader) | Blender, por `tools/blender/modelar_pecas.py` e `tools/blender/texturas_forja.py`; nada baixado |
 | `assets/electus/guardiao/` (chefe e marreta) | Blender, por `tools/blender/modelar_guardiao.py`; usa o esqueleto e as animações do Knight do KayKit (CC0) |
 | `assets/electus/audio/` (trilha, ambientes, vitória e derrota) | Composto e sintetizado por `tools/gerar_musica.py`, sem gravação externa |
 | `assets/electus/icones/` | Imagens dos próprios modelos, por `tools/gerar_icones.gd` |

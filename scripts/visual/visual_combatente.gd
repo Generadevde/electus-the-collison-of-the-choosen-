@@ -20,6 +20,10 @@ var _mao_d: Node3D
 var _mao_e: Node3D
 var _arma: Node3D
 var _arma_id := ""
+var _arma_modo := 0
+var _pose: PoseArma         ## mãos na arma, por cima da animação
+var _solta := 0.0           ## segundos com as mãos ocupadas em outra coisa
+var _disparos_vistos := 0
 var _info_arma := {}
 var _ponta: Marker3D
 var _base: Marker3D
@@ -66,6 +70,7 @@ func montar(c: Combatente) -> void:
 	_modelo.rotation.y = PI  # o modelo olha para +Z; o jogo usa -Z como frente
 	add_child(_modelo)
 	Aparencia.pintar(_modelo, c.cores)
+	ForjaVisual.vestir(_modelo, c.estado.itens_traje)
 	_tocador = _modelo.find_children("*", "AnimationPlayer", true, false)[0]
 	var esqueleto: Skeleton3D = _modelo.find_children("*", "Skeleton3D", true, false)[0]
 	for n in _modelo.find_children("*", "BoneAttachment3D", true, false):
@@ -81,6 +86,9 @@ func montar(c: Combatente) -> void:
 		if _tocador.has_animation(nome):
 			_tocador.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 	_montar_arvore(esqueleto)
+	_pose = PoseArma.new()
+	_pose.influence = 0.0
+	esqueleto.add_child(_pose)
 	for m in _modelo.find_children("*", "MeshInstance3D", true, false):
 		if m.visible:
 			_malhas.append(m)
@@ -196,6 +204,40 @@ func parar_acao() -> void:
 	_arvore.set("parameters/acao/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 
+func trocar_traje(itens: Array) -> void:
+	ForjaVisual.vestir(_modelo, itens)
+
+
+func _de_fogo() -> bool:
+	return _pose.tipo in [PoseArma.Tipo.LONGA, PoseArma.Tipo.CURTA]
+
+
+## Acompanha mira, coice, recarga e estocada. As mãos largam a arma para esquivar, conjurar, usar item ou apanhar.
+func _segurar_arma(e: EstadoCombate, delta: float) -> void:
+	_solta = maxf(_solta - delta, 0.0)
+	var firme := e.vivo() and _solta == 0.0 and e.canal_s <= 0.0 and e.fase in [EstadoCombate.Fase.LIVRE, EstadoCombate.Fase.GUARDA, EstadoCombate.Fase.PREPARO, EstadoCombate.Fase.ATIVA, EstadoCombate.Fase.RECUPERACAO] and not e.planando
+	if _pose.tipo in [PoseArma.Tipo.UMA, PoseArma.Tipo.CAJADO]:
+		firme = firme and e.fase in [EstadoCombate.Fase.LIVRE, EstadoCombate.Fase.GUARDA]
+	_pose.porte = move_toward(_pose.porte, 1.0 if e.fase in [EstadoCombate.Fase.LIVRE, EstadoCombate.Fase.GUARDA] else 0.0, delta * 8.0)
+	_pose.guarda = move_toward(_pose.guarda, 1.0 if e.fase == EstadoCombate.Fase.GUARDA else 0.0, delta * 9.0)
+	_pose.influence = move_toward(_pose.influence, 1.0 if firme and _pose.tipo != PoseArma.Tipo.NENHUM else 0.0, delta * 8.0)
+	_pose.active = _pose.influence > 0.0
+	if not _de_fogo():
+		return
+	var alvo := corpo.intencao.mira - corpo.torso() if corpo.intencao.mira != Vector3.ZERO else corpo.frente
+	_pose.inclina = lerp_angle(_pose.inclina, clampf(atan2(alvo.y, Vector2(alvo.x, alvo.z).length()), -0.9, 0.9), 1.0 - exp(-14.0 * delta))
+	_pose.coice = maxf(_pose.coice - delta * 7.0, 0.0)
+	if e.disparos != _disparos_vistos:
+		_disparos_vistos = e.disparos
+		_pose.coice = 1.0
+	var tempo: float = e.recarga_arma[e.espaco]
+	_pose.recarga = clampf(1.0 - tempo / e.armas[e.espaco].get("reload_s", 1.0), 0.0, 1.0) if tempo > 0.0 else -1.0
+	var estoca := 0.0
+	if not e.a_distancia() and not _info_arma.has("feixe"):
+		estoca = -0.35 * e.progresso_fase() if e.fase == EstadoCombate.Fase.PREPARO else 1.0 if e.fase == EstadoCombate.Fase.ATIVA else 0.0
+	_pose.avanco = move_toward(_pose.avanco, estoca, delta * 14.0)
+
+
 func _trocar_arma(arma: Dictionary) -> void:
 	_arma_id = arma.get("id", "")
 	if _arma:
@@ -211,11 +253,16 @@ func _trocar_arma(arma: Dictionary) -> void:
 		_feixe = Efeitos.feixe(Color(arma.get("color", "#40e0ff")))
 		_feixe.visible = false
 		add_child(_feixe)
-	_repouso.animation = _info_arma.repouso
-	_arma = (load(_info_arma.cena) as PackedScene).instantiate() if _info_arma.cena != "" else Node3D.new()
+	_arma = Aparencia.no_da_arma(arma)
 	(_mao_e if _info_arma.get("mao", "d") == "e" else _mao_d).add_child(_arma)
-	Aparencia.tingir(_arma, arma)
 	_arma.scale *= Aparencia.escala_da_arma(corpo.modelo, _info_arma)
+	var pg := Aparencia.pegada(arma, _info_arma)
+	for k in pg:
+		_pose.set(k, pg[k])
+	_pose.arma = _arma
+	if _de_fogo():
+		PoseArma.alinhar(_pose.get_skeleton(), _arma)
+	_repouso.animation = "Idle" if _de_fogo() else _info_arma.repouso
 	_rastro.cor = Color(arma.color) if arma.has("color") else Color(1.0, 0.5, 0.18)
 	for m in _arma.find_children("*", "MeshInstance3D", true, false):
 		m.material_overlay = _brilho_arma
@@ -235,6 +282,11 @@ func atualizar(delta: float) -> void:
 	var arma := e.arma_atual()
 	if arma.get("id", "") != _arma_id:
 		_trocar_arma(arma)
+	if e.modo[e.espaco] != _arma_modo:  # outro modo: muda a marca do golpe no chão
+		_arma_modo = e.modo[e.espaco]
+		if arma.kind == "melee":
+			_setor_golpe = malha_setor(arma.reach_m, arma.arc_deg)
+		_mat_setor.set_shader_parameter("alcance", float(arma.reach_m))
 	if e.fase != _fase_ant:
 		_mudou_fase(_fase_ant, e, arma)
 		_fase_ant = e.fase
@@ -247,6 +299,7 @@ func atualizar(delta: float) -> void:
 			_setor.visible = false
 			_rastro.atualizar(Vector3.ZERO, Vector3.ZERO, false, delta)
 			return
+	_segurar_arma(e, delta)
 	# Locomoção pela velocidade real, no referencial do corpo.
 	var local := corpo.global_transform.basis.inverse() * Regras.horizontal(corpo.velocity)
 	var alvo := Vector2(local.x, -local.z) / maxf(e.velocidade, 0.1)
@@ -341,7 +394,8 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 			var golpes: Array = _info_arma.golpes
 			_golpe = golpes[_golpe_n % golpes.size()]
 			_golpe_n += 1
-			tocar(_golpe, Aparencia.GOLPES[_golpe][0] / maxf(arma.windup_s, 0.01), corpo.velocity.length() > 0.6)
+			if not _de_fogo():  # arma de fogo: a PoseArma mostra o tiro
+				tocar(_golpe, Aparencia.GOLPES[_golpe][0] / maxf(arma.windup_s, 0.01), corpo.velocity.length() > 0.6)
 		EstadoCombate.Fase.ATIVA:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[1] - g[0]) / maxf(arma.active_s, 0.01))
@@ -405,6 +459,7 @@ func _mostrar_feixe(e: EstadoCombate) -> void:
 
 func apanhar() -> void:
 	if corpo.estado.livre():
+		_solta = 0.45
 		tocar("PickUp", 2.6, true)
 	Sons.tocar(corpo, "apanhar")
 

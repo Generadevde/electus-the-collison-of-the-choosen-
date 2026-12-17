@@ -1,0 +1,4040 @@
+{
+ "rarities": [
+  {
+   "id": "comum",
+   "name": "Comum",
+   "color": "#b9c0c4",
+   "weight": 50,
+   "price": 1,
+   "fame": 0,
+   "passive": 0,
+   "active": 0
+  },
+  {
+   "id": "incomum",
+   "name": "Incomum",
+   "color": "#5fd36a",
+   "weight": 28,
+   "price": 1.6,
+   "fame": 0,
+   "passive": 0,
+   "active": 0
+  },
+  {
+   "id": "rara",
+   "name": "Rara",
+   "color": "#4d9dff",
+   "weight": 14,
+   "price": 2.6,
+   "fame": 1,
+   "passive": 0,
+   "active": 0
+  },
+  {
+   "id": "epica",
+   "name": "Épica",
+   "color": "#b45cff",
+   "weight": 6,
+   "price": 4.5,
+   "fame": 2,
+   "passive": 1,
+   "active": 0
+  },
+  {
+   "id": "lendaria",
+   "name": "Lendária",
+   "color": "#ffb02e",
+   "weight": 2,
+   "price": 8,
+   "fame": 3,
+   "passive": 1,
+   "active": 1
+  }
+ ],
+ "brands": [
+  {
+   "id": "urso",
+   "name": "Urso",
+   "theme": "medieval",
+   "text": "Ferro grosso. Bate devagar e forte.",
+   "colors": {
+    "a": "#7a2f22",
+    "b": "#3b2a20",
+    "c": "#3a2012",
+    "luz": "#ff9a3d"
+   },
+   "mods": {
+    "ritmo": 1.18,
+    "poder": 1.04,
+    "passo": -2,
+    "prot": 1.25,
+    "coice": 1.2
+   }
+  },
+  {
+   "id": "falcao",
+   "name": "Falcão",
+   "theme": "medieval",
+   "text": "Leve e veloz. Cada golpe dói menos, mas vem outro.",
+   "colors": {
+    "a": "#2f6f8f",
+    "b": "#c9b27a",
+    "c": "#4a3a28",
+    "luz": "#7fe3ff"
+   },
+   "mods": {
+    "ritmo": 0.84,
+    "passo": 2,
+    "prot": 0.85,
+    "vel": 1.12,
+    "recarga": 0.85
+   }
+  },
+  {
+   "id": "carvalho",
+   "name": "Carvalho",
+   "theme": "medieval",
+   "text": "Cabos longos e arcos abertos: alcança mais.",
+   "colors": {
+    "a": "#4b6b34",
+    "b": "#8a6a3c",
+    "c": "#5b3a1e",
+    "luz": "#b8ff6a"
+   },
+   "mods": {
+    "alcance": 1.1,
+    "arco": 1.08,
+    "guarda": 0.9,
+    "disp": 0.85
+   }
+  },
+  {
+   "id": "aurora",
+   "name": "Aurora",
+   "theme": "medieval",
+   "text": "Bênção nas lâminas: ajuda quem vive de magia.",
+   "colors": {
+    "a": "#d9b648",
+    "b": "#e9e2cf",
+    "c": "#6b2f4a",
+    "luz": "#fff0a0"
+   },
+   "mods": {
+    "energia": 5,
+    "regen": 0.4,
+    "arco": 1.05,
+    "prep": 0.92
+   }
+  },
+  {
+   "id": "tiburcio",
+   "name": "Tibúrcio",
+   "theme": "contemporaneo",
+   "text": "Calibre grande e coice de mula.",
+   "colors": {
+    "a": "#8f1f1f",
+    "b": "#26282b",
+    "c": "#2a1a12",
+    "luz": "#ff6a3d"
+   },
+   "mods": {
+    "ritmo": 1.22,
+    "poder": 1.05,
+    "coice": 1.5,
+    "pente": 0.8,
+    "prot": 1.2
+   }
+  },
+  {
+   "id": "vespa",
+   "name": "Vespa",
+   "theme": "contemporaneo",
+   "text": "Cospe bala. Gasta o pente num piscar.",
+   "colors": {
+    "a": "#e0a81e",
+    "b": "#1d1f22",
+    "c": "#202224",
+    "luz": "#ffe14d"
+   },
+   "mods": {
+    "ritmo": 0.78,
+    "pente": 1.3,
+    "disp": 1.25,
+    "coice": 0.8,
+    "passo": 2,
+    "prot": 0.9
+   }
+  },
+  {
+   "id": "norte",
+   "name": "Norte",
+   "theme": "contemporaneo",
+   "text": "Precisão fria: tiro reto, longe e rápido.",
+   "colors": {
+    "a": "#e7ebee",
+    "b": "#3a5a78",
+    "c": "#2b3036",
+    "luz": "#7fd0ff"
+   },
+   "mods": {
+    "disp": 0.5,
+    "vel": 1.3,
+    "alcance": 1.1,
+    "prep": 0.95
+   }
+  },
+  {
+   "id": "marreco",
+   "name": "Marreco",
+   "theme": "contemporaneo",
+   "text": "Barata e feita em casa. Recarrega ligeiro e nunca trava.",
+   "colors": {
+    "a": "#3f7d4a",
+    "b": "#8a5a34",
+    "c": "#5a3a22",
+    "luz": "#9dff8a"
+   },
+   "mods": {
+    "recarga": 0.65,
+    "arco": 1.1,
+    "preco": 0.7,
+    "disp": 1.1
+   }
+  },
+  {
+   "id": "tita",
+   "name": "Titã",
+   "theme": "futurista",
+   "text": "Blocos pesados de fábrica orbital.",
+   "colors": {
+    "a": "#c4552d",
+    "b": "#3a3f46",
+    "c": "#23262b",
+    "luz": "#ff8a2b"
+   },
+   "mods": {
+    "ritmo": 1.2,
+    "poder": 1.05,
+    "prot": 1.3,
+    "passo": -2,
+    "coice": 1.2
+   }
+  },
+  {
+   "id": "orion",
+   "name": "Órion",
+   "theme": "futurista",
+   "text": "Óptica de observatório. Nada escapa na distância.",
+   "colors": {
+    "a": "#dfe6ee",
+    "b": "#2c4f9e",
+    "c": "#20262e",
+    "luz": "#59c8ff"
+   },
+   "mods": {
+    "disp": 0.4,
+    "vel": 1.35,
+    "alcance": 1.1
+   }
+  },
+  {
+   "id": "kaida",
+   "name": "Kaida",
+   "theme": "futurista",
+   "text": "Reflexo puro: gatilho curto, passo leve.",
+   "colors": {
+    "a": "#1f2430",
+    "b": "#e0336a",
+    "c": "#15181e",
+    "luz": "#ff4d9d"
+   },
+   "mods": {
+    "ritmo": 0.8,
+    "passo": 3,
+    "recarga": 0.85,
+    "prot": 0.85
+   }
+  },
+  {
+   "id": "nebula",
+   "name": "Nébula",
+   "theme": "futurista",
+   "text": "Células vivas que devolvem energia.",
+   "colors": {
+    "a": "#5a3a9a",
+    "b": "#1f7f86",
+    "c": "#231c34",
+    "luz": "#9d7bff"
+   },
+   "mods": {
+    "energia": 6,
+    "regen": 0.5,
+    "pente": 1.2,
+    "arco": 1.06
+   }
+  }
+ ],
+ "slots": {
+  "lamina": "Lâmina",
+  "curta": "Lâmina",
+  "pesada": "Cabeça",
+  "cabo": "Cabo",
+  "haste": "Haste",
+  "guarda": "Guarda",
+  "pomo": "Pomo",
+  "amarra": "Amarração",
+  "placa": "Placa",
+  "borda": "Borda",
+  "umbo": "Centro",
+  "corpo_p": "Corpo",
+  "corpo_f": "Corpo",
+  "corpo_e": "Corpo",
+  "corpo_c": "Corpo",
+  "arco": "Arco",
+  "cano": "Cano",
+  "punho": "Punho",
+  "pente": "Pente",
+  "coronha": "Coronha",
+  "mira": "Mira",
+  "acess": "Acessório",
+  "casco": "Casco",
+  "viseira": "Viseira",
+  "crista": "Crista",
+  "forro": "Forro",
+  "placa_peito": "Placa",
+  "ombro": "Ombreiras",
+  "fecho": "Fecho",
+  "bota": "Cano da bota",
+  "sola": "Sola",
+  "nucleo": "Núcleo",
+  "engaste": "Engaste",
+  "corrente": "Corrente"
+ },
+ "no_model": [
+  "forro",
+  "fecho",
+  "sola"
+ ],
+ "pieces": {
+  "lamina": [
+   {
+    "id": "reta",
+    "name": "Espada",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "larga",
+    "name": "Montante",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ritmo": 1.25,
+     "alcance": 1.1,
+     "arco": 1.1,
+     "modo": "pesado"
+    }
+   },
+   {
+    "id": "ondulada",
+    "name": "Flamejante",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "poder": 1.04,
+     "modo": "rapido"
+    }
+   },
+   {
+    "id": "curva",
+    "name": "Cimitarra",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "arco": 1.25,
+     "ritmo": 0.95,
+     "modo": "giro"
+    }
+   },
+   {
+    "id": "quebrada",
+    "name": "Espada partida",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "alcance": 0.88,
+     "ritmo": 0.85,
+     "modo": "onda"
+    }
+   },
+   {
+    "id": "taco",
+    "name": "Taco",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "pregos",
+    "name": "Taco de pregos",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 1.08,
+     "poder": 1.04,
+     "modo": "pesado"
+    }
+   },
+   {
+    "id": "cano",
+    "name": "Cano",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 1.15,
+     "arco": 0.9,
+     "modo": "arremesso"
+    }
+   },
+   {
+    "id": "katana",
+    "name": "Katana",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.9,
+     "alcance": 1.08,
+     "modo": "estocada"
+    }
+   },
+   {
+    "id": "serra",
+    "name": "Motosserra",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.7,
+     "alcance": 0.92,
+     "arco": 0.8,
+     "modo": "giro"
+    }
+   },
+   {
+    "id": "energia",
+    "name": "Sabre",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "dupla",
+    "name": "Lâmina dupla",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.88,
+     "modo": "rapido"
+    }
+   },
+   {
+    "id": "vibro",
+    "name": "Vibrolâmina",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 1.12,
+     "arco": 1.1,
+     "modo": "onda"
+    }
+   },
+   {
+    "id": "cristal",
+    "name": "Lâmina de cristal",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "poder": 1.04,
+     "modo": "onda"
+    }
+   },
+   {
+    "id": "segmentada",
+    "name": "Lâmina-chicote",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "alcance": 1.25,
+     "arco": 0.75,
+     "modo": "giro"
+    }
+   }
+  ],
+  "curta": [
+   {
+    "id": "reta",
+    "name": "Punhal",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "folha",
+    "name": "Adaga de folha",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "arco": 1.15,
+     "modo": "giro"
+    }
+   },
+   {
+    "id": "garra",
+    "name": "Garra",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ritmo": 0.88,
+     "alcance": 0.92,
+     "modo": "rapido"
+    }
+   },
+   {
+    "id": "tridente",
+    "name": "Sai",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "guarda": 0.8,
+     "modo": "estocada"
+    }
+   },
+   {
+    "id": "rompe",
+    "name": "Rompe-malha",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ritmo": 1.1,
+     "poder": 1.04,
+     "modo": "arremesso"
+    }
+   },
+   {
+    "id": "facao",
+    "name": "Facão",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "alcance": 1.12,
+     "ritmo": 1.12,
+     "modo": "pesado"
+    }
+   },
+   {
+    "id": "tatica",
+    "name": "Faca tática",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "modo": "arremesso"
+    }
+   },
+   {
+    "id": "karambit",
+    "name": "Karambit",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.85,
+     "alcance": 0.92,
+     "modo": "rapido"
+    }
+   },
+   {
+    "id": "chave",
+    "name": "Chave inglesa",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 1.18,
+     "poder": 1.04,
+     "modo": "arremesso"
+    }
+   },
+   {
+    "id": "gelo",
+    "name": "Picador",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "arco": 0.7,
+     "poder": 1.05,
+     "modo": "estocada"
+    }
+   },
+   {
+    "id": "energia",
+    "name": "Punhal de luz",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "laser",
+    "name": "Estilete laser",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.88,
+     "arco": 0.85,
+     "modo": "estocada"
+    }
+   },
+   {
+    "id": "agulha",
+    "name": "Agulhas",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.82,
+     "modo": "arremesso"
+    }
+   },
+   {
+    "id": "plasma",
+    "name": "Faca de plasma",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 1.1,
+     "arco": 1.15,
+     "modo": "onda"
+    }
+   },
+   {
+    "id": "cristal",
+    "name": "Estilhaço",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "poder": 1.04,
+     "modo": "rapido"
+    }
+   }
+  ],
+  "pesada": [
+   {
+    "id": "martelo",
+    "name": "Martelo",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "machado",
+    "name": "Machado",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ritmo": 0.88,
+     "arco": 1.15,
+     "modo": "giro"
+    }
+   },
+   {
+    "id": "machado_duplo",
+    "name": "Machado duplo",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ritmo": 1.08,
+     "arco": 1.2,
+     "modo": "giro"
+    }
+   },
+   {
+    "id": "maca",
+    "name": "Maça",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ritmo": 0.92,
+     "modo": "pesado"
+    }
+   },
+   {
+    "id": "picareta",
+    "name": "Picareta",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "arco": 0.7,
+     "poder": 1.05,
+     "modo": "estocada"
+    }
+   },
+   {
+    "id": "marreta",
+    "name": "Marreta",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "bombeiro",
+    "name": "Machado de bombeiro",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.9,
+     "arco": 1.15,
+     "modo": "giro"
+    }
+   },
+   {
+    "id": "hidrante",
+    "name": "Hidrante",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 1.2,
+     "poder": 1.05,
+     "modo": "pesado"
+    }
+   },
+   {
+    "id": "engrenagem",
+    "name": "Engrenagem",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "arco": 1.1,
+     "modo": "arremesso"
+    }
+   },
+   {
+    "id": "bloco",
+    "name": "Bloco de concreto",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 1.12,
+     "modo": "pesado"
+    }
+   },
+   {
+    "id": "pulso",
+    "name": "Martelo de pulso",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "modo": "onda"
+    }
+   },
+   {
+    "id": "foice",
+    "name": "Foice de plasma",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "arco": 1.3,
+     "ritmo": 0.92,
+     "modo": "giro"
+    }
+   },
+   {
+    "id": "gravidade",
+    "name": "Esmagador",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 1.15,
+     "poder": 1.05,
+     "modo": "pesado"
+    }
+   },
+   {
+    "id": "pistao",
+    "name": "Pistão",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.85,
+     "arco": 0.85,
+     "modo": "rapido"
+    }
+   },
+   {
+    "id": "lamina",
+    "name": "Alabarda",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "alcance": 1.12,
+     "modo": "onda"
+    }
+   }
+  ],
+  "cabo": [
+   {
+    "id": "couro",
+    "name": "Cabo de couro",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.97
+    }
+   },
+   {
+    "id": "reto",
+    "name": "Cabo de madeira",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "poder": 1.02
+    }
+   },
+   {
+    "id": "trancado",
+    "name": "Cabo trançado",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prep": 0.92
+    }
+   },
+   {
+    "id": "anatomico",
+    "name": "Cabo anatômico",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.95,
+     "arco": 0.97
+    }
+   },
+   {
+    "id": "tecnico",
+    "name": "Cabo de circuito",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "energia": 4
+    }
+   }
+  ],
+  "haste": [
+   {
+    "id": "madeira",
+    "name": "Haste de madeira",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.97
+    }
+   },
+   {
+    "id": "ferro",
+    "name": "Haste de ferro",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 1.06,
+     "poder": 1.03
+    }
+   },
+   {
+    "id": "torcida",
+    "name": "Haste torcida",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "arco": 1.08
+    }
+   },
+   {
+    "id": "grossa",
+    "name": "Haste grossa",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "guarda": 0.88,
+     "ritmo": 1.04
+    }
+   },
+   {
+    "id": "tecnica",
+    "name": "Haste de circuito",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "energia": 5,
+     "alcance": 1.04
+    }
+   }
+  ],
+  "guarda": [
+   {
+    "id": "cruz",
+    "name": "Guarda em cruz",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "guarda": 0.9
+    }
+   },
+   {
+    "id": "disco",
+    "name": "Guarda de disco",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.97
+    }
+   },
+   {
+    "id": "asas",
+    "name": "Guarda de asas",
+    "themes": [
+     "medieval",
+     "futurista"
+    ],
+    "mods": {
+     "energia": 4
+    }
+   },
+   {
+    "id": "gancho",
+    "name": "Guarda de gancho",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "arco": 1.06
+    }
+   },
+   {
+    "id": "cesto",
+    "name": "Guarda de cesto",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "guarda": 0.8,
+     "ritmo": 1.03
+    }
+   },
+   {
+    "id": "anel",
+    "name": "Anel simples",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.95,
+     "guarda": 1.1
+    }
+   },
+   {
+    "id": "tecnica",
+    "name": "Guarda magnética",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "guarda": 0.86,
+     "prep": 0.96
+    }
+   }
+  ],
+  "pomo": [
+   {
+    "id": "esfera",
+    "name": "Pomo redondo",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.98
+    }
+   },
+   {
+    "id": "anel",
+    "name": "Pomo de anel",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prep": 0.93
+    }
+   },
+   {
+    "id": "gema",
+    "name": "Pomo de gema",
+    "themes": [
+     "medieval",
+     "futurista"
+    ],
+    "mods": {
+     "regen": 0.5
+    }
+   },
+   {
+    "id": "garra",
+    "name": "Pomo de garra",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "poder": 1.02
+    }
+   },
+   {
+    "id": "peso",
+    "name": "Contrapeso",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 1.05,
+     "poder": 1.03
+    }
+   }
+  ],
+  "amarra": [
+   {
+    "id": "fita",
+    "name": "Fita",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "passo": 1
+    }
+   },
+   {
+    "id": "corrente",
+    "name": "Corrente",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "alcance": 1.03
+    }
+   },
+   {
+    "id": "pena",
+    "name": "Penas",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.98
+    }
+   },
+   {
+    "id": "amuleto",
+    "name": "Amuleto",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "energia": 4
+    }
+   },
+   {
+    "id": "pano",
+    "name": "Bandagem",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prep": 0.95
+    }
+   }
+  ],
+  "placa": [
+   {
+    "id": "redonda",
+    "name": "Broquel",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ritmo": 0.9
+    }
+   },
+   {
+    "id": "heraldica",
+    "name": "Escudo heráldico",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "torre",
+    "name": "Escudo-torre",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "guarda": 0.75,
+     "arcog": 1.15,
+     "passo": -4,
+     "ritmo": 1.15
+    }
+   },
+   {
+    "id": "tabuas",
+    "name": "Escudo de tábuas",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "poder": 1.05
+    }
+   },
+   {
+    "id": "tatica",
+    "name": "Escudo tático",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "arcog": 1.1,
+     "passo": -2
+    }
+   },
+   {
+    "id": "porta",
+    "name": "Porta de carro",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "guarda": 0.8,
+     "ritmo": 1.15
+    }
+   },
+   {
+    "id": "transito",
+    "name": "Placa de trânsito",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.88,
+     "modo": "arremesso"
+    }
+   },
+   {
+    "id": "hexagonal",
+    "name": "Barreira",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "aletas",
+    "name": "Escudo de aletas",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.9,
+     "modo": "onda"
+    }
+   },
+   {
+    "id": "meia_lua",
+    "name": "Meia-lua",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "arcog": 1.1,
+     "modo": "giro"
+    }
+   }
+  ],
+  "borda": [
+   {
+    "id": "lisa",
+    "name": "Borda lisa",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.96
+    }
+   },
+   {
+    "id": "espinhos",
+    "name": "Borda de espinhos",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "poder": 1.08
+    }
+   },
+   {
+    "id": "rebites",
+    "name": "Rebites",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "guarda": 0.92
+    }
+   },
+   {
+    "id": "garras",
+    "name": "Garras",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "arco": 1.1
+    }
+   },
+   {
+    "id": "luz",
+    "name": "Borda de luz",
+    "themes": [
+     "futurista",
+     "medieval"
+    ],
+    "mods": {
+     "energia": 5
+    }
+   }
+  ],
+  "umbo": [
+   {
+    "id": "cupula",
+    "name": "Umbo",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "guarda": 0.93
+    }
+   },
+   {
+    "id": "espigao",
+    "name": "Espigão",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "poder": 1.08,
+     "modo": "estocada"
+    }
+   },
+   {
+    "id": "gema",
+    "name": "Gema",
+    "themes": [
+     "medieval",
+     "futurista"
+    ],
+    "mods": {
+     "regen": 0.5
+    }
+   },
+   {
+    "id": "cruz",
+    "name": "Reforço em cruz",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "arcog": 1.06
+    }
+   },
+   {
+    "id": "farol",
+    "name": "Farol",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "prep": 0.9
+    }
+   },
+   {
+    "id": "projetor",
+    "name": "Projetor",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "arcog": 1.08
+    }
+   }
+  ],
+  "corpo_p": [
+   {
+    "id": "pistola",
+    "name": "Pistola",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 0.34,
+     "mag": 12
+    }
+   },
+   {
+    "id": "revolver",
+    "name": "Revólver",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 0.62,
+     "mag": 6,
+     "prep": 1.3,
+     "modo": "leque"
+    }
+   },
+   {
+    "id": "compacta",
+    "name": "Submetralhadora",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 0.12,
+     "mag": 26,
+     "auto": 1,
+     "disp": 2.4,
+     "modo": "rajada"
+    }
+   },
+   {
+    "id": "pistola_laser",
+    "name": "Pistola laser",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ciclo": 0.3,
+     "mag": 14,
+     "modo": "sobrecarga"
+    }
+   },
+   {
+    "id": "pistola_orbe",
+    "name": "Orbe de mão",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ciclo": 0.55,
+     "mag": 8,
+     "splash": 1.4,
+     "modo": "leque"
+    }
+   }
+  ],
+  "corpo_f": [
+   {
+    "id": "fuzil",
+    "name": "Fuzil",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 0.15,
+     "mag": 28,
+     "auto": 1,
+     "disp": 1.6,
+     "modo": "preciso"
+    }
+   },
+   {
+    "id": "bullpup",
+    "name": "Carabina",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 0.5,
+     "mag": 24,
+     "rajada": 3,
+     "modo": "automatico"
+    }
+   },
+   {
+    "id": "ferrolho",
+    "name": "Rifle de ferrolho",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 1.25,
+     "mag": 5,
+     "disp": 0.2,
+     "vel": 1.5
+    }
+   },
+   {
+    "id": "tambor",
+    "name": "Lança-granadas",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 1.1,
+     "mag": 5,
+     "splash": 2.4,
+     "grav": 9,
+     "vel": 0.45,
+     "modo": "leque"
+    }
+   },
+   {
+    "id": "rifle_laser",
+    "name": "Rifle laser",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ciclo": 0.42,
+     "mag": 18,
+     "modo": "sobrecarga"
+    }
+   },
+   {
+    "id": "trilhos",
+    "name": "Canhão de trilhos",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ciclo": 1.35,
+     "mag": 4,
+     "disp": 0.1,
+     "vel": 1.9
+    }
+   },
+   {
+    "id": "reator",
+    "name": "Reator",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "ciclo": 0.13,
+     "mag": 34,
+     "auto": 1,
+     "disp": 2,
+     "modo": "granada"
+    }
+   }
+  ],
+  "corpo_e": [
+   {
+    "id": "escopeta",
+    "name": "Escopeta",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 0.85,
+     "mag": 6,
+     "tiros": 7,
+     "disp": 5,
+     "modo": "preciso"
+    }
+   },
+   {
+    "id": "tambor",
+    "name": "Escopeta de tambor",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ciclo": 0.42,
+     "mag": 10,
+     "tiros": 6,
+     "disp": 7,
+     "modo": "rajada"
+    }
+   }
+  ],
+  "corpo_c": [
+   {
+    "id": "besta",
+    "name": "Besta",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ciclo": 1.2,
+     "mag": 1
+    }
+   },
+   {
+    "id": "besta_ferro",
+    "name": "Besta de repetição",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ciclo": 0.5,
+     "mag": 5,
+     "disp": 1.6,
+     "modo": "rajada"
+    }
+   },
+   {
+    "id": "besta_entalhada",
+    "name": "Besta rúnica",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "ciclo": 1.1,
+     "mag": 2,
+     "splash": 1.3,
+     "modo": "leque"
+    }
+   }
+  ],
+  "arco": [
+   {
+    "id": "simples",
+    "name": "Arco de teixo",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "recurvo",
+    "name": "Arco recurvo",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "vel": 1.25,
+     "ritmo": 1.06
+    }
+   },
+   {
+    "id": "chifre",
+    "name": "Arco de chifre",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "poder": 1.05,
+     "coice": 1.2
+    }
+   },
+   {
+    "id": "duplo",
+    "name": "Arco duplo",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "tiros": 2,
+     "disp": 1.8
+    }
+   }
+  ],
+  "cano": [
+   {
+    "id": "curto",
+    "name": "Cano curto",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.92,
+     "alcance": 0.7,
+     "disp": 1.35
+    }
+   },
+   {
+    "id": "medio",
+    "name": "Cano médio",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "longo",
+    "name": "Cano longo",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "alcance": 1.3,
+     "vel": 1.2,
+     "disp": 0.6,
+     "ritmo": 1.06
+    }
+   },
+   {
+    "id": "duplo",
+    "name": "Cano duplo",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "tiros": 2,
+     "disp": 1.5
+    }
+   },
+   {
+    "id": "largo",
+    "name": "Cano largo",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "calibre": 1.6,
+     "vel": 0.85,
+     "alcance": 0.85
+    }
+   },
+   {
+    "id": "silenciado",
+    "name": "Cano silenciado",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "coice": 0.6,
+     "disp": 0.85,
+     "quieto": 1
+    }
+   },
+   {
+    "id": "rotativo",
+    "name": "Canos rotativos",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.78,
+     "disp": 1.5,
+     "pente": 1.3
+    }
+   },
+   {
+    "id": "emissor",
+    "name": "Emissor",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "bobinas",
+    "name": "Bobinas",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "vel": 1.4,
+     "alcance": 1.25,
+     "ritmo": 1.08
+    }
+   },
+   {
+    "id": "prisma",
+    "name": "Prisma",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "tiros": 3,
+     "disp": 2
+    }
+   },
+   {
+    "id": "boca_dupla",
+    "name": "Boca dupla",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "tiros": 2,
+     "calibre": 1.2,
+     "disp": 1.3
+    }
+   }
+  ],
+  "punho": [
+   {
+    "id": "liso",
+    "name": "Punho liso",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "ritmo": 0.98
+    }
+   },
+   {
+    "id": "madeira",
+    "name": "Punho de madeira",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "coice": 0.85
+    }
+   },
+   {
+    "id": "borracha",
+    "name": "Punho emborrachado",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "disp": 0.85
+    }
+   },
+   {
+    "id": "vazado",
+    "name": "Punho vazado",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "passo": 1.5
+    }
+   },
+   {
+    "id": "luz",
+    "name": "Punho de circuito",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "energia": 5
+    }
+   }
+  ],
+  "pente": [
+   {
+    "id": "reto",
+    "name": "Pente reto",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "curvo",
+    "name": "Pente curvo",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "pente": 1.25,
+     "recarga": 1.1
+    }
+   },
+   {
+    "id": "tambor",
+    "name": "Tambor",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "pente": 1.9,
+     "recarga": 1.5,
+     "passo": -2
+    }
+   },
+   {
+    "id": "curto",
+    "name": "Pente curto",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "pente": 0.7,
+     "recarga": 0.65
+    }
+   },
+   {
+    "id": "duplo",
+    "name": "Pente duplo",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "pente": 1.1,
+     "recarga": 0.8
+    }
+   },
+   {
+    "id": "celula",
+    "name": "Célula",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {}
+   },
+   {
+    "id": "tanque",
+    "name": "Tanque",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "pente": 1.7,
+     "recarga": 1.4
+    }
+   }
+  ],
+  "coronha": [
+   {
+    "id": "madeira",
+    "name": "Coronha de madeira",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "coice": 0.75
+    }
+   },
+   {
+    "id": "tatica",
+    "name": "Coronha tática",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "coice": 0.7,
+     "disp": 0.9
+    }
+   },
+   {
+    "id": "vazada",
+    "name": "Coronha vazada",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "ritmo": 0.97,
+     "passo": 1
+    }
+   },
+   {
+    "id": "curta",
+    "name": "Sem coronha",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "passo": 3,
+     "coice": 1.4,
+     "disp": 1.2
+    }
+   },
+   {
+    "id": "arame",
+    "name": "Coronha dobrável",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "passo": 2,
+     "recarga": 0.92
+    }
+   },
+   {
+    "id": "propulsor",
+    "name": "Coronha propulsora",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "passo": 2,
+     "coice": 0.8
+    }
+   }
+  ],
+  "mira": [
+   {
+    "id": "ferro",
+    "name": "Mira de ferro",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "zoom": 48
+    }
+   },
+   {
+    "id": "ponto",
+    "name": "Ponto vermelho",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "zoom": 42,
+     "disp": 0.9
+    }
+   },
+   {
+    "id": "holo",
+    "name": "Mira holográfica",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "zoom": 36,
+     "disp": 0.92
+    }
+   },
+   {
+    "id": "luneta",
+    "name": "Luneta",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "zoom": 22,
+     "disp": 0.8,
+     "ritmo": 1.02
+    }
+   },
+   {
+    "id": "longa",
+    "name": "Luneta longa",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "zoom": 11,
+     "disp": 0.65,
+     "ritmo": 1.06
+    }
+   }
+  ],
+  "acess": [
+   {
+    "id": "nenhum",
+    "name": "Trilho livre",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "passo": 1
+    }
+   },
+   {
+    "id": "laser",
+    "name": "Mira laser",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "disp": 0.7
+    }
+   },
+   {
+    "id": "empunhadura",
+    "name": "Empunhadura",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "coice": 0.65
+    }
+   },
+   {
+    "id": "baioneta",
+    "name": "Baioneta",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "modo": "baioneta"
+    }
+   },
+   {
+    "id": "granada",
+    "name": "Lança-granada",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "modo": "granada",
+     "ritmo": 1.04
+    }
+   },
+   {
+    "id": "bateria",
+    "name": "Bateria extra",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "pente": 1.15,
+     "energia": 4
+    }
+   }
+  ],
+  "casco": [
+   {
+    "id": "redondo",
+    "name": "Elmo",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 10
+    }
+   },
+   {
+    "id": "conico",
+    "name": "Elmo cônico",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 9,
+     "resist": 1
+    }
+   },
+   {
+    "id": "capuz",
+    "name": "Capuz",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "prot": 5,
+     "passo": 2
+    }
+   },
+   {
+    "id": "tatico",
+    "name": "Capacete",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "prot": 10
+    }
+   },
+   {
+    "id": "angular",
+    "name": "Capacete neural",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "prot": 9,
+     "energia": 6
+    }
+   }
+  ],
+  "viseira": [
+   {
+    "id": "nenhuma",
+    "name": "Rosto livre",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "passo": 1
+    }
+   },
+   {
+    "id": "grade",
+    "name": "Grade",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 3
+    }
+   },
+   {
+    "id": "bico",
+    "name": "Bico de corvo",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "resist": 2
+    }
+   },
+   {
+    "id": "oculos",
+    "name": "Óculos",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "recarga_magia": 4
+    }
+   },
+   {
+    "id": "visor",
+    "name": "Visor",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "energia": 6
+    }
+   }
+  ],
+  "crista": [
+   {
+    "id": "nenhuma",
+    "name": "Sem enfeite",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prot": 1
+    }
+   },
+   {
+    "id": "pluma",
+    "name": "Plumas",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "esquiva": 0.95
+    }
+   },
+   {
+    "id": "chifres",
+    "name": "Chifres",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "dano": 2
+    }
+   },
+   {
+    "id": "moicano",
+    "name": "Moicano",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "dano": 2
+    }
+   },
+   {
+    "id": "antena",
+    "name": "Antena",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "regen": 0.5
+    }
+   }
+  ],
+  "forro": [
+   {
+    "id": "la",
+    "name": "Forro de lã",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "vida": 5
+    }
+   },
+   {
+    "id": "malha",
+    "name": "Cota de malha",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 5,
+     "passo": -1
+    }
+   },
+   {
+    "id": "couro",
+    "name": "Forro de couro",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "passo": 1.5
+    }
+   },
+   {
+    "id": "fibra",
+    "name": "Fibra balística",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prot": 4
+    }
+   },
+   {
+    "id": "gel",
+    "name": "Gel cinético",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "resist": 2,
+     "vida": 2
+    }
+   }
+  ],
+  "placa_peito": [
+   {
+    "id": "lisa",
+    "name": "Couraça",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 18,
+     "passo": -1
+    }
+   },
+   {
+    "id": "escamas",
+    "name": "Cota de escamas",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 14
+    }
+   },
+   {
+    "id": "tiras",
+    "name": "Arreio",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prot": 7,
+     "passo": 3,
+     "dano": 2
+    }
+   },
+   {
+    "id": "colete",
+    "name": "Colete",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "prot": 16
+    }
+   },
+   {
+    "id": "exo",
+    "name": "Exoplaca",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "prot": 15,
+     "energia": 8
+    }
+   }
+  ],
+  "ombro": [
+   {
+    "id": "placas",
+    "name": "Ombreiras de placa",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 6
+    }
+   },
+   {
+    "id": "espinhos",
+    "name": "Ombreiras de espinhos",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "prot": 3,
+     "dano": 2
+    }
+   },
+   {
+    "id": "quadrado",
+    "name": "Ombreiras táticas",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prot": 5
+    }
+   },
+   {
+    "id": "pele",
+    "name": "Ombreiras de pele",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "vida": 5
+    }
+   },
+   {
+    "id": "energia",
+    "name": "Ombreiras de campo",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "resist": 2.5
+    }
+   }
+  ],
+  "fecho": [
+   {
+    "id": "fivela",
+    "name": "Fivela",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prot": 2
+    }
+   },
+   {
+    "id": "engate",
+    "name": "Engate rápido",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "esquiva": 0.94
+    }
+   },
+   {
+    "id": "broche",
+    "name": "Broche",
+    "themes": [
+     "medieval",
+     "futurista"
+    ],
+    "mods": {
+     "regen": 0.5
+    }
+   },
+   {
+    "id": "cadarco",
+    "name": "Cadarço",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "passo": 1
+    }
+   }
+  ],
+  "bota": [
+   {
+    "id": "couro",
+    "name": "Botas de couro",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "prot": 3,
+     "passo": 4
+    }
+   },
+   {
+    "id": "placa",
+    "name": "Grevas",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "prot": 9
+    }
+   },
+   {
+    "id": "tatica",
+    "name": "Coturnos",
+    "themes": [
+     "contemporaneo"
+    ],
+    "mods": {
+     "prot": 6,
+     "passo": 2
+    }
+   },
+   {
+    "id": "propulsora",
+    "name": "Botas propulsoras",
+    "themes": [
+     "futurista"
+    ],
+    "mods": {
+     "passo": 4,
+     "esquiva": 0.85,
+     "prot": 3
+    }
+   }
+  ],
+  "sola": [
+   {
+    "id": "lisa",
+    "name": "Sola lisa",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "passo": 1.5
+    }
+   },
+   {
+    "id": "cravos",
+    "name": "Sola de cravos",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "firme": 15
+    }
+   },
+   {
+    "id": "mola",
+    "name": "Sola de mola",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "esquiva": 0.9
+    }
+   },
+   {
+    "id": "chumbo",
+    "name": "Sola de chumbo",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "prot": 4,
+     "passo": -1.5,
+     "firme": 25
+    }
+   }
+  ],
+  "nucleo": [
+   {
+    "id": "gema",
+    "name": "Gema",
+    "themes": [
+     "medieval"
+    ],
+    "mods": {
+     "magia": 6
+    }
+   },
+   {
+    "id": "olho",
+    "name": "Olho",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "magia": 4,
+     "energia": 8
+    }
+   },
+   {
+    "id": "runa",
+    "name": "Runa",
+    "themes": [
+     "medieval",
+     "futurista"
+    ],
+    "mods": {
+     "recarga_magia": 8
+    }
+   },
+   {
+    "id": "chip",
+    "name": "Chip",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "regen": 1.2
+    }
+   },
+   {
+    "id": "orbe",
+    "name": "Orbe",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "energia": 18
+    }
+   }
+  ],
+  "engaste": [
+   {
+    "id": "garras",
+    "name": "Engaste de garras",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "magia": 3
+    }
+   },
+   {
+    "id": "moldura",
+    "name": "Moldura",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "vida": 4
+    }
+   },
+   {
+    "id": "asas",
+    "name": "Engaste de asas",
+    "themes": [
+     "medieval",
+     "futurista"
+    ],
+    "mods": {
+     "passo": 1.5
+    }
+   },
+   {
+    "id": "caixa",
+    "name": "Caixa",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "resist": 1.5
+    }
+   }
+  ],
+  "corrente": [
+   {
+    "id": "elos",
+    "name": "Corrente de elos",
+    "themes": [
+     "medieval",
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "prot": 3
+    }
+   },
+   {
+    "id": "cordao",
+    "name": "Cordão",
+    "themes": [
+     "medieval",
+     "contemporaneo"
+    ],
+    "mods": {
+     "energia": 6
+    }
+   },
+   {
+    "id": "pulseira",
+    "name": "Pulseira",
+    "themes": [
+     "contemporaneo",
+     "futurista"
+    ],
+    "mods": {
+     "recarga_magia": 4
+    }
+   }
+  ]
+ },
+ "families": [
+  {
+   "id": "lamina",
+   "name": "Lâmina",
+   "group": "corpo",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {
+    "medieval": "espada",
+    "contemporaneo": "taco",
+    "futurista": "lamina_energia"
+   },
+   "main": "lamina",
+   "base": "weapon.espada",
+   "slots": {
+    "lamina": [
+     0,
+     0.17,
+     0,
+     1
+    ],
+    "cabo": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "guarda": [
+     0,
+     0.16,
+     0,
+     1
+    ],
+    "pomo": [
+     0,
+     -0.15,
+     0,
+     1
+    ],
+    "amarra": [
+     0,
+     -0.12,
+     0,
+     1
+    ]
+   },
+   "reach": [
+    1.6,
+    2.8
+   ],
+   "arc": [
+    40,
+    160
+   ]
+  },
+  {
+   "id": "curta",
+   "name": "Arma curta",
+   "group": "corpo",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {
+    "medieval": "adaga",
+    "contemporaneo": "facao",
+    "futurista": "punhal_energia"
+   },
+   "main": "curta",
+   "base": "weapon.adaga",
+   "slots": {
+    "curta": [
+     0,
+     0.13,
+     0,
+     1
+    ],
+    "cabo": [
+     0,
+     0,
+     0,
+     0.8
+    ],
+    "guarda": [
+     0,
+     0.12,
+     0,
+     0.8
+    ],
+    "pomo": [
+     0,
+     -0.125,
+     0,
+     0.8
+    ],
+    "amarra": [
+     0,
+     -0.095,
+     0,
+     0.8
+    ]
+   },
+   "reach": [
+    1.3,
+    2.1
+   ],
+   "arc": [
+    40,
+    130
+   ]
+  },
+  {
+   "id": "pesada",
+   "name": "Arma pesada",
+   "group": "corpo",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {
+    "medieval": "martelo",
+    "contemporaneo": "marreta",
+    "futurista": "marreta_energia"
+   },
+   "main": "pesada",
+   "base": "weapon.martelo",
+   "slots": {
+    "pesada": [
+     0,
+     1.03,
+     0,
+     1
+    ],
+    "haste": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "pomo": [
+     0,
+     -0.4,
+     0,
+     1
+    ],
+    "amarra": [
+     0,
+     0.3,
+     0,
+     1.2
+    ]
+   },
+   "reach": [
+    1.8,
+    3
+   ],
+   "arc": [
+    45,
+    170
+   ]
+  },
+  {
+   "id": "escudo",
+   "name": "Escudo",
+   "group": "corpo",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {
+    "medieval": "escudo",
+    "contemporaneo": "escudo_tatico",
+    "futurista": "escudo_energia"
+   },
+   "main": "placa",
+   "base": "weapon.escudo",
+   "slots": {
+    "placa": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "borda": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "umbo": [
+     0,
+     0,
+     0.02,
+     1
+    ],
+    "amarra": [
+     0.2,
+     0.1,
+     0.03,
+     1
+    ]
+   },
+   "reach": [
+    1.4,
+    2.1
+   ],
+   "arc": [
+    60,
+    130
+   ]
+  },
+  {
+   "id": "besta",
+   "name": "Besta",
+   "group": "distancia",
+   "themes": [
+    "medieval"
+   ],
+   "model": {
+    "medieval": "besta"
+   },
+   "main": "corpo_c",
+   "base": "weapon.besta",
+   "slots": {
+    "corpo_c": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "arco": [
+     0,
+     0.07,
+     0.42,
+     1
+    ],
+    "coronha": [
+     0,
+     0.04,
+     -0.12,
+     1
+    ],
+    "mira": [
+     0,
+     0.1,
+     0.02,
+     1
+    ],
+    "amarra": [
+     0,
+     0.03,
+     0.3,
+     1
+    ]
+   },
+   "dps": 21.5,
+   "reload": 0.9,
+   "reach": [
+    25,
+    60
+   ]
+  },
+  {
+   "id": "pistola",
+   "name": "Arma de mão",
+   "group": "distancia",
+   "themes": [
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {
+    "contemporaneo": "pistola",
+    "futurista": "pistola"
+   },
+   "main": "corpo_p",
+   "base": "weapon.pistola",
+   "slots": {
+    "corpo_p": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "cano": [
+     0,
+     0.1,
+     0.22,
+     1
+    ],
+    "punho": [
+     0,
+     0.0,
+     0,
+     1
+    ],
+    "mira": [
+     0,
+     0.134,
+     0.07,
+     0.85
+    ],
+    "acess": [
+     0,
+     0.049,
+     0.17,
+     0.75
+    ],
+    "pente": [
+     0,
+     -0.1,
+     -0.042,
+     0.62
+    ]
+   },
+   "dps": 20.5,
+   "reload": 1.3,
+   "reach": [
+    18,
+    45
+   ],
+   "one": true
+  },
+  {
+   "id": "fuzil",
+   "name": "Arma longa",
+   "group": "distancia",
+   "themes": [
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {
+    "contemporaneo": "fuzil",
+    "futurista": "rifle"
+   },
+   "main": "corpo_f",
+   "base": "weapon.fuzil",
+   "slots": {
+    "corpo_f": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "cano": [
+     0,
+     0.09,
+     0.39,
+     1
+    ],
+    "punho": [
+     0,
+     0.0,
+     0,
+     1
+    ],
+    "pente": [
+     0,
+     0.03,
+     0.25,
+     1
+    ],
+    "coronha": [
+     0,
+     0.07,
+     -0.07,
+     1
+    ],
+    "mira": [
+     0,
+     0.149,
+     0.12,
+     1
+    ],
+    "acess": [
+     0,
+     0.066,
+     0.46,
+     0.9
+    ]
+   },
+   "dps": 21.5,
+   "reload": 1.9,
+   "reach": [
+    30,
+    70
+   ]
+  },
+  {
+   "id": "espingarda",
+   "name": "Espingarda",
+   "group": "distancia",
+   "themes": [
+    "contemporaneo"
+   ],
+   "model": {
+    "contemporaneo": "espingarda"
+   },
+   "main": "corpo_e",
+   "base": "weapon.espingarda",
+   "slots": {
+    "corpo_e": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "cano": [
+     0,
+     0.09,
+     0.39,
+     1
+    ],
+    "punho": [
+     0,
+     0.0,
+     0,
+     1
+    ],
+    "coronha": [
+     0,
+     0.07,
+     -0.07,
+     1
+    ],
+    "mira": [
+     0,
+     0.149,
+     0.12,
+     1
+    ],
+    "acess": [
+     0,
+     0.064,
+     0.46,
+     0.9
+    ]
+   },
+   "dps": 27,
+   "reload": 2.1,
+   "reach": [
+    12,
+    22
+   ]
+  },
+  {
+   "id": "elmo",
+   "name": "Elmo",
+   "group": "armadura",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {},
+   "main": "casco",
+   "base": "",
+   "slots": {
+    "casco": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "viseira": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "crista": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "forro": null
+   }
+  },
+  {
+   "id": "peitoral",
+   "name": "Peitoral",
+   "group": "armadura",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {},
+   "main": "placa_peito",
+   "base": "",
+   "slots": {
+    "placa_peito": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "ombro": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "forro": null,
+    "fecho": null
+   }
+  },
+  {
+   "id": "botas",
+   "name": "Botas",
+   "group": "armadura",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {},
+   "main": "bota",
+   "base": "",
+   "slots": {
+    "bota": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "sola": null,
+    "fecho": null
+   }
+  },
+  {
+   "id": "reliquia",
+   "name": "Relíquia",
+   "group": "armadura",
+   "themes": [
+    "medieval",
+    "contemporaneo",
+    "futurista"
+   ],
+   "model": {},
+   "main": "nucleo",
+   "base": "",
+   "slots": {
+    "nucleo": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "engaste": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "corrente": [
+     0,
+     0.13,
+     0,
+     1
+    ]
+   }
+  }
+ ],
+ "modes": {
+  "estocada": {
+   "name": "Estocada",
+   "text": "Longe e estreito.",
+   "reach": 1.22,
+   "arc_abs": 28,
+   "cycle": 0.95,
+   "damage": 1
+  },
+  "giro": {
+   "name": "Giro",
+   "text": "Acerta em volta de você.",
+   "reach": 0.92,
+   "arc_abs": 340,
+   "cycle": 1.4,
+   "damage": 1.1
+  },
+  "pesado": {
+   "name": "Golpe pesado",
+   "text": "Lento e muito mais forte.",
+   "cycle": 1.6,
+   "damage": 1.6
+  },
+  "rapido": {
+   "name": "Golpes rápidos",
+   "text": "Seguidos e mais leves.",
+   "cycle": 0.64,
+   "damage": 0.62
+  },
+  "onda": {
+   "name": "Onda de corte",
+   "text": "O golpe voa para a frente.",
+   "projectile": {
+    "speed_mps": 19,
+    "radius_m": 0.45,
+    "gravity": 0
+   },
+   "reach_abs": 13,
+   "cycle": 1.35,
+   "damage": 0.72,
+   "look": "onda"
+  },
+  "arremesso": {
+   "name": "Arremesso",
+   "text": "Lança a arma, que volta à mão.",
+   "projectile": {
+    "speed_mps": 24,
+    "radius_m": 0.2,
+    "gravity": 4
+   },
+   "reach_abs": 18,
+   "cycle": 1.45,
+   "damage": 0.85,
+   "look": "arma"
+  },
+  "rajada": {
+   "name": "Rajada",
+   "text": "Três tiros por toque.",
+   "burst": 3,
+   "cycle": 2.6,
+   "damage": 0.9
+  },
+  "automatico": {
+   "name": "Automático",
+   "text": "Segure para continuar atirando.",
+   "auto": true,
+   "burst": 1,
+   "cycle": 0.3,
+   "damage": 0.9,
+   "spread": 1.6
+  },
+  "preciso": {
+   "name": "Tiro preciso",
+   "text": "Um tiro só, reto e forte.",
+   "auto": false,
+   "shots": 1,
+   "burst": 1,
+   "cycle_min": 0.8,
+   "spread": 0.15,
+   "speed": 1.4,
+   "keep_dps": 0.95,
+   "reach": 1.3
+  },
+  "leque": {
+   "name": "Leque",
+   "text": "Abre vários tiros de uma vez.",
+   "shots": 5,
+   "spread_abs": 9,
+   "cycle": 1.5,
+   "damage": 0.3
+  },
+  "sobrecarga": {
+   "name": "Sobrecarga",
+   "text": "Carrega antes e gasta três cargas.",
+   "windup_abs": 0.7,
+   "cycle": 1.3,
+   "damage": 2.7,
+   "radius": 2.2,
+   "ammo": 3,
+   "splash": 1.2
+  },
+  "granada": {
+   "name": "Granada",
+   "text": "Explode onde cai e gasta quatro tiros.",
+   "auto": false,
+   "shots": 1,
+   "burst": 1,
+   "projectile": {
+    "speed_mps": 22,
+    "radius_m": 0.12,
+    "gravity": 11,
+    "splash_m": 2.6,
+    "splash_factor": 0.6
+   },
+   "damage_abs": 30,
+   "cycle_min": 1.1,
+   "ammo": 4,
+   "look": "granada"
+  },
+  "baioneta": {
+   "name": "Baioneta",
+   "text": "Estocada de perto, sem gastar munição.",
+   "melee": {
+    "reach_m": 2.2,
+    "arc_deg": 45,
+    "windup_s": 0.25,
+    "active_s": 0.1,
+    "recovery_s": 0.35,
+    "damage": 18
+   },
+   "look": "baioneta"
+  }
+ },
+ "passives": [
+  {
+   "id": "sede",
+   "name": "da Sede",
+   "group": "armas",
+   "text": "Rouba 10% do dano como vida.",
+   "effect": {
+    "boon": {
+     "steal_pct": 10
+    }
+   }
+  },
+  {
+   "id": "passo",
+   "name": "do Vento",
+   "group": "armas",
+   "text": "Você anda 10% mais rápido com ela na mão.",
+   "effect": {
+    "boon": {
+     "speed_pct": 10
+    }
+   }
+  },
+  {
+   "id": "muralha",
+   "name": "da Muralha",
+   "group": "armas",
+   "text": "Recebe 10% menos dano com ela na mão.",
+   "effect": {
+    "boon": {
+     "resist_pct": 10
+    }
+   }
+  },
+  {
+   "id": "brasa",
+   "name": "da Brasa",
+   "group": "armas",
+   "text": "Põe fogo em quem acerta.",
+   "effect": {
+    "element": "fogo"
+   }
+  },
+  {
+   "id": "geada",
+   "name": "da Geada",
+   "group": "armas",
+   "text": "Esfria quem acerta. Dois golpes seguidos congelam.",
+   "effect": {
+    "element": "gelo"
+   }
+  },
+  {
+   "id": "faisca",
+   "name": "do Trovão",
+   "group": "armas",
+   "text": "A corrente salta para quem está perto.",
+   "effect": {
+    "element": "raio"
+   }
+  },
+  {
+   "id": "espinheiro",
+   "name": "do Espinheiro",
+   "group": "armas",
+   "text": "Enraíza quem apanha repetidas vezes.",
+   "effect": {
+    "element": "natureza"
+   }
+  },
+  {
+   "id": "sombra",
+   "name": "da Sombra",
+   "group": "armas",
+   "text": "Atrapalha a visão de quem acerta.",
+   "effect": {
+    "element": "sombra"
+   }
+  },
+  {
+   "id": "tremor",
+   "name": "do Tremor",
+   "group": "corpo",
+   "text": "Cada golpe empurra como terra caindo.",
+   "effect": {
+    "element": "terra"
+   }
+  },
+  {
+   "id": "embalo",
+   "name": "do Embalo",
+   "group": "armas",
+   "text": "Cada acerto acelera o próximo golpe, até 30%.",
+   "effect": {
+    "haste": 6,
+    "haste_max": 30,
+    "haste_s": 4
+   }
+  },
+  {
+   "id": "execucao",
+   "name": "do Carrasco",
+   "group": "armas",
+   "text": "35% a mais em quem tem menos de um terço da vida.",
+   "effect": {
+    "low_target": 35
+   }
+  },
+  {
+   "id": "furia",
+   "name": "da Fúria",
+   "group": "armas",
+   "text": "Quanto menos vida você tem, mais ela bate: até 30%.",
+   "effect": {
+    "low_self": 30
+   }
+  },
+  {
+   "id": "primeiro",
+   "name": "da Emboscada",
+   "group": "armas",
+   "text": "40% a mais em quem está com a vida cheia.",
+   "effect": {
+    "full_target": 40
+   }
+  },
+  {
+   "id": "quarto",
+   "name": "do Quarto Sino",
+   "group": "armas",
+   "text": "O quarto acerto seguido bate em dobro.",
+   "effect": {
+    "nth": 4,
+    "nth_factor": 2
+   }
+  },
+  {
+   "id": "estilhaco",
+   "name": "do Estilhaço",
+   "group": "armas",
+   "text": "O acerto explode em volta com 35% do dano.",
+   "effect": {
+    "splash_m": 2.4,
+    "splash_factor": 0.35
+   }
+  },
+  {
+   "id": "colheita",
+   "name": "da Colheita",
+   "group": "armas",
+   "text": "Eliminar alguém devolve 25 de vida e enche o pente.",
+   "effect": {
+    "kill_heal": 25
+   }
+  },
+  {
+   "id": "fonte",
+   "name": "da Fonte",
+   "group": "armas",
+   "text": "Cada acerto devolve 4 de energia.",
+   "effect": {
+    "hit_energy": 4
+   }
+  },
+  {
+   "id": "ricochete",
+   "name": "do Ricochete",
+   "group": "distancia",
+   "text": "O tiro bate na parede e volta, até duas vezes.",
+   "effect": {
+    "bounce": 2
+   }
+  },
+  {
+   "id": "perfurante",
+   "name": "da Agulha",
+   "group": "distancia",
+   "text": "O tiro atravessa quem acerta.",
+   "effect": {
+    "pierce": 3
+   }
+  },
+  {
+   "id": "cacadora",
+   "name": "da Caçada",
+   "group": "distancia",
+   "text": "O tiro faz curva atrás do alvo.",
+   "effect": {
+    "homing": 2.2
+   }
+  },
+  {
+   "id": "espinhos",
+   "name": "dos Espinhos",
+   "group": "armadura",
+   "text": "Quem bate de perto leva 20% de volta.",
+   "effect": {
+    "thorns": 20
+   }
+  },
+  {
+   "id": "regenera",
+   "name": "da Seiva",
+   "group": "armadura",
+   "text": "Recupera 1,5 de vida por segundo.",
+   "effect": {
+    "boon": {
+     "regen_hps": 1.5
+    }
+   }
+  },
+  {
+   "id": "conserta",
+   "name": "do Artesão",
+   "group": "armadura",
+   "text": "A proteção se refaz, 2 por segundo, até 40.",
+   "effect": {
+    "boon": {
+     "armor_hps": 2,
+     "armor_cap": 40
+    }
+   }
+  },
+  {
+   "id": "rocha",
+   "name": "da Rocha",
+   "group": "armadura",
+   "text": "Recebe 8% menos dano e quase não é empurrado.",
+   "effect": {
+    "boon": {
+     "resist_pct": 8,
+     "steady_pct": 40
+    }
+   }
+  },
+  {
+   "id": "segunda",
+   "name": "da Segunda Chance",
+   "group": "armadura",
+   "text": "Uma vez por luta, o golpe fatal deixa você com 1 de vida e um escudo.",
+   "effect": {
+    "second": 35
+   }
+  },
+  {
+   "id": "folego",
+   "name": "do Último Fôlego",
+   "group": "armadura",
+   "text": "Com menos de 30% da vida, ganha um escudo de 35. Volta a valer depois de 30 s.",
+   "effect": {
+    "last": 35,
+    "last_s": 30
+   }
+  },
+  {
+   "id": "mago",
+   "name": "do Mago",
+   "group": "armadura",
+   "text": "Magias recarregam 20% mais rápido.",
+   "effect": {
+    "boon": {
+     "recharge_pct": 20
+    }
+   }
+  },
+  {
+   "id": "lebre",
+   "name": "da Lebre",
+   "group": "armadura",
+   "text": "Você anda 8% mais rápido.",
+   "effect": {
+    "boon": {
+     "speed_pct": 8
+    }
+   }
+  },
+  {
+   "id": "guerra",
+   "name": "da Guerra",
+   "group": "armadura",
+   "text": "Causa 7% mais dano.",
+   "effect": {
+    "boon": {
+     "damage_pct": 7
+    }
+   }
+  }
+ ],
+ "actives": [
+  {
+   "id": "meteoros",
+   "name": "Chuva de Brasas",
+   "group": "armas",
+   "recipe": {
+    "element": "element.fogo",
+    "form": "form.chuva",
+    "touch": "",
+    "power": 0.7
+   },
+   "cooldown_s": 26
+  },
+  {
+   "id": "sopro",
+   "name": "Sopro do Dragão",
+   "group": "armas",
+   "recipe": {
+    "element": "element.fogo",
+    "form": "form.cone",
+    "touch": "",
+    "power": 0.75
+   },
+   "cooldown_s": 18
+  },
+  {
+   "id": "lanca",
+   "name": "Lança Glacial",
+   "group": "armas",
+   "recipe": {
+    "element": "element.gelo",
+    "form": "form.projetil",
+    "touch": "touch.carregar",
+    "power": 0.85
+   },
+   "cooldown_s": 18
+  },
+  {
+   "id": "inverno",
+   "name": "Fim de Inverno",
+   "group": "armas",
+   "recipe": {
+    "element": "element.gelo",
+    "form": "form.onda",
+    "touch": "touch.paralisar",
+    "power": 0.7
+   },
+   "cooldown_s": 28
+  },
+  {
+   "id": "tempestade",
+   "name": "Tempestade Presa",
+   "group": "armas",
+   "recipe": {
+    "element": "element.raio",
+    "form": "form.feixe",
+    "touch": "",
+    "power": 0.75
+   },
+   "cooldown_s": 22
+  },
+  {
+   "id": "salto",
+   "name": "Salto do Trovão",
+   "group": "armas",
+   "recipe": {
+    "element": "element.raio",
+    "form": "form.avanco",
+    "touch": "",
+    "power": 0.8
+   },
+   "cooldown_s": 14
+  },
+  {
+   "id": "cerco",
+   "name": "Cerco de Espinhos",
+   "group": "armas",
+   "recipe": {
+    "element": "element.natureza",
+    "form": "form.area",
+    "touch": "touch.durar",
+    "power": 0.7
+   },
+   "cooldown_s": 24
+  },
+  {
+   "id": "matilha",
+   "name": "Matilha",
+   "group": "armas",
+   "recipe": {
+    "element": "element.natureza",
+    "form": "form.invocacao",
+    "touch": "",
+    "power": 0.7
+   },
+   "cooldown_s": 34
+  },
+  {
+   "id": "ciclone",
+   "name": "Ciclone",
+   "group": "armas",
+   "recipe": {
+    "element": "element.vento",
+    "form": "form.area",
+    "touch": "",
+    "power": 0.75
+   },
+   "cooldown_s": 22
+  },
+  {
+   "id": "lamina_vento",
+   "name": "Três Ventos",
+   "group": "armas",
+   "recipe": {
+    "element": "element.vento",
+    "form": "form.projetil",
+    "touch": "touch.dividir",
+    "power": 0.8
+   },
+   "cooldown_s": 16
+  },
+  {
+   "id": "terremoto",
+   "name": "Terremoto",
+   "group": "armas",
+   "recipe": {
+    "element": "element.terra",
+    "form": "form.onda",
+    "touch": "touch.paralisar",
+    "power": 0.75
+   },
+   "cooldown_s": 28
+  },
+  {
+   "id": "golem",
+   "name": "Golem de Bolso",
+   "group": "armas",
+   "recipe": {
+    "element": "element.terra",
+    "form": "form.invocacao",
+    "touch": "touch.durar",
+    "power": 0.75
+   },
+   "cooldown_s": 38
+  },
+  {
+   "id": "juizo",
+   "name": "Juízo",
+   "group": "armas",
+   "recipe": {
+    "element": "element.luz",
+    "form": "form.chuva",
+    "touch": "",
+    "power": 0.75
+   },
+   "cooldown_s": 26
+  },
+  {
+   "id": "sentinela",
+   "name": "Sentinela",
+   "group": "armas",
+   "recipe": {
+    "element": "element.raio",
+    "form": "form.torreta",
+    "touch": "touch.durar",
+    "power": 0.7
+   },
+   "cooldown_s": 34
+  },
+  {
+   "id": "eclipse",
+   "name": "Eclipse",
+   "group": "armas",
+   "recipe": {
+    "element": "element.sombra",
+    "form": "form.cone",
+    "touch": "",
+    "power": 0.8
+   },
+   "cooldown_s": 20
+  },
+  {
+   "id": "fenda",
+   "name": "Fenda Sombria",
+   "group": "armas",
+   "recipe": {
+    "element": "element.sombra",
+    "form": "form.armadilha",
+    "touch": "touch.explodir",
+    "power": 0.85
+   },
+   "cooldown_s": 20
+  },
+  {
+   "id": "egide",
+   "name": "Égide",
+   "group": "armadura",
+   "recipe": {
+    "element": "element.luz",
+    "form": "form.escudo",
+    "touch": "",
+    "power": 0.8
+   },
+   "cooldown_s": 30
+  },
+  {
+   "id": "casca",
+   "name": "Casca de Pedra",
+   "group": "armadura",
+   "recipe": {
+    "element": "element.terra",
+    "form": "form.escudo",
+    "touch": "",
+    "power": 0.85
+   },
+   "cooldown_s": 30
+  },
+  {
+   "id": "fuga",
+   "name": "Passo do Vento",
+   "group": "armadura",
+   "recipe": {
+    "element": "element.vento",
+    "form": "form.avanco",
+    "touch": "",
+    "power": 0.7
+   },
+   "cooldown_s": 12
+  },
+  {
+   "id": "bencao",
+   "name": "Torre de Campo",
+   "group": "armadura",
+   "recipe": {
+    "element": "element.luz",
+    "form": "form.torre",
+    "touch": "",
+    "power": 0.7
+   },
+   "cooldown_s": 36
+  },
+  {
+   "id": "brasao",
+   "name": "Manto de Chamas",
+   "group": "armadura",
+   "recipe": {
+    "element": "element.fogo",
+    "form": "form.escudo",
+    "touch": "",
+    "power": 0.75
+   },
+   "cooldown_s": 30
+  },
+  {
+   "id": "muro",
+   "name": "Muro de Gelo",
+   "group": "armadura",
+   "recipe": {
+    "element": "element.gelo",
+    "form": "form.parede",
+    "touch": "",
+    "power": 0.7
+   },
+   "cooldown_s": 24
+  },
+  {
+   "id": "repulsa",
+   "name": "Repulsa",
+   "group": "armadura",
+   "recipe": {
+    "element": "element.vento",
+    "form": "form.onda",
+    "touch": "",
+    "power": 0.7
+   },
+   "cooldown_s": 18
+  }
+ ],
+ "economy": {
+  "piece": 18,
+  "passive": 140,
+  "active": 260,
+  "blueprint": 45,
+  "blueprint_ability": 220,
+  "sell": 0.4,
+  "scrap": 0.12,
+  "edit_fee": 10,
+  "stock_weapons": 4,
+  "stock_armor": 2,
+  "stock_pieces": 4,
+  "drop": {
+   "bandits": 0.55,
+   "boss": 1,
+   "duel": 0.4,
+   "pairs": 0.5,
+   "together": 0.4,
+   "tournament": 1
+  },
+  "drop_luck": {
+   "bandits": 0,
+   "duel": 0.5,
+   "pairs": 0.5,
+   "together": 0,
+   "boss": 2.2,
+   "tournament": 1.6
+  },
+  "br_weapons": 18,
+  "max_items": 24
+ }
+}

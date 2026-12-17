@@ -143,6 +143,7 @@ func _espaco(tecla: String) -> Dictionary:
 
 
 var _nome_arma: Label
+var _info_arma: Label
 var _magias: Array = []
 var _caixa_magias: PanelContainer
 var _energia: ProgressBar
@@ -154,6 +155,9 @@ func _montar_equipamento() -> void:
 	_nome_arma = Estilo.rotulo("", 18)
 	_nome_arma.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(_nome_arma)
+	_info_arma = Estilo.rotulo("", 16, Color(0.8, 0.86, 0.88))
+	_info_arma.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.add_child(_info_arma)
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 8)
 	for i in 2:
@@ -501,7 +505,21 @@ func _process(delta: float) -> void:
 	_prot.max_value = maxf(e.protecao_max, 1)
 	_prot.value = lerpf(_prot.value, e.protecao, 1.0 - exp(-14.0 * delta))
 	_prot_txt.text = "%d / %d" % [e.protecao, e.protecao_max]
-	_nome_arma.text = e.arma_atual().name
+	var am := e.arma_atual()
+	_nome_arma.text = am.name
+	_nome_arma.modulate = Color(Forja.raridade(am.rarity).color) if am.has("rarity") else Color.WHITE
+	var partes := PackedStringArray()
+	if am.has("mag") or e.armas[e.espaco].has("mag"):
+		partes.append("recarregando %.1f s" % e.recarga_arma[e.espaco] if e.recarga_arma[e.espaco] > 0.0 else "%d / %d" % [e.pente[e.espaco], e.armas[e.espaco].mag])
+	if e.armas[e.espaco].has("modes"):
+		partes.append("Z: " + (Forja.dados().modes[am.mode].name if am.has("mode") else "normal"))
+	for k in 2:
+		var h := e.habilidade(k)
+		if h != "":
+			var falta_h: float = e.ativas_s.get(h, 0.0)
+			partes.append("%s: %s%s" % ["V" if k == 0 else "C", Forja.achar("actives", h).name, " (%d s)" % ceili(falta_h) if falta_h > 0.0 else ""])
+	_info_arma.text = "   ·   ".join(partes)
+	_info_arma.visible = not partes.is_empty()
 	_caixa_utils.visible = not duelo or partida.config.mundo
 	for i in 2:
 		_preencher(_armas[i], e.armas[i], i == e.espaco, 0)
@@ -520,7 +538,7 @@ func _process(delta: float) -> void:
 
 
 func _preencher(q: Dictionary, reg: Dictionary, ativo: bool, n: int) -> void:
-	q.img.texture = Estilo.icone(reg.get("model", "")) if not reg.is_empty() else null
+	q.img.texture = null if reg.is_empty() else ForjaVisual.icone(reg.build) if reg.has("build") else Estilo.icone(reg.get("model", ""))
 	q.num.text = "×%d" % n if n > 1 else ""
 	if q.get("ativo") != ativo:
 		q.ativo = ativo
@@ -591,6 +609,8 @@ func _atualizar_dica(c: Combatente) -> void:
 	var txt: String = "E   %s" % reg.name
 	if it.qtd > 1:
 		txt += " ×%d" % it.qtd
+	if reg.has("rarity"):
+		txt += "   (%s)" % Forja.raridade(reg.rarity).name.to_lower()
 	if reg.id.begins_with("weapon."):
 		txt += "   dano %d · %.2f s" % [reg.damage, reg.windup_s + reg.active_s + reg.recovery_s]
 		if not c.estado.armas[0].is_empty() and not c.estado.armas[1].is_empty():

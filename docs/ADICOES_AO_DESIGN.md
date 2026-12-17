@@ -78,3 +78,10 @@ Detalhes propostos por mim, em resposta à pergunta do autor sobre o começo e a
   - algumas armas têm mais de um modo de uso, e algumas dão zoom;
   - criar e editar também na cidade; tudo tem preço; o jogador descobre componentes e marcas pelo mundo;
   - vale também para armaduras e outros itens.
+
+## Forja: armas, armaduras e relíquias por componentes (pedido de 17/12/2026, feito)
+
+- Cada peça é montada com componentes de marcas (12 marcas, 4 por tema; 194 formas; 12 famílias; 1,4 bilhão de combinações sem contar raridade e habilidades). Sorteada no mundo ou criada e editada no Ferreiro, com preço para tudo.
+- Comum, incomum e rara mudam só o jeito de usar; épica tem uma passiva; lendária, uma passiva e uma ativa. Algumas armas têm um segundo modo de uso e as de fogo têm zoom conforme a mira.
+- Regras em `scripts/forja/forja.gd` e `scripts/mundo/ferraria.gd`, dados em `data/forja.json` (gerado por `tools/dados_forja.py`), modelo montado em `scripts/forja/forja_visual.gd` e tela em `scripts/forja/bancada.gd`.
+- Armas mais reais (pedido do mesmo dia): aço com desgaste nas quinas, madeira com veio, couro, lâminas com canaleta e gume, armas de fogo com ferrolho, trilho e cano furado. As armas comuns contemporâneas e três de energia usam as mesmas peças.

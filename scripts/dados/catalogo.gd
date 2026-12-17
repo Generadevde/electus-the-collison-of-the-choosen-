@@ -29,6 +29,33 @@ static func de_dicionario(d: Dictionary) -> Catalogo:
 	return c
 
 
+## Este catálogo mais as armas forjadas de uma partida. As peças já nascem válidas, então não passa pelo esquema de novo.
+func com_forjadas(semente: int) -> Catalogo:
+	var c := Catalogo.new()
+	c.dados = dados.duplicate()
+	for g in ["weapons", "loot_tables", "themes"]:
+		c.dados[g] = dados[g].filter(func(x): return not x.id.begins_with("weapon.forja_s")).duplicate(true)
+	Forja.semear(c.dados, semente)
+	c._por_id = _por_id.duplicate()
+	for g in ["weapons", "loot_tables", "themes"]:
+		for x in c.dados[g]:
+			c._por_id[x.id] = x
+	return c
+
+
+## Acrescenta uma arma forjada a este catálogo em memória e ao tema dela.
+func por_peca(it: Dictionary) -> void:
+	var a := Forja.arma(it, dados)
+	if not _por_id.has(a.id):
+		dados.weapons.append(a)
+	else:
+		dados.weapons[dados.weapons.find_custom(func(w): return w.id == a.id)] = a
+	_por_id[a.id] = a
+	for t in dados.themes:
+		if (t.id == "theme." + it.theme or t.include.has("theme." + it.theme)) and not t.weapons.has(a.id):
+			t.weapons.append(a.id)
+
+
 func de_texto(texto: String) -> void:
 	var json := JSON.new()
 	if json.parse(texto) != OK:

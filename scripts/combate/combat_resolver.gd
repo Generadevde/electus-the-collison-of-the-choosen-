@@ -65,8 +65,9 @@ func passo(delta: float) -> void:
 		c.mover(delta)
 	var dados := []
 	for c in lista:
-		if c.estado.avancar(delta) and c.estado.a_distancia():
-			_disparar(c)
+		c.estado.avancar(delta)
+		for k in c.estado.tiros:
+			_atirar(c)
 		dados.append({"estado": c.estado, "pos": c.global_position, "frente": c.frente})
 	var impactos := Regras.impactos_do_passo(dados, func(_a, _b, i, j): return tem_visao(lista[i], lista[j]))
 	if objetos:
@@ -75,6 +76,12 @@ func passo(delta: float) -> void:
 	for c in lista:
 		if c.estado.conjurou >= 0:
 			impactos.append_array(_conjurar(c, Magia.carregada(c.estado.magias[c.estado.conjurou], c.estado.carga), lista))
+	for c in lista:
+		if c.estado.ativa_saiu != "":
+			var h := Habilidades.magia(c.estado.ativa_saiu)
+			c.estado.ativa_saiu = ""
+			if c.estado.vivo():
+				impactos.append_array(_conjurar(c, h, lista))
 	for c in lista:
 		var i := campo.ajudas.automatica(c, lista)
 		if i >= 0:
@@ -88,6 +95,7 @@ func passo(delta: float) -> void:
 	if zona:
 		impactos.append_array(zona.passo(delta, lista))
 	impactos.append_array(campo.troco(impactos, lista))
+	impactos.append_array(Habilidades.aplicar(impactos, lista, campo))
 	campo.ajudas.pesar(impactos, lista)
 	var idx_caidos := Regras.aplicar_impactos(dados, impactos)
 	for imp in impactos:
@@ -106,6 +114,8 @@ func passo(delta: float) -> void:
 		if loot:
 			loot.largar_tudo(lista[i])
 		quem_caiu.append(lista[i])
+		if autor:
+			Habilidades.ao_eliminar(autor)
 		eliminado.emit(lista[i], autor)
 	caidos.emit(quem_caiu)
 
@@ -255,14 +265,30 @@ func objetos_por_metro() -> float:
 	return Dados.catalogo.dados.combat.object_push_damage
 
 
-func _disparar(c: Combatente, arma: Dictionary = c.estado.arma_atual(), giro_graus := 0.0) -> void:
+## Tiro da arma na mão: chumbos e dispersão saem do registro dela.
+func _atirar(c: Combatente) -> void:
+	var a := c.estado.arma_atual()
+	var n := int(a.get("shots", 1))
+	var abre: float = a.get("spread_deg", 0.0)
+	for k in n:
+		# Dispersão em disco, repetível: depende só de quem atira, do tiro e do chumbo.
+		var h := hash([c.estado.uid, c.estado.disparos, k])
+		var r := sqrt(float(h % 1000) / 1000.0) * abre
+		var ang := float((h / 1000) % 1000) / 1000.0 * TAU
+		_disparar(c, a, r * cos(ang), r * sin(ang))
+
+
+func _disparar(c: Combatente, arma: Dictionary = c.estado.arma_atual(), giro_graus := 0.0, sobe_graus := 0.0) -> void:
 	var de := c.torso()
 	var alvo: Vector3 = c.intencao.mira if c.intencao.mira != Vector3.ZERO else de + c.frente * 10.0
 	var dir := (alvo - de).normalized()
 	# O tiro não pode sair para trás do corpo.
 	if Regras.horizontal(dir).dot(c.frente) < 0.2:
 		dir = c.frente
-	lancar(c, arma, de, dir.rotated(Vector3.UP, deg_to_rad(giro_graus)))
+	dir = dir.rotated(Vector3.UP, deg_to_rad(giro_graus))
+	if sobe_graus != 0.0 and absf(dir.y) < 0.98:
+		dir = dir.rotated(dir.cross(Vector3.UP).normalized(), deg_to_rad(sobe_graus))
+	lancar(c, arma, de, dir)
 
 
 func lancar(c: Combatente, arma: Dictionary, de: Vector3, dir: Vector3) -> void:
@@ -276,7 +302,8 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 	var impactos := []
 	var voando: Array[Projetil] = projeteis.duplicate()
 	for p in voando:
-		if p.arma.has("magia"):
+		var dom := Forja.passiva(p.arma.get("passive", ""))
+		if p.arma.has("magia") or dom.has("homing"):
 			_perseguir(p, delta, lista)
 		var de := p.global_position
 		p.velocidade.y -= p.arma.projectile.gravity * delta
@@ -289,7 +316,7 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 		var atingido := -1
 		for j in lista.size():
 			var b := lista[j]
-			if b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado):
+			if b == p.dono or not b.estado.vivo() or not p.dono.estado.pode_atingir(b.estado) or p.furados.has(b.estado.uid):
 				continue
 			var t := Regras.trecho_atinge(de, ate, b.global_position, b.estado.raio + p.arma.projectile.radius_m, b.altura())
 			if t >= 0.0 and t < melhor:
@@ -306,7 +333,7 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 		if atingido >= 0:
 			var b := lista[atingido]
 			var guardado := _guardado(b, b.global_position - p.velocidade, p.arma.get("magia", {}))
-			impactos.append({"atacante": lista.find(p.dono), "alvo": atingido, "guardado": guardado, "arma": p.arma.id,
+			impactos.append({"atacante": lista.find(p.dono), "alvo": atingido, "guardado": guardado, "arma": p.arma.id, "reg": {} if p.arma.has("magia") else p.arma,
 				"dano": Regras.dano_final(p.arma.damage * b.estado.fator_dano_recebido(), guardado, b.estado.guarda().damage_factor)})
 		if atingido >= 0 and p.arma.has("magia"):
 			impactos.append_array(campo.tocar_elemento(p.dono, p.arma.magia, lista[atingido], p.arma.damage, impactos[-1].guardado, lista, p.arma.get("peso", 1.0)))
@@ -315,12 +342,15 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 				objetos.ferir(parede.collider.get_meta("modulo", -1), p.arma.damage * campo.fator_madeira(p.arma.get("magia", {})), p.velocidade)
 			if parede.collider.has_meta("parede"):
 				campo.ferir_parede(parede.collider.get_meta("parede"), p.arma.damage)
-			if p.arma.has("magia") and p.quiques < Magia.toque(p.arma.magia, "ricochetear").get("count", 0):
+			if p.quiques < (Magia.toque(p.arma.magia, "ricochetear").get("count", 0) if p.arma.has("magia") else dom.get("bounce", 0)):
 				p.quiques += 1
 				p.velocidade = p.velocidade.bounce(parede.normal)
 				p.global_position = ate + parede.normal * 0.1
 				p.percorrido += de.distance_to(ate)
-				MagiaVisual.impacto(self, ate, 0.6, p.arma.magia)
+				if p.arma.has("magia"):
+					MagiaVisual.impacto(self, ate, 0.6, p.arma.magia)
+				else:
+					Efeitos.faisca_parede(self, ate)
 				continue
 		if (atingido >= 0 or parede or aj) and p.arma.projectile.has("splash_m"):
 			impactos.append_array(_explodir(p, de.lerp(ate, melhor) if atingido >= 0 else ate, atingido, lista))
@@ -328,6 +358,9 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 		p.global_position = ate
 		if parede and atingido < 0:
 			Efeitos.faisca_parede(self, ate)
+		if atingido >= 0 and not parede and p.furados.size() < dom.get("pierce", 0):
+			p.furados.append(lista[atingido].estado.uid)
+			atingido = -1
 		if atingido >= 0 or parede or aj or p.percorrido > p.arma.reach_m:
 			projeteis.erase(p)
 			p.queue_free()
@@ -336,7 +369,7 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 
 ## Toque "perseguir": curva para o inimigo mais perto do rumo do projétil.
 func _perseguir(p: Projetil, delta: float, lista: Array[Combatente]) -> void:
-	var giro: float = Magia.toque(p.arma.magia, "perseguir").get("turn_deg", 0.0)
+	var giro: float = Magia.toque(p.arma.magia, "perseguir").get("turn_deg", 0.0) if p.arma.has("magia") else rad_to_deg(Forja.passiva(p.arma.passive).homing)
 	if giro <= 0.0:
 		return
 	var rumo := p.velocidade.normalized()

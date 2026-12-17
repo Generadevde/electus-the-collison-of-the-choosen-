@@ -12,6 +12,8 @@ func _cena(equipes := []) -> Node:
 	for i in 4:
 		var c: Combatente = m.resolver.participantes[i]
 		c.controlador = null
+		if i > 0:
+			c.estado.equipar_magias([])  # sem magia automática sorteada no alvo
 		c.global_position = Vector3(-18 + i * 12, 0, -20)
 		if not equipes.is_empty():
 			c.estado.equipe = equipes[i]

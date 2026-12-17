@@ -157,7 +157,7 @@ func test_itens_permitidos() -> void:
 	var m: Node = await _abrir("battle_royale", {"participantes": 3, "itens": ["distancia", "cura"]})
 	var tipos := {}
 	for it in m.resolver.loot.itens.values():
-		tipos[Loot.tipo(catalogo().item(it.ref))] = true
+		tipos[Loot.tipo(arvore.root.get_node("Dados").catalogo.item(it.ref))] = true
 	var t := tipos.keys()
 	t.sort()
 	igual(t, ["cura", "distancia"], "só os tipos permitidos")

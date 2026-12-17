@@ -12,8 +12,7 @@ func montar(reg: Dictionary) -> void:
 	_giro.position.y = 0.75
 	add_child(_giro)
 	var arma: bool = reg.id.begins_with("weapon.")
-	var cena := Aparencia.cena_do_item(reg)
-	var n: Node3D = (load(cena) as PackedScene).instantiate()
+	var n: Node3D = Aparencia.no_da_arma(reg) if arma else (load(Aparencia.cena_do_item(reg)) as PackedScene).instantiate()
 	n.scale = Vector3.ONE * (0.75 if arma else 0.7)
 	if arma:
 		n.rotation_degrees = Vector3(0, 0, 55)

@@ -154,8 +154,7 @@ func _mostrar() -> void:
 	for n in _giro.get_children():
 		n.free()
 	if DisplayServer.get_name() != "headless":
-		var a: Node3D = (load(Aparencia.modelo_da_arma(ed.arma).cena) as PackedScene).instantiate()
-		Aparencia.tingir(a, ed.arma)
+		var a := Aparencia.no_da_arma(ed.arma)
 		var piv := Node3D.new()
 		piv.rotation_degrees.z = -18
 		_giro.add_child(piv)

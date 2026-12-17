@@ -21,6 +21,10 @@ var _apanhar := false
 var _descartar := false
 var _usar := -1
 var _conjurar := -1
+var _modo := false
+var _recarregar := false
+var _ativa := -1
+var _disparos := 0
 var _ponto_mira := Vector3.ZERO
 
 
@@ -71,6 +75,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_usar = 0
 	if ev.is_action_pressed("util_2"):
 		_usar = 1
+	if ev.is_action_pressed("trocar_modo"):
+		_modo = true
+	if ev.is_action_pressed("recarregar"):
+		_recarregar = true
+	if ev.is_action_pressed("ativa_arma"):
+		_ativa = 0
+	if ev.is_action_pressed("ativa_traje"):
+		_ativa = 1
 	for k in 3:
 		if ev.is_action_pressed("magia_%d" % (k + 1)):
 			_conjurar = k
@@ -94,8 +106,12 @@ func _process(delta: float) -> void:
 		corpo.visual.esconder_de_perto(_braco.get_hit_length())
 	# Botão direito com arma de projétil aproxima a mira.
 	var mirando := corpo.estado.vivo() and corpo.estado.a_distancia() and Input.is_action_pressed("guardar") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	camera.fov = lerpf(camera.fov, 45.0 if mirando else 70.0, 1.0 - exp(-14.0 * delta))
-	_braco.spring_length = lerpf(_braco.spring_length, 2.2 if mirando else 3.6, 1.0 - exp(-14.0 * delta))
+	camera.fov = lerpf(camera.fov, _fov_da_mira() if mirando else 70.0, 1.0 - exp(-14.0 * delta))
+	_braco.spring_length = lerpf(_braco.spring_length, (0.9 if _fov_da_mira() < 30.0 else 2.2) if mirando else 3.6, 1.0 - exp(-14.0 * delta))
+
+
+func _fov_da_mira() -> float:
+	return corpo.estado.arma_atual().get("zoom_fov", 45.0)
 
 
 ## Tremor curto da câmera ao dar ou receber um golpe.
@@ -106,6 +122,12 @@ func tremer(f: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(corpo) or not corpo.estado.vivo():
 		return
+	# Coice: a mira sobe um pouco a cada tiro, menos com o zoom.
+	if corpo.estado.disparos != _disparos:
+		_disparos = corpo.estado.disparos
+		var forca: float = corpo.estado.arma_atual().get("kick", 0.0) * camera.fov / 70.0
+		pitch = clampf(pitch + forca, PITCH_MIN, PITCH_MAX)
+		yaw += deg_to_rad(forca * randf_range(-0.35, 0.35))
 	# Ponto sob a mira: primeiro corpo ou parede à frente do personagem.
 	var de := camera.global_position
 	var dir := -camera.global_transform.basis.z
@@ -121,6 +143,13 @@ func frente_camera() -> Vector3:
 
 func ler_intencao() -> Intencao:
 	var i := Intencao.new()
+	i.atacando = Input.is_action_pressed("atacar") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	i.trocar_modo = _modo
+	i.recarregar = _recarregar
+	i.ativa = _ativa
+	_modo = false
+	_recarregar = false
+	_ativa = -1
 	var f := frente_camera()
 	var dir := f.cross(Vector3.UP)  # direita
 	var eixo := Input.get_vector("mover_esquerda", "mover_direita", "mover_tras", "mover_frente")

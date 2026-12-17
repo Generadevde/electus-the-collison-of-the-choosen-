@@ -162,8 +162,12 @@ func iniciar_rodada(nova_serie := true) -> void:
 		var est := EstadoCombate.new(_base(ficha, ator), cat)
 		fichas[est.uid] = ficha
 		_armar(est)
+		if config.regime == "livre" and not ficha.get("gear", []).is_empty():
+			est.vestir(ficha.gear)
+		elif i == 0 and not so_bots and not config.traje.is_empty():
+			est.vestir(config.traje)
 		if i == 0 and config.mundo:
-			est.vida = clampi(int(config.vida), 1, est.vida_max)
+			est.vida = clampi(roundi(config.vida * est.vida_max / 100.0), 1, est.vida_max)
 			for k in config.utils.size():
 				est.utils[k] = {"uid": 0, "ref": config.utils[k][0], "qtd": config.utils[k][1], "reg": cat.item(config.utils[k][0])}
 		if config.equipes > 0:
@@ -439,7 +443,7 @@ func _devolver_ao_jogo(c: Combatente) -> void:
 	var z := resolver.zona
 	var p := _distribuidor.retorno(inimigos, aliados, func(q): return z == null or not z.fora(Vector3(q.x, 0, q.y), 3.0))
 	_armar(c.estado)
-	c.estado.protecao = int(_base(fichas.get(c.estado.uid, {}), Dados.catalogo.ator(config.ator)).armor)
+	c.estado.protecao = mini(int(_base(fichas.get(c.estado.uid, {}), Dados.catalogo.ator(config.ator)).armor) + int(c.estado.traje.get("prot", 0.0)), maxi(c.estado.protecao_max, 100))
 	c.reviver(Vector3(p.x, arena.altura(p), p.y))
 	c.olhar_para(-c.global_position)
 	if c.controlador is BotBrain:
@@ -553,7 +557,7 @@ func _terminar(l: int) -> void:
 			for u in _eu.estado.utils:
 				if not u.is_empty():
 					sobra[u.ref] = u.qtd
-			relato = Jornada.concluir(venceu(_eu), _eu.estado.vida, sobra)
+			relato = Jornada.concluir(venceu(_eu), _eu.estado.vida_pct(), sobra)
 	elif is_instance_valid(_eu):
 		for k in _acum:
 			_acum[k] += placar[_eu.estado.uid][k]

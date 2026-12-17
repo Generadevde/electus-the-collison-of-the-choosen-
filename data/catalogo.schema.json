@@ -296,6 +296,16 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 30
+              },
+              "splash_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "splash_factor": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
               }
             },
             "additionalProperties": false
@@ -325,12 +335,106 @@
           },
           "reserved": {
             "type": "boolean"
+          },
+          "rarity": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "build": {
+            "type": "object",
+            "required": [
+              "family",
+              "theme",
+              "parts"
+            ],
+            "properties": {
+              "family": {
+                "type": "string"
+              },
+              "theme": {
+                "type": "string"
+              },
+              "parts": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          "mag": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "reload_s": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5
+          },
+          "shots": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "burst": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "spread_deg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "kick": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "zoom_fov": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 70
+          },
+          "auto": {
+            "type": "boolean"
+          },
+          "quiet": {
+            "type": "boolean"
+          },
+          "move_pct": {
+            "type": "number",
+            "minimum": -30,
+            "maximum": 30
+          },
+          "energy": {
+            "type": "number",
+            "minimum": -50,
+            "maximum": 50
+          },
+          "energy_regen": {
+            "type": "number",
+            "minimum": -5,
+            "maximum": 10
+          },
+          "modes": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 3,
+            "items": {
+              "type": "string"
+            }
+          },
+          "passive": {
+            "type": "string"
+          },
+          "active": {
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "minItems": 1,
-      "maxItems": 100
+      "maxItems": 400
     },
     "actors": {
       "type": "array",
@@ -446,6 +550,14 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1
+          },
+          "gear": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 4,
+            "items": {
+              "type": "object"
+            }
           }
         },
         "additionalProperties": false

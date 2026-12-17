@@ -51,6 +51,25 @@ var segurando := false           ## mantém o botão da magia: carrega as que t�
 var carga := 0.0                 ## quanto carregou a magia que acabou de sair (0 a 1)
 var ligadas: Array = [false, false, false]  ## passivas ligadas agora
 var bonus := {}                  ## das passivas e das torres: recalculado a cada passo
+var modo: Array = [0, 0]         ## modo de uso de cada arma forjada (0 = normal)
+var pente: Array = [0, 0]        ## tiros que restam em cada arma com pente
+var recarga_arma: Array = [0.0, 0.0]  ## segundos até o pente encher
+var tiros := 0                   ## tiros que saem neste passo; o CombatResolver dispara
+var disparos := 0                ## total de tiros dados, para o coice da câmera
+var _tiros_dados := 0
+var _armas_vistas := ["", ""]
+var _no_modo := {}               ## arma já convertida para o modo, por "id/modo"
+var traje := {}                  ## soma do que está vestido (Forja.somar)
+var passivas_traje: Array = []
+var itens_traje: Array = []
+var ativa_traje := ""
+var ativas_s := {}               ## habilidade ativa -> segundos até poder usar de novo
+var ativa_saiu := ""             ## habilidade usada neste passo; o CombatResolver aplica
+var seguidos := 0                ## acertos, para a passiva do quarto golpe
+var embalo := 0.0                ## % de pressa ganha com acertos
+var embalo_s := 0.0
+var _segunda_usada := false
+var _folego_s := 0.0
 var _sobra_vida := 0.0
 var _sobra_prot := 0.0
 var _prox_escudo := 0.0
@@ -90,10 +109,99 @@ func _init(ator: Dictionary, catalogo: Catalogo) -> void:
 	desarmado = catalogo.arma(combate.unarmed_weapon)
 	for i in ator.weapons.size():
 		armas[i] = catalogo.arma(ator.weapons[i])
+	if ator.has("gear"):
+		vestir(ator.gear)
 
 
 func arma_atual() -> Dictionary:
-	return desarmado if armas[espaco].is_empty() else armas[espaco]
+	var a: Dictionary = armas[espaco]
+	if a.is_empty():
+		return desarmado
+	if modo[espaco] == 0 or not a.has("modes"):
+		return a
+	var k := "%s/%d" % [a.id, modo[espaco]]
+	if not _no_modo.has(k):
+		_no_modo[k] = Forja.no_modo(a, modo[espaco])
+	return _no_modo[k]
+
+
+# --- Peças forjadas ---
+
+func vestir(itens: Array) -> void:
+	vida_max -= int(traje.get("vida", 0.0))
+	protecao = maxi(protecao - int(traje.get("prot", 0.0)), 0)
+	itens_traje = itens
+	traje = Forja.somar(itens)
+	passivas_traje = itens.map(func(i): return i.get("passive", "")).filter(func(p): return p != "")
+	ativa_traje = ""
+	for i in itens:
+		if ativa_traje == "":
+			ativa_traje = i.get("active", "")
+	vida_max += int(traje.get("vida", 0.0))
+	vida = vida_max
+	protecao = mini(protecao + int(traje.get("prot", 0.0)), maxi(protecao_max, 100))
+
+
+## Vida em porcentagem, como a jornada guarda.
+func vida_pct() -> int:
+	return 0 if vida <= 0 else maxi(roundi(vida * 100.0 / vida_max), 1)
+
+
+func trocar_modo() -> bool:
+	var a: Dictionary = armas[espaco]
+	if not livre() or not a.has("modes"):
+		return false
+	modo[espaco] = (modo[espaco] + 1) % (a.modes.size() + 1)
+	return true
+
+
+func recarregar() -> bool:
+	var a := arma_atual()
+	if not vivo() or not a.has("mag") or pente[espaco] >= a.mag or recarga_arma[espaco] > 0.0:
+		return false
+	recarga_arma[espaco] = a.reload_s
+	return true
+
+
+func encher_pente() -> void:
+	if armas[espaco].has("mag"):
+		pente[espaco] = int(armas[espaco].mag)
+		recarga_arma[espaco] = 0.0
+
+
+## 0: da arma na mão. 1: do que está vestido.
+func habilidade(qual: int) -> String:
+	return ativa_traje if qual == 1 else arma_atual().get("active", "")
+
+
+func usar_ativa(qual: int) -> bool:
+	var h := habilidade(qual)
+	if h == "" or not livre() or ativas_s.get(h, 0.0) > 0.0:
+		return false
+	ativas_s[h] = Forja.achar("actives", h).cooldown_s
+	ativa_saiu = h
+	return true
+
+
+## Pente e modo acompanham a arma: ao trocar de arma no espaço, começam de novo.
+func _cuidar_das_armas(delta: float) -> void:
+	for i in 2:
+		var id: String = armas[i].get("id", "")
+		if id != _armas_vistas[i]:
+			_armas_vistas[i] = id
+			modo[i] = 0
+			recarga_arma[i] = 0.0
+			pente[i] = int(armas[i].get("mag", 0))
+	if recarga_arma[espaco] > 0.0:
+		recarga_arma[espaco] = maxf(recarga_arma[espaco] - delta, 0.0)
+		if recarga_arma[espaco] == 0.0:
+			pente[espaco] = int(armas[espaco].get("mag", 0))
+	for h in ativas_s:
+		ativas_s[h] = maxf(ativas_s[h] - delta, 0.0)
+	embalo_s = maxf(embalo_s - delta, 0.0)
+	if embalo_s == 0.0:
+		embalo = 0.0
+	_folego_s = maxf(_folego_s - delta, 0.0)
 
 
 func vivo() -> bool:
@@ -133,7 +241,7 @@ func equipar_magias(lista: Array) -> void:
 
 
 func energia_max() -> float:
-	return combate.energy_max
+	return combate.energy_max + traje.get("energia", 0.0) + arma_atual().get("energy", 0.0)
 
 
 ## Energia que as passivas ligadas gastam por segundo.
@@ -336,6 +444,13 @@ func reviver() -> void:
 	recargas = [0.0, 0.0, 0.0]
 	ligadas = [false, false, false]
 	energia = energia_max()
+	_armas_vistas = ["", ""]
+	ativas_s = {}
+	ativa_saiu = ""
+	seguidos = 0
+	embalo = 0.0
+	_segunda_usada = false
+	_folego_s = 0.0
 	bonus = {}
 	_prox_escudo = 0.0
 	vida = vida_max
@@ -359,8 +474,14 @@ func aplicar(intencao: Intencao, frente: Vector3) -> void:
 		trocar_arma(intencao.trocar)
 	if intencao.esquivar:
 		esquivar(intencao.mover if intencao.mover.length_squared() > 0.01 else -frente)
-	if intencao.atacar:
+	if intencao.trocar_modo:
+		trocar_modo()
+	if intencao.recarregar:
+		recarregar()
+	if intencao.atacar or intencao.atacando and livre() and arma_atual().get("auto", false):
 		atacar(frente)
+	if intencao.ativa >= 0:
+		usar_ativa(intencao.ativa)
 	if intencao.usar >= 0:
 		usar_util(intencao.usar)
 	if intencao.conjurar >= 0:
@@ -373,6 +494,10 @@ func aplicar(intencao: Intencao, frente: Vector3) -> void:
 func atacar(frente: Vector3) -> bool:
 	if not livre():
 		ultima_recusa = "ataque fora do estado livre (%s)" % NOMES_FASE[fase]
+		return false
+	if arma_atual().has("mag") and _armas_vistas[espaco] == armas[espaco].id and (recarga_arma[espaco] > 0.0 or pente[espaco] <= 0):
+		ultima_recusa = "recarregando"
+		recarregar()
 		return false
 	fase = Fase.PREPARO
 	tempo_fase = 0.0
@@ -435,7 +560,7 @@ func esquivar(direcao: Vector3) -> bool:
 	if preso_s > 0.0:
 		ultima_recusa = "preso por raízes"
 		return false
-	if desde_esquiva < combate.dodge_cooldown_s - 0.0001:
+	if desde_esquiva < combate.dodge_cooldown_s * traje.get("esquiva", 1.0) - 0.0001:
 		ultima_recusa = "esquiva em recarga"
 		return false
 	fase = Fase.ESQUIVA
@@ -449,8 +574,10 @@ func esquivar(direcao: Vector3) -> bool:
 func avancar(delta: float) -> bool:
 	desde_esquiva += delta
 	conjurou = -1
+	tiros = 0
 	if not vivo():
 		return false
+	_cuidar_das_armas(delta)
 	empurrao_s = maxf(empurrao_s - delta, 0.0)
 	lento_s = maxf(lento_s - delta, 0.0)
 	congelado_s = maxf(congelado_s - delta, 0.0)
@@ -464,7 +591,7 @@ func avancar(delta: float) -> bool:
 	_raiz = maxf(_raiz - delta * 0.25, 0.0)
 	if not magias.is_empty():
 		var gasto := gasto_passivas()
-		energia = clampf(energia + (combate.energy_regen if gasto == 0.0 else -gasto) * delta, 0.0, energia_max())
+		energia = clampf(energia + (combate.energy_regen + traje.get("regen", 0.0) + arma_atual().get("energy_regen", 0.0) if gasto == 0.0 else -gasto) * delta, 0.0, energia_max())
 		if gasto > 0.0 and energia <= 0.0:
 			for i in magias.size():
 				if ligadas[i]:
@@ -477,7 +604,7 @@ func avancar(delta: float) -> bool:
 		escudo_s = maxf(escudo_s - delta, 0.0)
 		if escudo_s == 0.0:
 			escudo = 0
-	tempo_fase += delta
+	tempo_fase += delta * (1.0 + embalo / 100.0 if em_golpe() else 1.0)
 	var arma := arma_atual()
 	var comecou_ativa := false
 	# Pequena folga evita perder um passo por erro de ponto flutuante (0,1 s = 6 passos a 60 Hz).
@@ -488,7 +615,10 @@ func avancar(delta: float) -> bool:
 				tempo_fase -= arma.windup_s
 				fase = Fase.ATIVA
 				comecou_ativa = true
+				_tiros_dados = 0
+				_soltar_tiros(arma)
 		Fase.ATIVA:
+			_soltar_tiros(arma)
 			if tempo_fase >= arma.active_s - EPS:
 				tempo_fase -= arma.active_s
 				fase = Fase.RECUPERACAO
@@ -517,6 +647,28 @@ func avancar(delta: float) -> bool:
 				fase = Fase.LIVRE
 				tempo_fase = 0.0
 	return comecou_ativa
+
+
+## Uma rajada espalha os tiros pela janela ativa; a arma comum dá um só.
+func _soltar_tiros(arma: Dictionary) -> void:
+	if arma.kind != "projectile":
+		return
+	var total := int(arma.get("burst", 1))
+	var devidos := mini(1 + int(tempo_fase / 0.07 + 0.001), total)
+	if arma.has("mag"):
+		devidos = mini(devidos, _tiros_dados + pente[espaco])
+	if tempo_fase >= arma.active_s - 0.0001:
+		devidos = mini(total, _tiros_dados + pente[espaco]) if arma.has("mag") else total
+	var novos := devidos - _tiros_dados
+	if novos <= 0:
+		return
+	tiros += novos
+	_tiros_dados += novos
+	disparos += novos
+	if arma.has("mag"):
+		pente[espaco] = maxi(pente[espaco] - novos * int(arma.get("ammo", 1)), 0)
+		if pente[espaco] == 0:
+			recarregar()
 
 
 ## Velocidade horizontal que o corpo deve ter neste passo.
@@ -577,6 +729,15 @@ func receber_dano(d: int) -> void:
 	var absorvido := mini(protecao, d)
 	protecao -= absorvido
 	vida = maxi(vida - (d - absorvido), 0)
+	for p in passivas_traje:
+		var x := Forja.passiva(p)
+		if vida == 0 and x.has("second") and not _segunda_usada:
+			_segunda_usada = true
+			vida = 1
+			receber_escudo(int(x.second), 4.0)
+		if vida > 0 and x.has("last") and vida < vida_max * 0.3 and _folego_s <= 0.0:
+			_folego_s = x.last_s
+			receber_escudo(int(x.last), 6.0)
 
 
 func morrer() -> void:

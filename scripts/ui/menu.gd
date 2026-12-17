@@ -27,6 +27,8 @@ func _ready() -> void:
 		_cfg.tema = Jornada.tema()
 		_cfg.modelo = Jornada.d.modelo
 		nova_partida()
+	elif not Sessao.forja.is_empty():
+		forja.call_deferred()  # de volta do teste de uma peça
 	if op.has("tela"):
 		call(String(op.tela))
 	Fotografo.se_pedido(self, op)
@@ -439,6 +441,39 @@ func _criar_arma() -> void:
 	get_tree().change_scene_to_file("res://scenes/EditorArma.tscn")
 
 
+## Armas, armaduras e relíquias por componentes, com tudo liberado.
+func forja() -> void:
+	var b := Bancada.new()
+	b.livre = true
+	if not Sessao.forja.is_empty():
+		b.it = Sessao.forja
+		b.tema = "theme." + Sessao.forja.theme
+		Sessao.forja = {}
+	b.fechou.connect(criacoes)
+	b.testar.connect(func(it):
+		Sessao.forja = it
+		Dados.catalogo.dados = Dados.catalogo.dados.duplicate(true)
+		Sessao.config = Sessao.treino()
+		Sessao.config.tema = "theme." + it.theme
+		if Forja.e_arma(it):
+			Dados.catalogo.por_peca(it)
+			Sessao.config.armas = ["weapon.forja_" + it.uid, Sessao.config.armas[0]]
+		else:
+			Sessao.config.traje = [it]
+		get_tree().change_scene_to_file("res://scenes/Main.tscn"))
+	_abrir_painel("", [b], 1260)
+	var v := b.get_parent()
+	v.get_child(0).hide()
+	v.get_child(1).hide()
+	_painel.add_theme_stylebox_override("panel", Estilo.caixa(Color(0.05, 0.07, 0.085, 0.98), Color(0.23, 0.31, 0.33), 1, 12))
+	# Num CenterContainer o painel encolhe de volta depois que os textos se ajeitam.
+	var meio := CenterContainer.new()
+	meio.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.add_child(meio)
+	_painel.reparent(meio)
+	_painel = meio
+
+
 func _criar_magia() -> void:
 	Sessao.oficina = false
 	Sessao.magia = EdicaoMagia.por_receita()
@@ -627,8 +662,8 @@ func criacoes() -> void:
 	var novas := HBoxContainer.new()
 	novas.alignment = BoxContainer.ALIGNMENT_CENTER
 	novas.add_theme_constant_override("separation", 8)
-	for n in [["+ Arena", _criar_arena], ["+ Arma", _criar_arma], ["+ Personagem", _criar_personagem], ["+ Magia", _criar_magia], ["+ Efeito visual", _criar_efeito]]:
-		novas.add_child(Estilo.principal(n[0], n[1], 140))
+	for n in [["+ Arena", _criar_arena], ["+ Arma", _criar_arma], ["+ Personagem", _criar_personagem], ["+ Magia", _criar_magia], ["⚒ Forja", forja], ["+ Efeito visual", _criar_efeito]]:
+		novas.add_child(Estilo.principal(n[0], n[1], 130))
 	_erro = Estilo.rotulo("", 17, Color(1, 0.6, 0.5))
 	var baixo := HBoxContainer.new()
 	baixo.add_child(Estilo.botao("Importar criação de um arquivo", func(): _escolher_arquivo(["*.json;Criação do Electus"], func(c): _avisar_criacao(Criacoes.importar(c), "Criação importada."))))

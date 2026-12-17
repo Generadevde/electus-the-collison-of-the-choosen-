@@ -73,7 +73,7 @@ static func impactos_do_passo(participantes: Array, visao: Callable, _combate: D
 			var guardado := esta_guardado(b, pb, participantes[j].frente, pa)
 			a.marcar_atingido(b.uid)
 			impactos.append({
-				"atacante": i, "alvo": j, "guardado": guardado, "arma": arma.id,
+				"atacante": i, "alvo": j, "guardado": guardado, "arma": arma.id, "reg": arma,
 				"dano": dano_final(arma.damage * b.fator_dano_recebido(), guardado, b.guarda().damage_factor),
 			})
 	return impactos

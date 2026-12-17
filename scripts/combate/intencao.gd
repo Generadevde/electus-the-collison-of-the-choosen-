@@ -16,6 +16,11 @@ var usar := -1                 ## utilitário a usar (0 ou 1)
 var conjurar := -1             ## magia pedida (0, 1 ou 2)
 var segurar := false           ## mantém apertado o botão da magia
 
+var atacando := false          ## mantém o botão de atacar: armas automáticas seguem atirando
+var trocar_modo := false       ## muda o modo de uso da arma
+var recarregar := false
+var ativa := -1                ## habilidade lendária: 0 da arma, 1 do que está vestido
+
 
 func limpar_gatilhos() -> void:
 	atacar = false
@@ -24,4 +29,7 @@ func limpar_gatilhos() -> void:
 	apanhar = false
 	descartar = false
 	usar = -1
+	trocar_modo = false
+	recarregar = false
+	ativa = -1
 	conjurar = -1
