@@ -1,5 +1,19 @@
 {
   "schema_version": 1,
+  "combat": {
+    "guard_arc_deg": 120,
+    "guard_damage_factor": 0.5,
+    "dodge_m": 2.5,
+    "dodge_s": 0.25,
+    "dodge_cooldown_s": 1.0,
+    "attack_move_factor": 0.4,
+    "torso_height_m": 1.2,
+    "capsule_radius_m": 0.4,
+    "bot_decision_s": 0.2,
+    "bot_guard_delay_s": 0.3,
+    "bot_search_s": 2.0,
+    "bot_approach_factor": 0.9
+  },
   "weapons": [
     {
       "id": "weapon.espada",

@@ -15,3 +15,11 @@ Complementa a seção 07 do design, que previa mapa só por tecla.
 **Quando entra:** Marco 2, junto com a zona do Battle Royale (posição do jogador, zona e zoom). Aliados e objetivos entram no Marco 4, com os modos de equipe.
 
 **A decidir ao implementar:** canto da tela (o HUD de referência já ocupa os dois cantos de baixo e o topo) e se vem ligado ou desligado por padrão.
+
+## Modelos, animações e efeitos de verdade desde o Marco 1 (17/12/2026)
+
+O autor decidiu, durante a execução, que o jogo não deve usar formas simples: modelos, animações e efeitos bem feitos desde já. Liberou baixar modelos base, com aviso. Isto substitui as regras "formas primitivas" e "não baixar modelos" do `CLAUDE.md`, do Marco 1 e de `MARCOS_2_A_6.md`.
+
+- Somente assets de licença livre, conferida no próprio pacote e registrada em `docs/ASSETS.md`.
+- Tripo pago continua exigindo autorização do autor para cada operação.
+- A leitura do golpe continua obrigatória: preparo, janela ativa e recuperação seguem os tempos do catálogo, e a animação se ajusta a eles.

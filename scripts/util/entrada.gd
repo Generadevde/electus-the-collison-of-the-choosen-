@@ -1,0 +1,35 @@
+extends Node
+## Registra as ações de entrada em código (mais fácil de revisar que o project.godot).
+
+const TECLAS := {
+	"mover_frente": [KEY_W], "mover_tras": [KEY_S],
+	"mover_esquerda": [KEY_A], "mover_direita": [KEY_D],
+	"esquivar": [KEY_ALT],
+	"arma_1": [KEY_1], "arma_2": [KEY_2],
+	"reiniciar": [KEY_ENTER, KEY_KP_ENTER],
+	"soltar_mouse": [KEY_ESCAPE],
+}
+const BOTOES := {
+	"atacar": MOUSE_BUTTON_LEFT,
+	"guardar": MOUSE_BUTTON_RIGHT,
+}
+
+
+func _init() -> void:
+	registrar(TECLAS, BOTOES)
+
+
+static func registrar(teclas: Dictionary, botoes: Dictionary) -> void:
+	for acao in teclas:
+		if not InputMap.has_action(acao):
+			InputMap.add_action(acao)
+		for k in teclas[acao]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = k
+			InputMap.action_add_event(acao, ev)
+	for acao in botoes:
+		if not InputMap.has_action(acao):
+			InputMap.add_action(acao)
+		var ev := InputEventMouseButton.new()
+		ev.button_index = botoes[acao]
+		InputMap.action_add_event(acao, ev)

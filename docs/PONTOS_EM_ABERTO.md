@@ -18,6 +18,19 @@ Observações sobre o guia v0.5 que só se resolvem jogando ou com uma decisão 
 
 (Uma linha por decisão, com data e motivo.)
 
+### Marco 1 (17/12/2026)
+
+- **Bot contra espada: medido 1 guarda em 12 tentativas; contra martelo, 12 em 12.** Com preparo de 0,30 s e reação de 0,3 s, só dá tempo quando a decisão do bot cai no mesmo passo em que o golpe começa. É menos do que o "às vezes" esperado no item 1. Números mantidos. Se quiser mais defesa, baixe `combat.bot_guard_delay_s` de 0,3 para 0,2 no catálogo.
+- **Bloco `combat` no catálogo.** Guarda, esquiva, 40% de movimento e tempos do bot estavam só no guia; entraram no catálogo e no esquema para não ficarem escritos no código. Ainda `schema_version` 1, porque não havia catálogo salvo para migrar.
+- **Modelos, animações e efeitos de verdade**, a pedido do autor durante a execução (ver `ADICOES_AO_DESIGN.md`).
+- **Godot 4.7.2** em `~/Genera`, achado por `tools/godot.sh`. Os modelos de exportação instalados são 4.7.1 e foram usados com ele; a versão exportada abre e roda normalmente.
+- **`jsonschema` não está instalado:** `tools/verificar.py` ganhou validação própria e usa a biblioteca se ela existir.
+- **`export_presets.cfg` agora é versionado** (saiu do `.gitignore`), porque guarda o filtro `*.json`. Não contém senha.
+- **Esquiva sem direção** vai para trás. **Guarda** não reduz a velocidade, porque o guia não pede.
+- **Corpo gira até 720° por segundo**, igual para jogador e bot.
+- **Depois de ver um preparo, o bot não começa outro ataque** enquanto espera a hora de guardar.
+- **Alt no Linux Mint:** o Cinnamon usa Alt + arrastar para mover janelas. Conferir se Alt + clique atrapalha em janela; se sim, mudar a tecla da esquiva ou a opção do Cinnamon.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

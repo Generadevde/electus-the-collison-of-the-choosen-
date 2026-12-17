@@ -1,0 +1,94 @@
+class_name Regras
+extends RefCounted
+## Lógica de acerto sem cena, para poder ser testada sem abrir o jogo.
+
+
+static func horizontal(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
+
+
+## Distância horizontal entre centros.
+static func distancia_h(a: Vector3, b: Vector3) -> float:
+	return horizontal(b - a).length()
+
+
+## Ângulo (graus) entre a direção `dir` e a direção de `de` para `para`, no plano XZ.
+static func angulo_para(de: Vector3, dir: Vector3, para: Vector3) -> float:
+	var alvo := horizontal(para - de)
+	var d := horizontal(dir)
+	if alvo.length_squared() < 0.000001:
+		return 0.0
+	if d.length_squared() < 0.000001:
+		return 180.0
+	return rad_to_deg(d.normalized().angle_to(alvo.normalized()))
+
+
+## Alcance e arco: distância ≤ alcance e ângulo ≤ metade do arco para cada lado.
+static func no_alcance(pos_atacante: Vector3, dir_golpe: Vector3, pos_alvo: Vector3,
+		alcance: float, arco_graus: float) -> bool:
+	if distancia_h(pos_atacante, pos_alvo) > alcance + 0.0001:
+		return false
+	return angulo_para(pos_atacante, dir_golpe, pos_alvo) <= arco_graus / 2.0 + 0.0001
+
+
+## A guarda frontal cobre o atacante se ele estiver dentro do arco da guarda,
+## medido a partir da frente do defensor.
+static func guarda_cobre(pos_defensor: Vector3, frente_defensor: Vector3,
+		pos_atacante: Vector3, arco_guarda: float) -> bool:
+	return angulo_para(pos_defensor, frente_defensor, pos_atacante) <= arco_guarda / 2.0 + 0.0001
+
+
+## Dano final: metade arredondada para cima quando a guarda cobre.
+static func dano_final(dano: float, guardado: bool, fator_guarda: float) -> int:
+	if guardado:
+		return int(ceil(dano * fator_guarda - 0.000001))
+	return int(round(dano))
+
+
+## Avalia um passo de física: devolve a lista de impactos válidos sem aplicá-los.
+## `participantes`: Array de Dictionary {estado: EstadoCombate, pos: Vector3, frente: Vector3}.
+## `visao`: Callable(pos_a: Vector3, pos_b: Vector3, a_idx: int, b_idx: int) -> bool
+## Cada impacto: {atacante: int, alvo: int, dano: int, guardado: bool, arma: String}
+static func impactos_do_passo(participantes: Array, visao: Callable, combate: Dictionary) -> Array:
+	var impactos := []
+	for i in participantes.size():
+		var a: EstadoCombate = participantes[i].estado
+		if a.fase != EstadoCombate.Fase.ATIVA:
+			continue
+		var arma := a.arma_atual()
+		for j in participantes.size():
+			if i == j:
+				continue
+			var b: EstadoCombate = participantes[j].estado
+			if not b.vivo() or a.ja_atingiu(b.uid) or not a.pode_atingir(b):
+				continue
+			var pa: Vector3 = participantes[i].pos
+			var pb: Vector3 = participantes[j].pos
+			if not no_alcance(pa, a.dir_golpe, pb, arma.reach_m, arma.arc_deg):
+				continue
+			if not visao.call(pa, pb, i, j):
+				continue
+			var guardado: bool = b.fase == EstadoCombate.Fase.GUARDA \
+					and guarda_cobre(pb, participantes[j].frente, pa, combate.guard_arc_deg)
+			a.marcar_atingido(b.uid)
+			impactos.append({
+				"atacante": i, "alvo": j, "guardado": guardado, "arma": arma.id,
+				"dano": dano_final(arma.damage * b.fator_dano_recebido(), guardado, combate.guard_damage_factor),
+			})
+	return impactos
+
+
+## Aplica todos os impactos do passo e só depois resolve as mortes.
+## Devolve os índices dos que caíram neste passo.
+static func aplicar_impactos(participantes: Array, impactos: Array) -> Array:
+	var vivos_antes := []
+	for p in participantes:
+		vivos_antes.append(p.estado.vivo())
+	for imp in impactos:
+		participantes[imp.alvo].estado.receber_dano(imp.dano)
+	var caidos := []
+	for i in participantes.size():
+		if vivos_antes[i] and participantes[i].estado.vida <= 0:
+			participantes[i].estado.morrer()
+			caidos.append(i)
+	return caidos

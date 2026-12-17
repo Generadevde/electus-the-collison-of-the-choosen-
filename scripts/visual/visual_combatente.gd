@@ -1,0 +1,338 @@
+class_name VisualCombatente
+extends Node3D
+## Personagem animado. Só lê o EstadoCombate; nunca decide acerto.
+## Camadas: locomoção → guarda (tronco) → ação (golpe, esquiva, reação).
+## Cada trecho do golpe é esticado para durar exatamente o tempo do catálogo.
+
+const OSSOS_TRONCO := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
+	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r", "elbowIK.l", "handIK.l", "elbowIK.r", "handIK.r"]
+const EM_LACO := ["Idle", "Running_A", "Walking_A", "Walking_Backwards", "Running_Strafe_Left", "Running_Strafe_Right",
+	"Blocking", "2H_Melee_Idle", "Cheer", "Spellcasting", "2H_Ranged_Aiming", "1H_Ranged_Aiming"]
+
+var corpo: Combatente
+var _modelo: Node3D
+var _tocador: AnimationPlayer
+var _arvore: AnimationTree
+var _raiz: AnimationNodeBlendTree
+var _acao_anim: AnimationNodeAnimation
+var _repouso: AnimationNodeAnimation
+var _mao_d: Node3D
+var _mao_e: Node3D
+var _arma: Node3D
+var _arma_id := ""
+var _info_arma := {}
+var _ponta: Marker3D
+var _base: Marker3D
+var _malhas: Array[MeshInstance3D] = []
+var _brilho: StandardMaterial3D
+var _brilho_arma: StandardMaterial3D
+var _setor: MeshInstance3D
+var _mat_setor: ShaderMaterial
+var _arco_guarda: MeshInstance3D
+var _mat_guarda: ShaderMaterial
+var _rastro: RastroArma
+var _fase_ant := -1
+var _golpe_n := 0
+var _golpe := ""
+var _guarda := 0.0
+var _loco := Vector2.ZERO
+var _piscar := 0.0
+var _barra: MeshInstance3D
+var _mat_barra: ShaderMaterial
+var _passo := 0.0
+
+
+func montar(c: Combatente) -> void:
+	corpo = c
+	var caminho: String = Aparencia.PERSONAGENS.get(c.modelo, Aparencia.PERSONAGENS["cavaleiro"])
+	_modelo = (load(caminho) as PackedScene).instantiate()
+	_modelo.scale = Vector3.ONE * Aparencia.ESCALA_PERSONAGEM
+	_modelo.rotation.y = PI  # o modelo olha para +Z; o jogo usa -Z como frente
+	add_child(_modelo)
+	_tocador = _modelo.find_children("*", "AnimationPlayer", true, false)[0]
+	var esqueleto: Skeleton3D = _modelo.find_children("*", "Skeleton3D", true, false)[0]
+	for n in _modelo.find_children("*", "BoneAttachment3D", true, false):
+		var osso: String = n.bone_name
+		if osso.begins_with("handslot"):
+			for m in n.get_children():
+				m.visible = false
+			if osso.ends_with("r"): _mao_d = n
+			else: _mao_e = n
+	_mao_d = _garantir_mao(esqueleto, _mao_d, "handslot.r")
+	_mao_e = _garantir_mao(esqueleto, _mao_e, "handslot.l")
+	for nome in EM_LACO:
+		if _tocador.has_animation(nome):
+			_tocador.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
+	_montar_arvore(esqueleto)
+	for m in _modelo.find_children("*", "MeshInstance3D", true, false):
+		if m.visible:
+			_malhas.append(m)
+	_brilho = _material_brilho()
+	_brilho_arma = _material_brilho()
+	_setor = MeshInstance3D.new()
+	_setor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_setor.top_level = true
+	_mat_setor = ShaderMaterial.new()
+	_mat_setor.shader = preload("res://scripts/visual/setor.gdshader")
+	_setor.material_override = _mat_setor
+	_setor.visible = false
+	add_child(_setor)
+	_arco_guarda = MeshInstance3D.new()
+	_arco_guarda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_arco_guarda.mesh = malha_arco_vertical(0.95, c.estado.combate.guard_arc_deg, 1.7)
+	_mat_guarda = ShaderMaterial.new()
+	_mat_guarda.shader = preload("res://scripts/visual/guarda.gdshader")
+	_arco_guarda.material_override = _mat_guarda
+	_arco_guarda.position.y = 0.05
+	_arco_guarda.visible = false
+	add_child(_arco_guarda)
+	_rastro = RastroArma.new()
+	add_child(_rastro)
+	_barra = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 0.2)
+	_barra.mesh = q
+	_barra.position.y = 2.25
+	_barra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mat_barra = ShaderMaterial.new()
+	_mat_barra.shader = preload("res://scripts/visual/barra_vida.gdshader")
+	_barra.material_override = _mat_barra
+	add_child(_barra)
+
+
+func _garantir_mao(esq: Skeleton3D, atual: Node3D, osso: String) -> Node3D:
+	if atual:
+		return atual
+	var b := BoneAttachment3D.new()
+	esq.add_child(b)
+	b.bone_name = osso
+	return b
+
+
+static func _material_brilho() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	return m
+
+
+func _montar_arvore(esq: Skeleton3D) -> void:
+	var loco := AnimationNodeBlendSpace2D.new()
+	loco.sync = true
+	for p in [["Idle", Vector2.ZERO], ["Running_A", Vector2(0, 1)], ["Walking_Backwards", Vector2(0, -1)],
+			["Running_Strafe_Left", Vector2(-1, 0)], ["Running_Strafe_Right", Vector2(1, 0)]]:
+		var no := _no_anim(p[0])
+		if p[0] == "Idle":
+			_repouso = no
+		loco.add_blend_point(no, p[1], -1, p[0])
+	_raiz = AnimationNodeBlendTree.new()
+	_raiz.add_node("loco", loco)
+	_raiz.add_node("guarda_anim", _no_anim("Blocking"))
+	var mistura := AnimationNodeBlend2.new()
+	_raiz.add_node("guarda", mistura)
+	_acao_anim = _no_anim("Hit_A")
+	_raiz.add_node("acao_anim", _acao_anim)
+	_raiz.add_node("acao_escala", AnimationNodeTimeScale.new())
+	var tiro := AnimationNodeOneShot.new()
+	tiro.fadein_time = 0.06
+	tiro.fadeout_time = 0.14
+	_raiz.add_node("acao", tiro)
+	_raiz.connect_node("guarda", 0, "loco")
+	_raiz.connect_node("guarda", 1, "guarda_anim")
+	_raiz.connect_node("acao_escala", 0, "acao_anim")
+	_raiz.connect_node("acao", 0, "guarda")
+	_raiz.connect_node("acao", 1, "acao_escala")
+	_raiz.connect_node("output", 0, "acao")
+	var base := str(_tocador.get_node(_tocador.root_node).get_path_to(esq))
+	mistura.filter_enabled = true
+	for o in OSSOS_TRONCO:
+		mistura.set_filter_path(NodePath("%s:%s" % [base, o]), true)
+		tiro.set_filter_path(NodePath("%s:%s" % [base, o]), true)
+	_arvore = AnimationTree.new()
+	_arvore.tree_root = _raiz
+	_modelo.add_child(_arvore)
+	_arvore.anim_player = _arvore.get_path_to(_tocador)
+	_arvore.active = true
+
+
+func _no_anim(nome: String) -> AnimationNodeAnimation:
+	var n := AnimationNodeAnimation.new()
+	n.animation = nome
+	return n
+
+
+## Toca uma ação por cima da locomoção. `so_tronco` deixa as pernas seguirem andando.
+func tocar(nome: String, escala := 1.0, so_tronco := false) -> void:
+	if not _tocador.has_animation(nome) or not _arvore.active:
+		return
+	_acao_anim.animation = nome
+	(_raiz.get_node("acao") as AnimationNodeOneShot).filter_enabled = so_tronco
+	_arvore.set("parameters/acao_escala/scale", escala)
+	_arvore.set("parameters/acao/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+func parar_acao() -> void:
+	_arvore.set("parameters/acao/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+
+func _trocar_arma(arma: Dictionary) -> void:
+	_arma_id = arma.get("id", "")
+	if _arma:
+		_arma.queue_free()
+		_arma = null
+	if arma.is_empty():
+		return
+	_info_arma = Aparencia.modelo_da_arma(arma)
+	_repouso.animation = _info_arma.repouso
+	_arma = (load(_info_arma.cena) as PackedScene).instantiate()
+	_mao_d.add_child(_arma)
+	for m in _arma.find_children("*", "MeshInstance3D", true, false):
+		m.material_overlay = _brilho_arma
+	_ponta = Marker3D.new()
+	_ponta.position.y = _info_arma.ponta
+	_arma.add_child(_ponta)
+	_base = Marker3D.new()
+	_base.position.y = _info_arma.base
+	_arma.add_child(_base)
+	_setor.mesh = malha_setor(arma.reach_m, arma.arc_deg)
+	_mat_setor.set_shader_parameter("alcance", float(arma.reach_m))
+
+
+func atualizar(delta: float) -> void:
+	var e := corpo.estado
+	var arma := e.arma_atual()
+	if arma.get("id", "") != _arma_id:
+		_trocar_arma(arma)
+	if e.fase != _fase_ant:
+		_mudou_fase(_fase_ant, e, arma)
+		_fase_ant = e.fase
+	# Locomoção pela velocidade real, no referencial do corpo.
+	var local := corpo.global_transform.basis.inverse() * Regras.horizontal(corpo.velocity)
+	var alvo := Vector2(local.x, -local.z) / maxf(e.velocidade, 0.1)
+	_loco = _loco.lerp(alvo.limit_length(1.0), 1.0 - exp(-12.0 * delta))
+	_arvore.set("parameters/loco/blend_position", _loco)
+	var guardando := e.fase == EstadoCombate.Fase.GUARDA
+	_guarda = move_toward(_guarda, 1.0 if guardando else 0.0, delta * 9.0)
+	_arvore.set("parameters/guarda/blend_amount", _guarda)
+	_arco_guarda.visible = _guarda > 0.02
+	_mat_guarda.set_shader_parameter("forca", _guarda)
+	_barra.visible = e.vivo() and e.vida < e.vida_max and not corpo.controlador is PlayerInput
+	_mat_barra.set_shader_parameter("vida", float(e.vida) / e.vida_max)
+	if e.vivo() and corpo.is_on_floor():
+		_passo += Regras.horizontal(corpo.velocity).length() * delta
+		if _passo > 2.0:
+			_passo = 0.0
+			Sons.tocar(corpo, "passo", -14.0)
+	# Leitura do golpe: arma acende no preparo, marca no chão, rastro na janela ativa.
+	var p := e.progresso_fase()
+	var cor := Color(0, 0, 0, 0)
+	match e.fase:
+		EstadoCombate.Fase.PREPARO:
+			cor = Color(1.0, 0.5, 0.1, 0.15 + 0.55 * p)
+			_marcar_chao(e, Color(1.0, 0.55, 0.12), p)
+		EstadoCombate.Fase.ATIVA:
+			cor = Color(1.0, 0.75, 0.5, 0.9)
+			_marcar_chao(e, Color(1.0, 0.16, 0.06), 1.0)
+		_:
+			_setor.visible = false
+	_brilho_arma.albedo_color = cor
+	if _arma and _ponta:
+		_rastro.atualizar(_base.global_position, _ponta.global_position, e.fase == EstadoCombate.Fase.ATIVA, delta)
+	if _piscar > 0.0:
+		_piscar -= delta
+		_brilho.albedo_color.a = clampf(_piscar / 0.16, 0.0, 1.0) * 0.8
+		if _piscar <= 0.0:
+			for m in _malhas:
+				m.material_overlay = null
+
+
+func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
+	if _golpe == "" and (e.fase == EstadoCombate.Fase.ATIVA or e.fase == EstadoCombate.Fase.RECUPERACAO):
+		return
+	match e.fase:
+		EstadoCombate.Fase.PREPARO:
+			var golpes: Array = _info_arma.golpes
+			_golpe = golpes[_golpe_n % golpes.size()]
+			_golpe_n += 1
+			tocar(_golpe, Aparencia.GOLPES[_golpe][0] / maxf(arma.windup_s, 0.01), corpo.velocity.length() > 0.6)
+		EstadoCombate.Fase.ATIVA:
+			var g: Array = Aparencia.GOLPES[_golpe]
+			_arvore.set("parameters/acao_escala/scale", (g[1] - g[0]) / maxf(arma.active_s, 0.01))
+			Sons.tocar(corpo, "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
+		EstadoCombate.Fase.RECUPERACAO:
+			var g: Array = Aparencia.GOLPES[_golpe]
+			_arvore.set("parameters/acao_escala/scale", (g[2] - g[1]) / maxf(arma.recovery_s, 0.01))
+		EstadoCombate.Fase.ESQUIVA:
+			var d := corpo.global_transform.basis.inverse() * e.dir_esquiva
+			var nome := "Dodge_Forward" if d.z < 0.0 else "Dodge_Backward"
+			if absf(d.x) > absf(d.z):
+				nome = "Dodge_Right" if d.x > 0.0 else "Dodge_Left"
+			tocar(nome, 0.4 / e.combate.dodge_s)
+			Efeitos.poeira(corpo)
+			Sons.tocar(corpo, "esquiva")
+		EstadoCombate.Fase.MORTO:
+			_setor.visible = false
+			_arvore.active = false
+			_tocador.play("Death_A", 0.1)
+			Sons.tocar(corpo, "queda")
+		EstadoCombate.Fase.GUARDA:
+			Sons.tocar(corpo, "guarda")
+		_:
+			if antes >= 0 and antes != EstadoCombate.Fase.GUARDA:
+				parar_acao()
+
+
+func comemorar() -> void:
+	if corpo.estado.vivo():
+		tocar("Cheer")
+
+
+func _marcar_chao(e: EstadoCombate, c: Color, p: float) -> void:
+	_setor.visible = true
+	_setor.global_position = corpo.global_position + Vector3.UP * 0.05
+	_setor.global_rotation = Vector3(0, atan2(-e.dir_golpe.x, -e.dir_golpe.z), 0)
+	_mat_setor.set_shader_parameter("cor", c)
+	_mat_setor.set_shader_parameter("progresso", p)
+
+
+func reagir(dano: int, guardado: bool) -> void:
+	_piscar = 0.16
+	_brilho.albedo_color = Color(0.4, 0.7, 1.0) if guardado else Color(1.0, 0.45, 0.35)
+	for m in _malhas:
+		m.material_overlay = _brilho
+	Efeitos.impacto(corpo, guardado)
+	Efeitos.numero(corpo, dano, guardado)
+	Sons.tocar(corpo, "bloqueio" if guardado else "impacto")
+	var e := corpo.estado
+	if e.vivo() and not e.em_golpe() and e.fase != EstadoCombate.Fase.ESQUIVA:
+		tocar("Block_Hit" if guardado else "Hit_A", 1.5, true)
+
+
+## Setor plano no chão (alcance e arco), apontando para -Z.
+static func malha_setor(raio: float, arco_graus: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 28
+	var meio := deg_to_rad(arco_graus / 2.0)
+	for i in n:
+		var a0 := -meio + 2.0 * meio * i / n
+		var a1 := -meio + 2.0 * meio * (i + 1) / n
+		for v in [Vector3.ZERO, Vector3(-sin(a1), 0, -cos(a1)) * raio, Vector3(-sin(a0), 0, -cos(a0)) * raio]:
+			st.add_vertex(v)
+	return st.commit()
+
+
+## Faixa curva vertical na frente do corpo (guarda), apontando para -Z. UV cobre a faixa.
+static func malha_arco_vertical(raio: float, arco_graus: float, altura: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 20
+	var meio := deg_to_rad(arco_graus / 2.0)
+	for i in n:
+		for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+			var u := float(i + q[0]) / n
+			var a := -meio + 2.0 * meio * u
+			st.set_uv(Vector2(u, q[1]))
+			st.add_vertex(Vector3(-sin(a) * raio, q[1] * altura, -cos(a) * raio))
+	return st.commit()

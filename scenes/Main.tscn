@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/jogo/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/jogo/arena.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/combate/combat_resolver.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/jogo/match_controller.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="5"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Combatants" type="Node3D" parent="."]
+
+[node name="CombatResolver" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="MatchController" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("5")

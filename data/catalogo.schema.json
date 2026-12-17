@@ -3,6 +3,7 @@
   "type": "object",
   "required": [
     "schema_version",
+    "combat",
     "weapons",
     "actors",
     "maps",
@@ -11,6 +12,78 @@
   "properties": {
     "schema_version": {
       "const": 1
+    },
+    "combat": {
+      "type": "object",
+      "required": [
+        "guard_arc_deg",
+        "guard_damage_factor",
+        "dodge_m",
+        "dodge_s",
+        "dodge_cooldown_s",
+        "attack_move_factor",
+        "torso_height_m",
+        "capsule_radius_m",
+        "bot_decision_s",
+        "bot_guard_delay_s",
+        "bot_search_s",
+        "bot_approach_factor"
+      ],
+      "properties": {
+        "guard_arc_deg": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "guard_damage_factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dodge_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dodge_s": {
+          "type": "number",
+          "minimum": 0.01
+        },
+        "dodge_cooldown_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "attack_move_factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "torso_height_m": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "capsule_radius_m": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "bot_decision_s": {
+          "type": "number",
+          "minimum": 0.01
+        },
+        "bot_guard_delay_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bot_search_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bot_approach_factor": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
     },
     "weapons": {
       "type": "array",

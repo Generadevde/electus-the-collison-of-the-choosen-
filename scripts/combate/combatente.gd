@@ -1,0 +1,86 @@
+class_name Combatente
+extends CharacterBody3D
+## Corpo de um participante. Não decide nada: recebe a intenção do controlador
+## e o CombatResolver aplica as regras a cada passo de física.
+
+signal atingido(dano: int, guardado: bool)
+
+const ALTURA := 1.8
+const GRAVIDADE := 20.0
+const GIRO_MAX_GRAUS := 720.0  ## giro do corpo por segundo, igual para jogador e bot
+
+var estado: EstadoCombate
+var controlador: Node          ## PlayerInput ou BotBrain: precisa de ler_intencao() -> Intencao
+var intencao := Intencao.new()
+var frente := Vector3.FORWARD
+var modelo := "cavaleiro"
+var controles_ativos := true
+var visual: VisualCombatente
+
+
+func configurar(est: EstadoCombate, modelo_visual: String) -> void:
+	estado = est
+	modelo = modelo_visual
+	collision_layer = 2
+	collision_mask = 1 | 2
+	var forma := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = est.combate.capsule_radius_m
+	cap.height = ALTURA
+	forma.shape = cap
+	forma.position.y = ALTURA / 2.0
+	add_child(forma)
+	visual = VisualCombatente.new()
+	visual.name = "Visual"
+	add_child(visual)
+	visual.montar(self)
+
+
+func olhar_para(dir: Vector3) -> void:
+	var d := Regras.horizontal(dir)
+	if d.length_squared() > 0.0001:
+		frente = d.normalized()
+		rotation.y = atan2(-frente.x, -frente.z)
+
+
+## Lê a intenção do controlador (com comandos desativados vira intenção vazia).
+func coletar_intencao() -> Intencao:
+	if controles_ativos and controlador and estado.vivo():
+		intencao = controlador.ler_intencao()
+	else:
+		intencao = Intencao.new()
+		intencao.olhar = frente
+	return intencao
+
+
+## Gira o corpo (travado durante o golpe) e move com colisão.
+func mover(delta: float) -> void:
+	if estado.vivo() and not estado.em_golpe() and estado.fase != EstadoCombate.Fase.ESQUIVA:
+		var alvo := Regras.horizontal(intencao.olhar)
+		if alvo.length_squared() > 0.0001:
+			var ang := frente.signed_angle_to(alvo.normalized(), Vector3.UP)
+			var passo := deg_to_rad(GIRO_MAX_GRAUS) * delta
+			olhar_para(frente.rotated(Vector3.UP, clampf(ang, -passo, passo)))
+	var v := estado.velocidade_desejada(intencao.mover)
+	velocity.x = v.x
+	velocity.z = v.z
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= GRAVIDADE * delta
+	move_and_slide()
+
+
+func torso() -> Vector3:
+	return global_position + Vector3.UP * estado.combate.torso_height_m
+
+
+func ao_ser_atingido(dano: int, guardado: bool) -> void:
+	if visual:
+		visual.reagir(dano, guardado)
+	atingido.emit(dano, guardado)
+
+
+func _process(delta: float) -> void:
+	if visual and estado:
+		visual.atualizar(delta)
