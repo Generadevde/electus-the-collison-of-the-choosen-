@@ -147,3 +147,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Armaduras remodeladas em `tools/blender/modelar_pecas.py` (função `casca`); armas medievais comuns montadas com peças da forja; sons novos em `sons.gd`.
 - Testes: 144 na suíte (5.326 verificações), sem falhas; `--so=receita` confere todas as combinações de dois elementos em todas as formas.
 
+## 17/12/2026 — Módulos nas armas e conferência dos bots
+
+- Módulos: dados em `tools/dados_forja.py` (`MODULOS`), regras em `Forja` (`modulos`, `encaixes`, `modulos_para`, efeitos, preço, ficha), efeito de elemento em `Habilidades.aplicar`, partículas em `ForjaVisual.no`, linhas "Módulo 1/2" na bancada e projetos de módulo na ferraria. Campos novos no esquema: `weapons[].elements` e `build.mods`.
+- `PartidaAutomatica` ganhou `--auditar` e `--auditar=lendarias`, que imprimem linhas `USO` com o que os bots usaram.
+- Testes: `test_modulos` em `tests/teste_forja.gd` (todo módulo em fuzil e em lâmina, limites, sorteio, luta, ferraria). Jogador maluco: seis sementes sem erro novo.
+

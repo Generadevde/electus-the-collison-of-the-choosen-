@@ -48,6 +48,7 @@ func _sabidas(grupo: String) -> Array:
 
 func _nova(familia: String) -> void:
 	it = Forja.sortear(_r, tema, {"family": familia, "rarity": "comum"})
+	it.mods = []
 	_so_conhecidas()
 
 
@@ -67,6 +68,7 @@ func _mudar(acao: Callable) -> void:
 
 func _raridade(id: String) -> void:
 	it.rarity = id
+	it.mods = it.get("mods", []).slice(0, Forja.encaixes(it))
 	var r := Forja.raridade(id)
 	for x in [["passive", "passives"], ["active", "actives"]]:
 		if r[x[0]] == 0:
@@ -114,7 +116,7 @@ func atualizar() -> void:
 		h.add_child(Estilo.rotulo("%d moedas" % Jornada.d.moedas, 22, OURO))
 	h.add_child(Estilo.botao("Fechar", func(): fechou.emit()))
 	add_child(h)
-	var dica := {"criar": "Escolha o tipo e troque cada componente. Cada marca puxa para um lado.", "minhas": "Desmontar destrói a peça e ensina os componentes dela.", "loja": "O estoque muda a cada dia e em cada cidade.", "projetos": "Um projeto ensina um componente ou uma habilidade para sempre."}
+	var dica := {"criar": "Escolha o tipo e troque cada componente. Cada marca puxa para um lado.", "minhas": "Desmontar destrói a peça e ensina os componentes dela.", "loja": "O estoque muda a cada dia e em cada cidade.", "projetos": "Um projeto ensina um componente, um módulo ou uma habilidade para sempre."}
 	var txt: String = dica[aba]
 	if not livre and aba in ["criar", "projetos"]:
 		var q := Ferraria.descobertas(tema)
@@ -178,6 +180,28 @@ func _tela_criar() -> void:
 				meio.add_child(_rotulo("%s: você ainda não conhece nenhuma. Compre um projeto ou desmonte uma peça que tenha." % x[2], 16, Color(1, 0.7, 0.5)))
 			else:
 				meio.add_child(Estilo.escolha(x[2], l.map(func(a): return [a.name, a.id]), it[x[0]], func(v): _mudar(func(): it[x[0]] = v)))
+	# Módulos: um por encaixe; a raridade diz quantos cabem.
+	var postos: Array = it.get("mods", [])
+	var antes_m: Array = (Ferraria.item(it.uid) if not livre else {}).get("mods", [])
+	for k in Forja.encaixes(it):
+		var atual: String = postos[k] if k < postos.size() else ""
+		var ops := [["Vazio", ""]]
+		for m in Forja.modulos_para(Forja.familia(it.family)):
+			var outro: bool = postos.has(m.id) and m.id != atual
+			var el_dobrado: bool = m.has("element") and postos.any(func(x): return x != atual and Forja.achar("modules", x).has("element"))
+			if (livre or Ferraria.tem_modulo(m.id) or antes_m.has(m.id)) and not outro and not el_dobrado:
+				ops.append([m.name, m.id])
+		var linha := Estilo.escolha("Módulo %d" % (k + 1), ops, atual, func(v): _mudar(func():
+			var l: Array = it.get("mods", []).duplicate()
+			if k < l.size():
+				l[k] = v
+			else:
+				l.append(v)
+			it.mods = l.filter(func(x): return x != "")))
+		linha.tooltip_text = Forja.achar("modules", atual).get("text", "Compre projetos de módulo na ferraria ou desmonte uma arma que tenha um.")
+		meio.add_child(linha)
+	if Forja.encaixes(it) > 0 and not livre and Jornada.d.get("modulos", []).is_empty():
+		meio.add_child(_rotulo("Módulos: você ainda não tem nenhum projeto. A aba Projetos vende.", 15, CINZA))
 	# Resultado
 	var lado := VBoxContainer.new()
 	lado.custom_minimum_size.x = 350
@@ -347,7 +371,9 @@ func _tela_projetos() -> void:
 		var t := VBoxContainer.new()
 		t.size_flags_horizontal = SIZE_EXPAND_FILL
 		t.add_child(_rotulo(p.nome, 20))
-		if p.tipo == "habilidade":
+		if p.tipo == "modulo":
+			t.add_child(_rotulo("Módulo de arma. " + Forja.achar("modules", p.id).text, 15, CINZA))
+		elif p.tipo == "habilidade":
 			var h := Forja.achar("passives", p.id)
 			t.add_child(_rotulo(h.text if not h.is_empty() else "Habilidade ativa para peças lendárias; recarga de %d s." % Forja.achar("actives", p.id).cooldown_s, 15, CINZA))
 		else:

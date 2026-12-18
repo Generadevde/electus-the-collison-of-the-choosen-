@@ -11,7 +11,7 @@ static func _eco() -> Dictionary:
 ## Jornadas de antes da forja ganham os campos ao abrir.
 static func completar() -> void:
 	var d := Jornada.d
-	for x in [["forjados", []], ["vestidos", {}], ["componentes", {}], ["habilidades", []], ["levados", []]]:
+	for x in [["forjados", []], ["vestidos", {}], ["componentes", {}], ["habilidades", []], ["levados", []], ["modulos", []]]:
 		if not d.has(x[0]):
 			d[x[0]] = x[1].duplicate()
 	if not d.get("temas_forja", []).has(Jornada.tema()):
@@ -37,6 +37,10 @@ static func conhece(encaixe: String, comp: String) -> bool:
 
 static func conhecidos(encaixe: String, tema: String) -> Array:
 	return Forja.componentes(encaixe, tema).filter(func(c): return conhece(encaixe, c))
+
+
+static func tem_modulo(id: String) -> bool:
+	return Jornada.d.get("modulos", []).has(id)
 
 
 static func sabe(habilidade: String) -> bool:
@@ -161,6 +165,9 @@ static func novidades(it: Dictionary) -> Array:
 	for h in [["passives", it.passive], ["actives", it.active]]:
 		if not sabe(h[1]):
 			l.append(Forja.achar(h[0], h[1]).name)
+	for m in it.get("mods", []):
+		if not tem_modulo(m):
+			l.append(Forja.achar("modules", m).name)
 	return l
 
 
@@ -173,6 +180,9 @@ static func desmontar(it: Dictionary) -> String:
 	for h in [it.passive, it.active]:
 		if not sabe(h):
 			Jornada.d.habilidades.append(h)
+	for m in it.get("mods", []):
+		if not tem_modulo(m):
+			Jornada.d.modulos.append(m)
 	_soltar(it)
 	Jornada.d.moedas += roundi(Forja.preco(it) * _eco().scrap)
 	Jornada.salvar()
@@ -196,6 +206,9 @@ static func impede(it: Dictionary) -> String:
 	for h in ["passive", "active"]:
 		if not sabe(it[h]) and antes.get(h, "") != it[h]:
 			return "Você ainda não conhece essa habilidade."
+	for m in it.get("mods", []):
+		if not tem_modulo(m) and not antes.get("mods", []).has(m):
+			return "Você ainda não tem o projeto: %s." % Forja.achar("modules", m).name
 	if antes.is_empty() and cheio():
 		return "A mochila está cheia: venda ou desmonte uma peça."
 	return ""
@@ -206,7 +219,7 @@ static func custo(it: Dictionary) -> int:
 	var antes := item(it.uid)
 	if antes.is_empty():
 		return Forja.preco(it)
-	if JSON.stringify([antes.parts, antes.rarity, antes.passive, antes.active], "", true) == JSON.stringify([it.parts, it.rarity, it.passive, it.active], "", true):
+	if JSON.stringify([antes.parts, antes.rarity, antes.passive, antes.active, antes.get("mods", [])], "", true) == JSON.stringify([it.parts, it.rarity, it.passive, it.active, it.get("mods", [])], "", true):
 		return 0
 	return maxi(Forja.preco(it) - Forja.preco(antes), 0) + int(_eco().edit_fee)
 
@@ -275,7 +288,10 @@ static func projetos() -> Array:
 	for g in ["passives", "actives"]:
 		var h: Dictionary = Forja.dados()[g][r.randi() % Forja.dados()[g].size()]
 		l.append({"tipo": "habilidade", "encaixe": "", "id": h.id, "nome": "%s: %s" % ["Passiva" if g == "passives" else "Ativa", h.name], "preco": int(_eco().blueprint_ability)})
-	return l.filter(func(p): return not conhece(p.encaixe, p.id) if p.tipo == "componente" else not sabe(p.id))
+	var ms: Array = Jornada._embaralhar(Forja.dados().modules.filter(func(m): return not tem_modulo(m.id)), r)
+	for m in ms.slice(0, 3):
+		l.append({"tipo": "modulo", "encaixe": "", "id": m.id, "nome": m.name, "preco": roundi(_eco().blueprint_module * m.price)})
+	return l.filter(func(p): return not conhece(p.encaixe, p.id) if p.tipo == "componente" else p.tipo == "modulo" or not sabe(p.id))
 
 
 static func comprar_projeto(p: Dictionary) -> String:
@@ -284,7 +300,9 @@ static func comprar_projeto(p: Dictionary) -> String:
 			if Jornada.d.moedas < x.preco:
 				return "Faltam %d moedas." % (x.preco - int(Jornada.d.moedas))
 			Jornada.d.moedas -= x.preco
-			if x.tipo == "componente":
+			if x.tipo == "modulo":
+				Jornada.d.modulos.append(x.id)
+			elif x.tipo == "componente":
 				aprender(x.encaixe, x.id)
 			else:
 				Jornada.d.habilidades.append(x.id)

@@ -356,6 +356,13 @@
               },
               "parts": {
                 "type": "object"
+              },
+              "mods": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 4
               }
             },
             "additionalProperties": false
@@ -429,6 +436,13 @@
           },
           "active": {
             "type": "string"
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4
           }
         },
         "additionalProperties": false

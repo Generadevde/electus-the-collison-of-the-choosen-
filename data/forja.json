@@ -8,7 +8,8 @@
    "price": 1,
    "fame": 0,
    "passive": 0,
-   "active": 0
+   "active": 0,
+   "sockets": 1
   },
   {
    "id": "incomum",
@@ -18,7 +19,8 @@
    "price": 1.6,
    "fame": 0,
    "passive": 0,
-   "active": 0
+   "active": 0,
+   "sockets": 1
   },
   {
    "id": "rara",
@@ -28,7 +30,8 @@
    "price": 2.6,
    "fame": 1,
    "passive": 0,
-   "active": 0
+   "active": 0,
+   "sockets": 2
   },
   {
    "id": "epica",
@@ -38,7 +41,8 @@
    "price": 4.5,
    "fame": 2,
    "passive": 1,
-   "active": 0
+   "active": 0,
+   "sockets": 2
   },
   {
    "id": "lendaria",
@@ -48,7 +52,8 @@
    "price": 8,
    "fame": 3,
    "passive": 1,
-   "active": 1
+   "active": 1,
+   "sockets": 2
   }
  ],
  "brands": [
@@ -4006,7 +4011,240 @@
    "cooldown_s": 18
   }
  ],
+ "modules": [
+  {
+   "id": "flamejante",
+   "name": "Módulo flamejante",
+   "group": "armas",
+   "text": "Cada acerto queima o alvo. Bate um pouco mais fraco.",
+   "mods": {
+    "poder": 0.94
+   },
+   "price": 1.4,
+   "element": "fogo",
+   "color": "#ff7a24"
+  },
+  {
+   "id": "gelido",
+   "name": "Módulo gélido",
+   "group": "armas",
+   "text": "Cada acerto deixa o alvo lento. Bate um pouco mais fraco.",
+   "mods": {
+    "poder": 0.94
+   },
+   "price": 1.4,
+   "element": "gelo",
+   "color": "#7fdcff"
+  },
+  {
+   "id": "eletrico",
+   "name": "Módulo elétrico",
+   "group": "armas",
+   "text": "O acerto salta para outro inimigo perto. Bate um pouco mais fraco.",
+   "mods": {
+    "poder": 0.94
+   },
+   "price": 1.4,
+   "element": "raio",
+   "color": "#9d8bff"
+  },
+  {
+   "id": "sombrio",
+   "name": "Módulo sombrio",
+   "group": "armas",
+   "text": "Cada acerto rouba um pouco de vida e encurta a visão do alvo. Bate mais fraco.",
+   "mods": {
+    "poder": 0.92
+   },
+   "price": 1.6,
+   "element": "sombra",
+   "color": "#a24be0"
+  },
+  {
+   "id": "radiante",
+   "name": "Módulo radiante",
+   "group": "armas",
+   "text": "Cada acerto dá um pouco de escudo e mostra o alvo no minimapa. Bate mais fraco.",
+   "mods": {
+    "poder": 0.92
+   },
+   "price": 1.6,
+   "element": "luz",
+   "color": "#ffd45a"
+  },
+  {
+   "id": "vendaval",
+   "name": "Módulo de vendaval",
+   "group": "armas",
+   "text": "Cada acerto empurra o alvo. Bate um pouco mais fraco.",
+   "mods": {
+    "poder": 0.95
+   },
+   "price": 1.2,
+   "element": "vento",
+   "color": "#bff0df"
+  },
+  {
+   "id": "sismico",
+   "name": "Módulo sísmico",
+   "group": "armas",
+   "text": "Cada acerto quebra a guarda e interrompe. Golpeia e atira mais devagar.",
+   "mods": {
+    "ritmo": 1.1
+   },
+   "price": 1.5,
+   "element": "terra",
+   "color": "#c98d4f"
+  },
+  {
+   "id": "espinhoso",
+   "name": "Módulo de raízes",
+   "group": "armas",
+   "text": "Cada acerto pode prender o alvo no lugar. Bate um pouco mais fraco.",
+   "mods": {
+    "poder": 0.94
+   },
+   "price": 1.4,
+   "element": "natureza",
+   "color": "#6fdc5a"
+  },
+  {
+   "id": "holografica",
+   "name": "Mira holográfica",
+   "group": "distancia",
+   "text": "Aponta rápido e espalha menos os tiros. Zoom curto.",
+   "mods": {
+    "disp": 0.78,
+    "zoom": 36
+   },
+   "price": 1,
+   "part": [
+    "mira",
+    "holo"
+   ]
+  },
+  {
+   "id": "luneta",
+   "name": "Luneta",
+   "group": "distancia",
+   "text": "Zoom longo e mais alcance. Demora mais para o primeiro tiro.",
+   "mods": {
+    "zoom": 16,
+    "alcance": 1.15,
+    "prep": 1.2
+   },
+   "price": 1.2,
+   "part": [
+    "mira",
+    "luneta"
+   ]
+  },
+  {
+   "id": "pente_estendido",
+   "name": "Pente estendido",
+   "group": "distancia",
+   "text": "Quase metade a mais de tiros no pente. Recarrega mais devagar.",
+   "mods": {
+    "pente": 1.45,
+    "recarga": 1.18
+   },
+   "price": 1
+  },
+  {
+   "id": "silenciador",
+   "name": "Silenciador",
+   "group": "distancia",
+   "text": "Os tiros não chamam a atenção de quem está longe. Alcança menos.",
+   "mods": {
+    "quieto": 1,
+    "alcance": 0.9
+   },
+   "price": 1
+  },
+  {
+   "id": "cano_longo",
+   "name": "Cano longo",
+   "group": "distancia",
+   "text": "Tiro mais rápido e mais longe. Você anda um pouco mais devagar.",
+   "mods": {
+    "alcance": 1.18,
+    "vel": 1.15,
+    "passo": -3
+   },
+   "price": 1
+  },
+  {
+   "id": "gatilho",
+   "name": "Gatilho leve",
+   "group": "distancia",
+   "text": "Atira mais depressa e espalha mais.",
+   "mods": {
+    "ritmo": 0.9,
+    "disp": 1.25
+   },
+   "price": 1
+  },
+  {
+   "id": "compensador",
+   "name": "Compensador",
+   "group": "distancia",
+   "text": "Bem menos coice e tiros mais juntos. Bate um pouco mais fraco.",
+   "mods": {
+    "coice": 0.55,
+    "disp": 0.9,
+    "poder": 0.97
+   },
+   "price": 1
+  },
+  {
+   "id": "contrapeso",
+   "name": "Contrapeso",
+   "group": "corpo",
+   "text": "Golpes mais rápidos, com um pouco menos de alcance.",
+   "mods": {
+    "ritmo": 0.9,
+    "alcance": 0.95
+   },
+   "price": 1
+  },
+  {
+   "id": "gume_longo",
+   "name": "Gume longo",
+   "group": "corpo",
+   "text": "Mais alcance, golpes um pouco mais lentos.",
+   "mods": {
+    "alcance": 1.12,
+    "ritmo": 1.06
+   },
+   "price": 1
+  },
+  {
+   "id": "guarda_reforcada",
+   "name": "Guarda reforçada",
+   "group": "corpo",
+   "text": "A guarda segura mais dano. Golpes um pouco mais lentos.",
+   "mods": {
+    "guarda": 0.85,
+    "ritmo": 1.04
+   },
+   "price": 1
+  },
+  {
+   "id": "fio_serrilhado",
+   "name": "Fio serrilhado",
+   "group": "corpo",
+   "text": "Bate mais forte num arco mais estreito.",
+   "mods": {
+    "poder": 1.06,
+    "arco": 0.88
+   },
+   "price": 1
+  }
+ ],
  "economy": {
+  "module": 70,
+  "blueprint_module": 120,
+  "module_chance": 0.1,
   "piece": 18,
   "passive": 140,
   "active": 260,

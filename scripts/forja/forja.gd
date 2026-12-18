@@ -29,6 +29,20 @@ static func passiva(id: String) -> Dictionary:
 	return {} if id == "" else achar("passives", id).get("effect", {})
 
 
+## Módulos instalados na peça, como registros.
+static func modulos(it: Dictionary) -> Array:
+	return it.get("mods", []).map(func(m): return achar("modules", m)).filter(func(m): return not m.is_empty())
+
+
+## Quantos módulos cabem: só em armas, conforme a raridade.
+static func encaixes(it: Dictionary) -> int:
+	return int(raridade(it.rarity).get("sockets", 0)) if e_arma(it) else 0
+
+
+static func modulos_para(fam: Dictionary) -> Array:
+	return dados().modules.filter(func(m): return m.group == fam.group or m.group == "armas" and fam.group in ["corpo", "distancia"])
+
+
 static func familia(id: String) -> Dictionary:
 	return achar("families", id)
 
@@ -131,6 +145,14 @@ static func sortear(r: RandomNumberGenerator, tema: String, pede := {}, sorte :=
 	if raridade(rar).active > 0:
 		var ats := habilidades("actives", f)
 		it.active = ats[r.randi() % ats.size()].id
+	# Algumas já vêm com módulo: é assim que o jogador conhece os que ainda não tem.
+	it.mods = []
+	var ms := modulos_para(f)
+	for k in int(raridade(rar).get("sockets", 0)) if f.group in ["corpo", "distancia"] else 0:
+		if r.randf() < dados().economy.module_chance * (1 + ordem(rar)):
+			var m: Dictionary = ms[r.randi() % ms.size()]
+			if not it.mods.has(m.id) and not (m.has("element") and it.mods.any(func(x): return achar("modules", x).has("element"))):
+				it.mods.append(m.id)
 	it.name = nome(it)
 	return it
 
@@ -157,6 +179,14 @@ static func problema(it: Dictionary) -> String:
 		return "passiva inválida"
 	if (it.active != "") != (raridade(it.rarity).active > 0) or it.active != "" and not habilidades("actives", f).any(func(x): return x.id == it.active):
 		return "habilidade ativa inválida"
+	var ms: Array = it.get("mods", [])
+	if ms.size() > encaixes(it):
+		return "módulos demais para esta raridade"
+	for k in ms.size():
+		if not modulos_para(f).any(func(x): return x.id == ms[k]) or ms.find(ms[k]) != k:
+			return "módulo inválido"
+	if ms.filter(func(x): return achar("modules", x).has("element")).size() > 1:
+		return "só cabe um módulo de elemento"
 	return ""
 
 
@@ -188,6 +218,9 @@ static func efeitos(it: Dictionary) -> Dictionary:
 			pôr.call(k, forma(s, it.parts[s]).mods[k], 1.0)
 		for k in marca(it.parts[s]).mods:
 			pôr.call(k, marca(it.parts[s]).mods[k], 1.0 if s == f.main else 1.0 / 3.0)
+	for m in modulos(it):
+		for k in m.mods:
+			pôr.call(k, m.mods[k], 1.0)
 	return r
 
 
@@ -263,6 +296,15 @@ static func arma(it: Dictionary, cat: Dictionary) -> Dictionary:
 		a.passive = it.passive
 	if it.active != "":
 		a.active = it.active
+	for mo in modulos(it):
+		if mo.has("element"):
+			a.elements = a.get("elements", []) + [mo.element]
+			a.build.mods = a.build.get("mods", []) + [mo.id]
+			a.color = mo.color
+		if mo.has("part") and a.build.parts.has(mo.part[0]):  # a peça do módulo aparece no lugar da original, com a mesma marca
+			var troca: String = "%s@%s" % [mo.part[1], String(a.build.parts[mo.part[0]]).get_slice("@", 1)]
+			if componentes(mo.part[0], it.theme).has(troca):
+				a.build.parts[mo.part[0]] = troca
 	return a
 
 
@@ -366,6 +408,8 @@ static func preco(it: Dictionary) -> int:
 	for s in it.parts:
 		p += e.piece * marca(it.parts[s]).mods.get("preco", 1.0)
 	p *= raridade(it.rarity).price
+	for mo in modulos(it):
+		p += e.module * mo.price
 	if it.passive != "":
 		p += e.passive
 	if it.active != "":
@@ -408,6 +452,8 @@ static func ficha(it: Dictionary, cat: Dictionary) -> PackedStringArray:
 		if v.has("esquiva") and v.esquiva < 0.995:
 			p.append("esquiva volta %.0f%% antes" % ((1.0 - v.esquiva) * 100.0))
 		l.append(", ".join(p))
+	for mo in modulos(it):
+		l.append("%s: %s" % [mo.name, mo.text])
 	if it.passive != "":
 		l.append("Passiva: " + achar("passives", it.passive).text)
 	if it.active != "":

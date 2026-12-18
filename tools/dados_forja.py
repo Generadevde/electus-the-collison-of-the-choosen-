@@ -3,7 +3,7 @@ Uso: python3 tools/dados_forja.py"""
 import json, pathlib
 
 # Raridade: peso no sorteio, fator de preço, fama para criar, tem passiva, tem ativa.
-RAR = [('comum', 'Comum', '#b9c0c4', 50, 1, 0, 0, 0), ('incomum', 'Incomum', '#5fd36a', 28, 1.6, 0, 0, 0), ('rara', 'Rara', '#4d9dff', 14, 2.6, 1, 0, 0), ('epica', 'Épica', '#b45cff', 6, 4.5, 2, 1, 0), ('lendaria', 'Lendária', '#ffb02e', 2, 8, 3, 1, 1)]
+RAR = [('comum', 'Comum', '#b9c0c4', 50, 1, 0, 0, 0, 1), ('incomum', 'Incomum', '#5fd36a', 28, 1.6, 0, 0, 0, 1), ('rara', 'Rara', '#4d9dff', 14, 2.6, 1, 0, 0, 2), ('epica', 'Épica', '#b45cff', 6, 4.5, 2, 1, 0, 2), ('lendaria', 'Lendária', '#ffb02e', 2, 8, 3, 1, 1, 2)]
 # Marca: tema, cores (a, b, cabo, brilho) e o jeito dela. O efeito vale inteiro na peça principal e um terço nas outras.
 MARCAS = [
     ('urso', 'Urso', 'medieval', 'Ferro grosso. Bate devagar e forte.', ('#7a2f22', '#3b2a20', '#3a2012', '#ff9a3d'), {'ritmo': 1.18, 'poder': 1.04, 'passo': -2, 'prot': 1.25, 'coice': 1.2}),
@@ -124,16 +124,39 @@ ATIVAS = [
     ('egide', 'Égide', 'armadura', 'luz', 'escudo', '', .8, 30), ('casca', 'Casca de Pedra', 'armadura', 'terra', 'escudo', '', .85, 30), ('fuga', 'Passo do Vento', 'armadura', 'vento', 'avanco', '', .7, 12), ('bencao', 'Torre de Campo', 'armadura', 'luz', 'torre', '', .7, 36), ('brasao', 'Manto de Chamas', 'armadura', 'fogo', 'escudo', '', .75, 30), ('muro', 'Muro de Gelo', 'armadura', 'gelo', 'parede', '', .7, 24), ('repulsa', 'Repulsa', 'armadura', 'vento', 'onda', '', .7, 18),
 ]
 # Tudo do mundo: preços, quanto cada luta deixa cair, estoque do ferreiro.
-ECONOMIA = {'piece': 18, 'passive': 140, 'active': 260, 'blueprint': 45, 'blueprint_ability': 220, 'sell': .4, 'scrap': .12, 'edit_fee': 10, 'stock_weapons': 4, 'stock_armor': 2, 'stock_pieces': 4,
+# Módulos: instalados numa arma pronta, um por encaixe. Grupo: armas (todas), corpo ou distancia. Todo módulo troca uma coisa por outra.
+# (id, nome, grupo, texto, efeitos, preço, extra). extra: element = efeito do elemento em cada acerto; part = troca a peça que aparece; color = brilho na arma.
+MODULOS = [
+    ('flamejante', 'Módulo flamejante', 'armas', 'Cada acerto queima o alvo. Bate um pouco mais fraco.', {'poder': .94}, 1.4, {'element': 'fogo', 'color': '#ff7a24'}),
+    ('gelido', 'Módulo gélido', 'armas', 'Cada acerto deixa o alvo lento. Bate um pouco mais fraco.', {'poder': .94}, 1.4, {'element': 'gelo', 'color': '#7fdcff'}),
+    ('eletrico', 'Módulo elétrico', 'armas', 'O acerto salta para outro inimigo perto. Bate um pouco mais fraco.', {'poder': .94}, 1.4, {'element': 'raio', 'color': '#9d8bff'}),
+    ('sombrio', 'Módulo sombrio', 'armas', 'Cada acerto rouba um pouco de vida e encurta a visão do alvo. Bate mais fraco.', {'poder': .92}, 1.6, {'element': 'sombra', 'color': '#a24be0'}),
+    ('radiante', 'Módulo radiante', 'armas', 'Cada acerto dá um pouco de escudo e mostra o alvo no minimapa. Bate mais fraco.', {'poder': .92}, 1.6, {'element': 'luz', 'color': '#ffd45a'}),
+    ('vendaval', 'Módulo de vendaval', 'armas', 'Cada acerto empurra o alvo. Bate um pouco mais fraco.', {'poder': .95}, 1.2, {'element': 'vento', 'color': '#bff0df'}),
+    ('sismico', 'Módulo sísmico', 'armas', 'Cada acerto quebra a guarda e interrompe. Golpeia e atira mais devagar.', {'ritmo': 1.1}, 1.5, {'element': 'terra', 'color': '#c98d4f'}),
+    ('espinhoso', 'Módulo de raízes', 'armas', 'Cada acerto pode prender o alvo no lugar. Bate um pouco mais fraco.', {'poder': .94}, 1.4, {'element': 'natureza', 'color': '#6fdc5a'}),
+    ('holografica', 'Mira holográfica', 'distancia', 'Aponta rápido e espalha menos os tiros. Zoom curto.', {'disp': .78, 'zoom': 36}, 1, {'part': ['mira', 'holo']}),
+    ('luneta', 'Luneta', 'distancia', 'Zoom longo e mais alcance. Demora mais para o primeiro tiro.', {'zoom': 16, 'alcance': 1.15, 'prep': 1.2}, 1.2, {'part': ['mira', 'luneta']}),
+    ('pente_estendido', 'Pente estendido', 'distancia', 'Quase metade a mais de tiros no pente. Recarrega mais devagar.', {'pente': 1.45, 'recarga': 1.18}, 1, {}),
+    ('silenciador', 'Silenciador', 'distancia', 'Os tiros não chamam a atenção de quem está longe. Alcança menos.', {'quieto': 1, 'alcance': .9}, 1, {}),
+    ('cano_longo', 'Cano longo', 'distancia', 'Tiro mais rápido e mais longe. Você anda um pouco mais devagar.', {'alcance': 1.18, 'vel': 1.15, 'passo': -3}, 1, {}),
+    ('gatilho', 'Gatilho leve', 'distancia', 'Atira mais depressa e espalha mais.', {'ritmo': .9, 'disp': 1.25}, 1, {}),
+    ('compensador', 'Compensador', 'distancia', 'Bem menos coice e tiros mais juntos. Bate um pouco mais fraco.', {'coice': .55, 'disp': .9, 'poder': .97}, 1, {}),
+    ('contrapeso', 'Contrapeso', 'corpo', 'Golpes mais rápidos, com um pouco menos de alcance.', {'ritmo': .9, 'alcance': .95}, 1, {}),
+    ('gume_longo', 'Gume longo', 'corpo', 'Mais alcance, golpes um pouco mais lentos.', {'alcance': 1.12, 'ritmo': 1.06}, 1, {}),
+    ('guarda_reforcada', 'Guarda reforçada', 'corpo', 'A guarda segura mais dano. Golpes um pouco mais lentos.', {'guarda': .85, 'ritmo': 1.04}, 1, {}),
+    ('fio_serrilhado', 'Fio serrilhado', 'corpo', 'Bate mais forte num arco mais estreito.', {'poder': 1.06, 'arco': .88}, 1, {})]
+ECONOMIA = {'module': 70, 'blueprint_module': 120, 'module_chance': .1, 'piece': 18, 'passive': 140, 'active': 260, 'blueprint': 45, 'blueprint_ability': 220, 'sell': .4, 'scrap': .12, 'edit_fee': 10, 'stock_weapons': 4, 'stock_armor': 2, 'stock_pieces': 4,
             'drop': {'bandits': .55, 'boss': 1, 'duel': .4, 'pairs': .5, 'together': .4, 'tournament': 1}, 'drop_luck': {'bandits': 0, 'duel': .5, 'pairs': .5, 'together': 0, 'boss': 2.2, 'tournament': 1.6}, 'br_weapons': 18, 'max_items': 24}
 
-d = {'rarities': [dict(zip(('id', 'name', 'color', 'weight', 'price', 'fame', 'passive', 'active'), r)) for r in RAR],
+d = {'rarities': [dict(zip(('id', 'name', 'color', 'weight', 'price', 'fame', 'passive', 'active', 'sockets'), r)) for r in RAR],
      'brands': [{'id': i, 'name': n, 'theme': t, 'text': x, 'colors': dict(zip(('a', 'b', 'c', 'luz'), c)), 'mods': m} for i, n, t, x, c, m in MARCAS],
      'slots': SLOTS, 'no_model': SEM_MODELO,
      'pieces': {s: [{'id': i, 'name': n, 'themes': list(t), 'mods': m} for i, n, t, m in l] for s, l in PECAS.items()}, 'families': FAM,
      'modes': {k: {'name': n, 'text': t, **v} for k, (n, t, v) in MODOS.items()},
      'passives': [{'id': i, 'name': n, 'group': g, 'text': t, 'effect': e} for i, n, g, t, e in PASSIVAS],
      'actives': [{'id': i, 'name': n, 'group': g, 'recipe': {'element': 'element.' + e, 'form': 'form.' + f, 'touch': 'touch.' + t if t else '', 'power': p}, 'cooldown_s': c} for i, n, g, e, f, t, p, c in ATIVAS],
+     'modules': [{'id': i, 'name': n, 'group': g, 'text': t, 'mods': m, 'price': p, **x} for i, n, g, t, m, p, x in MODULOS],
      'economy': ECONOMIA}
 # Conferência: toda peça com modelo existe no pacote, e toda família tem peça de cada encaixe em cada tema.
 import re

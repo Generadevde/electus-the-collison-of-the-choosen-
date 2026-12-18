@@ -161,6 +161,13 @@ Decidido sem perguntar, para o autor rever jogando:
 - **Sons**: tiro próprio para pistola, fuzil, espingarda e besta, pente saindo e entrando, célula das futuristas, troca de modo e saque. Ao trocar de arma, ela sobe da cintura.
 - Texto de "Caçada ao chefe" não cita mais o Guardião de Pedra.
 
+### Módulos nas armas e conferência dos bots (17/12/2026)
+
+- **Módulos** (pedido do autor): peças extras instaladas numa arma pronta, na bancada da forja. Comum e incomum têm um encaixe; rara, épica e lendária têm dois. Armaduras não levam módulo. São 19, em `data/forja.json` (`modules`): oito de elemento (flamejante, gélido, elétrico, sombrio, radiante, vendaval, sísmico, raízes), sete para armas de fogo (mira holográfica, luneta, pente estendido, silenciador, cano longo, gatilho leve, compensador) e quatro para armas brancas (contrapeso, gume longo, guarda reforçada, fio serrilhado).
+- Decisões minhas, para o autor rever: todo módulo troca uma coisa por outra (nenhum é só ganho); só cabe **um** módulo de elemento por arma; o efeito do elemento vale 70% do de uma passiva épica igual; o módulo custa 70 moedas (× o peso dele) e o projeto 120; armas achadas às vezes já vêm com módulo (10% por encaixe na comum, subindo com a raridade), e desmontar ensina o módulo. Mira holográfica e luneta trocam a mira que aparece na arma; os de elemento soltam partículas na lâmina ou na boca do cano. Os outros ainda não mudam o desenho da arma.
+- O módulo de vendaval empurra o alvo a cada acerto: numa arma branca rápida pode afastar o alvo do próprio golpe. A ver jogando.
+- **Bots e sistemas**: `tools/partidas.sh` aceita `--auditar` (conta o que os bots usaram) e `--auditar=lendarias` (todos começam com arma e traje lendários). Em seis partidas de 12 a 16 bots eles usaram todas as formas de magia, as quatro misturas prontas, as passivas (ligam perto do inimigo e desligam longe), 15 habilidades ativas diferentes, a troca de modo e os módulos de elemento. Ativas saem pouco numa partida comum só porque lendária é rara.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

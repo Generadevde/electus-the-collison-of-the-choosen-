@@ -61,6 +61,8 @@ static func aplicar(impactos: Array, lista: Array[Combatente], campo: CampoMagic
 				var volta: float = Forja.passiva(p).get("thorns", 0.0)
 				if volta > 0.0:
 					novos.append({"atacante": i.alvo, "alvo": i.atacante, "guardado": false, "arma": "", "leve": true, "dano": maxi(roundi(i.dano * volta / 100.0), 1)})
+		for el in reg.get("elements", []):  # módulo de elemento: efeito mais fraco que o da magia
+			novos.append_array(campo.tocar_elemento(c, _toque(el), b, i.dano, i.guardado, lista, clampf(i.dano / 25.0, 0.12, 0.9) * 0.7))
 		var p := Forja.passiva(reg.get("passive", ""))
 		if p.is_empty():
 			continue

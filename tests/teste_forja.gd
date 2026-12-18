@@ -239,6 +239,105 @@ func _jornada() -> void:
 	Jornada.d.moedas = 100000
 
 
+func test_modulos() -> void:
+	var cat := _cat()
+	var fz := _peca("theme.contemporaneo", "fuzil", "rara")
+	fz.mods = []
+	var a0 := Forja.arma(fz, cat)
+	igual(Forja.encaixes(fz), 2, "rara tem dois encaixes")
+	igual(Forja.encaixes(_peca("theme.medieval", "elmo", "lendaria")), 0, "armadura não leva módulo")
+	# Todo módulo: válido na família certa, muda a ficha, custa, e a arma continua no esquema e no equilíbrio.
+	for mo in Forja.dados().modules:
+		for fam in ["fuzil", "lamina"]:
+			var it := _peca("theme.contemporaneo" if fam == "fuzil" else "theme.medieval", fam, "rara", 3)
+			it.mods = []
+			var base := Forja.arma(it, cat)
+			var p0 := Forja.preco(it)
+			it.mods = [mo.id]
+			var serve: bool = Forja.modulos_para(Forja.familia(fam)).has(mo)
+			igual(Forja.problema(it) == "", serve, "%s em %s" % [mo.id, fam])
+			if not serve:
+				continue
+			var a := Forja.arma(it, cat)
+			certo(Forja.preco(it) > p0, "%s custa" % mo.id)
+			certo(JSON.stringify(a) != JSON.stringify(base), "%s muda a arma" % mo.id)
+			certo(Forja.dps(a) < Forja.dps(base) * 1.09 and Forja.dps(a) > Forja.dps(base) * 0.8, "%s em %s não desequilibra: %.1f contra %.1f" % [mo.id, fam, Forja.dps(a), Forja.dps(base)])
+			certo(" ".join(Forja.ficha(it, cat)).contains(mo.name), "a ficha cita %s" % mo.name)
+			var d := cat.duplicate(true)
+			d.weapons.append(a)
+			igual(Array(Catalogo.de_dicionario(d).erros), [], "%s no esquema" % mo.id)
+	fz.mods = ["holografica", "pente_estendido"]
+	var a1 := Forja.arma(fz, cat)
+	certo(a1.mag > a0.mag and a1.spread_deg < a0.spread_deg and a1.reload_s > a0.reload_s, "mira e pente estendido valem juntos")
+	certo(String(a1.build.parts.mira).begins_with("holo@"), "a mira holográfica aparece na arma")
+	fz.mods = ["holografica", "holografica"]
+	certo(Forja.problema(fz) != "", "o mesmo módulo duas vezes não vale")
+	fz.mods = ["flamejante", "gelido"]
+	certo(Forja.problema(fz) != "", "só um módulo de elemento")
+	var comum := _peca("theme.contemporaneo", "fuzil", "comum")
+	comum.mods = ["luneta", "silenciador"]
+	certo(Forja.problema(comum) != "", "comum só tem um encaixe")
+	# O sorteio às vezes já traz módulo, sempre válido.
+	var r := RandomNumberGenerator.new()
+	r.seed = 11
+	var com := 0
+	for k in 300:
+		var it := Forja.sortear(r, ["theme.medieval", "theme.contemporaneo", "theme.futurista"][k % 3], {}, 1.0)
+		igual(Forja.problema(it), "", "sorteada válida")
+		com += int(not it.mods.is_empty())
+	certo(com > 20 and com < 200, "parte das armas sorteadas vem com módulo: %d de 300" % com)
+	# Em luta: espada flamejante queima, com o jogador e com um bot igual.
+	var m: Node = await _cena()
+	var p: Array = m.resolver.participantes
+	var e: EstadoCombate = p[0].estado
+	var x: EstadoCombate = p[1].estado
+	for teste in [["flamejante", func(): return x.queima_s > 0.0], ["gelido", func(): return x.lento_s > 0.0]]:
+		var esp := _peca("theme.medieval", "lamina", "rara")
+		esp.mods = [teste[0]]
+		esp.uid = teste[0]
+		e.armas[0] = Forja.arma(esp, cat)
+		x.vida = 100
+		x.fase = EstadoCombate.Fase.LIVRE
+		e.fase = EstadoCombate.Fase.LIVRE
+		p[0].global_position = Vector3(0, 0, 14)
+		p[1].global_position = Vector3(0, 0, 12.6)
+		p[0].olhar_para(Vector3.FORWARD)
+		e.atacar(Vector3.FORWARD)
+		var achou := false
+		for k in 70:
+			await esperar_fisica(1)
+			achou = achou or teste[1].call()
+		certo(achou, "módulo %s em jogo" % teste[0])
+	m.queue_free()
+	await esperar_fisica(2)
+	# Ferraria: precisa do projeto, paga, e desmontar ensina.
+	_jornada()
+	var t := Jornada.tema()
+	var it := Forja.sortear(r, t, {"family": Forja.familias(t, ["corpo"])[0].id, "rarity": "comum"})
+	for s in it.parts:
+		it.parts[s] = Ferraria.conhecidos(s, t)[0]
+	it.mods = ["contrapeso"]
+	certo(Ferraria.forjar(it) != "", "sem projeto não instala")
+	certo(Ferraria.projetos().any(func(q): return q.tipo == "modulo"), "a ferraria vende projetos de módulo")
+	var proj: Dictionary = Ferraria.projetos().filter(func(q): return q.tipo == "modulo")[0]
+	igual(Ferraria.comprar_projeto(proj), "", "compra o projeto")
+	certo(Ferraria.tem_modulo(proj.id), "e passa a ter o módulo")
+	Jornada.d.modulos.append("contrapeso")
+	it.mods = []
+	igual(Ferraria.forjar(it), "", "forja sem módulo")
+	it.mods = ["contrapeso"]
+	var moedas: int = Jornada.d.moedas
+	certo(Ferraria.custo(it) >= int(Forja.dados().economy.module), "instalar depois custa o módulo e a mão de obra")
+	igual(Ferraria.forjar(it), "", "instala")
+	certo(int(Jornada.d.moedas) < moedas, "e paga")
+	var achada := Forja.sortear(r, t, {"family": it.family, "rarity": "comum"})
+	achada.mods = ["gume_longo"]
+	Ferraria._guardar(achada)
+	certo(Ferraria.novidades(achada).has("Gume longo"), "arma achada mostra o módulo novo")
+	igual(Ferraria.desmontar(achada), "", "desmonta")
+	certo(Ferraria.tem_modulo("gume_longo"), "desmontar ensina o módulo")
+
+
 func test_ferraria() -> void:
 	_jornada()
 	var d := Jornada.d
@@ -250,6 +349,7 @@ func test_ferraria() -> void:
 	var it := Forja.sortear(r, t, {"family": "lamina", "rarity": "comum"})
 	for s in it.parts:
 		it.parts[s] = Ferraria.conhecidos(s, t)[0]
+	it.mods = []
 	it.name = Forja.nome(it)
 	var m: int = d.moedas
 	igual(Ferraria.forjar(it), "", "forja")

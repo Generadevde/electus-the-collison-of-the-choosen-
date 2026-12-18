@@ -154,7 +154,68 @@ static func no(b: Dictionary, so := []) -> Node3D:
 	var m := MeshInstance3D.new()
 	m.mesh = malha(b, so)
 	n.add_child(m)
+	for id in b.get("mods", []):
+		var mo := Forja.achar("modules", id)
+		if mo.has("color") and DisplayServer.get_name() != "headless":
+			n.add_child(_brilho_modulo(Color(mo.color), mo.element, Forja.familia(b.family).group == "distancia", m.mesh.get_aabb()))
 	return n
+
+
+static var _mat_centelha: StandardMaterial3D
+
+
+## O módulo de elemento aparece: chama, geada ou faísca correndo pela lâmina, ou na boca do cano.
+static func _brilho_modulo(cor: Color, elemento: String, de_fogo: bool, caixa: AABB) -> CPUParticles3D:
+	if _mat_centelha == null:
+		_mat_centelha = StandardMaterial3D.new()
+		_mat_centelha.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_mat_centelha.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mat_centelha.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_mat_centelha.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		_mat_centelha.vertex_color_use_as_albedo = true
+		var bola := GradientTexture2D.new()
+		bola.fill = GradientTexture2D.FILL_RADIAL
+		bola.fill_from = Vector2(0.5, 0.5)
+		bola.fill_to = Vector2(0.5, 0.0)
+		bola.width = 32
+		bola.height = 32
+		bola.gradient = Gradient.new()
+		bola.gradient.set_color(0, Color.WHITE)
+		bola.gradient.set_color(1, Color(1, 1, 1, 0))
+		_mat_centelha.albedo_texture = bola
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * (0.07 if de_fogo else 0.11)
+	q.material = _mat_centelha
+	p.mesh = q
+	p.amount = 12 if de_fogo else 28
+	p.lifetime = 0.5
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	if de_fogo:  # na ponta do cano
+		p.position = Vector3(0, caixa.get_center().y + 0.02, caixa.end.z - 0.03)
+		p.emission_box_extents = Vector3(0.012, 0.012, 0.03)
+	else:        # ao longo da lâmina ou da cabeça da arma
+		var base := caixa.position.y + caixa.size.y * 0.38
+		p.position = Vector3(0, (base + caixa.end.y) * 0.5, 0)
+		p.emission_box_extents = Vector3(minf(caixa.size.x * 0.4, 0.09), (caixa.end.y - base) * 0.5, 0.015)
+	p.direction = Vector3.UP
+	p.spread = 35.0
+	p.gravity = Vector3(0, {"fogo": 1.6, "gelo": -0.9, "terra": -1.5, "natureza": -0.5}.get(elemento, 0.3), 0)
+	p.initial_velocity_min = 0.1
+	p.initial_velocity_max = 0.45 if elemento != "raio" else 1.4
+	p.scale_amount_min = 0.45
+	p.scale_amount_max = 1.1
+	var encolhe := Curve.new()
+	encolhe.add_point(Vector2(0, 1))
+	encolhe.add_point(Vector2(1, 0.25))
+	p.scale_amount_curve = encolhe
+	var g := Gradient.new()
+	g.set_color(0, Color(cor.lightened(0.3), 0.9))
+	g.add_point(0.45, Color(cor, 0.7))
+	g.set_color(2, Color(cor.darkened(0.3), 0.0))
+	p.color_ramp = g
+	return p
 
 
 ## Ícone desenhado na hora e guardado. Sem tela, devolve nulo.

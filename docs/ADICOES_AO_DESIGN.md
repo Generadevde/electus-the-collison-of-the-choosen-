@@ -85,3 +85,9 @@ Detalhes propostos por mim, em resposta à pergunta do autor sobre o começo e a
 - Comum, incomum e rara mudam só o jeito de usar; épica tem uma passiva; lendária, uma passiva e uma ativa. Algumas armas têm um segundo modo de uso e as de fogo têm zoom conforme a mira.
 - Regras em `scripts/forja/forja.gd` e `scripts/mundo/ferraria.gd`, dados em `data/forja.json` (gerado por `tools/dados_forja.py`), modelo montado em `scripts/forja/forja_visual.gd` e tela em `scripts/forja/bancada.gd`.
 - Armas mais reais (pedido do mesmo dia): aço com desgaste nas quinas, madeira com veio, couro, lâminas com canaleta e gume, armas de fogo com ferrolho, trilho e cano furado. As armas comuns contemporâneas e três de energia usam as mesmas peças.
+
+## Mistura de dois elementos e módulos de arma (17/12/2026)
+
+- **Mistura**: uma magia pode ter um segundo elemento. Cada um entra com 60% da força, por 25% mais energia; dez pares têm nome e regra próprios (magma, nevasca, trovão…). Entrou junto com o sistema de magias por receita.
+- **Módulos**: peças extras que se instalam numa arma pronta (mira holográfica, luneta, silenciador, módulo flamejante…). Um ou dois encaixes conforme a raridade, um só de elemento por arma. Compram-se como projeto na ferraria ou aprendem-se desmontando uma arma que tenha. Entrou junto com a forja.
+
