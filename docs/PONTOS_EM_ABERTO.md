@@ -188,6 +188,16 @@ Decidido sem perguntar, para o autor rever jogando:
 - Ficaram sem uso porque o jogo não tem a mecânica: `pulo`, `guarda_quebra`, `tiro_arco`, `sopro_haste`, `fm_voa`, `bau`, `porta`, `roupa`, `contagem`, `apanhar_municao`.
 - Sobre "não seria melhor um plugin" para os efeitos das magias: o jogo já usa três (`blastlux_fx`, `edgeflux_fx`, `terralux_fx`). Plugin dá partículas prontas; luz nos efeitos, distorção de ar, marcas no chão e pausa de impacto dependem do combate do jogo e são feitos por cima.
 
+### Efeitos das magias: luz, distorção e peso do golpe (18/12/2026)
+
+- O autor perguntou se não seria melhor um plugin e pediu os efeitos depois do som. Mantive os três plugins que já estavam e fiz por cima o que plugin não traz:
+  - **Luz**: impacto, explosão, pulso, cone e golpe de arma acendem uma luz curta na cor do efeito (`Efeitos.luz`, no máximo dez ao mesmo tempo); projétil mágico, área e ponta do feixe carregam uma luz enquanto duram; tiro de arma de fogo e de laser dá um clarão na boca do cano.
+  - **Distorção de ar** (`distorcao.gdshader`): anel que entorta o que está atrás em explosões, pulsos, impactos grandes e pancadas pesadas.
+  - **Peso do golpe**: quando quem joga dá ou leva 30 ou mais de dano, o jogo segura por 5 a 10 centésimos de segundo (`PAUSA_DANO` em `match_controller.gd`). Não muda regra nem resultado; não acontece em partida só de bots nem sem tela.
+- As marcas no chão (queimado, geada, rachadura) já existiam (`_mancha`).
+- Para o autor ver jogando: se a pausa do golpe incomodar, é uma linha; se as luzes pesarem numa máquina mais fraca, o teto de dez está em `Efeitos.luz`.
+- Ainda dá para melhorar: fumaça e fogo com textura animada, fagulhas que quicam no chão, energia se juntando na mão conforme a forma da magia.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

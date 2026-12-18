@@ -107,6 +107,44 @@ static func _plano(no: Node, shader: Shader, pos: Vector3, tam: float, vida: flo
 	tw.tween_callback(m.queue_free)
 
 
+## Luz curta na cor do efeito: ilumina o chão e os lutadores em volta. No máximo dez acesas; a mais velha cede a vez.
+static func luz(no: Node, pos: Vector3, cor: Color, alcance := 6.0, forca := 3.0, vida := 0.35) -> void:
+	if sem_tela() or not no.is_inside_tree():
+		return
+	var l: OmniLight3D = _do_rodizio(no, "luz", 10, func():
+		var x := OmniLight3D.new()
+		x.shadow_enabled = false
+		x.omni_attenuation = 1.3
+		return x)
+	if l.has_meta("tw") and (l.get_meta("tw") as Tween).is_valid():
+		(l.get_meta("tw") as Tween).kill()
+	l.global_position = pos
+	l.light_color = cor.lightened(0.2)
+	l.omni_range = alcance
+	l.light_energy = forca
+	var tw := l.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, vida).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	l.set_meta("tw", tw)
+
+
+## Luz que acompanha um efeito que dura (projétil, área, ponta do feixe). Some junto com ele.
+static func luz_fixa(cor: Color, alcance: float, forca: float) -> OmniLight3D:
+	var x := OmniLight3D.new()
+	x.shadow_enabled = false
+	x.omni_attenuation = 1.3
+	x.light_color = cor.lightened(0.2)
+	x.omni_range = alcance
+	x.light_energy = forca
+	return x
+
+
+## Anel que entorta o ar ao se abrir: explosões, pulsos e pancadas pesadas.
+static func distorcao(no: Node, pos: Vector3, tam: float, vida := 0.4, forca := 1.0) -> void:
+	if sem_tela() or not no.is_inside_tree():
+		return
+	_plano(no, preload("res://scripts/visual/distorcao.gdshader"), pos, tam, vida, Color.WHITE, false, forca)
+
+
 ## Cores do Edgeflux a partir de uma só: miolo claro, corpo na cor, ponta escura.
 static func paleta_lamina(cor: Color) -> EdgefluxPalette:
 	var p := EdgefluxPalette.new()
@@ -176,7 +214,9 @@ static func impacto(c: Combatente, guardado: bool, dano := 25, arma := {}) -> vo
 	var pos := c.torso() + c.frente * (0.75 if guardado else 0.35)
 	_plano(c, preload("res://scripts/visual/clarao.gdshader"), pos, (3.4 if pesado else 2.2) * fx.tam, (0.34 if pesado else 0.26) * fx.dur, cor)
 	_faiscas(c, pos, c.frente, cor, EdgefluxHit3D.Style.CRITICAL if pesado else EdgefluxHit3D.Style.SPARK, (1.2 if pesado else 0.9) * fx.tam, fx.dur)
+	luz(c, pos, cor, 6.0 if pesado else 4.0, 3.0 if pesado else 1.6, 0.22)
 	if pesado:
+		distorcao(c, pos, 3.2, 0.3, 0.8)
 		choque(c, c.global_position, 3.2)
 	if not guardado:
 		rajada(c, pos, {"aditiva": false, "n": 5, "cor": Color(0.85, 0.74, 0.62, 0.35), "vel": 1.6, "grav": -0.4,
@@ -369,6 +409,8 @@ static func explosao(no: Node, pos: Vector3, cor: Color, raio: float, dur := 1.0
 	if sem_tela():
 		return
 	_plano(no, preload("res://scripts/visual/clarao.gdshader"), pos, raio * 2.4, 0.45 * dur, cor)
+	luz(no, pos + Vector3.UP * 0.5, cor, 5.0 + raio * 3.0, 5.0, 0.5 * dur)
+	distorcao(no, pos, raio * 3.4, 0.45 * dur)
 	_faiscas(no, pos, Vector3.UP, cor, EdgefluxHit3D.Style.MAGIC, raio * 0.9, 1.4 * dur)
 	rajada(no, pos, {"n": 14, "cor": Color(cor, 0.5), "vel": 2.0, "tam": 0.9, "grav": -0.6, "vida": 0.55 * dur, "tam_ini": 0.5, "tam_fim": 1.0, "freio": 4.0})
 
@@ -385,6 +427,8 @@ static func area(no: Node, onde: Vector3, cor: Color, raio: float, tam := 1.0, d
 	_plano(no, preload("res://scripts/visual/pulso.gdshader"), pe, raio * 2.0, 0.45 * dur, cor, true)
 	_plano(no, preload("res://scripts/visual/clarao.gdshader"), onde + Vector3.UP, raio * 1.1 * tam, 0.3 * dur, cor)
 	choque(no, onde, raio)
+	luz(no, onde + Vector3.UP, cor, 4.0 + raio * 1.6, 4.0, 0.45 * dur)
+	distorcao(no, onde + Vector3.UP * 0.8, raio * 2.4, 0.45 * dur)
 	rajada(no, pe, {"n": 36, "cor": cor.lightened(0.3), "vel": 11.0 / dur, "tam": 0.12 * tam, "grav": 3.0, "vida": 0.4 * dur, "abertura": 85.0, "raio": 0.4})
 
 

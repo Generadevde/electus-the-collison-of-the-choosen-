@@ -504,6 +504,7 @@ static func projetil(m: Dictionary) -> Node3D:
 		eco.scale = Vector3.ONE * 0.6
 		eco.position = Vector3(0, 0.12, 0.25)
 		n.add_child(eco)
+	n.add_child(Efeitos.luz_fixa(cor, 5.5, 2.2))   # o projétil ilumina por onde passa
 	return n
 
 
@@ -537,8 +538,10 @@ static func impacto(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
 	var cor := Color(m.color)
 	var pe := _pe(no, pos)
 	Efeitos._plano(no, preload("res://scripts/visual/clarao.gdshader"), pos, raio * 2.4, 0.32, cor, false, 0.0)
+	Efeitos.luz(no, pos + Vector3.UP * 0.3, cor, 4.0 + raio * 2.5, 2.5 + minf(raio, 3.0), 0.4)
 	if raio > 1.0:
 		_mancha(no, pe, raio, m)
+		Efeitos.distorcao(no, pos, raio * 3.0, 0.4, 0.9 if tipo(m) != "sombra" else 1.5)
 	match tipo(m):
 		"fogo":
 			Efeitos.rajada(no, pos, {"malha": nuvem("fogo"), "n": 30, "vel": raio * 3.4, "tam": raio * 1.15, "grav": -3.0, "vida": 0.85, "freio": 5.0, "tam_ini": 0.45, "tam_fim": 1.0, "raio": raio * 0.2})
@@ -602,6 +605,8 @@ static func onda(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
 	var cor := Color(m.color)
 	Efeitos._plano(no, preload("res://scripts/visual/pulso.gdshader"), pos + Vector3.UP * 0.14, raio * 2.0, 0.5, cor, true)
 	Efeitos._plano(no, preload("res://scripts/visual/clarao.gdshader"), pos + Vector3.UP, raio, 0.3, cor, false, 0.0)
+	Efeitos.luz(no, pos + Vector3.UP, cor, 4.0 + raio * 1.6, 4.5, 0.5)
+	Efeitos.distorcao(no, pos + Vector3.UP * 0.8, raio * 2.4, 0.5)
 	_mancha(no, pos, raio, m, 1.5)
 	var palco := Efeitos._palco(no)
 	for k in 3:  # três anéis que saem um depois do outro
@@ -651,6 +656,7 @@ static func cone(no: Node, de: Vector3, dir: Vector3, alcance: float, arco: floa
 	var cor := Color(m.color)
 	var meio := arco / 2.0
 	var pe := _pe(no, de)
+	Efeitos.luz(no, de + dir * alcance * 0.45 + Vector3.UP * 0.3, cor, alcance * 1.3 + 2.0, 4.0, 0.5)
 	_mancha(no, pe, alcance, m, 1.5, dir, arco)
 	match tipo(m):
 		"fogo":
@@ -722,6 +728,10 @@ static func zona(no: Node, pos: Vector3, raio: float, dura: float, m: Dictionary
 	var cor := Color(m.color)
 	var chao := _chao(no, pos, raio, m)
 	var mat: ShaderMaterial = chao.material_override
+	var brilho := Efeitos.luz_fixa(cor, raio * 1.7 + 2.0, 0.0)   # a área acende devagar e ilumina quem está dentro
+	brilho.position = pos + Vector3.UP * 1.3
+	n.add_child(brilho)
+	brilho.create_tween().tween_property(brilho, "light_energy", 1.8, 0.35)
 	n.add_child(chao)
 	n.set_meta("mat", mat)
 	n.create_tween().tween_method(func(x: float): mat.set_shader_parameter("forca", x), 0.0, 1.0, 0.25)
@@ -1081,6 +1091,7 @@ static func feixe(no: Node, m: Dictionary) -> Node3D:
 	Efeitos._palco(no).add_child(n)
 	var cor := Color(m.color)
 	var alcance: float = m.beam.reach_m
+	n.add_child(Efeitos.luz_fixa(cor, 6.0, 2.6))   # anda com a ponta do feixe
 	var jato := {"n": 70, "vida": 0.6, "vel": alcance / 0.55, "abertura": 4.0, "dir": Vector3.FORWARD, "tam": 1.9, "tam_ini": 0.28, "tam_fim": 1.0, "raio": 0.08}
 	if tipo(m) != "fogo" and tipo(m) != "natureza":
 		var tubo := Efeitos.feixe(cor)
@@ -1135,6 +1146,8 @@ static func mover_feixe(n: Variant, de: Vector3, ate: Vector3) -> void:
 			x.global_transform = Transform3D(Basis(lado, y * de.distance_to(ate), lado.cross(y)), (de + ate) / 2.0)
 		elif x.name == "Fim":
 			x.global_position = ate
+		elif x is OmniLight3D:
+			x.global_position = ate - y * 0.4
 		elif x is CPUParticles3D:
 			x.global_transform = Transform3D(Basis.looking_at(y, Vector3.UP if absf(y.y) < 0.98 else Vector3.RIGHT), de)
 			x.lifetime = maxf(de.distance_to(ate) / maxf(x.initial_velocity_max, 1.0), 0.12) * 1.15

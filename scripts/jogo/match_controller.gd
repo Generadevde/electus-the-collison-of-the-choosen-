@@ -321,6 +321,7 @@ func _pontos_de_inicio(n: int, _rng: RandomNumberGenerator) -> Array:
 	return xz.map(func(p): return Vector3(p.x, arena.altura(p) + alto, p.y))
 
 
+const PAUSA_DANO := 30           ## dano a partir do qual o golpe segura o jogo por um instante
 const LENTA_S := 0.9  ## duração real da câmera lenta
 
 
@@ -653,6 +654,12 @@ func _ao_impactar(a: Combatente, b: Combatente, dano: int, _guardado: bool) -> v
 		placar[a.estado.uid].dano += dano
 	if is_instance_valid(jogador) and (a == jogador or b == jogador) and jogador.controlador is PlayerInput:
 		jogador.controlador.tremer(dano / 60.0 * (1.0 if b == jogador else 0.55))
+		# Golpe pesado dado ou levado por quem joga: o jogo segura um instante, para o peso aparecer.
+		if dano >= PAUSA_DANO and Engine.time_scale == 1.0 and DisplayServer.get_name() != "headless":
+			Engine.time_scale = 0.06
+			get_tree().create_timer(minf(0.045 + dano * 0.0007, 0.1), true, false, true).timeout.connect(func():
+				if Engine.time_scale == 0.06:
+					Engine.time_scale = 1.0)
 
 
 ## Enter reinicia o duelo a qualquer momento; nos outros modos só depois de cair ou acabar.

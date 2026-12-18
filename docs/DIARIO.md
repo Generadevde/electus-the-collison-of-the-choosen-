@@ -166,3 +166,8 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - `Sons.estruturas`: passo de construção em pisos de cima, terraços e escadas. Ligados: vazio, sem_energia, armadilha, flecha, granada, água, descoberta, missão, equipar.
 - Testes: `teste_audio` com o passo no andar de cima e as faixas novas; suíte completa, partidas e exportação antes do commit.
 
+## 18/12/2026 — Efeitos: luz, distorção e pausa de impacto
+
+- `Efeitos.luz`, `Efeitos.luz_fixa`, `Efeitos.distorcao` (shader novo `distorcao.gdshader`), chamados em `efeitos.gd`, `magia_visual.gd` e no tiro em `visual_combatente.gd`; pausa curta em golpe pesado em `match_controller.gd`.
+- Testes: suíte completa, janela, partidas e medição na versão exportada. Pendente: o autor avaliar jogando.
+

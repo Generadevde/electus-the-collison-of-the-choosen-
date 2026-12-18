@@ -438,6 +438,9 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[1] - g[0]) / maxf(arma.active_s, 0.01))
 			Sons.tocar(corpo, _som_tiro(arma) if e.a_distancia() or _info_arma.has("som") else Sons.de_balanco(arma))
+			if e.a_distancia() and not arma.has("magia") and Sons._familia(arma) != "besta" and not Sons.de_tiro(arma).contains("silenciado"):
+				var laser: bool = Sons.de_tiro(arma).begins_with("laser")   # clarão da boca do cano
+				Efeitos.luz(corpo, corpo.torso() + corpo.frente * 1.1, Color(arma.get("color", "#66ccff")) if laser else Color(1.0, 0.78, 0.45), 5.0, 2.4, 0.09)
 			if not e.a_distancia() and not _info_arma.has("som"):
 				_voz("voz_esforco_forte" if arma.windup_s > 0.45 else "voz_esforco", 0.75 if arma.windup_s > 0.45 else 0.4)
 		EstadoCombate.Fase.RECUPERACAO:
