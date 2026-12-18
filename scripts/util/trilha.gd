@@ -27,6 +27,10 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
+	if AudioServer.get_bus_effect_count(0) == 0:   # teto na saída: muita coisa junta não estoura o som
+		var teto := AudioEffectHardLimiter.new()
+		teto.ceiling_db = -1.0
+		AudioServer.add_bus_effect(0, teto)
 	_musica = AudioStreamPlayer.new()
 	_musica.bus = "Musica"
 	add_child(_musica)

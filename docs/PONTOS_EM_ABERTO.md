@@ -198,6 +198,12 @@ Decidido sem perguntar, para o autor rever jogando:
 - Para o autor ver jogando: se a pausa do golpe incomodar, é uma linha; se as luzes pesarem numa máquina mais fraca, o teto de dez está em `Efeitos.luz`.
 - Ainda dá para melhorar: fumaça e fogo com textura animada, fagulhas que quicam no chão, energia se juntando na mão conforme a forma da magia.
 
+### Vídeo de teste e teto no volume (18/12/2026)
+
+- O autor pediu um vídeo. Gravei com o modo de filme do próprio Godot (`--write-movie arquivo.avi --fixed-fps 30`, que grava imagem e som) e juntei com ffmpeg: magias de dia e de noite, uma partida medieval e uma futurista de noite, só bots.
+- A gravação mostrou que, com muita coisa tocando junto, o som chegava a 0 dB (estourava). Pus um limitador na saída geral (teto de −1 dB, em `trilha.gd`).
+- Visto na gravação, só no modo de conferência `--auditar=lendarias`: largar uma arma forçada por esse modo dá erro em `item_chao.gd` porque ela não está registrada como item. Não acontece em partida normal; não mexi.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

@@ -170,4 +170,5 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 
 - `Efeitos.luz`, `Efeitos.luz_fixa`, `Efeitos.distorcao` (shader novo `distorcao.gdshader`), chamados em `efeitos.gd`, `magia_visual.gd` e no tiro em `visual_combatente.gd`; pausa curta em golpe pesado em `match_controller.gd`.
 - Testes: suíte completa, janela, partidas e medição na versão exportada. Pendente: o autor avaliar jogando.
+- Vídeo de teste gravado com `--write-movie`; limitador na saída geral do som (estourava em briga cheia). Testes: áudio e janela.
 
