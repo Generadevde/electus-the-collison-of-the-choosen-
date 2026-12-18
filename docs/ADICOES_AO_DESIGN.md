@@ -96,3 +96,8 @@ Detalhes propostos por mim, em resposta à pergunta do autor sobre o começo e a
 
 - Todo o som do jogo é sintetizado por programas do projeto (`tools/audio/`), sem gravação externa: efeitos com variações, três temas musicais em camadas (medieval, contemporâneo, futurista), menu, mapa do mundo, vitória, derrota, ambientes e clima.
 - Regra de uso: cada arma escolhe o som pelo que ela é (família, tema, peças e módulos, como o silenciador); cada magia soma o som da forma ao do elemento; o passo sai do chão do mapa. Bots e jogador soam pela mesma regra.
+
+## Câmera (18/12/2026)
+
+- Terceira pessoa sobre o ombro com zoom (+ e −) e primeira pessoa (P, ou aproximando além do mínimo). A primeira pessoa usa o mesmo corpo, sem cabeça; não muda nenhuma regra de combate.
+

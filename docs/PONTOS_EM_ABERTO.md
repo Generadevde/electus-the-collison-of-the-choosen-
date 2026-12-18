@@ -204,6 +204,16 @@ Decidido sem perguntar, para o autor rever jogando:
 - A gravação mostrou que, com muita coisa tocando junto, o som chegava a 0 dB (estourava). Pus um limitador na saída geral (teto de −1 dB, em `trilha.gd`).
 - Visto na gravação, só no modo de conferência `--auditar=lendarias`: largar uma arma forçada por esse modo dá erro em `item_chao.gd` porque ela não está registrada como item. Não acontece em partida normal; não mexi.
 
+### Primeira pessoa, zoom da câmera e som de mensagem (18/12/2026)
+
+- Pedido do autor: câmera em primeira pessoa mostrando a arma ou os braços ao lançar magia, animação de lançar, som quando chega mensagem, zoom com + e −, sem perder a terceira pessoa.
+- **Zoom**: + aproxima e − afasta a câmera (de 1,8 m a 7,5 m, passos de 0,6 m). Aproximar além do mínimo entra na primeira pessoa; − sai dela. A tecla **P** troca direto. A escolha fica guardada nas opções.
+- **Primeira pessoa**: a câmera vai para os olhos e segue a cabeça da animação; o corpo é o mesmo da terceira pessoa (braços e arma de verdade, não um modelo à parte), com a cabeça, o elmo e o cabelo encolhidos até sumir. É só câmera: mira, alcance e acerto são os mesmos.
+- **Lançar magia**: na terceira pessoa as animações já existiam. Na primeira, a mão esquerda sobe aberta à frente do rosto com a magia se juntando na palma, na cor do elemento, enquanto prepara e enquanto o feixe dura.
+- **Mensagem**: cada aviso do canto da tela toca duas notas baixas (`mensagem`), no máximo uma vez a cada 0,35 s.
+- Decisão minha: + e − eram o zoom do minimapa; ele passou para PgUp e PgDn.
+- Para o autor ver jogando: na primeira pessoa a esquiva rola a câmera junto com a cabeça (amaciei, mas pode enjoar); golpes de arma branca aparecem pouco quando a arma está baixa; e a sombra do personagem fica sem cabeça.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

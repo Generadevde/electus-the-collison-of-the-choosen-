@@ -26,6 +26,12 @@ var _recarregar := false
 var _ativa := -1
 var _disparos := 0
 var _ponto_mira := Vector3.ZERO
+var primeira := false            ## câmera nos olhos em vez de sobre o ombro
+var distancia := 3.6             ## da câmera ao ombro, na terceira pessoa
+const DIST_MIN := 1.8
+const DIST_MAX := 7.5
+const DIST_PASSO := 0.6
+var _olho := Vector3.ZERO
 
 
 func montar(c: Combatente) -> void:
@@ -46,7 +52,21 @@ func montar(c: Combatente) -> void:
 	camera.current = true
 	_braco.add_child(camera)
 	yaw = c.rotation.y
+	primeira = Preferencias.obter("primeira_pessoa")
+	distancia = clampf(Preferencias.obter("camera_dist"), DIST_MIN, DIST_MAX)
 	c.add_child(self)
+
+
+## + aproxima e − afasta. Aproximar além do mínimo entra na primeira pessoa; afastar sai dela.
+func zoom(perto: bool) -> void:
+	if perto and not primeira and distancia <= DIST_MIN + 0.01:
+		primeira = true
+	elif not perto and primeira:
+		primeira = false
+	elif not primeira:
+		distancia = clampf(distancia + (-DIST_PASSO if perto else DIST_PASSO), DIST_MIN, DIST_MAX)
+	Preferencias.definir("primeira_pessoa", primeira)
+	Preferencias.definir("camera_dist", distancia)
 
 
 func _ready() -> void:
@@ -67,6 +87,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_atacar = true
 	if ev.is_action_pressed("esquivar"):
 		_esquivar = true
+	if ev.is_action_pressed("zoom_mais") or ev.is_action_pressed("zoom_menos"):
+		zoom(ev.is_action_pressed("zoom_mais"))
+	if ev.is_action_pressed("primeira_pessoa"):
+		primeira = not primeira
+		Preferencias.definir("primeira_pessoa", primeira)
 	if ev.is_action_pressed("apanhar"):
 		_apanhar = true
 	if ev.is_action_pressed("descartar"):
@@ -99,15 +124,26 @@ func _process(delta: float) -> void:
 	_tremor = move_toward(_tremor, 0.0, delta * 1.6)
 	camera.h_offset = randf_range(-1, 1) * _tremor * 0.16
 	camera.v_offset = randf_range(-1, 1) * _tremor * 0.16
-	global_position = corpo.global_position + Vector3.UP * 1.75
 	rotation = Vector3(deg_to_rad(pitch), yaw, 0)
-	_braco.position = Vector3(0.75, 0, 0)
-	if corpo.visual:
-		corpo.visual.esconder_de_perto(_braco.get_hit_length())
+	var nos_olhos: bool = primeira and corpo.estado.vivo() and corpo.visual != null
+	if nos_olhos:   # os olhos seguem a cabeça da animação, um pouco amaciados para não enjoar
+		var alvo: Vector3 = corpo.visual.olho() + frente_camera() * 0.14
+		_olho = alvo if _olho.distance_to(alvo) > 1.5 else _olho.lerp(alvo, 1.0 - exp(-30.0 * delta))
+		global_position = _olho
+		_braco.position = Vector3.ZERO
+		_braco.spring_length = 0.0
+		corpo.visual.primeira_pessoa()
+	else:
+		global_position = corpo.global_position + Vector3.UP * 1.75
+		_braco.position = Vector3(0.75, 0, 0)
+		if corpo.visual:
+			corpo.visual.esconder_de_perto(_braco.get_hit_length())
+	var base_fov := 82.0 if nos_olhos else 70.0
 	# Botão direito com arma de projétil aproxima a mira.
 	var mirando := corpo.estado.vivo() and corpo.estado.a_distancia() and Input.is_action_pressed("guardar") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	camera.fov = lerpf(camera.fov, _fov_da_mira() if mirando else 70.0, 1.0 - exp(-14.0 * delta))
-	_braco.spring_length = lerpf(_braco.spring_length, (0.9 if _fov_da_mira() < 30.0 else 2.2) if mirando else 3.6, 1.0 - exp(-14.0 * delta))
+	camera.fov = lerpf(camera.fov, _fov_da_mira() if mirando else base_fov, 1.0 - exp(-14.0 * delta))
+	if not nos_olhos:
+		_braco.spring_length = lerpf(_braco.spring_length, (0.9 if _fov_da_mira() < 30.0 else minf(2.2, distancia)) if mirando else distancia, 1.0 - exp(-14.0 * delta))
 
 
 func _fov_da_mira() -> float:

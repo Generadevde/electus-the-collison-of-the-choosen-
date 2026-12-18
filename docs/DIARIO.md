@@ -172,3 +172,8 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Testes: suíte completa, janela, partidas e medição na versão exportada. Pendente: o autor avaliar jogando.
 - Vídeo de teste gravado com `--write-movie`; limitador na saída geral do som (estourava em briga cheia). Testes: áudio e janela.
 
+## 18/12/2026 — Primeira pessoa e zoom
+
+- `player_input.gd`: zoom com + e −, primeira pessoa (P ou aproximando ao máximo), guardado em `Preferencias`. `pose_arma.gd`: segundo modificador que esconde a cabeça e ergue a mão ao lançar magia. Som `mensagem` nos avisos.
+- Testes: `tests/teste_camera.gd` (zoom e troca de pessoa); suíte completa, janela e partida antes do commit.
+

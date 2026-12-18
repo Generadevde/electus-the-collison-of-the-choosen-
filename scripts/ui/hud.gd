@@ -27,6 +27,7 @@ var _obs: PanelContainer
 var _obs_txt: Label
 var _resultado: PanelContainer
 var _pausa: PanelContainer
+var _aviso_ms := 0
 var _clima := ""
 var _dano: ColorRect
 var _mira: Mira
@@ -233,6 +234,9 @@ func _montar_centro() -> void:
 
 ## Linha curta no canto que some sozinha.
 func avisar(txt: String) -> void:
+	if Time.get_ticks_msec() - _aviso_ms > 350:   # um toque por mensagem, sem metralhar quando chegam juntas
+		_aviso_ms = Time.get_ticks_msec()
+		Sons.interface("mensagem", -6.0)
 	var r := Estilo.rotulo(txt, 17)
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	r.add_theme_constant_override("outline_size", 6)
@@ -433,7 +437,7 @@ func pausar(sim: bool) -> void:
 	if not partida.config.mundo:
 		v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
 	v.add_child(Estilo.botao("Abrir o mapa do mundo" if partida.titulo != "" else "Desistir da luta (conta como derrota)" if partida.config.mundo and not partida.terminou else _nome_volta("Sair para o menu"), _ir_menu))
-	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa · + − zoom\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
+	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa (PgUp PgDn aproxima) · + − zoom da câmera · P primeira pessoa\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
 	_pausa = Estilo.painel([v])
@@ -450,9 +454,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		pausar(not get_tree().paused)
 	elif ev.is_action_pressed("mapa"):
 		Preferencias.definir("minimapa", not Preferencias.obter("minimapa"))
-	elif ev.is_action_pressed("zoom_mais"):
+	elif ev.is_action_pressed("mapa_mais"):
 		minimapa.zoom(0.75)
-	elif ev.is_action_pressed("zoom_menos"):
+	elif ev.is_action_pressed("mapa_menos"):
 		minimapa.zoom(1.33)
 
 

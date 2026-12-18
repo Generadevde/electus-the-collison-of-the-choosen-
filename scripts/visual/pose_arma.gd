@@ -17,6 +17,10 @@ var porte := 0.0                 ## cabo longo: 1 carrega com as duas mãos, 0 d
 var guarda := 0.0                ## 1 com a arma cruzada na frente do corpo
 var saque := 0.0                 ## 1 ao trocar de arma: ela sobe da cintura
 var recarga := -1.0              ## 0 a 1 enquanto recarrega
+var so_olhos := false            ## segundo modificador, sempre com força total: só o gesto e a cabeça da primeira pessoa
+var conjura := 0.0               ## 1 enquanto prepara ou solta uma magia
+var olhar := 0.0                 ## para onde quem joga olha, para cima ou para baixo, em radianos
+var sem_cabeca := false          ## primeira pessoa
 var avanco := 0.0                ## estocada com a baioneta
 var _b := {}
 static var _dirs := {}
@@ -56,7 +60,31 @@ func _osso(nome: String) -> int:
 	return _b[nome]
 
 
-func _process_modification_with_delta(_delta: float) -> void:
+func _process_modification_with_delta(delta: float) -> void:
+	if not so_olhos:
+		_por_as_maos(delta)
+		return
+	if sem_cabeca and conjura > 0.01:
+		_gesto()
+	if sem_cabeca:   # primeira pessoa: a câmera fica no lugar da cabeça, então ela (com elmo e cabelo) encolhe até sumir
+		var q := get_skeleton()
+		if _osso("head") >= 0:
+			q.set_bone_pose_scale(_osso("head"), Vector3.ONE * 0.001)
+
+
+## Primeira pessoa: a mão esquerda sobe aberta à frente do rosto enquanto a magia é preparada e lançada.
+func _gesto() -> void:
+	var q := get_skeleton()
+	if _osso("handslot.l") < 0 or _osso("head") < 0 or _osso("upperarm.l") < 0:
+		return
+	var cab := q.get_bone_global_pose(_osso("head")).origin
+	var mira := Basis(Vector3.RIGHT, -olhar)
+	var agora := q.get_bone_global_pose(_osso("handslot.l"))
+	var alvo := Transform3D(_punho(q, "l", mira * Vector3(-0.7, 0.6, 0.2), mira * Vector3(0.15, 0.7, 0.7)), cab + mira * Vector3(0.2, -0.06, 0.42 + 0.12 * conjura))
+	_braco(q, "l", agora.orthonormalized().interpolate_with(alvo.orthonormalized(), conjura), Vector3(0.7, -1.0, -0.3))
+
+
+func _por_as_maos(_delta: float) -> void:
 	if tipo == Tipo.NENHUM or not is_instance_valid(arma):
 		return
 	var q := get_skeleton()

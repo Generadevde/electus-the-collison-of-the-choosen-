@@ -49,6 +49,8 @@ var _voz_s := 0.0            ## até poder soltar a voz de novo
 var _queima_som := 0.0
 var _escudo_ant := 0
 var _na_agua := false
+var _orbe_mao: Node3D
+var _olhos: PoseArma           ## gesto de magia e cabeça escondida na primeira pessoa
 var _sem_energia := 0
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
@@ -97,6 +99,9 @@ func montar(c: Combatente) -> void:
 	_pose = PoseArma.new()
 	_pose.influence = 0.0
 	esqueleto.add_child(_pose)
+	_olhos = PoseArma.new()
+	_olhos.so_olhos = true
+	esqueleto.add_child(_olhos)
 	for m in _modelo.find_children("*", "MeshInstance3D", true, false):
 		if m.visible:
 			_malhas.append(m)
@@ -232,6 +237,23 @@ func _segurar_arma(e: EstadoCombate, delta: float) -> void:
 		firme = firme and e.fase in [EstadoCombate.Fase.LIVRE, EstadoCombate.Fase.GUARDA]
 	_pose.porte = move_toward(_pose.porte, 1.0 if e.fase in [EstadoCombate.Fase.LIVRE, EstadoCombate.Fase.GUARDA] else 0.0, delta * 8.0)
 	_pose.guarda = move_toward(_pose.guarda, 1.0 if e.fase == EstadoCombate.Fase.GUARDA else 0.0, delta * 9.0)
+	var lancando: bool = e.fase == EstadoCombate.Fase.CONJURA or e.canal_s > 0.0
+	_olhos.conjura = move_toward(_olhos.conjura, 1.0 if lancando else 0.0, delta * (9.0 if lancando else 4.0))
+	if corpo.controlador is PlayerInput:
+		_olhos.olhar = deg_to_rad(corpo.controlador.pitch)
+	# Na primeira pessoa a magia se junta na palma da mão erguida.
+	if lancando and _olhos.sem_cabeca and _orbe_mao == null and e.conjurando >= 0 and e.conjurando < e.magias.size():
+		var cor := Color(e.magias[e.conjurando].color)
+		_orbe_mao = MagiaVisual._bola(0.04, cor.lightened(0.15) * 1.15)
+		_orbe_mao.add_child(Efeitos.luz_fixa(cor, 2.5, 0.7))
+		_orbe_mao.add_child(MagiaVisual.emissor({"n": 14, "vida": 0.35, "cor": cor.lightened(0.2), "vel": 0.5, "abertura": 180.0, "tam": 0.035, "sobe": 0.6}))
+		_mao_e.add_child(_orbe_mao)
+		_orbe_mao.position = Vector3(0, 0.1, 0)
+		_orbe_mao.scale = Vector3.ONE * 0.2
+		_orbe_mao.create_tween().tween_property(_orbe_mao, "scale", Vector3.ONE, 0.25)
+	elif _orbe_mao != null and (not lancando or not _olhos.sem_cabeca):
+		_orbe_mao.queue_free()
+		_orbe_mao = null
 	_pose.influence = move_toward(_pose.influence, 1.0 if firme and _pose.tipo != PoseArma.Tipo.NENHUM else 0.0, delta * 8.0)
 	var cam := get_viewport().get_camera_3d()  # longe da câmera, a animação crua basta
 	_pose.active = _pose.influence > 0.0 and (cam == null or cam.global_position.distance_squared_to(corpo.global_position) < 2500.0)
@@ -515,6 +537,22 @@ func apanhar() -> void:
 ## Câmera colada no corpo (parede atrás): some com o modelo em vez de mostrar por dentro.
 func esconder_de_perto(distancia: float) -> void:
 	_modelo.visible = distancia > 1.3
+	_olhos.sem_cabeca = false
+
+
+## Primeira pessoa: o corpo fica à vista (braços e arma), sem a cabeça.
+func primeira_pessoa() -> void:
+	_modelo.visible = true
+	_olhos.sem_cabeca = true
+
+
+## Onde ficam os olhos agora, seguindo a animação.
+func olho() -> Vector3:
+	var esq: Skeleton3D = _pose.get_skeleton()
+	var i := esq.find_bone("head") if esq else -1
+	if i < 0:
+		return corpo.global_position + Vector3.UP * 1.62 * corpo.estado.escala
+	return esq.global_transform * esq.get_bone_global_pose(i).origin + Vector3.UP * 0.09 * corpo.estado.escala
 
 
 ## Anel da cor da equipe nos pés e, nos aliados do jogador, uma seta que aparece através das paredes.

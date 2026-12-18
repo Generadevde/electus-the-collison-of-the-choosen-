@@ -531,6 +531,13 @@ def _(r):
     return modos([(1900, 1, 140), (2850, .3, 180)], .04, s(r))
 
 
+@som('mensagem', 2, -25, (.3, .1, .8))
+def _(r):
+    """Chegou um aviso: duas notinhas de vidro, baixas."""
+    f = j(r, 1320, .03)
+    return soma(modos([(f, 1, 22), (f * 2.01, .25, 30)], .22, s(r)), (modos([(f * 1.5, .9, 20), (f * 3.02, .2, 28)], .3, s(r)), .085))
+
+
 @som('abrir', 1, -23, (.4, .15, .9))
 def _(r):
     return soma(sopro_ar(r, .16, 800, 3000, 1600) * .5, (acorde([660, 990], .3, queda=10), .04))

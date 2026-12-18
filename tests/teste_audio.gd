@@ -113,7 +113,7 @@ func test_efeitos_sonoros() -> void:
 	igual(Sons.passo_em(Vector3(11.5, 0.0, 10)), "passo_grama", "embaixo dele é o chão do mapa")
 	igual(Sons.passo_em(Vector3(13.0, 4.0, 10)), "passo_grama", "fora do piso também")
 	Sons.estruturas = []
-	for n in ["vazio", "sem_energia", "fm_armadilha_dispara", "flecha_crava", "granada_quica", "agua_mergulho", "missao", "descoberta", "equipar"]:
+	for n in ["mensagem", "vazio", "sem_energia", "fm_armadilha_dispara", "flecha_crava", "granada_quica", "agua_mergulho", "missao", "descoberta", "equipar"]:
 		certo(Sons.existe(n), "som %s existe" % n)
 
 

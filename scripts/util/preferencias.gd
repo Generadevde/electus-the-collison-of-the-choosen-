@@ -4,7 +4,7 @@ extends Node
 signal mudou
 
 const ARQUIVO := "user://config.cfg"
-var valores := {"minimapa": true, "minimapa_zoom": 60.0, "sensibilidade": 1.0, "tela_cheia": false, "vsync": true, "volume": 0.8, "vol_musica": 0.6, "vol_ambiente": 0.6, "vol_combate": 1.0, "vol_interface": 0.8, "cinema": true, "magias": []}
+var valores := {"minimapa": true, "minimapa_zoom": 60.0, "sensibilidade": 1.0, "tela_cheia": false, "vsync": true, "volume": 0.8, "vol_musica": 0.6, "vol_ambiente": 0.6, "vol_combate": 1.0, "vol_interface": 0.8, "cinema": true, "magias": [], "primeira_pessoa": false, "camera_dist": 3.6}
 
 
 const CANAIS := {"Musica": "vol_musica", "Ambiente": "vol_ambiente", "Combate": "vol_combate", "Interface": "vol_interface"}
