@@ -137,6 +137,7 @@ func _bater_em_objetos(c: Combatente) -> void:
 		if Regras.no_alcance(c.global_position, e.dir_golpe, p, arma.reach_m, arma.arc_deg) and objetos.exposto(i, c.torso()):
 			b[1].append(i)
 			Efeitos.faisca_parede(self, p)
+			Sons.tocar_em(self, p, "impacto", -4.0)
 			objetos.ferir(i, arma.damage, e.dir_golpe)
 
 
@@ -227,6 +228,8 @@ func _explodir(p: Projetil, onde: Vector3, direto: int, lista: Array[Combatente]
 		MagiaVisual.impacto(self, onde, maxf(raio, 1.0), mg)
 	else:
 		Efeitos.explosao(self, onde, fx.cor, maxf(raio, 1.0) * fx.tam, fx.dur)
+		if raio > 0.0:
+			Sons.tocar_em(self, onde, "explosao", 0.0 if raio >= 2.0 else -4.0)
 	if objetos and raio > 0.0:
 		objetos.explodir(onde - p.velocidade.normalized() * 0.15, raio, p.arma.damage * p.arma.projectile.splash_factor * campo.fator_madeira(mg))
 	if raio > 0.0:
@@ -338,6 +341,8 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 		if atingido >= 0 and p.arma.has("magia"):
 			impactos.append_array(campo.tocar_elemento(p.dono, p.arma.magia, lista[atingido], p.arma.damage, impactos[-1].guardado, lista, p.arma.get("peso", 1.0)))
 		if parede and atingido < 0:
+			if not p.arma.has("magia") and p.arma.projectile.get("splash_m", 0.0) == 0.0:
+				Sons.tocar_em(self, ate, "bala_parede" if randf() < 0.75 else "ricochete", -2.0)
 			if objetos:
 				objetos.ferir(parede.collider.get_meta("modulo", -1), p.arma.damage * campo.fator_madeira(p.arma.get("magia", {})), p.velocidade)
 			if parede.collider.has_meta("parede"):

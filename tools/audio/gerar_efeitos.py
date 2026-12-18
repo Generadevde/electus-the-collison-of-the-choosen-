@@ -1030,6 +1030,63 @@ def _(r):
     return soma(bolhas, fogo_rugido(r, .9, .2) * .8, terra_pedras(r, .9, 25) * .8)
 
 
+# ---------------------------------------------------------------- voz
+# Esforço, dor e queda: pulso de garganta passando por formantes de vogal, com ar. O jogo afina cada lutador num tom.
+
+def voz(r, d, f0, f1, vogais, ar=.25, aspero=.0, pico=.15):
+    """vogais: lista de (formante1, formante2) por onde a boca passa ao longo do som."""
+    n = n_de(d); t = np.arange(n) / SR; u = np.linspace(0, 1, n)
+    tom = rampa_exp(f0, f1, d, .7) * (1 + .02 * filtro(r.uniform(-1, 1, n), 3, 25) * 8) * (1 + .01 * np.sin(TAU * 6 * t))
+    fonte = serra(tom, harm=34) + (serra(tom * .5, harm=20) * aspero if aspero else 0)       # a metade do tom dá a voz rasgada
+    fonte = fonte * (1 - ar * .5) + filtro(r.uniform(-1, 1, n), 400, 7000) * ar * (.6 + .4 * np.abs(serra(tom, harm=6)))
+    y = np.zeros(n); k = len(vogais)
+    for i, (a1, a2) in enumerate(vogais):
+        peso = np.clip(1 - np.abs(u * max(k - 1, 1) - i), 0, 1) if k > 1 else 1.0
+        y += (filtro(fonte, a1 * .82, a1 * 1.2, .3) + filtro(fonte, a2 * .88, a2 * 1.13, .28) * .5 + filtro(fonte, 2400, 3300, .3) * .16 + filtro(fonte, 80, 300) * .25) * peso
+    return y * sino(d, pico, 1.4)
+
+
+A_, O_, U_, E_, H_ = (760, 1200), (520, 900), (360, 750), (560, 1750), (640, 1100)
+
+
+@som('voz_esforco', 4, -21, (.25, .06, .5))
+def _(r):
+    """O 'hã!' de quem desfere um golpe."""
+    b = j(r, 150, .12)
+    return voz(r, j(r, .2, .15), b * 1.25, b * .85, [H_, A_] if r.random() < .5 else [E_, A_], .35, .3, .12)
+
+
+@som('voz_esforco_forte', 4, -19, (.3, .07, .5))
+def _(r):
+    b = j(r, 140, .12)
+    return voz(r, j(r, .36, .12), b * 1.15, b * 1.35, [O_, A_, A_], .3, .55, .35)
+
+
+@som('voz_dor', 4, -20, (.25, .06, .5))
+def _(r):
+    b = j(r, 170, .12)
+    return voz(r, j(r, .24, .15), b * 1.4, b * .8, [A_, O_] if r.random() < .5 else [E_, U_], .3, .35, .08)
+
+
+@som('voz_dor_forte', 3, -18, (.3, .07, .5))
+def _(r):
+    b = j(r, 165, .1)
+    return voz(r, j(r, .42, .1), b * 1.5, b * .7, [A_, A_, O_], .28, .6, .1)
+
+
+@som('voz_morte', 3, -19, (.5, .1, .45))
+def _(r):
+    b = j(r, 150, .1)
+    return voz(r, j(r, .75, .1), b * 1.2, b * .52, [A_, O_, U_, U_], .45, .4, .08)
+
+
+@som('voz_folego', 3, -27)
+def _(r):
+    """Respiração de esforço, na esquiva."""
+    d = j(r, .22)
+    return (filtro(r.uniform(-1, 1, n_de(d)), 500, 1400, .4) + filtro(r.uniform(-1, 1, n_de(d)), 1800, 3200, .4) * .6) * sino(d, .3, 1.5)
+
+
 # ---------------------------------------------------------------- ambiente curto
 
 @som('fogueira', 2, -26)

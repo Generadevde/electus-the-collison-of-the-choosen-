@@ -67,11 +67,11 @@ func montar(p: MatchController) -> void:
 	partida.aviso.connect(avisar)
 	partida.rodada_terminada.connect(func(_v):
 		if partida.jogador and partida.lado_vencedor >= 0:
-			Sons.interface("vitoria" if partida.venceu(partida.jogador) else "derrota", -4.0))
+			Sons.interface("vitoria" if partida.venceu(partida.jogador) else "derrota", -2.0))
 	partida.resolver.eliminado.connect(func(_q, por):
 		if por and por == partida.jogador:
-			Sons.interface("eliminacao", -6.0))
-	partida.onda_iniciada.connect(func(_n): Sons.interface("onda", -4.0))
+			Sons.interface("eliminacao"))
+	partida.onda_iniciada.connect(func(_n): Sons.interface("onda"))
 	partida.pedir_inicio.connect(func():
 		if _escolha:
 			return
@@ -247,6 +247,7 @@ func avisar(txt: String) -> void:
 
 
 func _ao_iniciar(_n: int) -> void:
+	Sons.interface("largada", -4.0)
 	if _resultado:
 		_resultado.queue_free()
 		_resultado = null
@@ -310,6 +311,9 @@ func _ao_terminar(v: Combatente) -> void:
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha.add_theme_constant_override("separation", 14)
 	if not partida.relato.is_empty():
+		var novo: String = "fama" if Array(partida.relato).any(func(x): return x.begins_with("Agora você é")) else "moedas" if Array(partida.relato).any(func(x): return x.begins_with("+")) else ""
+		if novo != "":  # depois da fanfarra de vitória
+			get_tree().create_timer(1.6, true, false, true).timeout.connect(func(): Sons.interface(novo))
 		for x in partida.relato:
 			var rl := Estilo.rotulo(x, 22, Color(0.98, 0.82, 0.42))
 			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -550,7 +554,7 @@ func _atualizar_topo(duelo: bool) -> void:
 	if z and z.encolhendo != _zona_fechando:
 		_zona_fechando = z.encolhendo
 		if _zona_fechando:
-			Sons.interface("alerta", -6.0)
+			Sons.interface("zona")
 	_topo_barra.visible = z != null and not z.terminou()
 	var treino: bool = partida.config.modo == "treino"
 	_topo.visible = duelo or z != null or treino or partida.titulo != ""

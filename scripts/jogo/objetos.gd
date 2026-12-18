@@ -186,7 +186,7 @@ func _estilhacar(i: int, dir: Vector3) -> void:
 	while _pedacos.size() > MAX_PEDACOS:
 		_pedacos.pop_front().queue_free()
 	Efeitos.rajada(self, centro, {"aditiva": false, "n": 14, "cor": Color(cor.lightened(0.35), 0.55), "vel": 2.2, "grav": -0.2, "tam": 0.9, "tam_ini": 0.4, "tam_fim": 1.3, "vida": 0.9})
-	Sons.tocar(c, "quebra_metal" if feito == "metal" else "quebra")
+	Sons.tocar(c, {"metal": "quebra_metal", "pedra": "quebra_pedra", "vidro": "quebra_vidro"}.get(feito, "quebra"), -5.0 if feito in ["pano", "palha"] else 0.0)
 
 
 static func _material(feito: String, cor: Color, tom: int) -> StandardMaterial3D:

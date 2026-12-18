@@ -76,6 +76,7 @@ func montar(m: Dictionary, t_visual: Tema = null, clima_pedido := {}) -> void:
 		else:
 			_piso_grama(t)
 		_aguas()
+	_som_do_chao()
 	atualizar_modulos()
 	cozer_navegacao()
 
@@ -499,6 +500,20 @@ func _piso_grama(t: float) -> void:
 		if tipo != "":
 			flores.peca(Aparencia.K + tipo + ".glb", Vector3(p.x, altura(p), p.y), _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(0.8, 1.4))
 	flores.construir(self, false, 45.0)
+
+
+## Diz aos sons em que chão se pisa aqui: pedra, metal, grama, areia, terra ou neve, e onde há água.
+func _som_do_chao() -> void:
+	var chao: Dictionary = mapa.get("ground", {})
+	var piso := "passo_grama"
+	if mapa.floor == "pedra" and relevo == null:
+		piso = "passo_metal" if tema.pele == "futurista" else "passo_pedra"
+	elif chao.get("grass", 1.0) < 0.15:
+		piso = "passo_areia" if Color(chao.get("soil", "#000000")).get_luminance() > 0.3 else "passo_terra"
+	if clima and clima.atual.get("snow", 0.0) > 0.3:
+		piso = "passo_neve"
+	Sons.piso = piso
+	Sons.aguas = mapa.get("water", []).map(func(a): return [Vector2(a.center_xz[0], a.center_xz[1]), float(a.radius_m)])
 
 
 ## Lagos rasos, que se atravessa a pé: um disco de água; a margem é o próprio relevo.

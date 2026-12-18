@@ -70,7 +70,8 @@ static func botao(txt: String, acao: Callable, largo := 0) -> Button:
 	var b := Button.new()
 	b.text = txt
 	b.custom_minimum_size = Vector2(largo, 46)
-	b.pressed.connect(func(): Sons.interface("clique", -10.0))
+	b.pressed.connect(func(): Sons.interface("clique", -4.0))
+	b.mouse_entered.connect(func(): if not b.disabled: Sons.interface("foco", -6.0))
 	b.pressed.connect(acao)
 	return b
 

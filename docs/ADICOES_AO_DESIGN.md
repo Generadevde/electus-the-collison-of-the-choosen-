@@ -91,3 +91,8 @@ Detalhes propostos por mim, em resposta à pergunta do autor sobre o começo e a
 - **Mistura**: uma magia pode ter um segundo elemento. Cada um entra com 60% da força, por 25% mais energia; dez pares têm nome e regra próprios (magma, nevasca, trovão…). Entrou junto com o sistema de magias por receita.
 - **Módulos**: peças extras que se instalam numa arma pronta (mira holográfica, luneta, silenciador, módulo flamejante…). Um ou dois encaixes conforme a raridade, um só de elemento por arma. Compram-se como projeto na ferraria ou aprendem-se desmontando uma arma que tenha. Entrou junto com a forja.
 
+
+## Som (17/12/2026)
+
+- Todo o som do jogo é sintetizado por programas do projeto (`tools/audio/`), sem gravação externa: efeitos com variações, três temas musicais em camadas (medieval, contemporâneo, futurista), menu, mapa do mundo, vitória, derrota, ambientes e clima.
+- Regra de uso: cada arma escolhe o som pelo que ela é (família, tema, peças e módulos, como o silenciador); cada magia soma o som da forma ao do elemento; o passo sai do chão do mapa. Bots e jogador soam pela mesma regra.

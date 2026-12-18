@@ -20,6 +20,7 @@ static func se_pedido(m: Node, op: Dictionary) -> void:
 		p.limite = float(op.get("limite", "900"))
 		p._lendarias = op.get("auditar", "") == "lendarias"
 		if op.has("auditar"):
+			Sons.contar = true
 			p._uso = {"magias": {}, "elementos": {}, "ativas": {}, "modos": {}, "passivas": {}, "modulos": {}, "forjadas": {}, "raridades": {}, "tiros": 0}
 		m.add_child(p)
 
@@ -118,5 +119,7 @@ func _sair(txt: String, codigo: int) -> void:
 	print("AUTO ", "OK " if codigo == 0 else "FALHA ", txt)
 	for k in _uso:
 		print("USO ", k, " ", JSON.stringify(_uso[k]))
+	if Sons.contar:
+		print("USO sons ", JSON.stringify(Sons.tocados))
 	set_physics_process(false)
 	get_tree().quit(codigo)

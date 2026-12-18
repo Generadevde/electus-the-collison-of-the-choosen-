@@ -1,6 +1,8 @@
 class_name Sons
 extends RefCounted
-## Sons curtos sintetizados por código (nenhum arquivo externo), em cache.
+## Efeitos sonoros. Os arquivos de assets/electus/audio/sfx são sintetizados por tools/audio/gerar_efeitos.py
+## (nenhuma gravação externa), com duas a quatro variações de cada som. As receitas abaixo são a reserva:
+## valem para um nome sem arquivo.
 
 const TAXA := 22050
 static var _cache := {}
@@ -82,32 +84,153 @@ static func fluxo(nome: String) -> AudioStreamWAV:
 	return w
 
 
+const PASTA := "res://assets/electus/audio/sfx/"
+## Nomes antigos que continuam valendo.
+const APELIDOS := {"passo": "passo_terra", "laser": "laser_pistola", "tiro": "tiro_pistola", "disparo": "fm_projetil", "feixe": "fm_feixe", "ativa": "fm_preparo",
+	"mg_fogo": "mg_fogo_impacto", "mg_gelo": "mg_gelo_impacto", "mg_raio": "mg_raio_impacto", "mg_natureza": "mg_natureza_impacto", "mg_vento": "mg_vento_impacto",
+	"mg_terra": "mg_terra_impacto", "mg_luz": "mg_luz_impacto", "mg_sombra": "mg_sombra_impacto"}
+## Até onde se ouve: [distância de volume cheio, distância máxima], pelo começo do nome. O resto usa PADRAO.
+const ALCANCE := {"voz": [6.0, 40.0], "passo": [3.5, 24.0], "roupa": [3.0, 16.0], "guarda": [5.0, 30.0], "sacar": [4.0, 24.0], "pente": [4.0, 24.0], "modo": [3.0, 16.0], "vazio": [3.0, 16.0],
+	"tiro_silenciado": [4.0, 22.0], "tiro": [16.0, 130.0], "laser": [14.0, 110.0], "explosao": [18.0, 140.0], "estrondo": [16.0, 120.0], "mg_raio_impacto": [16.0, 120.0]}
+const PADRAO := [8.0, 60.0]
 const MAX_VOZES := 28         ## acima disto só tocam os sons importantes
-const COMUNS := ["passo", "passo_metal", "sopro", "esquiva", "guarda", "usar"]
-static var piso := "passo"    ## som de passo do chão da arena
+const TETO_VOZES := 56        ## acima disto não toca mais nada
+const COMUNS := ["voz_esforco", "voz_folego", "passo", "roupa", "sopro", "esquiva", "guarda", "usar", "fm_voa", "queimando", "bala_parede"]
+static var piso := "passo_terra"    ## som de passo do chão da arena
+static var aguas: Array = []        ## [centro, raio] dos lagos rasos da arena
 static var _vozes := 0
+static var contar := false          ## para conferir: anota em `tocados` cada som que toca
+static var tocados := {}
+static var _arquivos := {}    ## nome -> caminhos das variações
+static var _ultimo := {}      ## nome -> variação tocada por último
+static var _lidos := false
+static var _fila: Array = []
+static var _prontos := {}
 
 
 static func _tela() -> bool:
 	return DisplayServer.get_name() != "headless"
 
 
+static func _ler() -> void:
+	_lidos = true
+	for f in ResourceLoader.list_directory(PASTA):
+		if f.ends_with(".ogg"):
+			var nome := f.get_basename().rsplit("_", true, 1)[0]
+			if not _arquivos.has(nome):
+				_arquivos[nome] = []
+			_arquivos[nome].append(PASTA + f)
+	for l in _arquivos.values():
+		_fila.append_array(l)
+
+
+## Carrega mais alguns arquivos por quadro (a Trilha chama), para o primeiro uso de cada som não travar o jogo.
+static func aquecer(quantos := 4) -> void:
+	if not _tela():
+		return   # sem tela não há o que ouvir, e os testes não esperam por isto
+	if not _lidos:
+		_ler()
+	for k in mini(quantos, _fila.size()):
+		var c: String = _fila.pop_back()
+		_prontos[c] = load(c)
+
+
+static func nome_real(nome: String) -> String:
+	if not _lidos:
+		_ler()
+	return APELIDOS[nome] if not _arquivos.has(nome) and APELIDOS.has(nome) else nome
+
+
+## Todos os sons que existem (arquivo ou receita).
+static func nomes() -> Array:
+	if not _lidos:
+		_ler()
+	var l := _arquivos.keys()
+	for k in RECEITAS:
+		if not l.has(k):
+			l.append(k)
+	return l
+
+
+static func existe(nome: String) -> bool:
+	nome = nome_real(nome)
+	return _arquivos.has(nome) or RECEITAS.has(nome)
+
+
+static func variacoes(nome: String) -> int:
+	return _arquivos.get(nome_real(nome), []).size()
+
+
+## Uma variação do som, nunca a mesma duas vezes seguidas.
+static func som(nome: String) -> AudioStream:
+	nome = nome_real(nome)
+	var l: Array = _arquivos.get(nome, [])
+	if l.is_empty():
+		return fluxo(nome)
+	var i := randi() % l.size()
+	if l.size() > 1 and i == _ultimo.get(nome, -1):
+		i = (i + 1) % l.size()
+	_ultimo[nome] = i
+	if not _prontos.has(l[i]):
+		_prontos[l[i]] = load(l[i])
+	return _prontos[l[i]]
+
+
+## O "momento" que o jogador pode trocar por um som dele (AudioProprio.GATILHOS) para este som.
+const MOMENTOS := {"corte": "impacto", "pancada": "impacto", "impacto": "impacto", "bloqueio": "bloqueio", "sopro_pesado": "sopro_pesado", "sopro": "sopro",
+	"tiro": "disparo", "laser": "disparo", "apanhar": "apanhar", "cura": "cura", "escudo_recarga": "cura"}
+
+
+static func momento(nome: String) -> String:
+	var melhor := ""
+	for k in MOMENTOS:
+		if nome.begins_with(k) and k.length() > melhor.length():
+			melhor = k
+	return MOMENTOS.get(melhor, nome)
+
+
+## Som do passo neste ponto: o chão da arena, ou água dentro de um lago.
+static func passo_em(pos: Vector3) -> String:
+	var p := Vector2(pos.x, pos.z)
+	for a in aguas:
+		if p.distance_to(a[0]) < a[1]:
+			return "passo_agua"
+	return piso
+
+
+static func _alcance(nome: String) -> Array:
+	var melhor := ""
+	for k in ALCANCE:
+		if nome.begins_with(k) and k.length() > melhor.length():
+			melhor = k
+	return ALCANCE.get(melhor, PADRAO)
+
+
 ## Som posicional no nó; some ao terminar. O arquivo do jogador, se houver um para este som, vale no lugar.
-static func tocar(no: Node3D, nome: String, volume_db := 0.0) -> void:
+static func tocar(no: Node3D, nome: String, volume_db := 0.0, tom := 1.0) -> void:
 	if not _tela() or not no.is_inside_tree():
 		return
 	if nome == "passo":
 		nome = piso
-	if _vozes >= MAX_VOZES and nome in COMUNS:
+	nome = nome_real(nome)
+	if _vozes >= MAX_VOZES and COMUNS.any(func(c): return nome.begins_with(c)) or _vozes >= TETO_VOZES:
 		return
-	var meu := AudioProprio.para(nome)
+	var a := _alcance(nome)
+	var cam := no.get_viewport().get_camera_3d()
+	if cam and cam.global_position.distance_squared_to(no.global_position) > a[1] * a[1]:
+		return   # longe demais para ouvir: nem cria
+	if contar:
+		tocados[nome] = tocados.get(nome, 0) + 1
+	var meu := AudioProprio.para(momento(nome))
 	var p := AudioStreamPlayer3D.new()
-	p.stream = fluxo(nome) if meu.is_empty() else meu.fluxo
+	p.stream = som(nome) if meu.is_empty() else meu.fluxo
 	p.volume_db = volume_db + (0.0 if meu.is_empty() else linear_to_db(maxf(meu.volume, 0.001)))
 	p.bus = "Combate"
-	p.pitch_scale = randf_range(0.93, 1.07)
-	p.unit_size = 8.0
-	p.max_distance = 60.0
+	p.pitch_scale = tom * randf_range(0.95, 1.05)
+	p.unit_size = a[0]
+	p.max_distance = a[1]
+	p.attenuation_filter_cutoff_hz = 9000.0
+	p.attenuation_filter_db = -18.0
 	no.add_child(p)
 	p.position.y = 1.2
 	_vozes += 1
@@ -116,17 +239,103 @@ static func tocar(no: Node3D, nome: String, volume_db := 0.0) -> void:
 	p.play()
 
 
+## Som solto num ponto do mundo, sem dono.
+static func tocar_em(no: Node, pos: Vector3, nome: String, volume_db := 0.0, tom := 1.0) -> void:
+	if not _tela() or not no.is_inside_tree():
+		return
+	var m := Node3D.new()
+	m.position = pos - Vector3.UP * 1.2
+	(no.get_tree().current_scene if no.get_tree().current_scene else no.get_tree().root).add_child(m)
+	tocar(m, nome, volume_db, tom)
+	m.create_tween().tween_callback(m.queue_free).set_delay(4.0)
+
+
 ## Som sem posição: botões, avisos, vitória e derrota.
 static func interface(nome: String, volume_db := 0.0) -> void:
 	if not _tela():
 		return
 	var arvore := Engine.get_main_loop() as SceneTree
-	var meu := AudioProprio.para(nome)
+	nome = nome_real(nome)
+	var meu := AudioProprio.para(momento(nome))
 	var p := AudioStreamPlayer.new()
-	p.stream = meu.fluxo if not meu.is_empty() else load("res://assets/electus/audio/%s.ogg" % nome) if nome in ["vitoria", "derrota"] else fluxo(nome)
+	p.stream = meu.fluxo if not meu.is_empty() else load("res://assets/electus/audio/%s.ogg" % nome) if nome in ["vitoria", "derrota"] else som(nome)
 	p.volume_db = volume_db + (0.0 if meu.is_empty() else linear_to_db(maxf(meu.volume, 0.001)))
 	p.bus = "Interface"
 	p.process_mode = Node.PROCESS_MODE_ALWAYS
 	arvore.root.add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+
+
+# --- Que som cada arma faz ---
+
+const LEVES := ["curta", "adaga", "faca", "punhal_energia", "punhos"]
+const PESADAS := ["pesada", "martelo", "marreta", "marreta_pedra", "marreta_energia", "taco"]
+const LAMINAS := ["lamina", "espada", "espada_osso", "facao", "lamina_energia"]
+const SEM_FIO := ["taco", "cano", "chave", "bloco", "hidrante", "engrenagem", "martelo", "marreta", "maca", "pistao", "pulso", "gravidade"]
+const DE_MADEIRA := ["redonda", "tabuas", "porta", "heraldica"]
+
+
+static func _familia(arma: Dictionary) -> String:
+	return arma.get("build", {}).get("family", arma.get("model", ""))
+
+
+## Nome da forma da peça principal de uma arma forjada ("katana", "ferrolho"...), ou "".
+static func _forma(arma: Dictionary) -> String:
+	var b: Dictionary = arma.get("build", {})
+	if b.is_empty():
+		return ""
+	var f := Forja.familia(b.family)
+	return String(b.parts.get(f.get("main", ""), "")).get_slice("@", 0)
+
+
+static func de_balanco(arma: Dictionary) -> String:
+	var f := _familia(arma)
+	if f in LEVES:
+		return "sopro_leve"
+	if f in PESADAS or arma.get("windup_s", 0.0) > 0.45:
+		return "sopro_pesado"
+	if f in LAMINAS and not _forma(arma) in SEM_FIO:
+		return "sopro_lamina"
+	return "sopro"
+
+
+static func de_acerto(arma: Dictionary) -> String:
+	var f := _familia(arma)
+	if arma.get("kind", "") == "projectile":
+		return "impacto"
+	if f in PESADAS or _forma(arma) in SEM_FIO:
+		return "pancada"
+	if f in LAMINAS or f in LEVES and f != "punhos":
+		return "corte"
+	return "impacto"
+
+
+static func de_bloqueio(arma_de_quem_defende: Dictionary) -> String:
+	return "bloqueio_madeira" if _familia(arma_de_quem_defende) == "escudo" and _forma(arma_de_quem_defende) in DE_MADEIRA else "bloqueio"
+
+
+static func de_saque(arma: Dictionary) -> String:
+	if arma.get("kind", "") == "projectile":
+		return "sacar_arma" if not _familia(arma) in ["besta", "besta_leve", "cajado"] else "sacar"
+	return "sacar_lamina" if de_balanco(arma) == "sopro_lamina" or _familia(arma) in ["curta", "adaga", "faca"] else "sacar"
+
+
+static func de_tiro(arma: Dictionary) -> String:
+	var f := _familia(arma)
+	var forma := _forma(arma)
+	if f in ["besta", "besta_leve"]:
+		return "tiro_besta"
+	if f == "cajado" or f == "" or arma.has("magia"):   # cajados, criaturas e torretas: o tiro é mágico
+		return "fm_projetil"
+	if arma.get("quiet", false):
+		return "tiro_silenciado"
+	var rajada: bool = arma.get("auto", false) or int(arma.get("burst", 1)) > 1
+	var pesado: bool = arma.get("projectile", {}).has("splash_m") or forma == "trilhos"
+	if arma.get("build", {}).get("theme", "") == "futurista" or f == "rifle" or forma.contains("laser") or forma.contains("orbe"):
+		return "laser_pesado" if pesado else "laser_rajada" if rajada else "laser_pistola" if f == "pistola" else "laser_fuzil"
+	if pesado:
+		return "tiro_pesado"
+	if f == "espingarda":
+		return "tiro_espingarda"
+	return "tiro_rajada" if rajada else "tiro_pistola" if f == "pistola" else "tiro_fuzil"

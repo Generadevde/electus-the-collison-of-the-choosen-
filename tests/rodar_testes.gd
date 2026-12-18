@@ -1,5 +1,5 @@
 extends SceneTree
-## Executa tests/teste_*.gd. Uso: tools/testar.sh  (ou -- --so=nome para um arquivo)
+## Executa tests/teste_*.gd. Uso: tools/testar.sh  (ou -- --so=nome para um arquivo; --so=a,b para vários)
 
 
 func _initialize() -> void:
@@ -15,7 +15,7 @@ func _initialize() -> void:
 	var ruins := 0
 	var verif := 0
 	for f in DirAccess.get_files_at("res://tests"):
-		if not (f.begins_with(prefixo) and f.ends_with(".gd")) or (so != "" and not f.contains(so)):
+		if not (f.begins_with(prefixo) and f.ends_with(".gd")) or (so != "" and not Array(so.split(",")).any(func(x): return f.contains(x))):
 			continue
 		var script: GDScript = load("res://tests/" + f)
 		if script == null or not script.can_instantiate():

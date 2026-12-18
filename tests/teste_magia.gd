@@ -14,6 +14,10 @@ func _cena(equipes := []) -> Node:
 		c.controlador = null
 		if i > 0:
 			c.estado.equipar_magias([])  # sem magia automática sorteada no alvo
+		# ...nem o que ela já fez nos três passos acima (um domo automático durava a prova inteira e comia o dano)
+		c.estado.escudo = 0
+		c.estado.escudo_s = 0.0
+		c.estado.vida = c.estado.vida_max
 		c.global_position = Vector3(-18 + i * 12, 0, -20)
 		if not equipes.is_empty():
 			c.estado.equipe = equipes[i]

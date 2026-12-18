@@ -17,7 +17,7 @@ Todo modelo, textura, som ou animação que não foi feito dentro do projeto ent
 | `addons/edgeflux_fx`, `blastlux_fx`, `terralux_fx` | Efeitos visuais | Os três | "Free Godot 4 VFX", gennai, github.com/kai777123/godot-4-free-vfx | 0 | MIT (texto em cada pasta) |
 | `assets/electus/futurista/{terraco,escada,escada_alta,piso}.glb` | Andares do tema futurista | Estação e tema futurista | Próprio: `tools/blender/modelar_niveis.py` | 0 | Do projeto |
 | `assets/electus/campo/` (19 peças) | Cenário de campo e vila | Medieval | Próprio: `tools/blender/modelar_campo.py` | 0 | Do projeto |
-| `assets/electus/audio/{chuva,vento,trovao}.ogg` | Sons do clima | Os três | Próprio, por síntese: `tools/gerar_sons_clima.py` | 0 | Do projeto |
+| `assets/electus/audio/{chuva,vento,trovao}.ogg` | Sons do clima | Os três | Próprio, por síntese: `tools/audio/gerar_ambientes.py` | 0 | Do projeto |
 
 **Tripo, em 17/12/2026:** 940 créditos no total (saldo de 2280 para 1340, conferido no site); o autor autorizou até 1.000. Variações feitas sem custo a partir das mesmas peças: espada larga, escudo-torre, machado de duas mãos, besta leve, três tamanhos de pedra, poção vermelha e as cores dos inimigos.
 
@@ -35,7 +35,7 @@ O texto da licença do KayKit está em cada pasta (`LICENSE.txt`).
 | `assets/electus/contemporaneo/` (32 peças de rua, 7 armas de hoje e 3 de energia) | Blender, por `tools/blender/modelar_contemporaneo.py` |
 | `assets/electus/forja/` (194 componentes de armas, armaduras e relíquias; texturas de aço, madeira, couro e manchas; shader) | Blender, por `tools/blender/modelar_pecas.py` e `tools/blender/texturas_forja.py`; nada baixado |
 | `assets/electus/guardiao/` (chefe e marreta) | Blender, por `tools/blender/modelar_guardiao.py`; usa o esqueleto e as animações do Knight do KayKit (CC0) |
-| `assets/electus/audio/` (trilha, ambientes, vitória e derrota) | Composto e sintetizado por `tools/gerar_musica.py`, sem gravação externa |
+| `assets/electus/audio/` (trilha dos três temas, menu, mundo, ambientes, vitória e derrota) | Composto e sintetizado por `tools/audio/gerar_musicas.py` e `tools/audio/gerar_ambientes.py`, sem gravação externa |
 | `assets/electus/icones/` | Imagens dos próprios modelos, por `tools/gerar_icones.gd` |
-| Sons do combate | Sintetizados por código em `scripts/visual/sons.gd` |
+| `assets/electus/audio/sfx/` (143 efeitos, 402 arquivos) | Sintetizados por `tools/audio/gerar_efeitos.py`, sem gravação externa; `scripts/visual/sons.gd` guarda receitas de reserva |
 | Céu, marcas de alcance, guarda, rastros e partículas | Shaders e código em `scripts/visual/` |

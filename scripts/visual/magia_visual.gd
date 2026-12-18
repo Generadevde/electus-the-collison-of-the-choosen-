@@ -40,11 +40,31 @@ static func _fora(no: Node, pos: Vector3) -> bool:
 
 
 static func _som(no: Node, pos: Vector3, nome: String, vol := 0.0) -> void:
+	if Efeitos.sem_tela() or not no.is_inside_tree():
+		return
 	var m := Node3D.new()
-	m.position = pos
+	m.position = pos - Vector3.UP * 1.2
 	Efeitos._palco(no).add_child(m)
 	Sons.tocar(m, nome, vol)
-	m.create_tween().tween_callback(m.queue_free).set_delay(2.5)
+	m.create_tween().tween_callback(m.queue_free).set_delay(4.0)
+
+
+## Som de uma magia: o da forma (`forma`, se houver) mais o do elemento em `quando` ("lancar", "impacto" ou "area").
+## Na mistura o segundo elemento soa junto, mais baixo, e os pares com som próprio (magma, vapor) entram por cima.
+static func som(no: Node, pos: Vector3, m: Dictionary, quando: String, vol := 0.0, forma := "") -> void:
+	if m.has("eco"):
+		return
+	if forma != "":
+		_som(no, pos, forma, vol)
+	if not m.has("recipe"):
+		return
+	_som(no, pos, "mg_%s_%s" % [tipo(m), quando], vol)
+	var outro: String = String(m.recipe.get("element2", "")).trim_prefix("element.")
+	if outro != "" and outro != tipo(m):
+		_som(no, pos, "mg_%s_%s" % [outro, quando], vol - 5.0)
+		var par: String = Magia.elemento(m).get("blend", "")
+		if quando == "impacto" and par != "" and Sons.existe("mg_" + par):
+			_som(no, pos, "mg_" + par, vol - 2.0)
 
 
 # --- Materiais e malhas ---
@@ -551,7 +571,7 @@ static func impacto(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
 				ts = [_em_pe(pe, raio * 3.4, raio * 0.8)] + _roda(no, pe, raio * 0.6, 6, 1.0, 2.2, 0.28)
 			_brotar(no, _varias(x.peca, _mat_peca(m), ts), 0.45)
 			_estouro_molde(no, pos, raio, m)
-	_som(no, pos, "mg_" + tipo(m), (-2.0 if raio > 1.0 else -10.0) - (6.0 if m.has("eco") else 0.0))
+	som(no, pos, m, "impacto", 0.0 if raio > 1.0 else -7.0)
 	var m2 := _eco(m)
 	if not m2.is_empty():
 		impacto(no, pos, raio * 0.7, m2)
@@ -620,7 +640,7 @@ static func onda(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
 	if not m2.is_empty():
 		onda(no, pos, raio * 0.72, m2)
 		return
-	_som(no, pos, "mg_" + tipo(m))
+	som(no, pos, m, "impacto", 0.0, "fm_pulso")
 
 
 # --- Cone ---
@@ -672,7 +692,7 @@ static func cone(no: Node, de: Vector3, dir: Vector3, alcance: float, arco: floa
 	if not m2.is_empty():
 		cone(no, de, dir, alcance * 0.75, arco * 0.7, m2)
 		return
-	_som(no, de, "mg_" + tipo(m))
+	som(no, de, m, "lancar", 0.0, "fm_cone")
 
 
 ## Peças espalhadas num leque, maiores ao longe e tombadas para a frente.
@@ -766,7 +786,7 @@ static func zona(no: Node, pos: Vector3, raio: float, dura: float, m: Dictionary
 	if pecas:
 		n.add_child(pecas)
 		_crescer(pecas, pos)
-	_som(no, pos, "mg_" + tipo(m), -3.0)
+	som(no, pos, m, "area", 0.0, "fm_area")
 	return n
 
 
@@ -820,12 +840,14 @@ static func tique(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
 	if not m2.is_empty() and not _fora(no, pos):  # área misturada: o segundo elemento estoura a cada tique
 		var q := randf() * TAU
 		impacto(no, pos + Vector3(cos(q), 0.3, sin(q)) * raio * 0.6 * sqrt(randf()), 0.8, m2)
+	if not _fora(no, pos) and randf() < 0.4:
+		som(no, pos, m, "area", -5.0)
 	if tipo(m) != "raio" or _fora(no, pos):
 		return
 	var a := randf() * TAU
 	var p := pos + Vector3(cos(a), 0, sin(a)) * raio * 0.8 * sqrt(randf())
 	_raios(no, [[p + Vector3(randf_range(-1, 1), 9, randf_range(-1, 1)), p]], Color(m.color), 0.16, 0.1)
-	_som(no, p, "mg_raio", -14.0)
+	_som(no, p, "mg_raio_lancar", -6.0)
 
 
 # --- Parede ---
@@ -919,7 +941,7 @@ static func parede(no: Node, pontos: Array, dir: Vector3, passo: float, alto: fl
 			_crescer(x, meio, 0.35)
 	if tipo(m) in ["gelo", "natureza", "terra"]:
 		Efeitos.choque(no, meio, 2.5)
-	_som(no, meio, "mg_" + tipo(m))
+	som(no, meio, m, "lancar", 0.0, "fm_parede")
 	return n
 
 
@@ -934,7 +956,7 @@ static func quebrar(no: Node, pontos: Array, m: Dictionary) -> void:
 			_folhas(no, p + Vector3.UP, 14, 4.0)
 		else:
 			Efeitos.rajada(no, p + Vector3.UP, {"n": 16, "cor": Color(0.8, 0.95, 1.0), "vel": 5.0, "tam": 0.2, "grav": 9.0, "vida": 0.7, "raio": 0.6})
-	_som(no, pontos[pontos.size() / 2], "quebra")
+	_som(no, pontos[pontos.size() / 2], "quebra_pedra")
 
 
 ## Some com calma: apaga o chão, recolhe as peças e deixa as últimas partículas terminarem.
@@ -995,7 +1017,7 @@ static func rastro(no: Node, c: Node3D, m: Dictionary) -> Node3D:
 			n.add_child(emissor({"nuvem": x.nuvem, "n": 56, "vida": 0.65, "cor": x.cor, "vel": 0.9, "abertura": 180.0, "tam": 1.4, "raio": 0.45, "tam_ini": 0.7, "tam_fim": 1.0}))
 			n.add_child(emissor({"n": 24, "vida": 0.6, "cor": x.brilho, "vel": 1.4, "abertura": 180.0, "tam": 0.13, "raio": 0.5}))
 	n.set_meta("rastro", {"m": m, "de": c.global_position})
-	_som(no, c.global_position, "mg_" + tipo(m), -3.0)
+	som(no, c.global_position, m, "lancar", 0.0, "fm_avanco")
 	return n
 
 
@@ -1095,7 +1117,7 @@ static func feixe(no: Node, m: Dictionary) -> Node3D:
 	var fim := emissor({"n": 22, "vida": 0.35, "cor": cor.lerp(Color.WHITE, 0.4), "vel": 4.0, "abertura": 180.0, "tam": 0.14, "raio": 0.1})
 	fim.name = "Fim"
 	n.add_child(fim)
-	_som(no, n.global_position, "mg_" + tipo(m))
+	som(no, n.global_position, m, "lancar")
 	return n
 
 
@@ -1103,7 +1125,7 @@ static func mover_feixe(n: Variant, de: Vector3, ate: Vector3) -> void:
 	if n == null or not is_instance_valid(n) or de.distance_to(ate) < 0.05:
 		return
 	if not n.has_meta("de"):
-		_som(n, de, "feixe")
+		_som(n, de, "fm_feixe")
 	n.set_meta("de", de)
 	n.set_meta("ate", ate)
 	var y := (ate - de).normalized()
@@ -1166,7 +1188,7 @@ static func armadilha(no: Node, pos: Vector3, m: Dictionary) -> Node3D:
 	var pecas := _varias(_nome_peca(m), _mat_peca(m), _roda(no, pos, m.trap.radius_m * 0.7, 5, 0.14, 0.26, 1.4 if tipo(m) != "vento" else 2.4, 0.4))
 	n.add_child(pecas)
 	_crescer(pecas, pos)
-	_som(no, pos, "mg_" + tipo(m), -8.0)
+	_som(no, pos, "fm_armadilha")
 	return n
 
 

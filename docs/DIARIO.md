@@ -153,3 +153,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - `PartidaAutomatica` ganhou `--auditar` e `--auditar=lendarias`, que imprimem linhas `USO` com o que os bots usaram.
 - Testes: `test_modulos` em `tests/teste_forja.gd` (todo módulo em fuzil e em lâmina, limites, sorteio, luta, ferraria). Jogador maluco: seis sementes sem erro novo.
 
+## 17/12/2026 — Parte sonora refeita
+
+- `tools/audio/`: `sint.py` (síntese com numpy), `gerar_efeitos.py` (143 efeitos), `gerar_musicas.py` (13 faixas) e `gerar_ambientes.py` (6 laços). Rodar com `blender -b --python tools/audio/<arquivo>.py`. Saíram `tools/gerar_musica.py` e `tools/gerar_sons_clima.py`.
+- `Sons` toca os arquivos de `assets/electus/audio/sfx` (variações, alcance por tipo, apelidos dos nomes antigos) e escolhe o som pela arma (`de_tiro`, `de_balanco`, `de_acerto`, `de_bloqueio`, `de_saque`) e pelo chão (`passo_em`). `MagiaVisual.som` junta forma e elemento. `Trilha` ganhou tema contemporâneo, música do mundo e troca com esmaecer.
+- Testes: `test_efeitos_sonoros` em `tests/teste_audio.gd` (todo som pedido no código existe; todo elemento, forma e arma tem o seu). `tools/partidas.sh "--auditar ..."` com janela lista os sons que tocaram.
+- Vozes de esforço, dor e queda (`voz_*`, 21 arquivos). Corrigida a prova intermitente de `teste_magia` (escudo automático de bot antes de a prova começar). Pendente: o autor ouvir e dizer o que trocar; passo de madeira dentro das casas; música de cidade, torneio e chefe.

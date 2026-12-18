@@ -44,6 +44,10 @@ var _guarda := 0.0
 var _loco := Vector2.ZERO
 var _piscar := 0.0
 var _caindo := false
+var _estados_som := {}
+var _voz_s := 0.0            ## até poder soltar a voz de novo
+var _queima_som := 0.0
+var _escudo_ant := 0
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
 var _cor_domo := ""
@@ -211,11 +215,7 @@ func trocar_traje(itens: Array) -> void:
 
 
 func _som_tiro(arma: Dictionary) -> String:
-	var som: String = _info_arma.get("som", "disparo")
-	if som != "tiro" and som != "disparo":
-		return som
-	var f: String = arma.get("build", {}).get("family", arma.get("model", ""))
-	return {"pistola": "tiro_pistola", "fuzil": "tiro_fuzil", "espingarda": "tiro_espingarda", "besta": "tiro_besta", "besta_leve": "tiro_besta"}.get(f, som)
+	return "fm_feixe" if _info_arma.has("feixe") else Sons.de_tiro(arma)
 
 
 func _de_fogo() -> bool:
@@ -242,7 +242,7 @@ func _segurar_arma(e: EstadoCombate, delta: float) -> void:
 		_disparos_vistos = e.disparos
 		_pose.coice = 1.0
 		if _tiro_soou:  # o primeiro tiro soa na janela ativa; os da rajada, aqui
-			Sons.tocar(corpo, _som_tiro(e.armas[e.espaco]), -3.0)
+			Sons.tocar(corpo, _som_tiro(e.armas[e.espaco]))
 		_tiro_soou = true
 	if e.fase != EstadoCombate.Fase.ATIVA:
 		_tiro_soou = false
@@ -250,7 +250,8 @@ func _segurar_arma(e: EstadoCombate, delta: float) -> void:
 	if (tempo > 0.0) != _recarregando:
 		_recarregando = tempo > 0.0
 		var futuro: bool = e.armas[e.espaco].get("build", {}).get("theme", "") == "futurista"
-		Sons.tocar(corpo, "celula" if futuro and not _recarregando else "pente_sai" if _recarregando else "pente_entra", -4.0)
+		var ferrolho: bool = Sons._forma(e.armas[e.espaco]) in ["ferrolho", "escopeta"]
+		Sons.tocar(corpo, ("modo" if _recarregando else "celula") if futuro else "pente_sai" if _recarregando else "ferrolho" if ferrolho else "pente_entra")
 	_pose.recarga = clampf(1.0 - tempo / e.armas[e.espaco].get("reload_s", 1.0), 0.0, 1.0) if tempo > 0.0 else -1.0
 	var estoca := 0.0
 	if not e.a_distancia() and not _info_arma.has("feixe"):
@@ -285,7 +286,7 @@ func _trocar_arma(arma: Dictionary) -> void:
 	_repouso.animation = "Idle" if _de_fogo() else _info_arma.repouso
 	if _fase_ant >= 0:  # trocou de arma no meio da partida: ela sobe da cintura
 		_pose.saque = 1.0
-		Sons.tocar(corpo, "sacar" if _de_fogo() or arma.kind != "melee" else "sacar_lamina", -8.0)
+		Sons.tocar(corpo, Sons.de_saque(arma))
 	_rastro.cor = Color(arma.color) if arma.has("color") else Color(1.0, 0.5, 0.18)
 	for m in _arma.find_children("*", "MeshInstance3D", true, false):
 		m.material_overlay = _brilho_arma
@@ -306,7 +307,7 @@ func atualizar(delta: float) -> void:
 	if arma.get("id", "") != _arma_id:
 		_trocar_arma(arma)
 	if e.modo[e.espaco] != _arma_modo:  # outro modo: muda a marca do golpe no chão
-		Sons.tocar(corpo, "modo", -6.0)
+		Sons.tocar(corpo, "modo")
 		_arma_modo = e.modo[e.espaco]
 		if arma.kind == "melee":
 			_setor_golpe = malha_setor(arma.reach_m, arma.arc_deg)
@@ -342,11 +343,14 @@ func atualizar(delta: float) -> void:
 		_passo += Regras.horizontal(corpo.velocity).length() * delta
 		if _passo > 2.0 * e.escala:
 			_passo = 0.0
-			Sons.tocar(corpo, "passo" if not e.firme else "queda", -14.0 if not e.firme else -6.0)
+			Sons.tocar(corpo, Sons.passo_em(corpo.global_position) if not e.firme else "estrondo", -3.0 if not e.firme else -8.0, 1.0 / sqrt(e.escala))
+			if not e.itens_traje.is_empty() and not e.firme:
+				Sons.tocar(corpo, "passo_armadura", -6.0)
 			if e.firme:
 				Efeitos.poeira(corpo)
 	if e.planando and not _caindo:
 		tocar("Jump_Idle", 0.6)
+		Sons.tocar(corpo, "planar", -4.0)
 	_caindo = e.planando
 	for m in _marcas_equipe:
 		m.visible = e.vivo()
@@ -356,6 +360,7 @@ func atualizar(delta: float) -> void:
 			_gelo = 0.0
 			Efeitos.rajada(corpo, corpo.global_position + Vector3.UP * 0.4, {"n": 5, "cor": Color(0.55, 0.85, 1.0), "vel": 0.8, "grav": -0.6, "tam": 0.12, "vida": 0.6, "raio": 0.45})
 	_mostrar_no_corpo("fogo", e.queima_s > 0.0 and e.vivo())
+	_sons_de_estado(e, delta)
 	_mostrar_no_corpo("gelo", e.congelado_s > 0.0 and e.paralisado_cor == "" and e.vivo())
 	_mostrar_no_corpo("paralisia", e.congelado_s > 0.0 and e.paralisado_cor != "" and e.vivo())
 	_arvore.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if e.congelado_s > 0.0 and e.vivo() else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
@@ -424,7 +429,9 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 		EstadoCombate.Fase.ATIVA:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[1] - g[0]) / maxf(arma.active_s, 0.01))
-			Sons.tocar(corpo, _som_tiro(arma) if e.a_distancia() or _info_arma.has("som") else "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
+			Sons.tocar(corpo, _som_tiro(arma) if e.a_distancia() or _info_arma.has("som") else Sons.de_balanco(arma))
+			if not e.a_distancia() and not _info_arma.has("som"):
+				_voz("voz_esforco_forte" if arma.windup_s > 0.45 else "voz_esforco", 0.75 if arma.windup_s > 0.45 else 0.4)
 		EstadoCombate.Fase.RECUPERACAO:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[2] - g[1]) / maxf(arma.recovery_s, 0.01))
@@ -436,11 +443,15 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 			tocar(nome, 0.4 / e.combate.dodge_s)
 			Efeitos.poeira(corpo)
 			Sons.tocar(corpo, "esquiva")
+			_voz("voz_folego", 0.6)
+			if not e.itens_traje.is_empty():
+				Sons.tocar(corpo, "passo_armadura", -3.0)
 		EstadoCombate.Fase.MORTO:
 			_setor.visible = false
 			_arvore.active = false
 			_tocador.play("Death_A", 0.1)
 			Sons.tocar(corpo, "queda")
+			_voz("voz_morte", 1.0, -2.0)
 		EstadoCombate.Fase.USO:
 			tocar("Use_Item", 1.6 / maxf(e.utils[e.util_em_uso].reg.use_s, 0.1), true)
 			Sons.tocar(corpo, "usar")
@@ -451,7 +462,7 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 				MagiaVisual.nas_maos(corpo, _mao_d.global_position, m)
 			else:
 				Efeitos.rajada(corpo, _mao_d.global_position, {"n": 18, "cor": Color(m.color), "vel": 1.2, "grav": -1.0, "tam": 0.13, "vida": m.cast_s + 0.15, "raio": 0.18, "explosao": 0.3})
-			Sons.tocar(corpo, "usar")
+			Sons.tocar(corpo, "fm_preparo", -2.0, clampf(0.5 / maxf(m.cast_s, 0.1), 0.75, 1.5))
 		EstadoCombate.Fase.GUARDA:
 			var g := e.guarda()
 			if g.arc_deg != _arco_atual:
@@ -461,7 +472,7 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 		_:
 			if antes == EstadoCombate.Fase.USO:
 				Efeitos.cura(corpo, e.ultimo_uso == "heal")
-				Sons.tocar(corpo, "cura")
+				Sons.tocar(corpo, "cura" if e.ultimo_uso == "heal" else "escudo_recarga")
 			if antes >= 0 and antes != EstadoCombate.Fase.GUARDA and antes != EstadoCombate.Fase.CONJURA:
 				parar_acao()
 
@@ -486,7 +497,8 @@ func apanhar() -> void:
 	if corpo.estado.livre():
 		_solta = 0.45
 		tocar("PickUp", 2.6, true)
-	Sons.tocar(corpo, "apanhar")
+	var arma_nova: bool = corpo.estado.arma_atual().get("id", "") != _arma_id
+	Sons.tocar(corpo, "apanhar_arma" if arma_nova else "apanhar")
 
 
 ## Câmera colada no corpo (parede atrás): some com o modelo em vez de mostrar por dentro.
@@ -537,6 +549,39 @@ func _mostrar_aura(e: EstadoCombate) -> void:
 		add_child(_aura)
 
 
+## Voz do lutador (esforço, dor, queda), afinada num tom só dele. Não fala por cima de si mesmo.
+func _voz(nome: String, chance := 1.0, volume_db := -4.0) -> void:
+	if _voz_s > 0.0 and nome != "voz_morte" or randf() > chance:
+		return
+	var e := corpo.estado
+	var tom := 0.62 if e.firme else 0.86 + 0.42 * (hash(e.nome) % 100) / 100.0
+	Sons.tocar(corpo, nome, volume_db, tom / sqrt(e.escala))
+	_voz_s = 0.55
+
+
+## Sons do que está acontecendo com o corpo: gelo, paralisia, raízes, fogo, domo e passivas.
+func _sons_de_estado(e: EstadoCombate, delta: float) -> void:
+	_voz_s = maxf(_voz_s - delta, 0.0)
+	var agora := {"gelo": e.congelado_s > 0.0 and e.paralisado_cor == "", "paralisia": e.congelado_s > 0.0 and e.paralisado_cor != "", "raiz": e.preso_s > 0.0, "passiva": e.ligadas.has(true)}
+	if not e.vivo():
+		agora = {}
+	for k in ["gelo", "paralisia", "raiz", "passiva"]:
+		var sim: bool = agora.get(k, false)
+		if sim != _estados_som.get(k, false) and _fase_ant >= 0:
+			var nome: String = {"gelo": ["congelar", "descongelar"], "paralisia": ["paralisado", ""], "raiz": ["preso", ""], "passiva": ["fm_passiva_liga", "fm_passiva_desliga"]}[k][0 if sim else 1]
+			if nome != "" and (sim or e.vivo()):
+				Sons.tocar(corpo, nome)
+		_estados_som[k] = sim
+	if e.queima_s > 0.0 and e.vivo():
+		_queima_som -= delta
+		if _queima_som <= 0.0:
+			_queima_som = 0.45
+			Sons.tocar(corpo, "queimando")
+	else:
+		_queima_som = 0.0
+	_escudo_ant = e.escudo
+
+
 func _mostrar_no_corpo(qual: String, sim: bool) -> void:
 	if sim and not _no_corpo.has(qual):
 		_no_corpo[qual] = MagiaVisual.no_corpo(qual)
@@ -567,12 +612,14 @@ func conjurou(m: Dictionary) -> void:
 	match m.operation:
 		"pulse" when m.has("recipe"):
 			MagiaVisual.onda(corpo, corpo.global_position, m.pulse.radius_m, m)
-		"cone", "zone", "wall", "dash", "beam", "rain", "trap", "summon", "turret", "totem":
-			pass  # o CampoMagico desenha
+		"rain", "summon", "turret", "totem":
+			MagiaVisual.som(corpo, corpo.torso(), m, "lancar", 0.0, {"rain": "fm_chuva", "summon": "fm_invocar", "turret": "fm_torreta", "totem": "fm_torre"}[m.operation])
+		"cone", "zone", "wall", "dash", "beam", "trap":
+			pass  # o CampoMagico desenha e soa
 		"pulse":
 			var fx := Efeitos.vfx(m, "area")
 			Efeitos.pulso(corpo, fx.cor, m.pulse.radius_m, fx.tam, fx.dur)
-			Sons.tocar(corpo, "sopro_pesado" if not corpo.estado.firme else "estrondo")
+			Sons.tocar(corpo, "fm_pulso" if not corpo.estado.firme else "estrondo")
 		"shield":
 			var fa := Efeitos.vfx(m, "aura")
 			if _domo:
@@ -585,15 +632,15 @@ func conjurou(m: Dictionary) -> void:
 				_domo.add_child(MagiaVisual.orbita(m))
 				Efeitos.area(corpo, corpo.global_position, Color(m.color), 1.6)
 			add_child(_domo)
-			Sons.tocar(corpo, "cura")
+			MagiaVisual.som(corpo, corpo.torso(), m, "lancar", -4.0, "fm_escudo")
 		_:
-			Sons.tocar(corpo, "disparo")
+			MagiaVisual.som(corpo, corpo.torso(), m, "lancar", 0.0, "fm_projetil")
 
 
 func pousar() -> void:
 	tocar("Jump_Land", 1.2, true)
 	Efeitos.poeira(corpo)
-	Sons.tocar(corpo, "queda", -8.0)
+	Sons.tocar(corpo, "pouso")
 
 
 func reviver() -> void:
@@ -607,7 +654,7 @@ func reviver() -> void:
 func surgir() -> void:
 	tocar("Spawn_Ground" if not corpo.estado.firme else "Taunt", 1.6 if not corpo.estado.firme else 1.0)
 	Efeitos.area(corpo, corpo.global_position, Color("#8a4bff") if not corpo.estado.firme else Color("#3fd9c2"), 1.2 * corpo.estado.escala)
-	Sons.tocar(corpo, "estrondo" if corpo.estado.firme else "surgir", 0.0 if corpo.estado.firme else -6.0)
+	Sons.tocar(corpo, "estrondo" if corpo.estado.firme else "surgir")
 
 
 func comemorar() -> void:
@@ -646,8 +693,19 @@ func reagir(dano: int, guardado: bool, arma := {}) -> void:
 		m.material_overlay = _brilho
 	Efeitos.impacto(corpo, guardado, dano, arma)
 	Efeitos.numero(corpo, dano, guardado)
-	Sons.tocar(corpo, "bloqueio" if guardado else "impacto")
 	var e := corpo.estado
+	if arma.has("recipe") or String(arma.get("id", "")).begins_with("spell."):
+		Sons.tocar(corpo, "escudo_bate" if guardado or e.escudo > 0 else "impacto", -5.0)  # a magia já soa o próprio impacto
+	elif guardado:
+		Sons.tocar(corpo, Sons.de_bloqueio(e.arma_atual()), -1.0 if dano > 0 else -4.0)
+	elif _escudo_ant > 0:
+		Sons.tocar(corpo, "escudo_bate" if e.escudo > 0 else "escudo_quebra")
+	else:
+		Sons.tocar(corpo, Sons.de_acerto(arma), 2.0 if dano >= 35 else 0.0)
+		if e.vivo():
+			_voz("voz_dor_forte" if dano >= 30 else "voz_dor", 0.85 if dano >= 30 else 0.5)
+		if e.protecao > 0 or not e.itens_traje.is_empty():
+			Sons.tocar(corpo, "impacto_armadura", -7.0)
 	if e.vivo() and not e.em_golpe() and e.fase != EstadoCombate.Fase.ESQUIVA:
 		tocar("Block_Hit" if guardado else "Hit_A", 1.5, true)
 

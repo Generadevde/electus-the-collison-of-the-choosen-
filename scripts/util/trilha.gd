@@ -5,8 +5,9 @@ extends Node
 enum Estado { MENU, EXPLORAR, COMBATE, FINAL, RESULTADO }
 const A := "res://assets/electus/audio/"
 const MUDO := -60.0
+const TEMAS := ["medieval", "contemporaneo", "futurista"]   ## cada um com base, combate e final
 ## volume (dB) de cada camada: base, combate, final
-const CAMADAS := {Estado.EXPLORAR: [-4.0, MUDO, MUDO], Estado.COMBATE: [-6.0, -5.0, MUDO], Estado.FINAL: [-9.0, -5.0, -6.0], Estado.RESULTADO: [-12.0, MUDO, MUDO]}
+const CAMADAS := {Estado.EXPLORAR: [-3.0, MUDO, MUDO], Estado.COMBATE: [-5.0, -1.0, MUDO], Estado.FINAL: [-7.0, -1.0, -2.0], Estado.RESULTADO: [-10.0, MUDO, MUDO]}
 
 var estado := Estado.MENU
 var _musica: AudioStreamPlayer
@@ -14,6 +15,7 @@ var _ambiente: AudioStreamPlayer
 var _sinc: AudioStreamSynchronized
 var _vol := [MUDO, MUDO, MUDO]
 var _tocando := ""
+var _troca: Tween
 var _relogio := 0.0
 var _combate_ate := 0.0
 var _agora := 0.0
@@ -46,6 +48,7 @@ static func avaliar(p: MatchController, em_luta: bool) -> Estado:
 
 
 func _process(delta: float) -> void:
+	Sons.aquecer()
 	_agora += delta
 	_relogio -= delta
 	if _relogio <= 0.0:
@@ -66,14 +69,14 @@ func _decidir() -> void:
 			p.resolver.impacto.connect(_ao_impactar.bind(p))
 	estado = avaliar(p, _agora < _combate_ate)
 	if estado == Estado.MENU or p == null:
-		_por_musica("menu", "musica_menu")
+		var no_mundo: bool = cena != null and cena.scene_file_path.ends_with("Mundo.tscn")
+		_por_musica("mundo" if no_mundo else "menu", "musica_menu")
 		_por_ambiente("ambiente_medieval")
 		return
-	var pele := "futurista" if p.tema.pele == "futurista" else "medieval"
+	var pele: String = p.tema.pele if p.tema.pele in TEMAS else "medieval"
 	var luta := estado in [Estado.COMBATE, Estado.FINAL] and not AudioProprio.para("musica_combate").is_empty()
 	_por_musica(pele, "musica_combate" if luta else "musica_partida")
 	_por_ambiente("ambiente_" + pele)
-	Sons.piso = "passo_metal" if pele == "futurista" else "passo"
 
 
 func _ao_impactar(a: Combatente, b: Combatente, _d: int, _g: bool, p: MatchController) -> void:
@@ -85,15 +88,25 @@ func _ao_impactar(a: Combatente, b: Combatente, _d: int, _g: bool, p: MatchContr
 func _por_musica(nome: String, gatilho: String) -> void:
 	var meu := AudioProprio.para(gatilho)
 	var chave := nome if meu.is_empty() else gatilho + str(meu.fluxo.get_instance_id())
+	if _troca != null:
+		return   # a troca em curso decide de novo quando acabar
 	_musica.volume_db = linear_to_db(maxf(meu.volume, 0.001)) if not meu.is_empty() else 0.0
 	if chave == _tocando:
+		return
+	if _tocando != "" and _musica.playing:   # some com a música antiga antes de pôr a nova
+		_troca = create_tween()
+		_troca.tween_property(_musica, "volume_db", -45.0, 0.7)
+		_troca.tween_callback(func():
+			_troca = null
+			_tocando = ""
+			_musica.stop())
 		return
 	_tocando = chave
 	_sinc = null
 	if not meu.is_empty():
 		_musica.stream = meu.fluxo
-	elif nome == "menu":
-		_musica.stream = _laco("menu")
+	elif nome in ["menu", "mundo"]:
+		_musica.stream = _laco(nome)
 	else:
 		_sinc = AudioStreamSynchronized.new()
 		_sinc.stream_count = 3

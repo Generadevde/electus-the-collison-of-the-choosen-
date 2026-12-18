@@ -229,6 +229,7 @@ func atualizar() -> void:
 		if e == "":
 			_lado.add_child(Estilo.principal("Viajar para cá", func():
 				recado = Jornada.viajar(c.pos)
+				Sons.interface("viajar" if recado == "" else "erro")
 				montar()))
 		else:
 			_lado.add_child(_rotulo(e, 18, Color(1, 0.75, 0.5)))
@@ -274,6 +275,7 @@ func _mostrarrecado() -> void:
 
 
 func _fazer(erro: String, certo := "") -> void:
+	Sons.interface("erro" if erro != "" else "confirmar", -3.0)
 	recado = erro if erro != "" else certo
 	atualizar.call_deferred()
 
@@ -290,7 +292,7 @@ func _linha(icone: String, titulo: String, texto: String, acao: Callable, onde: 
 		b.draw_string(f, Vector2(70, 26), titulo, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 80, 19, Color.WHITE)
 		b.draw_string(f, Vector2(70, 48), texto, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 80, 15, CINZA))
 	if acao.is_valid():
-		b.pressed.connect(func(): Sons.interface("clique", -10.0))
+		b.pressed.connect(func(): Sons.interface("clique", -4.0))
 		b.pressed.connect(acao)
 	(onde if onde else _lado).add_child(b)
 
@@ -337,6 +339,7 @@ func _por_janela(v: Control, com_fundo := true) -> void:
 	meio.add_child(p)
 	_janela.add_child(meio)
 	add_child(_janela)
+	Sons.interface("abrir", -4.0)
 
 
 func _fechar() -> void:
@@ -388,6 +391,7 @@ func _oferta(nome: String, texto: String, botao: String, acao: Callable, pode :=
 
 ## Faz e reabre a mesma janela com o recado.
 func _refazer(erro: String, certo: String, tela: Callable) -> void:
+	Sons.interface("erro" if erro != "" else "moedas" if certo.contains("ompr") or certo.contains("end") else "confirmar", -3.0)
 	recado = erro if erro != "" else certo
 	tela.call_deferred()
 

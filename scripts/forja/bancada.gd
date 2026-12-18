@@ -241,8 +241,10 @@ func _tela_criar() -> void:
 	var b := Estilo.principal("%s  ·  %d moedas" % ["Aplicar mudanças" if editando else "Forjar", custo], func():
 		var e := Ferraria.forjar(it)
 		recado = e if e != "" else "%s está na sua mochila." % it.name
+		if e != "":
+			Sons.interface("erro")
 		if e == "":
-			Sons.interface("clique", -4.0)
+			Sons.interface("forjar")
 			it = it.duplicate(true)
 			if not editando:
 				it.uid = "%08x" % _r.randi()
@@ -318,8 +320,9 @@ func _cartao(i: Dictionary, botoes: Array) -> Control:
 	return p
 
 
-func _agir(acao: Callable, certo: String) -> void:
+func _agir(acao: Callable, certo: String, som := "confirmar") -> void:
 	var e: String = acao.call()
+	Sons.interface("erro" if e != "" else som)
 	recado = e if e != "" else certo
 	atualizar.call_deferred()
 
@@ -350,16 +353,16 @@ func _tela_lista(itens: Array) -> void:
 				if dm.text != "Confirmar?":
 					dm.text = "Confirmar?"
 				else:
-					_agir(Ferraria.desmontar.bind(i), "Desmontada. Aprendeu: " + ", ".join(n) if not n.is_empty() else "Desmontada."))
+					_agir(Ferraria.desmontar.bind(i), "Desmontada. Aprendeu: " + ", ".join(n) if not n.is_empty() else "Desmontada.", "desmontar"))
 			bs.append(dm)
-			bs.append(Estilo.botao("Vender  ·  +%d" % Ferraria.preco_venda(i), func(): _agir(Ferraria.vender.bind(i), "Vendida.")))
+			bs.append(Estilo.botao("Vender  ·  +%d" % Ferraria.preco_venda(i), func(): _agir(Ferraria.vender.bind(i), "Vendida.", "moedas")))
 		v.add_child(_cartao(i, bs))
 
 
 func _tela_loja() -> void:
 	var v := _rol()
 	for i in Ferraria.estoque():
-		var b := Estilo.principal("Comprar  ·  %d" % Forja.preco(i), func(): _agir(Ferraria.comprar.bind(i), "Comprada: %s." % i.name))
+		var b := Estilo.principal("Comprar  ·  %d" % Forja.preco(i), func(): _agir(Ferraria.comprar.bind(i), "Comprada: %s." % i.name, "comprar"))
 		b.disabled = Jornada.d.moedas < Forja.preco(i)
 		v.add_child(_cartao(i, [b, _rotulo("%d componentes novos" % Ferraria.novidades(i).size(), 15, CINZA)]))
 
@@ -379,7 +382,7 @@ func _tela_projetos() -> void:
 		else:
 			t.add_child(_rotulo("Usado em: " + ", ".join(Forja.familias(tema).filter(func(f): return f.slots.has(p.encaixe)).map(func(f): return f.name)), 15, CINZA))
 		l.add_child(t)
-		var b := Estilo.botao("%d moedas" % p.preco, func(): _agir(Ferraria.comprar_projeto.bind(p), "Aprendeu: %s." % p.nome), 190)
+		var b := Estilo.botao("%d moedas" % p.preco, func(): _agir(Ferraria.comprar_projeto.bind(p), "Aprendeu: %s." % p.nome, "comprar"), 190)
 		b.disabled = Jornada.d.moedas < p.preco
 		l.add_child(b)
 		v.add_child(l)
