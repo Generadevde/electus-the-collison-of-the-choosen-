@@ -15,6 +15,7 @@ var inclina := 0.0               ## mira para cima ou para baixo, em radianos
 var coice := 0.0                 ## 1 no tiro, cai para 0
 var porte := 0.0                 ## cabo longo: 1 carrega com as duas mãos, 0 deixa a animação do golpe
 var guarda := 0.0                ## 1 com a arma cruzada na frente do corpo
+var saque := 0.0                 ## 1 ao trocar de arma: ela sobe da cintura
 var recarga := -1.0              ## 0 a 1 enquanto recarrega
 var avanco := 0.0                ## estocada com a baioneta
 var _b := {}
@@ -73,7 +74,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if tipo in [Tipo.UMA, Tipo.CAJADO]:
 		var mao := q.get_bone_global_pose(_osso("handslot.r")).origin
 		var em_pe := tipo == Tipo.CAJADO
-		mao += Vector3(0.0, 0.16, 0.12) if em_pe else Vector3(0.08, 0.14, 0.12)
+		mao += (Vector3(0.0, 0.16, 0.12) if em_pe else Vector3(0.08, 0.14, 0.12)) * (1.0 - saque) + Vector3(0.0, -0.1, -0.12) * saque
 		var eixo := Vector3(-0.05, 1.0, 0.12) if em_pe else Vector3(0.22, 0.85, 0.6)
 		_braco(q, "r", _cruzar(q, Transform3D(_punho(q, "r", eixo, Vector3(0.2, -0.15, 1.0)), mao)), Vector3(-0.6, -1.0, -0.4))
 		if guarda > 0.5 and not em_pe:  # a palma esquerda apoia a lâmina
@@ -92,6 +93,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var ombro := q.get_bone_global_pose(_osso("upperarm.r")).origin
 	var meio := (ombro + q.get_bone_global_pose(_osso("upperarm.l")).origin) * 0.5
 	var baixa := sin(clampf(recarga, 0.0, 1.0) * PI) if recarga >= 0.0 else 0.0
+	baixa = maxf(baixa, saque * saque * 1.6)
 	var olho := inclina + coice * 0.09 - baixa * (0.35 if longa else -0.25)
 	var mira := Basis(Vector3.RIGHT, -olho)
 	var w := Transform3D.IDENTITY

@@ -153,6 +153,14 @@ Decidido sem perguntar, para o autor rever jogando:
 - **Erros achados pelo jogador maluco** (`tools/maluco.gd`) e corrigidos: saída para região que não existe nos mundos Pequeno, Médio e Grande (o resto das saídas não era montado); fechar janela da cidade sem corpo pronto; dois cliques seguidos em lutar; "Montar a partida" no Salão aberto de dentro da região abria com a lista de mapas vazia.
 - **Fica em aberto**: de vez em quando o Godot avisa "most reachable polygons" quando um bot pede caminho de fora da malha de navegação, nas lutas do mundo (a luta segue). No pior caso medido (Vastidão, 24, magias, tempestade) o p95 ficou em 17,3 a 17,7 ms, um pouco acima dos 16,7; com e sem armas forjadas dá o mesmo, então não vem da forja. Nos outros casos sobra folga.
 
+### Mistura de elementos, armaduras refeitas e sons de arma (17/12/2026)
+
+- **Mistura** (aprovada pelo autor): a receita aceita um segundo elemento (`element2`). Cada um entra com 60% da força e a magia custa 25% mais energia. Dez pares viram outra coisa, com nome, cor e regra (magma, incêndio, vapor, nevasca, geada, curto-circuito, trovão, espinheiro, crepúsculo, vazio); tudo em `magic.blend` no catálogo. No mundo basta conhecer os dois elementos; não criei a compra da "arte de misturar". Quatro magias prontas novas. Números a avaliar jogando.
+- **Armaduras** refeitas como chapas curvas (casco, viseira, couraça, ombreira, greva) e com tinta mais sóbria. O cabelo volumoso ainda atravessa alguns elmos.
+- **Armas comuns medievais** agora são montadas com as peças da forja, como as outras.
+- **Sons**: tiro próprio para pistola, fuzil, espingarda e besta, pente saindo e entrando, célula das futuristas, troca de modo e saque. Ao trocar de arma, ela sobe da cintura.
+- Texto de "Caçada ao chefe" não cita mais o Guardião de Pedra.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

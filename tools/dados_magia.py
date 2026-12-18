@@ -83,6 +83,22 @@ TOQUES = [
     ('paralisar', 'Paralisar', 'Quem é atingido fica sem se mexer por um instante.', 1.25, {'stun_s': .8, 'immune_s': 5}),
     ('automatica', 'Automática', 'Sai sozinha quando um inimigo chega ao alcance, sem preparo. Demora mais para recarregar.', 1.1, {'cooldown_factor': 1.5}),
 ]
+# Mistura de dois elementos: cada um entra com `share` da força; `own` fica só com o principal; os pares de `pairs` viram outra coisa.
+MISTURA = {'share': .6, 'cost_factor': 1.25,
+    'nouns': {'projectile': 'Orbe', 'cone': 'Sopro', 'pulse': 'Onda', 'zone': 'Campo', 'wall': 'Muralha', 'dash': 'Investida', 'beam': 'Jato', 'rain': 'Chuva', 'trap': 'Armadilha', 'shield': 'Manto', 'summon': 'Elemental', 'turret': 'Torreta', 'totem': 'Pilar', 'passive': 'Dom'},
+    'scaled': ['burn_s', 'slow_pct', 'slow_s', 'freeze_s', 'root_s', 'push_m', 'pull_m', 'shield_factor', 'steal_factor', 'blind_s', 'jump_factor', 'heal_factor', 'reveal_s'],
+    'own': ['solid', 'wall_factor', 'wood_factor', 'guard_break'],
+    'pairs': [{'id': 'blend.' + i, 'elements': ['element.' + a, 'element.' + b], 'name': n, 'text': t, 'color': c, 'params': p} for i, a, b, n, c, t, p in [
+        ('magma', 'fogo', 'terra', 'Magma', '#ff5a1f', 'Queima por mais tempo e quebra a guarda.', {'burn_s': 4.5, 'guard_break': 1, 'solid': 1}),
+        ('incendio', 'fogo', 'vento', 'Incêndio', '#ffb347', 'O fogo passa para quem estiver perto do alvo.', {'burn_s': 2.5, 'burn_spread_m': 3.5}),
+        ('vapor', 'fogo', 'gelo', 'Vapor', '#e8f1f4', 'Nuvem quente que encurta a visão de quem é atingido.', {'blind_s': 3, 'blind_factor': .45, 'freeze_s': 0}),
+        ('nevasca', 'gelo', 'vento', 'Nevasca', '#d6f4ff', 'Lentidão forte e longa, e suga para o meio das áreas.', {'slow_pct': 35, 'slow_s': 3.5}),
+        ('geada', 'gelo', 'terra', 'Geada', '#a9c9d8', 'Deixa lento, quebra a guarda e faz as paredes mais fortes.', {'slow_pct': 30, 'guard_break': 1, 'solid': 1, 'wall_factor': 1.6}),
+        ('curto', 'raio', 'gelo', 'Curto-circuito', '#8fc4ff', 'O salto do raio sai quase com a força inteira e deixa lento.', {'jump_factor': .8}),
+        ('trovao', 'raio', 'vento', 'Trovão', '#c9c2ff', 'Empurra com força e interrompe golpes.', {'push_m': 2.2, 'guard_break': 1}),
+        ('espinheiro', 'natureza', 'terra', 'Espinheiro', '#8fae4a', 'Prende por mais tempo e quebra a guarda.', {'root_s': 1.3, 'guard_break': 1}),
+        ('crepusculo', 'luz', 'sombra', 'Crepúsculo', '#e08ad0', 'Rouba vida e ainda vira escudo, os dois com a força inteira.', {'steal_factor': .35, 'shield_factor': .5}),
+        ('vazio', 'sombra', 'gelo', 'Vazio', '#6f7fd6', 'Lento e com a visão curta, os dois com a força inteira.', {'slow_pct': 35, 'blind_s': 3})]]}
 OPS = ['projectile', 'cone', 'pulse', 'zone', 'wall', 'dash', 'beam', 'rain', 'trap', 'shield', 'summon', 'turret', 'totem', 'passive']
 PRONTAS = [('sopro_dragao', 'fogo', 'cone', '', .4), ('chao_chamas', 'fogo', 'area', 'explodir', .4), ('lanca_gelo', 'gelo', 'projetil', 'ricochetear', .35), ('muralha_glacial', 'gelo', 'parede', 'durar', .4),
            ('esfera_eletrica', 'raio', 'projetil', 'perseguir', .35), ('passo_relampago', 'raio', 'avanco', 'explodir', .4), ('jardim_selvagem', 'natureza', 'area', 'durar', .45), ('circulo_vida', 'natureza', 'onda', 'carregar', .4),
@@ -91,17 +107,22 @@ PRONTAS = [('sopro_dragao', 'fogo', 'cone', '', .4), ('chao_chamas', 'fogo', 'ar
            ('congelar', 'gelo', 'projetil', 'paralisar', .35), ('paralisar', 'raio', 'onda', 'paralisar', .4), ('golem_pedra', 'terra', 'invocacao', '', .45), ('guardiao_mata', 'natureza', 'invocacao', 'dividir', .4),
            ('torreta_brasas', 'fogo', 'torreta', '', .4), ('canhao_gelo', 'gelo', 'torreta', '', .4), ('arvore_vida', 'natureza', 'torre', '', .4), ('pira_guerra', 'fogo', 'torre', '', .4),
            ('pes_vento', 'vento', 'passiva', '', .5), ('pacto_sombrio', 'sombra', 'passiva', '', .5), ('faisca_vigia', 'raio', 'projetil', 'automatica', .3), ('reflexo_pedra', 'terra', 'escudo', 'automatica', .35)]
-NOMES = {'congelar': 'Congelar', 'paralisar': 'Paralisar', 'guardiao_mata': 'Guardiões da Mata', 'faisca_vigia': 'Faísca Vigia', 'reflexo_pedra': 'Reflexo de Pedra'}
+PRONTAS += [('magma', 'fogo', 'projetil', 'dividir', .45, 'terra'), ('nevasca', 'gelo', 'area', '', .4, 'vento'), ('crepusculo', 'luz', 'feixe', '', .4, 'sombra'), ('trovao', 'raio', 'cone', '', .4, 'vento')]
+NOMES = {'magma': 'Orbe de Magma', 'nevasca': 'Campo de Nevasca', 'crepusculo': 'Jato de Crepúsculo', 'trovao': 'Sopro de Trovão', 'congelar': 'Congelar', 'paralisar': 'Paralisar', 'guardiao_mata': 'Guardiões da Mata', 'faisca_vigia': 'Faísca Vigia', 'reflexo_pedra': 'Reflexo de Pedra'}
 
 
 def esquema():
     p = pathlib.Path('data/catalogo.schema.json'); s = json.loads(p.read_text())
     s['properties']['schema_version']['const'] = 13
     params = {k: N(0, 100) for e in ELEMENTOS for k in e['params']}
+    params['burn_spread_m'] = N(0, 100)
     tp = {k: N(0, 360) for t in TOQUES for k in t[4]}
     base = {k: FAIXA for f in FORMAS for k in f[8]}
     ide = lambda g: {'type': 'string', 'pattern': f'^{g}[.][a-z0-9_]+$'}
     s['properties']['magic'] = OBJ(['elements', 'forms', 'touches'], {
+        'blend': OBJ(['share', 'cost_factor', 'scaled', 'own', 'pairs', 'nouns'], {'nouns': OBJ(OPS, {o: TXT for o in OPS}),'share': N(.1, 1), 'cost_factor': N(1, 3), 'scaled': {'type': 'array', 'items': TXT}, 'own': {'type': 'array', 'items': TXT},
+            'pairs': {'type': 'array', 'maxItems': 40, 'items': OBJ(['id', 'elements', 'name', 'text', 'color', 'params'], {'id': ide('blend'), 'elements': {'type': 'array', 'items': ide('element'), 'minItems': 2, 'maxItems': 2},
+                'name': TXT, 'text': TXT, 'color': {'type': 'string', 'pattern': '^#[0-9a-f]{6}$'}, 'params': OBJ([], params)})}}),
         'elements': {'type': 'array', 'minItems': 1, 'maxItems': 20, 'items': OBJ(['id', 'name', 'text', 'color', 'damage_factor', 'params', 'names', 'boon'], {
             'id': ide('element'), 'name': TXT, 'text': TXT, 'color': {'type': 'string', 'pattern': '^#[0-9a-f]{6}$'}, 'damage_factor': N(.1, 5), 'params': OBJ([], params), 'names': OBJ(OPS, {o: TXT for o in OPS}), 'boon': OBJ([], {k: N(0, 100) for e in ELEMENTOS for k in e['boon']})})},
         'forms': {'type': 'array', 'minItems': 1, 'maxItems': 20, 'items': OBJ(['id', 'name', 'text', 'operation', 'touches', 'cost', 'cooldown_s', 'cast_s', 'base'], {
@@ -112,7 +133,7 @@ def esquema():
         s['required'].append('magic')
     sp = s['properties']['spells']['items']['properties']
     sp['operation'] = {'enum': OPS}
-    sp['recipe'] = OBJ(['element', 'form', 'touch', 'power'], {'element': ide('element'), 'form': ide('form'), 'touch': {'type': 'string', 'pattern': '^(touch[.][a-z0-9_]+)?$'}, 'power': N(0, 1)})
+    sp['recipe'] = OBJ(['element', 'form', 'touch', 'power'], {'element2': {'type': 'string', 'pattern': '^(element[.][a-z0-9_]+)?$'}, 'element': ide('element'), 'form': ide('form'), 'touch': {'type': 'string', 'pattern': '^(touch[.][a-z0-9_]+)?$'}, 'power': N(0, 1)})
     lim = {'damage': N(0, 200), 'reach_m': N(1, 60), 'arc_deg': N(10, 360), 'push_m': N(0, 20), 'radius_m': N(.1, 30), 'duration_s': N(.2, 120), 'tick_s': N(.1, 5), 'length_m': N(1, 30), 'height_m': N(.5, 8), 'hp': N(1, 2000), 'dist_m': N(1, 25), 'speed_mps': N(5, 60), 'count': N(1, 30), 'blast_m': N(.3, 12), 'arm_s': N(0, 10), 'max': N(1, 20), 'fall_s': N(0, 5), 'strength': N(0, 5), 'drain_ps': N(0, 50), 'hit_m': N(.5, 5), 'place_m': N(1, 20), 'splash_m': N(0, 12), 'splash_factor': N(0, 1)}
     sp['shield']['properties'].update(retort=N(0, 100), retort_m=N(0, 20))
     for f in FORMAS:
@@ -124,15 +145,15 @@ def esquema():
 def dados():
     F = pathlib.Path('data/catalogo.json'); d = json.loads(F.read_text())
     d['schema_version'] = 13
-    d['magic'] = {'elements': ELEMENTOS,
+    d['magic'] = {'elements': ELEMENTOS, 'blend': MISTURA,
         'forms': [{'id': 'form.' + a, 'name': b, 'text': c, 'operation': o, 'touches': ['touch.' + t for t in ts], 'cost': cu, 'cooldown_s': re, 'cast_s': pr, 'base': ba} for a, b, c, o, ts, cu, re, pr, ba in FORMAS],
         'touches': [{'id': 'touch.' + a, 'name': b, 'text': c, 'cost_factor': f, 'params': p} for a, b, c, f, p in TOQUES]}
     ids = {'spell.' + p[0] for p in PRONTAS}
     d['spells'] = [s for s in d['spells'] if s['id'] not in ids]
-    for i, e, f, t, forca in PRONTAS:
+    for i, e, f, t, forca, *mais in PRONTAS:
         el = next(x for x in ELEMENTOS if x['id'] == 'element.' + e); fo = next(x for x in FORMAS if x[0] == f)
         d['spells'].append({'id': 'spell.' + i, 'name': NOMES.get(i, el['names'][fo[3]]), 'text': fo[2], 'operation': fo[3], 'cost': 1, 'cooldown_s': 1, 'cast_s': 1, 'color': el['color'],
-            fo[3]: {k: v[0] for k, v in fo[8].items()}, 'recipe': {'element': el['id'], 'form': 'form.' + f, 'touch': 'touch.' + t if t else '', 'power': forca}, 'balance': 'equilibrado', 'effects': [], 'vfx': []})
+            fo[3]: {k: v[0] for k, v in fo[8].items()}, 'recipe': {'element': el['id'], 'form': 'form.' + f, 'touch': 'touch.' + t if t else '', 'power': forca, **({'element2': 'element.' + mais[0]} if mais else {})}, 'balance': 'equilibrado', 'effects': [], 'vfx': []})
     niveis.gravar(F, d)
 
 

@@ -19,6 +19,19 @@ static func tipo(m: Dictionary) -> String:
 	return m.recipe.element.trim_prefix("element.") if m.has("recipe") else ""
 
 
+## A mesma magia vista pelo segundo elemento, para desenhar a mistura. Vazio se não houver.
+static func _eco(m: Dictionary) -> Dictionary:
+	if not m.has("recipe") or m.recipe.get("element2", "") == "" or m.has("eco"):
+		return {}
+	var r := m.duplicate()
+	r.recipe = m.recipe.duplicate()
+	r.recipe.element = m.recipe.element2
+	r.recipe.erase("element2")
+	r.color = Magia.elemento(r).get("color", m.color)
+	r.eco = true
+	return r
+
+
 static func _fora(no: Node, pos: Vector3) -> bool:
 	if Efeitos.sem_tela() or not no.is_inside_tree():
 		return true
@@ -465,6 +478,12 @@ static func projetil(m: Dictionary) -> Node3D:
 			n.add_child(_bola(0.3 * tam, Color(0.6, 0.2, 1.0, 0.45)))
 			n.add_child(emissor({"nuvem": "nevoa", "n": 36, "vida": 0.6, "cor": MOLDE.sombra.cor, "vel": 0.8, "abertura": 180.0, "tam": 0.95 * tam, "raio": 0.1}))
 			n.add_child(emissor({"n": 12, "vida": 0.5, "cor": MOLDE.sombra.brilho, "vel": 1.0, "abertura": 180.0, "tam": 0.1}))
+	var m2 := _eco(m)
+	if not m2.is_empty():  # mistura: o segundo elemento vai junto, menor
+		var eco := projetil(m2)
+		eco.scale = Vector3.ONE * 0.6
+		eco.position = Vector3(0, 0.12, 0.25)
+		n.add_child(eco)
 	return n
 
 
@@ -532,7 +551,10 @@ static func impacto(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
 				ts = [_em_pe(pe, raio * 3.4, raio * 0.8)] + _roda(no, pe, raio * 0.6, 6, 1.0, 2.2, 0.28)
 			_brotar(no, _varias(x.peca, _mat_peca(m), ts), 0.45)
 			_estouro_molde(no, pos, raio, m)
-	_som(no, pos, "mg_" + tipo(m), -2.0 if raio > 1.0 else -10.0)
+	_som(no, pos, "mg_" + tipo(m), (-2.0 if raio > 1.0 else -10.0) - (6.0 if m.has("eco") else 0.0))
+	var m2 := _eco(m)
+	if not m2.is_empty():
+		impacto(no, pos, raio * 0.7, m2)
 
 
 static func _pe(no: Node, pos: Vector3) -> Vector3:
@@ -594,6 +616,10 @@ static func onda(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
 			_folhas(no, pos + Vector3.UP * 0.6, 60, raio * 2.4, Vector3.UP, 88.0)
 		_:
 			_estouro_molde(no, pos + Vector3.UP * 0.4, raio, m, {"n": 34, "tam": 1.5, "abertura": 88.0})
+	var m2 := _eco(m)
+	if not m2.is_empty():
+		onda(no, pos, raio * 0.72, m2)
+		return
 	_som(no, pos, "mg_" + tipo(m))
 
 
@@ -642,6 +668,10 @@ static func cone(no: Node, de: Vector3, dir: Vector3, alcance: float, arco: floa
 				f.create_tween().tween_callback(f.queue_free).set_delay(0.45)
 			else:
 				_brotar(no, _varias(x.peca, _mat_peca(m), _leque(no, pe, dir, alcance, meio, 18, 0.6, 1.5 if tipo(m) != "luz" else 2.4, x.largo, absf(x.tombo))), 0.45)
+	var m2 := _eco(m)
+	if not m2.is_empty():
+		cone(no, de, dir, alcance * 0.75, arco * 0.7, m2)
+		return
 	_som(no, de, "mg_" + tipo(m))
 
 
@@ -786,6 +816,10 @@ static func _disco(no: Node, pos: Vector3, raio: float) -> ArrayMesh:
 
 
 static func tique(no: Node, pos: Vector3, raio: float, m: Dictionary) -> void:
+	var m2 := _eco(m)
+	if not m2.is_empty() and not _fora(no, pos):  # área misturada: o segundo elemento estoura a cada tique
+		var q := randf() * TAU
+		impacto(no, pos + Vector3(cos(q), 0.3, sin(q)) * raio * 0.6 * sqrt(randf()), 0.8, m2)
 	if tipo(m) != "raio" or _fora(no, pos):
 		return
 	var a := randf() * TAU

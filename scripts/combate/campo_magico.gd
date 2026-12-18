@@ -62,6 +62,10 @@ func tocar_elemento(c: Combatente, m: Dictionary, b: Combatente, dano: float, gu
 	var r := []
 	if p.has("burn_s"):
 		b.estado.queimar(p.burn_dps, p.burn_s * durar * (1.0 - _chuva() * p.rain_loss), c, m.id)
+		if p.has("burn_spread_m") and peso >= 0.5:  # incêndio: passa para quem está colado no alvo
+			for x in lista:
+				if x != b and x != c and x.estado.vivo() and c.estado.pode_atingir(x.estado) and x.torso().distance_to(b.torso()) < p.burn_spread_m:
+					x.estado.queimar(p.burn_dps, p.burn_s * 0.6 * (1.0 - _chuva() * p.rain_loss), c, m.id)
 	var para := Magia.toque(m, "paralisar")
 	if not para.is_empty() and peso >= 0.5:
 		b.estado.paralisar(para.stun_s, para.immune_s, "" if p.has("slow_pct") else m.color)
@@ -70,7 +74,8 @@ func tocar_elemento(c: Combatente, m: Dictionary, b: Combatente, dano: float, gu
 	if p.has("root_s"):
 		b.estado.prender(p.root_s * durar, p.immune_s, peso)
 	if p.has("push_m"):
-		b.estado.queima_s = 0.0
+		if not p.has("burn_s"):
+			b.estado.queima_s = 0.0
 		if centro != Vector3.INF:  # área: suga para o meio
 			var meio := Regras.horizontal(centro - b.global_position)
 			if meio.length() > 0.4:

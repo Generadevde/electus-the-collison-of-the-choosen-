@@ -24,6 +24,8 @@ var _arma_modo := 0
 var _pose: PoseArma         ## mãos na arma, por cima da animação
 var _solta := 0.0           ## segundos com as mãos ocupadas em outra coisa
 var _disparos_vistos := 0
+var _tiro_soou := false
+var _recarregando := false
 var _info_arma := {}
 var _ponta: Marker3D
 var _base: Marker3D
@@ -208,6 +210,14 @@ func trocar_traje(itens: Array) -> void:
 	ForjaVisual.vestir(_modelo, itens)
 
 
+func _som_tiro(arma: Dictionary) -> String:
+	var som: String = _info_arma.get("som", "disparo")
+	if som != "tiro" and som != "disparo":
+		return som
+	var f: String = arma.get("build", {}).get("family", arma.get("model", ""))
+	return {"pistola": "tiro_pistola", "fuzil": "tiro_fuzil", "espingarda": "tiro_espingarda", "besta": "tiro_besta", "besta_leve": "tiro_besta"}.get(f, som)
+
+
 func _de_fogo() -> bool:
 	return _pose.tipo in [PoseArma.Tipo.LONGA, PoseArma.Tipo.CURTA]
 
@@ -221,7 +231,8 @@ func _segurar_arma(e: EstadoCombate, delta: float) -> void:
 	_pose.porte = move_toward(_pose.porte, 1.0 if e.fase in [EstadoCombate.Fase.LIVRE, EstadoCombate.Fase.GUARDA] else 0.0, delta * 8.0)
 	_pose.guarda = move_toward(_pose.guarda, 1.0 if e.fase == EstadoCombate.Fase.GUARDA else 0.0, delta * 9.0)
 	_pose.influence = move_toward(_pose.influence, 1.0 if firme and _pose.tipo != PoseArma.Tipo.NENHUM else 0.0, delta * 8.0)
-	_pose.active = _pose.influence > 0.0
+	var cam := get_viewport().get_camera_3d()  # longe da câmera, a animação crua basta
+	_pose.active = _pose.influence > 0.0 and (cam == null or cam.global_position.distance_squared_to(corpo.global_position) < 2500.0)
 	if not _de_fogo():
 		return
 	var alvo := corpo.intencao.mira - corpo.torso() if corpo.intencao.mira != Vector3.ZERO else corpo.frente
@@ -230,7 +241,16 @@ func _segurar_arma(e: EstadoCombate, delta: float) -> void:
 	if e.disparos != _disparos_vistos:
 		_disparos_vistos = e.disparos
 		_pose.coice = 1.0
+		if _tiro_soou:  # o primeiro tiro soa na janela ativa; os da rajada, aqui
+			Sons.tocar(corpo, _som_tiro(e.armas[e.espaco]), -3.0)
+		_tiro_soou = true
+	if e.fase != EstadoCombate.Fase.ATIVA:
+		_tiro_soou = false
 	var tempo: float = e.recarga_arma[e.espaco]
+	if (tempo > 0.0) != _recarregando:
+		_recarregando = tempo > 0.0
+		var futuro: bool = e.armas[e.espaco].get("build", {}).get("theme", "") == "futurista"
+		Sons.tocar(corpo, "celula" if futuro and not _recarregando else "pente_sai" if _recarregando else "pente_entra", -4.0)
 	_pose.recarga = clampf(1.0 - tempo / e.armas[e.espaco].get("reload_s", 1.0), 0.0, 1.0) if tempo > 0.0 else -1.0
 	var estoca := 0.0
 	if not e.a_distancia() and not _info_arma.has("feixe"):
@@ -263,6 +283,9 @@ func _trocar_arma(arma: Dictionary) -> void:
 	if _de_fogo():
 		PoseArma.alinhar(_pose.get_skeleton(), _arma)
 	_repouso.animation = "Idle" if _de_fogo() else _info_arma.repouso
+	if _fase_ant >= 0:  # trocou de arma no meio da partida: ela sobe da cintura
+		_pose.saque = 1.0
+		Sons.tocar(corpo, "sacar" if _de_fogo() or arma.kind != "melee" else "sacar_lamina", -8.0)
 	_rastro.cor = Color(arma.color) if arma.has("color") else Color(1.0, 0.5, 0.18)
 	for m in _arma.find_children("*", "MeshInstance3D", true, false):
 		m.material_overlay = _brilho_arma
@@ -283,6 +306,7 @@ func atualizar(delta: float) -> void:
 	if arma.get("id", "") != _arma_id:
 		_trocar_arma(arma)
 	if e.modo[e.espaco] != _arma_modo:  # outro modo: muda a marca do golpe no chão
+		Sons.tocar(corpo, "modo", -6.0)
 		_arma_modo = e.modo[e.espaco]
 		if arma.kind == "melee":
 			_setor_golpe = malha_setor(arma.reach_m, arma.arc_deg)
@@ -299,6 +323,7 @@ func atualizar(delta: float) -> void:
 			_setor.visible = false
 			_rastro.atualizar(Vector3.ZERO, Vector3.ZERO, false, delta)
 			return
+	_pose.saque = maxf(_pose.saque - delta * 4.5, 0.0)
 	_segurar_arma(e, delta)
 	# Locomoção pela velocidade real, no referencial do corpo.
 	var local := corpo.global_transform.basis.inverse() * Regras.horizontal(corpo.velocity)
@@ -399,7 +424,7 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 		EstadoCombate.Fase.ATIVA:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[1] - g[0]) / maxf(arma.active_s, 0.01))
-			Sons.tocar(corpo, _info_arma.som if _info_arma.has("som") else "disparo" if e.a_distancia() else "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
+			Sons.tocar(corpo, _som_tiro(arma) if e.a_distancia() or _info_arma.has("som") else "sopro_pesado" if arma.windup_s > 0.45 else "sopro")
 		EstadoCombate.Fase.RECUPERACAO:
 			var g: Array = Aparencia.GOLPES[_golpe]
 			_arvore.set("parameters/acao_escala/scale", (g[2] - g[1]) / maxf(arma.recovery_s, 0.01))

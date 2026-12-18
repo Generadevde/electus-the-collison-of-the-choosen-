@@ -140,3 +140,10 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Teste geral novo: `XDG_DATA_HOME=$(mktemp -d) tools/godot.sh --headless --fixed-fps 60 --path . -s res://tools/maluco.gd -- semente passos` clica e tecla ao acaso sem tocar nos salvos. 22 rodadas (menus, cinco editores e mundo nos quatro tamanhos) acharam quatro erros, todos corrigidos.
 - Testes: 143 na suíte (3.632 verificações) e 9 de janela, sem falhas; 7 de 7 partidas automáticas terminam (três temas, misto, equipes, Vastidão com 16). Exportado, p95 em 40 s: Vale com 16 e magias 13,12 ms; Vastidão com 24, magias e tempestade 17,3 a 17,7 ms (5,9 a 6,8% acima de 16,7).
 - Pendente para o autor: jogar a forja e dizer se preços, quedas e habilidades estão bons; ver a lista em `PONTOS_EM_ABERTO.md`.
+
+## 17/12/2026 — Mistura de elementos, armaduras e sons de arma
+
+- `Magia.elemento_de` mistura dois elementos pelos dados de `magic.blend` (`tools/dados_magia.py`); visual do segundo elemento por cima do primeiro em `magia_visual.gd`; seletor "Misturar com" no editor.
+- Armaduras remodeladas em `tools/blender/modelar_pecas.py` (função `casca`); armas medievais comuns montadas com peças da forja; sons novos em `sons.gd`.
+- Testes: 144 na suíte (5.326 verificações), sem falhas; `--so=receita` confere todas as combinações de dois elementos em todas as formas.
+

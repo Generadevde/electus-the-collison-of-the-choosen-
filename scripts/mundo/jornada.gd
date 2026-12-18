@@ -140,7 +140,7 @@ static func comecar(kit: Dictionary, nome: String, modelo: String, semente: int,
 
 static func nome_da(rec: Dictionary) -> String:
 	var mg := _magia_regras()
-	return Magia.achar(mg, "elements", rec.element).names[Magia.achar(mg, "forms", rec.form).operation]
+	return Magia.elemento_de(rec, mg).names[Magia.achar(mg, "forms", rec.form).operation]
 
 
 # --- Mapa ---

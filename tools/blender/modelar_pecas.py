@@ -702,64 +702,161 @@ def _(): cx((.045, .54, .05), (0, -.14, .065), 'e', .008); lados2(lambda s: cx((
 @peca('corpo_besta_entalhada')
 def _(): cx((.056, .56, .07), (0, -.14, .06), 'w', .02); [cx((.06, .03, .076), (0, -.36 + k * .1, .06), 'a', .006) for k in range(5)]; esf(.016, (0, -.43, .07), 'luz', 1)
 # --- Elmo (origem no centro da cabeça; rosto para -Y), peitoral, ombreira, botas
+def casca(pts, m='a', a0=-math.pi, a1=math.pi, lados=24, esp=.008, esc=(1, 1), pos=(0, 0, 0), corte=None, ch=None):
+    """Chapa curva: o perfil [(raio, altura)] gira em volta de Z do ângulo a0 ao a1 (0 = frente, -Y) e ganha espessura.
+    `corte(a, z)` abre janelas (rosto, fresta). É com isto que se faz casco, viseira, couraça, ombreira e greva."""
+    inteiro = a1 - a0 >= math.tau - 1e-4
+    n = lados if inteiro else lados + 1
+    vs, fs = [], []
+    for r, z in pts:
+        for k in range(n):
+            a = a0 + (a1 - a0) * k / lados
+            vs.append((pos[0] + math.sin(a) * r * esc[0], pos[1] - math.cos(a) * r * esc[1], pos[2] + z))
+    for i in range(len(pts) - 1):
+        for k in range(lados):
+            j = (k + 1) % n
+            am = a0 + (a1 - a0) * (k + .5) / lados
+            if corte and corte(am, (pts[i][1] + pts[i + 1][1]) / 2):
+                continue
+            fs.append((i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k))
+    me = bpy.data.meshes.new('k'); me.from_pydata(vs, [], fs); me.update()
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=esp)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('k', me); bpy.context.collection.objects.link(o)
+    for x in bpy.context.selected_objects:
+        x.select_set(False)
+    return fim(o, M(m), esp * .45 if ch is None else ch)
+
+
+EL = (1.0, 1.1)                                            # a cabeça é mais funda que larga
+DOMO = [(0, .19), (.06, .183), (.11, .16), (.145, .115), (.158, .06), (.16, 0)]
+rosto = lambda larg, ate=.05, de=-9: (lambda a, z: abs(a) < larg and de < z < ate)
+def aro(r, z0, z1, m='m', a0=-math.pi, a1=math.pi, esp=.007, lados=24, esc=EL, pos=(0, 0, 0)): return casca([(r, z1), (r, z0)], m, a0, a1, lados, esp, esc, pos)
+def rebites(r, z, n, a0=-math.pi, a1=math.pi, esc=EL, tam=.007, pos=(0, 0, 0)): [esf(tam, (pos[0] + math.sin(a) * r * esc[0], pos[1] - math.cos(a) * r * esc[1], pos[2] + z), 'm', 1) for a in [a0 + (a1 - a0) * (k + .5) / n for k in range(n)]]
+
 @peca('casco_redondo')
-def _(): esf(.155, (0, .01, .045), 'a', 3, (1, 1.1, .95)); anel(.15, .014, (0, .01, .015), 'm')
+def _():
+    casca(DOMO + [(.16, -.07), (.168, -.115), (.185, -.13)], 'a', esc=EL, corte=rosto(.78, .045))
+    aro(.166, .04, .062, 'm', -.95, .95); lado([(.15, .1), (.1, .168), (0, .2), (-.11, .168), (-.16, .09), (-.11, .155), (0, .186), (.1, .155)], .014, 'm', .003)
+    rebites(.169, .051, 7, -.9, .9)
 @peca('casco_conico')
-def _(): cone(.16, .03, .22, (0, .01, .11), M('a'), 12, (0, 0, 0), .006); anel(.158, .014, (0, .01, .01), 'm'); cx((.03, .03, .14), (0, -.16, -.02), 'm')
-@peca('casco_tatico')
-def _(): esf(.16, (0, .015, .05), 'a', 3, (1, 1.1, .85)); lados2(lambda s: cx((.03, .14, .1), (s * .15, .01, -.01), 'b', .012)); cx((.07, .03, .05), (0, -.155, .1), 'e', .006)
+def _():
+    casca([(0, .255), (.02, .235), (.07, .19), (.12, .13), (.15, .06), (.157, -.005)], 'a', esc=EL, lados=20)
+    aro(.163, -.012, .022, 'm'); [casca([(.012, .245), (.03, .225), (.075, .185), (.125, .128), (.154, .06), (.161, .02)], 'm', a - .09, a + .09, 2, .006, EL) for a in (0, L, math.pi, -L)]
+    cx((.03, .014, .13), (0, -.176, -.055), 'm', .004); rebites(.168, .005, 12)
+    casca([(.158, -.005), (.165, -.09), (.19, -.14)], 'e', .95, math.tau - .95, 18, .006, EL)   # cota de malha na nuca
 @peca('casco_capuz')
-def _(): esf(.165, (0, .035, .03), 'a', 2, (1, 1.05, 1.1)); cx((.26, .1, .12), (0, .12, -.1), 'b', .03)
+def _():
+    casca([(0, .195), (.07, .187), (.125, .16), (.158, .11), (.168, .03), (.165, -.07), (.175, -.13), (.215, -.17)], 'c', esc=(1, 1.1), lados=18, esp=.01, corte=rosto(1.0, .1, -.125))
+    cil(.014, .01, (0, -.19, -.135), 'm', (L, 0, 0), 10)
+@peca('casco_tatico')
+def _():
+    casca(DOMO + [(.162, -.045)], 'a', esc=EL, lados=22, corte=lambda a, z: z < .002 and abs(a) < 2.05)
+    [lado([(.09, .045), (.09, .07), (-.06, .07), (-.06, .045)], .012, 'e', .003, x=s * .162) for s in (-1, 1)]
+    lado([(.165, .075), (.165, .125), (.185, .12), (.185, .08)], .05, 'e', .004); aro(.164, .002, .016, 'e', -2.05, 2.05, .005)
+    [ligar((s * .15, -.02, 0), (s * .08, -.1, -.14), .006, .006, M('e'), 6) for s in (-1, 1)]; cx((.07, .03, .022), (0, -.12, -.15), 'e', .008)
 @peca('casco_angular')
-def _(): cx((.28, .3, .16), (0, .01, .08), 'a', .06); cx((.3, .06, .03), (0, -.11, .03), 'luz', 0); lados2(lambda s: cx((.02, .2, .06), (s * .145, .02, .06), 'b', .006))
+def _():
+    casca([(0, .195), (.09, .178), (.155, .1), (.166, 0), (.16, -.08), (.125, -.14)], 'a', esc=EL, lados=10, esp=.01, corte=rosto(.66, .05, -.075))
+    lado([(.13, .12), (.05, .188), (-.12, .15), (-.165, .04), (-.12, .13), (.04, .17)], .03, 'b', .005)
+    [casca([(.171, .03), (.171, .012)], 'luz', s * 1.0, s * 2.3, 6, .004, EL) for s in (-1, 1)]
 @peca('viseira_nenhuma')
-def _(): cx((.2, .03, .03), (0, -.15, .03), 'm', .006)
+def _(): aro(.167, .046, .06, 'm', -.5, .5, .006, 8)
 @peca('viseira_grade')
-def _(): [cx((.012, .02, .16), (-.08 + k * .04, -.165, -.04), 'm', .003) for k in range(5)]; cx((.22, .03, .02), (0, -.16, .03), 'a', .004)
+def _():
+    casca([(.166, .058), (.17, 0), (.166, -.06), (.15, -.11)], 'm', -.86, .86, 16, .007, EL, corte=lambda a, z: abs(a) < .62 and (.0 < z < .03 or -.085 < z < -.03 and int((a + 2) * 16) % 2 == 0))
+    [cil(.012, .016, (s * .147, -.02, .03), 'e', (0, L, 0), 10) for s in (-1, 1)]
 @peca('viseira_bico')
-def _(): cone(.11, .02, .15, (0, -.16, -.03), M('m'), 8, (L, 0, 0)); cx((.16, .03, .014), (0, -.14, .02), 'e', 0)
+def _():
+    casca([(.166, .058), (.17, 0), (.166, -.06), (.15, -.11)], 'm', -.86, .86, 14, .007, EL, corte=lambda a, z: abs(a) < .6 and .008 < z < .03); torno([(.075, .15), (.06, .19), (.03, .245), (.008, .275), (0, .277)], 'm', (0, 0, -.045), 'y', 10)
+    [cil(.012, .016, (s * .147, -.02, .03), 'e', (0, L, 0), 10) for s in (-1, 1)]
 @peca('viseira_oculos')
-def _(): lados2(lambda s: (cil(.04, .05, (s * .05, -.16, .01), 'b', (L, 0, 0)), cil(.032, .01, (s * .05, -.187, .01), 'luz', (L, 0, 0), 12, 0))); cx((.26, .02, .03), (0, -.145, .01), 'a')
+def _():
+    aro(.164, .0, .03, 'e', esp=.005); [(torno([(.04, .0), (.043, .012), (.043, .03), (.038, .036)], 'e', (s * .052, -.165, .015), 'y', 14), cil(.036, .004, (s * .052, -.201, .015), 'luz', (L, 0, 0), 14, 0)) for s in (-1, 1)]
+    cx((.03, .02, .016), (0, -.182, .018), 'e', .004)
 @peca('viseira_visor')
-def _(): cx((.24, .06, .07), (0, -.15, .01), 'luz', .015); cx((.27, .05, .02), (0, -.15, .055), 'a', .006)
+def _(): casca([(.168, .05), (.172, .0), (.166, -.04)], 'luz', -.8, .8, 14, .005, EL); aro(.171, .048, .062, 'e', -.9, .9, .006); [cx((.016, .04, .05), (s * .128, -.12, .01), 'e', .005) for s in (-1, 1)]
 @peca('crista_nenhuma')
-def _(): cil(.02, .02, (0, .01, .2), 'm')
+def _(): torno([(.02, 0), (.022, .008), (.012, .018), (0, .02)], 'm', (0, .01, .19), 'z', 10)
 @peca('crista_pluma')
-def _(): [perfil([(-.012, .14), (.012, .14), (.02, .3 - abs(k - 2) * .03), (-.02, .28 - abs(k - 2) * .03)], .05, 'b', centro=-.08 + k * .055) for k in range(5)]
+def _(): lado([(.13, .13), (.1, .22), (.02, .29), (-.1, .3), (-.2, .24), (-.25, .13), (-.2, .05), (-.17, .09), (-.12, .15), (0, .19), (.09, .15)], .045, 'b', .016); lado([(.14, .1), (.1, .168), (0, .2), (-.11, .168), (-.16, .09), (-.11, .15), (0, .182), (.1, .15)], .022, 'm', .004)
 @peca('crista_chifres')
-def _(): lados2(lambda s: (ligar((s * .12, 0, .1), (s * .22, -.02, .16), .03, .022, M('m'), 8), ligar((s * .22, -.02, .16), (s * .24, -.05, .3), .022, .002, M('m'), 8)))
+def _(): lados2(lambda s: [ligar(a, b, r1, r2, M('m' if k else 'e'), 8) for k, (a, b, r1, r2) in enumerate([((s * .13, .0, .08), (s * .21, .0, .11), .034, .03), ((s * .21, .0, .11), (s * .27, -.02, .19), .03, .02), ((s * .27, -.02, .19), (s * .26, -.05, .3), .02, .002)])])
 @peca('crista_moicano')
-def _(): [cx((.02, .05, .07), (0, -.11 + k * .05, .2 - abs(k - 2.5) * .012), 'b', .006) for k in range(6)]
+def _(): lado([(.15, .11), (.14, .17), (.11, .16), (.09, .23), (.05, .2), (.02, .26), (-.02, .21), (-.06, .26), (-.09, .2), (-.13, .22), (-.15, .15), (-.18, .13), (-.17, .07), (-.1, .15), (0, .185), (.1, .15)], .026, 'b', .006)
 @peca('crista_antena')
-def _(): cil(.006, .2, (.1, .06, .24), 'e'); esf(.014, (.1, .06, .34), 'luz', 1); cx((.05, .06, .03), (.1, .06, .14), 'a', .006)
+def _(): cx((.05, .07, .035), (.12, .06, .12), 'e', .008); cil(.005, .24, (.12, .06, .25), 'e', lados=6); esf(.012, (.12, .06, .375), 'luz', 1)
+
+# Tronco: origem 6 cm para dentro do peito; a couraça é um arco em volta de um eixo que passa atrás dela.
+PE = (1.0, .72); PC = (0, .085, 0)
+COURACA = [(.135, .15), (.185, .135), (.212, .08), (.217, .01), (.2, -.09), (.185, -.2)]
+def peito(m='a', pts=COURACA, abre=1.38, lados=18, esp=.012, corte=None, folga=0.0): return casca([(r + folga, z) for r, z in pts], m, -abre, abre, lados, esp, PE, PC, corte)
+def no_peito(a, z, folga=.012): r = [q[0] for q in COURACA if q[1] <= z][0] if z < .15 else .135; return (math.sin(a) * (r + folga) * PE[0], PC[1] - math.cos(a) * (r + folga) * PE[1], z)
+def alcas(m='c'): [lado([(.07, .12), (.045, .185), (-.12, .195), (-.19, .13), (-.19, .1), (-.12, .165), (.03, .158), (.05, .11)], .055, m, .008, x=s * .115) for s in (-1, 1)]
+
 @peca('placa_peito_lisa')
-def _(): esf(.2, (0, 0, 0), 'a', 3, (.95, .42, 1)); cx((.02, .03, .3), (0, -.085, 0), 'm', .006)
+def _():
+    peito('a'); peito('m', [(.185, -.175), (.183, -.215)], folga=.004, esp=.01); peito('m', [(.13, .165), (.17, .14)], folga=.006, esp=.01, abre=1.2)
+    casca([(.17, .14), (.219, .08), (.225, .01), (.2, -.17)], 'm', -.07, .07, 2, .01, PE, PC); alcas('c'); rebites(.2, -.195, 9, -1.2, 1.2, PE, .008, PC)
 @peca('placa_peito_escamas')
-def _(): [cil(.04, .02, (-.12 + c * .06 + (r % 2) * .03, -.075 + abs(-.12 + c * .06 + (r % 2) * .03) * .2, .14 - r * .055), 'a' if (c + r) % 3 else 'm', (L - .25, 0, 0), 8) for r in range(6) for c in range(5 - r % 2)]
-@peca('placa_peito_colete')
-def _(): cx((.32, .08, .34), (0, -.03, 0), 'a', .03); [cx((.085, .04, .09), (-.1 + k * .1, -.085, -.08), 'b', .012) for k in range(3)]; cx((.26, .02, .04), (0, -.075, .08), 'e', .004)
+def _():
+    peito('e', esp=.008); alcas('c')
+    R = [.185, .21, .217, .21, .2, .19, .185]
+    [peito('a' if k % 2 else 'm', [(R[k] + .003, .145 - k * .05), (R[k] + .014, .085 - k * .05)], esp=.006) for k in range(7)]
 @peca('placa_peito_tiras')
-def _(): cx((.05, .03, .46), (0, -.07, 0), 'c', .008, (0, .75, 0)); cx((.05, .03, .46), (0, -.065, 0), 'c', .008, (0, -.75, 0)); cil(.05, .03, (0, -.09, 0), 'a', (L, 0, 0))
+def _():
+    peito('c', esp=.008, lados=14); alcas('c'); peito('b', [(.222, .03), (.226, -.03)], folga=.006, esp=.008)
+    [peito('b', COURACA[1:5], abre=1.0, esp=.008, folga=.006, corte=lambda a, z, s=s: not (.22 < s * a < .5)) for s in (-1, 1)]
+    cil(.05, .02, no_peito(0, 0, .016), 'm', (L, 0, 0), 14, .006); cil(.02, .03, no_peito(0, 0, .02), 'a', (L, 0, 0), 10, .004)
+    [cx((.04, .014, .03), no_peito(s * .36, -.0, .014), 'm', .004) for s in (-1, 1)]
+@peca('placa_peito_colete')
+def _():
+    peito('a', [(.15, .16), (.2, .135), (.213, .08), (.213, -.08), (.203, -.2)], lados=8, esp=.02); alcas('e')
+    peito('e', [(.217, .11), (.217, .05)], abre=.75, lados=6, esp=.006, folga=.012)
+    for k in (-1, 0, 1):
+        o = cx((.085, .04, .1), (0, 0, 0), 'b', .01); p = no_peito(k * .47, -.11, .03); o.location = p; o.rotation_euler = (0, 0, -k * .47)
+        o = cx((.089, .02, .03), (0, 0, 0), 'e', .004); p = no_peito(k * .47, -.07, .05); o.location = p; o.rotation_euler = (0, 0, -k * .47)
+    [peito('e', [(.222, z + .012), (.222, z)], abre=1.3, lados=8, esp=.005, folga=.012) for z in (.03, 0, -.03)]
 @peca('placa_peito_exo')
-def _(): cx((.3, .07, .2), (0, -.04, .06), 'a', .035); cx((.2, .06, .12), (0, -.035, -.11), 'b', .025); cil(.045, .04, (0, -.085, .06), 'luz', (L, 0, 0), 14, 0); anel(.05, .009, (0, -.09, .06), 'm', (L, 0, 0))
+def _():
+    peito('a', [(.135, .16), (.2, .135), (.222, .07), (.213, .0)], lados=10, esp=.016); alcas('b')
+    [peito('b', [(.205 - k * .008, -.015 - k * .065), (.2 - k * .008, -.07 - k * .065)], lados=8, esp=.012, abre=1.2 - k * .08) for k in range(3)]
+    cil(.045, .02, no_peito(0, .06, .02), 'luz', (L, 0, 0), 16, 0); o = anel(.05, .01, no_peito(0, .06, .02), 'm', (L, 0, 0))
+    [peito('luz', [(.226, .12), (.228, .02)], folga=.004, esp=.004, lados=12, abre=1.0, corte=lambda a, z, s=s: not (.42 < s * a < .5)) for s in (-1, 1)]
+
+# Ombreira: origem no alto do ombro, braço para baixo.
+OMB = [(0, .07), (.045, .064), (.082, .04), (.1, .0), (.104, -.045)]
 @peca('ombro_placas')
-def _(): [esf(.105 - k * .012, (0, 0, .02 - k * .045), 'a' if k != 1 else 'm', 2, (1, 1, .5)) for k in range(3)]
+def _(): casca(OMB[:4], 'a', lados=14, esp=.01); [casca([(.092 + k * .003, -.0 - k * .038), (.108 + k * .002, -.05 - k * .038)], 'm' if k == 1 else 'a', lados=14, esp=.008) for k in range(3)]; rebites(.104, -.03, 8, esc=(1, 1), tam=.005)
 @peca('ombro_espinhos')
-def _(): esf(.1, (0, 0, 0), 'a', 2, (1, 1, .65)); [cone(.022, 0, .12, (x, 0, z), M('m'), 6, (0, g, 0)) for x, z, g in ((.0, .1, 0), (.07, .08, .6), (-.07, .08, -.6))]
+def _(): casca(OMB, 'a', lados=14, esp=.01); casca([(.106, -.03), (.11, -.055)], 'm', lados=14, esp=.008); [ligar((x, 0, z), (x * 2.0, 0, z + .085), .02, .002, M('m'), 8) for x, z in ((0, .066), (.052, .042), (-.052, .042))]
 @peca('ombro_quadrado')
-def _(): cx((.17, .19, .09), (0, 0, .02), 'a', .025); cx((.13, .2, .03), (0, 0, -.04), 'b', .008)
+def _(): casca([(0, .07), (.07, .062), (.11, .02), (.115, -.06)], 'a', lados=6, esp=.016); casca([(.118, -.045), (.122, -.11)], 'b', lados=6, esp=.012); cx((.07, .012, .035), (0, -.108, -.02), 'e', .003)
 @peca('ombro_pele')
-def _(): [bolha(.06, (math.cos(a) * .06, S(a) * .06, .02), M('c'), k, (1, 1, .7), 2, .5) for k, a in enumerate([j * 1.05 for j in range(6)])]; cil(.05, .03, (0, 0, .05), 'a')
+def _(): [bolha(.062, (math.cos(a) * .058, S(a) * .058, .01 - (k % 2) * .03), M('c'), k, (1, 1, .8), 2, .55) for k, a in enumerate([j * .9 for j in range(7)])]; bolha(.07, (0, 0, .045), M('c'), 9, (1, 1, .7), 2, .5); casca([(.08, -.05), (.1, -.09)], 'c', lados=10, esp=.01)
 @peca('ombro_energia')
-def _(): cx((.15, .17, .06), (0, 0, .03), 'a', .025); cx((.17, .1, .012), (0, 0, .005), 'luz', 0); cx((.12, .14, .04), (0, 0, -.025), 'b', .012)
+def _(): casca([(0, .08), (.06, .07), (.105, .03), (.112, -.03)], 'a', lados=8, esp=.012); casca([(.118, -.012), (.118, -.03)], 'luz', lados=8, esp=.004); casca([(.106, -.04), (.1, -.1)], 'b', lados=8, esp=.01)
+
+# Bota: origem no meio da canela, joelho em +Z, frente em -Y.
+CAN = [(.082, .125), (.072, .03), (.064, -.07), (.066, -.125)]
 @peca('bota_couro')
-def _(): cil(.075, .22, (0, 0, .0), 'c', r2=.085); cil(.088, .03, (0, 0, .1), 'a'); cx((.17, .02, .03), (0, -.07, 0), 'b', .005)
+def _(): casca(CAN, 'c', lados=14, esp=.012); casca([(.096, .135), (.092, .075), (.084, .07)], 'c', lados=14, esp=.01); [casca([(.071 + k * .006, -.02 + k * .07), (.07 + k * .006, -.045 + k * .07)], 'b', lados=14, esp=.006) for k in range(2)]; [cx((.03, .01, .03), (0, -.078 - k * .006, -.032 + k * .07), 'm', .003) for k in range(2)]
 @peca('bota_placa')
-def _(): perfil([(-.06, -.12), (.06, -.12), (.07, .08), (0, .15), (-.07, .08)], .05, 'a', centro=-.065); [cx((.17, .16, .02), (0, 0, z), 'm', .006) for z in (-.08, .05)]
+def _():
+    casca(CAN, 'e', lados=14, esp=.008); casca([(.092, .13), (.082, .03), (.074, -.07), (.078, -.125)], 'a', -1.75, 1.75, 12, .011)
+    casca([(.094, .12), (.088, .03), (.08, -.1)], 'm', -.09, .09, 2, .008); [casca([(.086 - k * .012, .06 - k * .1), (.084 - k * .012, .035 - k * .1)], 'm', lados=14, esp=.006) for k in range(2)]
+    casca([(0, .21), (.05, .2), (.075, .16), (.085, .11)], 'a', -1.3, 1.3, 8, .011, pos=(0, .02, 0)); rebites(.09, .145, 4, -1.0, 1.0, (1, 1), .006)
 @peca('bota_tatica')
-def _(): cil(.08, .2, (0, 0, 0), 'e'); cx((.1, .05, .13), (0, -.07, .02), 'a', .02); [cx((.175, .02, .02), (0, -.005, z), 'b', .004) for z in (-.06, .07)]
+def _(): casca(CAN, 'e', lados=14, esp=.012); casca([(.094, .11), (.086, .02), (.08, -.06)], 'a', -1.0, 1.0, 6, .014); [casca([(.09 - k * .012, .07 - k * .1), (.088 - k * .012, .045 - k * .1)], 'b', lados=14, esp=.006) for k in range(2)]; [cx((.028, .012, .028), (s * .085 - k * s * .012, 0, .057 - k * .1), 'e', .003) for s in (-1, 1) for k in range(2)]
 @peca('bota_propulsora')
-def _(): cx((.15, .16, .2), (0, 0, 0), 'a', .04); cil(.035, .1, (0, .09, -.02), 'b'); cil(.025, .02, (0, .09, -.08), 'luz', ch=0); cx((.155, .08, .02), (0, -.03, .03), 'luz', 0)
+def _():
+    casca([(.09, .125), (.082, .03), (.078, -.125)], 'a', lados=8, esp=.014); casca([(.088, .05), (.087, .035)], 'luz', lados=8, esp=.004)
+    [(torno([(.028, .0), (.032, .02), (.032, .11), (.024, .13)], 'b', (s * .045, .085, -.07), 'z', 10), cil(.022, .006, (s * .045, .085, -.073), 'luz', lados=10, ch=0)) for s in (-1, 1)]
+    casca([(0, .2), (.05, .19), (.078, .15), (.088, .11)], 'b', -1.2, 1.2, 6, .012, pos=(0, .02, 0))
 # --- Relíquia (peça de mão: só aparece no ícone e na oficina)
 @peca('nucleo_gema')
 def _(): cone(.09, 0, .1, (0, 0, .05), M('luz'), 8); cone(0, .09, .14, (0, 0, -.07), M('luz'), 8)

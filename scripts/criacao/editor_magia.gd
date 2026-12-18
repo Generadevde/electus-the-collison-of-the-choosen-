@@ -88,6 +88,11 @@ func _montar_receita() -> void:
 	for x in regras.elements:
 		g.add_child(_travar("elements", x.id, GlifoMagia.Botao.novo(x.name, x.text, Color(x.color), x.id == r.element, func(t, c, raio): GlifoMagia.elemento(t, x.id.trim_prefix("element."), c, raio, Color(x.color)), _mudar.bind("element", x.id))))
 	_esq.add_child(g)
+	# Mistura: um segundo elemento, mais fraco, por um pouco mais de energia.
+	var outros: Array = regras.elements.filter(func(y): return y.id != r.element and (not Sessao.oficina or Jornada.tem_peca("elements", y.id)))
+	var mistura := Estilo.escolha("Misturar com", [["Nada", ""]] + outros.map(func(y): return [y.name, y.id]), r.get("element2", ""), func(x): _mudar("element2", x))
+	mistura.tooltip_text = "Os dois efeitos acontecem, cada um com %.0f%% da força, por %.0f%% mais energia. Alguns pares viram outra coisa: magma, nevasca, trovão…" % [regras.blend.share * 100.0, (regras.blend.cost_factor - 1.0) * 100.0]
+	_esq.add_child(mistura)
 	_esq.add_child(Estilo.rotulo("2 · Forma", 18, cinza))
 	g = GridContainer.new()
 	g.columns = 4

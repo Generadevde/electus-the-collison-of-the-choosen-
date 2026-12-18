@@ -93,6 +93,8 @@ static func migrar(d: Dictionary) -> Dictionary:
 			tem_magia[x.id] = true
 		d.spells = d.get("spells", []) + novo.spells.filter(func(x): return x.has("recipe") and not tem_magia.has(x.id))
 		d.schema_version = 13
+	if d.has("magic") and not d.magic.has("blend"):  # criações de antes da mistura de elementos
+		d.magic.blend = _padrao().magic.blend
 	return d
 
 

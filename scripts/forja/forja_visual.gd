@@ -5,6 +5,16 @@ extends RefCounted
 const PACOTE := "res://assets/electus/forja/pecas.glb"
 ## Armas comuns do catálogo que usam componentes da forja: modelo -> [família, tema, componentes na ordem dos encaixes].
 const PRONTAS := {
+	"espada": ["lamina", "medieval", ["reta@urso", "couro@urso", "cruz@urso", "esfera@urso", "pano@urso"]],
+	"espada_larga": ["lamina", "medieval", ["larga@urso", "trancado@carvalho", "asas@urso", "peso@urso", "pano@urso"]],
+	"adaga": ["curta", "medieval", ["reta@falcao", "couro@falcao", "disco@falcao", "anel@falcao", "pano@falcao"]],
+	"martelo": ["pesada", "medieval", ["martelo@urso", "madeira@urso", "peso@urso", "pano@urso"]],
+	"machado": ["pesada", "medieval", ["machado@carvalho", "madeira@carvalho", "esfera@carvalho", "pano@carvalho"]],
+	"machado_duplo": ["pesada", "medieval", ["machado_duplo@urso", "ferro@urso", "peso@urso", "pano@urso"]],
+	"escudo": ["escudo", "medieval", ["heraldica@falcao", "lisa@falcao", "cupula@falcao", "pano@falcao"]],
+	"escudo_torre": ["escudo", "medieval", ["torre@urso", "rebites@urso", "cruz@urso", "pano@urso"]],
+	"besta": ["besta", "medieval", ["besta@carvalho", "simples@carvalho", "madeira@carvalho", "ferro@carvalho", "pano@carvalho"]],
+	"besta_leve": ["besta", "medieval", ["besta@falcao", "recurvo@falcao", "curta@falcao", "ferro@falcao", "pano@falcao"]],
 	"taco": ["lamina", "contemporaneo", ["taco@tiburcio", "anatomico@tiburcio", "anel@tiburcio", "peso@tiburcio", "pano@tiburcio"]],
 	"facao": ["curta", "contemporaneo", ["facao@marreco", "reto@marreco", "anel@norte", "peso@marreco", "pano@tiburcio"]],
 	"marreta": ["pesada", "contemporaneo", ["marreta@tiburcio", "grossa@tiburcio", "peso@tiburcio", "pano@tiburcio"]],
@@ -71,7 +81,7 @@ static func recolorir(n: Node, cor: Color, so_luz: bool) -> void:
 static func _material(base: Material, marca: Dictionary, de_pe: bool) -> Material:
 	var nome := base.resource_name
 	var da_marca := nome in ["p_a", "p_b", "p_c", "p_luz"]
-	var k := "%s/%s/%s" % [nome, marca.id if da_marca else "", de_pe if nome == "p_w" else ""]
+	var k := "%s/%s/%s" % [nome, marca.id if da_marca else "", de_pe]
 	if _materiais.has(k):
 		return _materiais[k]
 	if nome in ["p_luz", "p_p"]:
@@ -93,7 +103,7 @@ static func _material(base: Material, marca: Dictionary, de_pe: bool) -> Materia
 	if da_marca:
 		cor = Color(marca.colors[nome.substr(2)])
 		if nome != "p_c":
-			cor = Color.from_hsv(cor.h, cor.s * 0.85, cor.v * 0.8)  # tinta fosca, não plástico
+			cor = Color.from_hsv(cor.h, cor.s * (0.6 if de_pe else 0.85), cor.v * (0.62 if de_pe else 0.8))  # tinta fosca, não plástico; armadura e arma branca ainda mais sóbrias
 	m.set_shader_parameter("tipo", d[0])
 	m.set_shader_parameter("cor", cor)
 	m.set_shader_parameter("de_pe", de_pe)
@@ -257,7 +267,7 @@ static func vestir(modelo: Node3D, itens: Array) -> void:
 					if v.has("upperarm." + l):
 						var c: AABB = v["upperarm." + l]
 						var o := _repouso(esq, "upperarm." + l)
-						_prender(esq, "upperarm." + l, no(it, ["ombro"]), Vector3(o.x + signf(o.x) * 0.05, c.end.y - 0.03, o.z), Vector3.ONE * 1.35)
+						_prender(esq, "upperarm." + l, no(it, ["ombro"]), Vector3(o.x + signf(o.x) * 0.045, c.end.y - 0.045, o.z), Vector3.ONE * 1.2)
 			"botas":
 				for l in ["l", "r"]:
 					if v.has("lowerleg." + l):

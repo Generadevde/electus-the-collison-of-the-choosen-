@@ -398,3 +398,32 @@ func test_automatica() -> void:
 	igual(p[0].estado.fase, EstadoCombate.Fase.LIVRE, "sem prender quem lança")
 	certo(mg.cooldown_s > _magia("luz", "projetil").cooldown_s, "recarga maior")
 	await _fechar(m)
+
+
+## Mistura: os dois efeitos acontecem, mais fracos; pares especiais têm nome, cor e regra própria; custa mais energia.
+func test_mistura_de_elementos() -> void:
+	var mg: Dictionary = catalogo().dados.magic
+	var puro := Magia.elemento_de({"element": "element.fogo"}, mg)
+	var misto := Magia.elemento_de({"element": "element.fogo", "element2": "element.sombra"}, mg)
+	certo(misto.params.has("burn_s") and misto.params.has("steal_factor"), "fogo e sombra: queima e rouba vida")
+	certo(misto.params.burn_s < puro.params.burn_s, "cada efeito fica mais fraco")
+	igual(Magia.elemento_de({"element": "element.fogo", "element2": "element.fogo"}, mg), puro, "o mesmo elemento duas vezes não mistura")
+	var magma := Magia.elemento_de({"element": "element.fogo", "element2": "element.terra"}, mg)
+	igual(magma.name, "Magma", "fogo e terra viram magma")
+	igual(Magia.elemento_de({"element": "element.terra", "element2": "element.fogo"}, mg).name, "Magma", "a ordem não muda o par")
+	certo(magma.params.has("guard_break") and magma.params.burn_s > puro.params.burn_s, "magma queima mais e quebra a guarda")
+	certo(not Magia.elemento_de({"element": "element.fogo", "element2": "element.gelo"}, mg).params.has("wall_factor"), "o segundo elemento não traz a parede forte")
+	var rec := {"element": "element.fogo", "form": "form.projetil", "touch": "", "power": 0.4}
+	var a := Magia.compor(rec, mg)
+	var b := Magia.compor(rec.merged({"element2": "element.terra"}), mg)
+	certo(b.cost > a.cost, "misturar custa mais energia")
+	certo(b.color != a.color, "a mistura tem cor própria")
+	for e1 in mg.elements:
+		for e2 in mg.elements:
+			for f in mg.forms:
+				var m := {"id": "spell.t", "operation": f.operation, "recipe": {"element": e1.id, "element2": e2.id, "form": f.id, "touch": "", "power": 0.5}}
+				if e1.id != e2.id:
+					certo(Magia.problemas(m, mg).is_empty(), "%s + %s em %s é válida" % [e1.name, e2.name, f.name])
+				m.merge(Magia.compor(m.recipe, mg))
+				certo(m.has(f.operation) and m.cost > 0, "%s + %s em %s compõe" % [e1.name, e2.name, f.name])
+	igual(catalogo().item("spell.magma").name, "Orbe de Magma", "magias prontas misturadas estão no catálogo")

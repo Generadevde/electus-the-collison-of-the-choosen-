@@ -58,6 +58,8 @@ def regras(d):
         f = mg['forms'].get(r['form'])
         if not f or r['element'] not in mg['elements']:
             erros.append(f'{m["id"]}: receita com elemento ou forma que não existe')
+        elif r.get('element2') and (r['element2'] not in mg['elements'] or r['element2'] == r['element']):
+            erros.append(f'{m["id"]}: segundo elemento inválido')
         elif r['touch'] and r['touch'] not in f['touches']:
             erros.append(f'{m["id"]}: o toque {r["touch"]} não combina com {f["name"]}')
         elif f['operation'] != m['operation']:

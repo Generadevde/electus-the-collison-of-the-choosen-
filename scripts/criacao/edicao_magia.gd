@@ -58,6 +58,8 @@ func nome_sugerido() -> String:
 func receita(campo: String, v: Variant) -> void:
 	var sugerido: bool = magia.name == nome_sugerido()
 	magia.recipe[campo] = v
+	if magia.recipe.get("element2", "") in ["", magia.recipe.element]:
+		magia.recipe.erase("element2")
 	if not Magia.achar(doc.magic, "forms", magia.recipe.form).touches.has(magia.recipe.touch):
 		magia.recipe.touch = ""
 	_compor()
