@@ -49,7 +49,7 @@ func test_canais_e_arquivos_da_trilha() -> void:
 			duracoes[snappedf(load("res://assets/electus/audio/%s_%s.ogg" % [t, k]).get_length(), 0.01)] = true
 		igual(duracoes.size(), 1, "camadas do tema %s do mesmo tamanho" % t)
 		certo(ResourceLoader.exists("res://assets/electus/audio/ambiente_%s.ogg" % t), "ambiente de " + t)
-	for f in ["menu", "mundo", "vitoria", "derrota", "chuva", "vento", "trovao"]:
+	for f in ["cidade", "torneio", "chefe", "fogueira", "menu", "mundo", "vitoria", "derrota", "chuva", "vento", "trovao"]:
 		certo(ResourceLoader.exists("res://assets/electus/audio/%s.ogg" % f), "faixa " + f)
 
 
@@ -106,6 +106,15 @@ func test_efeitos_sonoros() -> void:
 	igual(Sons.passo_em(Vector3(5, 0, 6)), "passo_agua", "dentro do lago o passo é de água")
 	igual(Sons.passo_em(Vector3(20, 0, 6)), "passo_grama", "fora, o do chão")
 	Sons.aguas = []
+	# Em cima de um piso de casa girado 90°, de 4 × 4 m a 4 m de altura, o passo é de construção.
+	Sons.estruturas = [[Vector2(10, 10), PI / 2, 2.0, 2.0, 3.6, 4.6]]
+	Sons.piso_alto = "passo_madeira"
+	igual(Sons.passo_em(Vector3(11.5, 4.0, 10)), "passo_madeira", "no andar de cima pisa em madeira")
+	igual(Sons.passo_em(Vector3(11.5, 0.0, 10)), "passo_grama", "embaixo dele é o chão do mapa")
+	igual(Sons.passo_em(Vector3(13.0, 4.0, 10)), "passo_grama", "fora do piso também")
+	Sons.estruturas = []
+	for n in ["vazio", "sem_energia", "fm_armadilha_dispara", "flecha_crava", "granada_quica", "agua_mergulho", "missao", "descoberta", "equipar"]:
+		certo(Sons.existe(n), "som %s existe" % n)
 
 
 func test_trilha_segue_a_partida() -> void:

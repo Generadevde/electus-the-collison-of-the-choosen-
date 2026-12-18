@@ -228,8 +228,17 @@ func atualizar() -> void:
 		var e := Jornada.pode_ir(c.pos)
 		if e == "":
 			_lado.add_child(Estilo.principal("Viajar para cá", func():
+				var vistos: int = Jornada.d.vistos.size()
+				var feitas: int = Jornada.d.missoes.filter(func(x): return x.feito >= x.total).size()
 				recado = Jornada.viajar(c.pos)
-				Sons.interface("viajar" if recado == "" else "erro")
+				var som := "viajar"
+				if recado != "":
+					som = "erro"
+				elif Jornada.d.missoes.filter(func(x): return x.feito >= x.total).size() > feitas:
+					som = "missao"
+				elif Jornada.d.vistos.size() > vistos:
+					som = "descoberta"
+				Sons.interface(som)
 				montar()))
 		else:
 			_lado.add_child(_rotulo(e, 18, Color(1, 0.75, 0.5)))
@@ -391,7 +400,7 @@ func _oferta(nome: String, texto: String, botao: String, acao: Callable, pode :=
 
 ## Faz e reabre a mesma janela com o recado.
 func _refazer(erro: String, certo: String, tela: Callable) -> void:
-	Sons.interface("erro" if erro != "" else "moedas" if certo.contains("ompr") or certo.contains("end") else "confirmar", -3.0)
+	Sons.interface("erro" if erro != "" else "moedas" if certo.contains("ompr") or certo.contains("end") else "equipar" if certo.contains("quip") or certo.contains("mpunh") else "confirmar", -3.0)
 	recado = erro if erro != "" else certo
 	tela.call_deferred()
 

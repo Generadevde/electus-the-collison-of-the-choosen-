@@ -5,6 +5,7 @@ extends Node
 enum Estado { MENU, EXPLORAR, COMBATE, FINAL, RESULTADO }
 const A := "res://assets/electus/audio/"
 const MUDO := -60.0
+const SOLTAS := ["menu", "mundo", "cidade", "torneio", "chefe"]   ## faixas de uma camada só
 const TEMAS := ["medieval", "contemporaneo", "futurista"]   ## cada um com base, combate e final
 ## volume (dB) de cada camada: base, combate, final
 const CAMADAS := {Estado.EXPLORAR: [-3.0, MUDO, MUDO], Estado.COMBATE: [-5.0, -1.0, MUDO], Estado.FINAL: [-7.0, -1.0, -2.0], Estado.RESULTADO: [-10.0, MUDO, MUDO]}
@@ -70,12 +71,18 @@ func _decidir() -> void:
 	estado = avaliar(p, _agora < _combate_ate)
 	if estado == Estado.MENU or p == null:
 		var no_mundo: bool = cena != null and cena.scene_file_path.ends_with("Mundo.tscn")
-		_por_musica("mundo" if no_mundo else "menu", "musica_menu")
+		var na_cidade: bool = no_mundo and not Jornada.d.is_empty() and Jornada.aqui().places.has("cidade")
+		_por_musica("cidade" if na_cidade else "mundo" if no_mundo else "menu", "musica_menu")
 		_por_ambiente("ambiente_medieval")
 		return
 	var pele: String = p.tema.pele if p.tema.pele in TEMAS else "medieval"
 	var luta := estado in [Estado.COMBATE, Estado.FINAL] and not AudioProprio.para("musica_combate").is_empty()
-	_por_musica(pele, "musica_combate" if luta else "musica_partida")
+	var faixa := pele   # chefe vivo e torneio têm música própria, de uma camada só
+	if p.chefe() != null:
+		faixa = "chefe"
+	elif p.config.get("torneio", false):
+		faixa = "torneio"
+	_por_musica(faixa, "musica_combate" if luta else "musica_partida")
 	_por_ambiente("ambiente_" + pele)
 
 
@@ -105,7 +112,7 @@ func _por_musica(nome: String, gatilho: String) -> void:
 	_sinc = null
 	if not meu.is_empty():
 		_musica.stream = meu.fluxo
-	elif nome in ["menu", "mundo"]:
+	elif nome in SOLTAS:
 		_musica.stream = _laco(nome)
 	else:
 		_sinc = AudioStreamSynchronized.new()

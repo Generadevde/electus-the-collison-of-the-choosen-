@@ -342,13 +342,15 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 			impactos.append_array(campo.tocar_elemento(p.dono, p.arma.magia, lista[atingido], p.arma.damage, impactos[-1].guardado, lista, p.arma.get("peso", 1.0)))
 		if parede and atingido < 0:
 			if not p.arma.has("magia") and p.arma.projectile.get("splash_m", 0.0) == 0.0:
-				Sons.tocar_em(self, ate, "bala_parede" if randf() < 0.75 else "ricochete", -2.0)
+				Sons.tocar_em(self, ate, "flecha_crava" if Sons._familia(p.arma) == "besta" else "bala_parede" if randf() < 0.75 else "ricochete", -2.0)
 			if objetos:
 				objetos.ferir(parede.collider.get_meta("modulo", -1), p.arma.damage * campo.fator_madeira(p.arma.get("magia", {})), p.velocidade)
 			if parede.collider.has_meta("parede"):
 				campo.ferir_parede(parede.collider.get_meta("parede"), p.arma.damage)
 			if p.quiques < (Magia.toque(p.arma.magia, "ricochetear").get("count", 0) if p.arma.has("magia") else dom.get("bounce", 0)):
 				p.quiques += 1
+				if not p.arma.has("magia"):
+					Sons.tocar_em(self, ate, "granada_quica", -3.0)
 				p.velocidade = p.velocidade.bounce(parede.normal)
 				p.global_position = ate + parede.normal * 0.1
 				p.percorrido += de.distance_to(ate)

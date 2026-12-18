@@ -90,6 +90,7 @@ var _atingidos := {}
 var golpes := 0                  ## golpes iniciados
 var ultimo_uso := ""
 var usados := 0                  ## utilitários gastos na partida
+var sem_energia := 0             ## vezes que pediu magia sem ter energia (para o aviso sonoro)
 var ultima_recusa := ""          ## motivo do último comando recusado (para testes e depuração)
 
 
@@ -278,6 +279,7 @@ func conjurar(i: int) -> bool:
 		return false
 	if energia < magias[i].cost:
 		ultima_recusa = "energia insuficiente"
+		sem_energia += 1
 		return false
 	fase = Fase.CONJURA
 	tempo_fase = 0.0

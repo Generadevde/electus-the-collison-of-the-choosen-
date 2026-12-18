@@ -641,6 +641,123 @@ def mundo():
     return [('mundo', m.misturar(2.0, .55))]
 
 
+# ================================================================ CIDADE — fá maior, 104 bpm: praça e taverna
+
+CID_A = ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C']
+CID_B = ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'C', 'C']
+CID = CID_A + CID_B + CID_A
+CID_MEL_A = 'c5:1 f5:1 a5:1.5 g5:.5  g5:1 e5:1 c5:2  d5:1 f5:1 a5:1.5 g5:.5  f5:1 d5:1 bb4:2  a4:1 c5:1 f5:1 a5:1  g5:1.5 f5:.5 e5:2  d5:1 f5:1 d5:1 bb4:1  c5:3 -:1'
+CID_MEL_B = 'a5:2 f5:1 d5:1  bb5:1.5 a5:.5 f5:2  a5:1 g5:1 f5:1 c5:1  e5:2 g5:2  f5:1 a5:1 d6:1.5 c6:.5  bb5:1 f5:1 d5:2  e5:1 g5:1 c6:1 g5:1  e5:3 -:1'
+
+
+def cidade():
+    m = Mesa(104, 24, sem=61)
+    m.pista('alaude', 1.2, -.3, .22); m.pista('harpa', .7, .4, .3); m.pista('flauta', .5, .1, .3); m.pista('mel', 1.0, .2, .25); m.pista('pand', .7, .25, .15); m.pista('mao', .8, -.1, .2); m.pista('baixo', 1.4, 0, .15); m.pista('cordas', .45, 0, .4, 1)
+    for c, t, nome in cada_compasso(CID):
+        ns = notas_do(nome, 48, 6)
+        for i, q in enumerate([0, 2, 1, 2, 3, 2, 1, 2]):   # dedilhado de taverna
+            m.por('alaude', t + i * .5, alaude(hz(ns[q]), 1.0, .85 if i % 2 == 0 else .55, m.sem()), 1)
+        m.por('baixo', t, pizz(hz(ns[0] - 12), 1.0, m.sem()), 1.3); m.por('baixo', t + 2.5, pizz(hz(ns[0] - 5), .7, m.sem()), 1.2)
+        for i in range(8):
+            m.por('pand', t + i * .5, pandeiro(.9 if i in (2, 6) else .45, m.sem(), i in (2, 6)), 1)
+        if c >= 8:
+            for q, v, f in ((0, .9, 95), (1.5, .5, 150), (2.5, .6, 95), (3, .5, 150)):
+                m.por('mao', t + q, tambor(v, f, .3, m.sem(), .5), 1)
+        if 8 <= c < 16:
+            for q in ns[1:3]:
+                m.por('cordas', t, cordas(hz(q + 12), 4 * m.tb * .97, .6, .4, .7, .6, m.sem()), 1)
+        if c % 4 == 3:
+            for i, q in enumerate([5, 4, 3, 2, 1]):
+                m.por('harpa', t + 1.5 + i * .5, harpa(hz(ns[q] + 12), 1.6, .5, m.sem()), 1)
+    tocar_frase(m, 'mel', alaude, CID_MEL_A, 0, 1.1, brilho=.7)
+    tocar_frase(m, 'flauta', flauta, CID_MEL_B, 32, 1.0)
+    tocar_frase(m, 'flauta', flauta, CID_MEL_A, 64, 1.0); tocar_frase(m, 'mel', alaude, CID_MEL_A, 64, .9, -12, brilho=.7)
+    return [('cidade', m.misturar(1.6, .55))]
+
+
+# ================================================================ TORNEIO — ré maior, 126 bpm: fanfarra de arena
+
+TOR_A = ['D', 'D', 'G', 'A', 'D', 'Bm', 'G', 'A']
+TOR_B = ['G', 'A', 'Bm', 'Bm', 'G', 'A', 'D', 'D']
+TOR = TOR_A + TOR_B + TOR_A
+TOR_MEL_A = 'd5:.75 d5:.25 d5:1 a5:2  f#5:1 a5:1 d6:2  b5:1.5 a5:.5 g5:1 b5:1  a5:3 -:1  d5:.75 d5:.25 d5:1 a5:2  b5:1 f#5:1 d5:2  g5:1 b5:1 d6:1 b5:1  c#6:2 e6:1 -:1'
+TOR_MEL_B = 'b5:2 g5:1 d5:1  c#6:2 a5:1 e5:1  d6:1.5 c#6:.5 b5:2  f#5:1 b5:1 f#5:2  g5:1 b5:1 d6:2  e6:1.5 d6:.5 c#6:2  d6:2 a5:1 f#5:1  d5:3 -:1'
+
+
+def torneio():
+    m = Mesa(126, 24, sem=71)
+    m.pista('trompa', .9, -.15, .35, 1); m.pista('cordas', .6, .1, .35, 1); m.pista('curtas', .8, .2, .25); m.pista('tambor', 1.0, 0, .2); m.pista('caixa', .6, .15, .2); m.pista('timpano', .9, 0, .3); m.pista('prato', .45, 0, .35); m.pista('baixo', 1.3, 0, .15)
+    for c, t, nome in cada_compasso(TOR):
+        ns = notas_do(nome, 50, 6)
+        for i in range(8):   # cordas curtas marcando o passo
+            if i not in (3, 7) or c % 2:
+                for q in ns[1:3]:
+                    m.por('curtas', t + i * .5, curtas(hz(q + 12), .15, .9 if i % 4 == 0 else .55, m.sem()), 1)
+        m.por('baixo', t, pizz(hz(ns[0] - 24), 1.0, m.sem()), 1.4); m.por('baixo', t + 2, pizz(hz(ns[0] - 24), .8, m.sem()), 1.3); m.por('baixo', t + 3, pizz(hz(ns[0] - 17), .7, m.sem()), 1.2)
+        for q, v, f in ((0, 1.0, 80), (1, .6, 120), (2, .9, 80), (2.5, .5, 120), (3, .7, 120), (3.5, .5, 120)):
+            m.por('tambor', t + q, tambor(v, f, .4, m.sem(), .6), 1)
+        for i in range(16):   # rufo leve de caixa
+            if i % 4 in (2, 3) or i % 8 == 4:
+                m.por('caixa', t + i * .25, caixa(.35 if i % 4 == 3 else .6, m.sem(), 210, 1.2), 1)
+        if c % 8 == 0:
+            m.por('prato', t, prato(.9, m.sem(), 2.4), 1)
+        if c % 4 in (0, 3):
+            m.por('timpano', t, timpano(hz(ns[0] - 12), .9, m.sem()), 1)
+            m.por('timpano', t + 3.5, timpano(hz(ns[0] - 12), .6, m.sem()), 1)
+        if 8 <= c < 16:
+            for q in ns[0:3]:
+                m.por('cordas', t, cordas(hz(q + 12), 4 * m.tb * .97, .7, .2, .8, .8, m.sem()), 1)
+    for k, v in ((-12, 1.0), (0, .55)):
+        tocar_frase(m, 'trompa', trompa, TOR_MEL_A, 0, v, k)
+        tocar_frase(m, 'trompa', trompa, TOR_MEL_A, 64, v, k)
+    tocar_frase(m, 'cordas', cordas, TOR_MEL_B, 32, 1.0, 0, ataque=.08, solta=.25)
+    tocar_frase(m, 'trompa', trompa, TOR_MEL_B, 32, .6, -12)
+    tocar_frase(m, 'cordas', cordas, TOR_MEL_A, 64, .8, 0, ataque=.08, solta=.25)
+    return [('torneio', m.misturar(2.0, .55))]
+
+
+# ================================================================ CHEFE — dó menor, 138 bpm: o guardião da região
+
+CHE_A = ['Cm', 'Cm', 'Ab', 'G', 'Cm', 'Cm', 'Ab', 'G']
+CHE_B = ['Fm', 'Fm', 'Cm', 'Cm', 'Ab', 'Ab', 'G', 'G']
+CHE = CHE_A + CHE_B + CHE_A
+CHE_MEL_A = 'c4:3 eb4:1  g4:3 f4:1  eb4:2 ab4:2  g4:3 -:1  c5:3 bb4:1  g4:2 eb4:2  ab4:2 c5:2  b4:3 -:1'
+CHE_MEL_B = 'f4:2 ab4:2  c5:3 ab4:1  g4:2 eb4:2  c4:3 -:1  ab4:2 c5:2  eb5:3 c5:1  d5:2 b4:2  g4:3 -:1'
+
+
+def chefe():
+    m = Mesa(138, 24, sem=81)
+    m.pista('curtas', 1.0, -.2, .25); m.pista('grave', 1.2, .1, .25); m.pista('trompa', 1.0, -.1, .4, 1); m.pista('coro', .6, 0, .5, 1); m.pista('taiko', 1.1, 0, .3); m.pista('timpano', .9, 0, .3); m.pista('caixa', .5, .2, .2); m.pista('prato', .45, 0, .4); m.pista('cordas', .5, .15, .4, 1)
+    for c, t, nome in cada_compasso(CHE):
+        ns = notas_do(nome, 48, 6)
+        for i, q in enumerate([0, 0, 2, 0, 1, 0, 2, 0]):   # ostinato que não para
+            m.por('curtas', t + i * .5, curtas(hz(ns[q]), .14, 1.0 if i % 4 == 0 else .6, m.sem()), 1)
+            m.por('grave', t + i * .5, curtas(hz(ns[0] - 12), .16, .9 if i % 2 == 0 else .5, m.sem()), 1)
+        for q, v in ((0, 1.0), (1.5, .7), (2.5, .8), (3, .6), (3.5, .7)):
+            m.por('taiko', t + q, taiko(v, m.sem()), 1)
+        for i in range(16):
+            if c >= 8 and i % 4 in (1, 2):
+                m.por('caixa', t + i * .25, caixa(.5, m.sem(), 200, 1.2), 1)
+        if c % 2 == 0:
+            m.por('timpano', t, timpano(hz(ns[0] - 12), 1.0, m.sem()), 1)
+        if c % 8 == 0:
+            m.por('prato', t, prato(1.0, m.sem(), 2.6), 1)
+        if c % 8 == 7:
+            m.por('prato', t + 1.5, sobe_prato(2.5 * m.tb, .8, m.sem()), 1)
+        if c >= 8:
+            for q in ns[0:3]:
+                m.por('coro', t, coro(hz(q + 12), 4 * m.tb * .98, .8, m.sem(), 'a' if c % 2 else 'o'), 1)
+        if c >= 16:
+            for q in ns[1:3]:
+                m.por('cordas', t, cordas(hz(q + 24), 4 * m.tb * .97, .6, .1, .8, 1.0, m.sem()), 1)
+    for k, v in ((-12, 1.0), (0, .6)):
+        tocar_frase(m, 'trompa', trompa, CHE_MEL_A, 0, v, k, ataque=.05)
+        tocar_frase(m, 'trompa', trompa, CHE_MEL_B, 32, v, k, ataque=.05)
+        tocar_frase(m, 'trompa', trompa, CHE_MEL_A, 64, v, k, ataque=.05)
+    tocar_frase(m, 'cordas', cordas, CHE_MEL_A, 64, .9, 12, ataque=.06, solta=.2)
+    return [('chefe', m.misturar(2.2, .5))]
+
+
 # ================================================================ FECHOS
 
 def fechos():
@@ -665,7 +782,7 @@ def fechos():
     return [('vitoria', v.misturar(2.4, .55)), ('derrota', d.misturar(3.0, .4))]
 
 
-FAIXAS = {'medieval': medieval, 'contemporaneo': contemporaneo, 'futurista': futurista, 'menu': menu, 'mundo': mundo, 'fechos': fechos}
+FAIXAS = {'medieval': medieval, 'contemporaneo': contemporaneo, 'futurista': futurista, 'menu': menu, 'mundo': mundo, 'cidade': cidade, 'torneio': torneio, 'chefe': chefe, 'fechos': fechos}
 
 
 def main():

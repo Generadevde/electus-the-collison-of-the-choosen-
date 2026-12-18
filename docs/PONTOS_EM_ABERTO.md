@@ -181,6 +181,13 @@ Decidido sem perguntar, para o autor rever jogando:
 - Conferido depois do som novo: suíte (146 testes, 7.289 verificações, 0 falhas), testes com janela (9, sem falha), partidas automáticas de 12 e 16, jogador maluco, exportação e medição na versão exportada (24 lutadores, tempestade: mediana 9,9 ms, p95 17,6 ms).
 - **Teste que falhava de vez em quando** (`teste_magia`, uma vez em cada sete ou oito): não era do som. Nos três passos antes de a prova tirar o controle dos bots, um deles às vezes soltava um escudo automático que durava a prova e comia o dano. A preparação da prova agora zera escudo e vida. A suíte passou a aceitar `--so=a,b` para rodar dois arquivos juntos, e o limite de tempo dela subiu de 15 para 25 minutos (com os testes novos ela passava do limite).
 
+### Som: o que faltava (18/12/2026)
+
+- Pedido do autor: "finaliza o que falta". Entraram: música própria para **cidade** (fá maior, alaúde e pandeiro), **torneio** (fanfarra em ré maior) e **chefe** (dó menor, tambores, coro e trompas; toca enquanto o guardião está vivo); passo de construção em pisos de cima, terraços, blocos e escadas (madeira no medieval, pedra no contemporâneo, metal no futurista); fogueiras que crepitam no lugar; gatilho vazio antes de recarregar; aviso de falta de energia (só para quem joga); armadilha disparando; flecha cravando na parede; granada quicando; entrar na água; região descoberta, missão cumprida e equipar no mapa do mundo.
+- Decisões minhas: o térreo das casas não tem peça de piso no mapa, então lá o passo continua sendo o do chão do mapa; a partida de torneio leva `torneio: true` na configuração da sessão (não é dado de catálogo) só para a Trilha saber.
+- Ficaram sem uso porque o jogo não tem a mecânica: `pulo`, `guarda_quebra`, `tiro_arco`, `sopro_haste`, `fm_voa`, `bau`, `porta`, `roupa`, `contagem`, `apanhar_municao`.
+- Sobre "não seria melhor um plugin" para os efeitos das magias: o jogo já usa três (`blastlux_fx`, `edgeflux_fx`, `terralux_fx`). Plugin dá partículas prontas; luz nos efeitos, distorção de ar, marcas no chão e pausa de impacto dependem do combate do jogo e são feitos por cima.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

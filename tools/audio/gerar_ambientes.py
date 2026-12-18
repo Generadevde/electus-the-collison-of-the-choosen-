@@ -136,7 +136,14 @@ def trovao():
     return np.asarray(e[:n]) * fim, np.asarray(d[:n]) * fim, -17.0
 
 
-TODOS = {'ambiente_medieval': medieval, 'ambiente_contemporaneo': contemporaneo, 'ambiente_futurista': futurista, 'chuva': chuva, 'vento': vento, 'trovao': trovao}
+def fogueira(dur=8.0):
+    """Fogueira em laço, para tocar no lugar de cada uma."""
+    def lado(sem):
+        return cor(dur, 60, 500, sem) * lento(dur, .3, 2.5, sem + 1, .45) * .9 + cor(dur, 500, 3000, sem + 2) * lento(dur, .5, 4, sem + 3, .3) * .35 + estalos(dur, 20, 1200, 9000, sem + 4, 900, (.2, 1)) * 1.2
+    return lado(100), lado(110), -24.0
+
+
+TODOS = {'fogueira': fogueira, 'ambiente_medieval': medieval, 'ambiente_contemporaneo': contemporaneo, 'ambiente_futurista': futurista, 'chuva': chuva, 'vento': vento, 'trovao': trovao}
 
 
 def main():

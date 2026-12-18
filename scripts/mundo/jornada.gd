@@ -797,6 +797,7 @@ static func preparar_luta(tipo: String, alvo := "") -> Dictionary:
 	cfg.merge({"mundo": true, "mapa": cat.maps[-1].id, "clima": {"base": b.weather}, "tema": b.theme, "dificuldade": _dificuldade(nivel),
 		"modelo": d.modelo, "personagem": "actor.jornada", "elenco": elenco, "regime": "livre", "magias": true, "magias_do_jogador": magias_equipadas(), "assumir": false, "vida": int(d.vida) if tipo != "tournament" else 100,
 		"utils": utils()}, true)
+	cfg.torneio = tipo == "tournament"
 	var c := Catalogo.de_dicionario(cat)
 	if not c.valido():
 		return {"erro": c.erros[0]}

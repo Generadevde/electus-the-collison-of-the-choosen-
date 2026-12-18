@@ -159,3 +159,10 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - `Sons` toca os arquivos de `assets/electus/audio/sfx` (variações, alcance por tipo, apelidos dos nomes antigos) e escolhe o som pela arma (`de_tiro`, `de_balanco`, `de_acerto`, `de_bloqueio`, `de_saque`) e pelo chão (`passo_em`). `MagiaVisual.som` junta forma e elemento. `Trilha` ganhou tema contemporâneo, música do mundo e troca com esmaecer.
 - Testes: `test_efeitos_sonoros` em `tests/teste_audio.gd` (todo som pedido no código existe; todo elemento, forma e arma tem o seu). `tools/partidas.sh "--auditar ..."` com janela lista os sons que tocaram.
 - Vozes de esforço, dor e queda (`voz_*`, 21 arquivos). Corrigida a prova intermitente de `teste_magia` (escudo automático de bot antes de a prova começar). Pendente: o autor ouvir e dizer o que trocar; passo de madeira dentro das casas; música de cidade, torneio e chefe.
+
+## 18/12/2026 — Som: o que faltava
+
+- Músicas de cidade, torneio e chefe (`gerar_musicas.py`), laço de fogueira (`gerar_ambientes.py`); `Trilha` escolhe por lugar e por partida.
+- `Sons.estruturas`: passo de construção em pisos de cima, terraços e escadas. Ligados: vazio, sem_energia, armadilha, flecha, granada, água, descoberta, missão, equipar.
+- Testes: `teste_audio` com o passo no andar de cima e as faixas novas; suíte completa, partidas e exportação antes do commit.
+

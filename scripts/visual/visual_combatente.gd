@@ -48,6 +48,8 @@ var _estados_som := {}
 var _voz_s := 0.0            ## até poder soltar a voz de novo
 var _queima_som := 0.0
 var _escudo_ant := 0
+var _na_agua := false
+var _sem_energia := 0
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
 var _cor_domo := ""
@@ -251,6 +253,8 @@ func _segurar_arma(e: EstadoCombate, delta: float) -> void:
 		_recarregando = tempo > 0.0
 		var futuro: bool = e.armas[e.espaco].get("build", {}).get("theme", "") == "futurista"
 		var ferrolho: bool = Sons._forma(e.armas[e.espaco]) in ["ferrolho", "escopeta"]
+		if _recarregando and e.pente[e.espaco] <= 0 and not futuro:
+			Sons.tocar(corpo, "vazio", -2.0)
 		Sons.tocar(corpo, ("modo" if _recarregando else "celula") if futuro else "pente_sai" if _recarregando else "ferrolho" if ferrolho else "pente_entra")
 	_pose.recarga = clampf(1.0 - tempo / e.armas[e.espaco].get("reload_s", 1.0), 0.0, 1.0) if tempo > 0.0 else -1.0
 	var estoca := 0.0
@@ -343,7 +347,11 @@ func atualizar(delta: float) -> void:
 		_passo += Regras.horizontal(corpo.velocity).length() * delta
 		if _passo > 2.0 * e.escala:
 			_passo = 0.0
-			Sons.tocar(corpo, Sons.passo_em(corpo.global_position) if not e.firme else "estrondo", -3.0 if not e.firme else -8.0, 1.0 / sqrt(e.escala))
+			var chao := Sons.passo_em(corpo.global_position)
+			if chao == "passo_agua" and not _na_agua:
+				Sons.tocar(corpo, "agua_mergulho", -7.0)
+			_na_agua = chao == "passo_agua"
+			Sons.tocar(corpo, chao if not e.firme else "estrondo", -3.0 if not e.firme else -8.0, 1.0 / sqrt(e.escala))
 			if not e.itens_traje.is_empty() and not e.firme:
 				Sons.tocar(corpo, "passo_armadura", -6.0)
 			if e.firme:
@@ -561,6 +569,11 @@ func _voz(nome: String, chance := 1.0, volume_db := -4.0) -> void:
 
 ## Sons do que está acontecendo com o corpo: gelo, paralisia, raízes, fogo, domo e passivas.
 func _sons_de_estado(e: EstadoCombate, delta: float) -> void:
+	if e.sem_energia != _sem_energia:
+		_sem_energia = e.sem_energia
+		if corpo.controlador is PlayerInput and _voz_s <= 0.3:
+			Sons.interface("sem_energia", -5.0)
+			_voz_s = maxf(_voz_s, 0.5)
 	_voz_s = maxf(_voz_s - delta, 0.0)
 	var agora := {"gelo": e.congelado_s > 0.0 and e.paralisado_cor == "", "paralisia": e.congelado_s > 0.0 and e.paralisado_cor != "", "raiz": e.preso_s > 0.0, "passiva": e.ligadas.has(true)}
 	if not e.vivo():

@@ -97,6 +97,8 @@ const MAX_VOZES := 28         ## acima disto só tocam os sons importantes
 const TETO_VOZES := 56        ## acima disto não toca mais nada
 const COMUNS := ["voz_esforco", "voz_folego", "passo", "roupa", "sopro", "esquiva", "guarda", "usar", "fm_voa", "queimando", "bala_parede"]
 static var piso := "passo_terra"    ## som de passo do chão da arena
+static var estruturas: Array = []   ## [centro, giro, meia largura, meio fundo, y de baixo, y de cima] de pisos, terraços e escadas
+static var piso_alto := "passo_madeira"   ## som de quem pisa numa dessas
 static var aguas: Array = []        ## [centro, raio] dos lagos rasos da arena
 static var _vozes := 0
 static var contar := false          ## para conferir: anota em `tocados` cada som que toca
@@ -195,6 +197,11 @@ static func passo_em(pos: Vector3) -> String:
 	for a in aguas:
 		if p.distance_to(a[0]) < a[1]:
 			return "passo_agua"
+	for s in estruturas:
+		if pos.y > s[4] and pos.y < s[5]:
+			var q: Vector2 = (p - s[0]).rotated(s[1])
+			if absf(q.x) <= s[2] and absf(q.y) <= s[3]:
+				return piso_alto
 	return piso
 
 

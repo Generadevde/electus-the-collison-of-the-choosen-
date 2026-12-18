@@ -337,6 +337,7 @@ func passo(delta: float, lista: Array[Combatente]) -> Array:
 		a.resta -= delta
 		var pisou: bool = a.arma <= 0.0 and _alvos(a.c, lista).any(func(b): return Regras.distancia_h(b.global_position, a.pos) <= a.m.trap.radius_m + b.estado.raio and absf(b.global_position.y - a.pos.y) < 2.0)
 		if pisou:
+			Sons.tocar_em(a.c, a.pos + Vector3.UP * 1.2, "fm_armadilha_dispara")
 			estouros.append({"c": a.c, "m": a.m, "pos": a.pos, "raio": a.raio, "dano": a.dano, "em": 0.0})
 			_fim(a.c, a.m, a.pos, a.dano, a.raio, 0.6)
 		if pisou or a.resta <= 0.0:

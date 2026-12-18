@@ -514,6 +514,27 @@ func _som_do_chao() -> void:
 		piso = "passo_neve"
 	Sons.piso = piso
 	Sons.aguas = mapa.get("water", []).map(func(a): return [Vector2(a.center_xz[0], a.center_xz[1]), float(a.radius_m)])
+	# Pisos de cima, terraços, blocos e escadas soam como construção, não como o chão do mapa.
+	Sons.piso_alto = {"futurista": "passo_metal", "contemporaneo": "passo_pedra"}.get(tema.pele, "passo_madeira")
+	Sons.estruturas = []
+	var medidas := {"module.piso": [2.0, 2.0, -0.4, 0.6], "module.terraco": [2.0, 2.0, 1.4, 2.6], "module.plataforma": [1.1, 1.1, 1.4, 2.6], "module.escada": [2.0, 2.3, 0.25, 2.6], "module.escada_alta": [2.0, 4.5, 0.25, 4.6]}
+	for k in mapa.modules:
+		if medidas.has(k.module):
+			var md: Array = medidas[k.module]
+			var esc: float = k.get("scale", 1.0)
+			var c := Vector2(k.pos_xz[0], k.pos_xz[1])
+			var y: float = k.get("y_m", 0.0) + altura(c)
+			Sons.estruturas.append([c, deg_to_rad(k.rot_deg), md[0] * esc, md[1] * esc, y + md[2] * esc, y + md[3] * esc])
+		elif k.module == "module.fogueira" and DisplayServer.get_name() != "headless":
+			var f := AudioStreamPlayer3D.new()
+			f.stream = Trilha._laco("fogueira")
+			f.bus = "Ambiente"
+			f.unit_size = 3.0
+			f.max_distance = 20.0
+			f.volume_db = -3.0
+			f.position = Vector3(k.pos_xz[0], altura(Vector2(k.pos_xz[0], k.pos_xz[1])) + 0.4, k.pos_xz[1])
+			add_child(f)
+			f.play(randf() * 7.0)
 
 
 ## Lagos rasos, que se atravessa a pé: um disco de água; a margem é o próprio relevo.

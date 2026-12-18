@@ -35,7 +35,7 @@ O texto da licença do KayKit está em cada pasta (`LICENSE.txt`).
 | `assets/electus/contemporaneo/` (32 peças de rua, 7 armas de hoje e 3 de energia) | Blender, por `tools/blender/modelar_contemporaneo.py` |
 | `assets/electus/forja/` (194 componentes de armas, armaduras e relíquias; texturas de aço, madeira, couro e manchas; shader) | Blender, por `tools/blender/modelar_pecas.py` e `tools/blender/texturas_forja.py`; nada baixado |
 | `assets/electus/guardiao/` (chefe e marreta) | Blender, por `tools/blender/modelar_guardiao.py`; usa o esqueleto e as animações do Knight do KayKit (CC0) |
-| `assets/electus/audio/` (trilha dos três temas, menu, mundo, ambientes, vitória e derrota) | Composto e sintetizado por `tools/audio/gerar_musicas.py` e `tools/audio/gerar_ambientes.py`, sem gravação externa |
+| `assets/electus/audio/` (trilha dos três temas, menu, mundo, cidade, torneio, chefe, ambientes, fogueira, vitória e derrota) | Composto e sintetizado por `tools/audio/gerar_musicas.py` e `tools/audio/gerar_ambientes.py`, sem gravação externa |
 | `assets/electus/icones/` | Imagens dos próprios modelos, por `tools/gerar_icones.gd` |
 | `assets/electus/audio/sfx/` (143 efeitos, 402 arquivos) | Sintetizados por `tools/audio/gerar_efeitos.py`, sem gravação externa; `scripts/visual/sons.gd` guarda receitas de reserva |
 | Céu, marcas de alcance, guarda, rastros e partículas | Shaders e código em `scripts/visual/` |
