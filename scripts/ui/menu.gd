@@ -186,6 +186,7 @@ func nova_partida() -> void:
 	var esq := [
 		Estilo.escolha("Modo", modos, _cfg.modo, func(x): _escolher_modo(x, registros[x])),
 		Estilo.escolha("Mapa", mapas, r.map, func(x): refaz.call("map", x)),
+		miniatura_mapa(r.map, 150),
 		Estilo.escolha("Tema", temas, _cfg.tema, func(x): _cfg.tema = x),
 		Estilo.escolha("Aliados" if ondas else "Bots", numeros.map(func(n): return [str(n), n]), int(r.participants) - 1, func(x): r.participants = x + 1),
 		Estilo.escolha("Dificuldade", cat.lista("difficulties").map(func(d): return [d.name, d.id]), _cfg.dificuldade, func(x): _cfg.dificuldade = x),
@@ -696,6 +697,8 @@ func _linha_criacao(c: Dictionary) -> Control:
 	t.clip_text = true
 	t.mouse_filter = Control.MOUSE_FILTER_STOP
 	t.tooltip_text = "" if ok else "\n".join(c.erros.slice(0, 3))
+	if ok and c.tipo == "arena":
+		l.add_child(miniatura_mapa(c.alvo, 52, c.id))
 	l.add_child(t)
 	if ok:
 		l.add_child(Estilo.botao("Abrir", _abrir_criacao.bind(c)))
@@ -800,3 +803,24 @@ func _input(ev: InputEvent) -> void:
 	if k != KEY_ESCAPE and k != KEY_ENTER and k != KEY_KP_ENTER:
 		Preferencias.definir("teclas", Entrada.trocar(Preferencias.obter("teclas"), acao, k))
 	teclas()
+
+
+static var _miniaturas := {}     ## id do mapa (+ criação) -> textura, para não redesenhar a cada abertura
+
+
+## Miniatura vista de cima de um mapa do catálogo ou de uma arena criada (o mesmo desenho do minimapa).
+func miniatura_mapa(id: String, lado: int, criacao := "") -> Control:
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = Vector2(lado, lado)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if criacao == "" and _cfg.get("arenas", {}).has(id):
+		criacao = _cfg.arenas[id]
+	var chave := id + "|" + criacao + "|" + (str(FileAccess.get_modified_time(Criacoes.caminho(criacao))) if criacao != "" else "")
+	if not _miniaturas.has(chave):
+		var m: Dictionary = Criacoes.abrir(criacao).item(id) if criacao != "" else Dados.catalogo.item(id)
+		_miniaturas[chave] = Minimapa.pintar(m) if not m.is_empty() else null
+	tr.texture = _miniaturas[chave]
+	return tr

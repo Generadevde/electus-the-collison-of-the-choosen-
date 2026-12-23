@@ -63,6 +63,8 @@ func montar(m: Dictionary, t_visual: Tema = null, clima_pedido := {}) -> void:
 	for reg in Dados.catalogo.lista("modules"):
 		_caixas[reg.id] = reg.boxes
 		_categoria[reg.id] = reg.category
+	# Cenário de fora (casas, árvores, rochedos) não cai no mar.
+	LotePecas.excluir = func(p: Vector3) -> bool: return (absf(p.x) > t / 2.0 or absf(p.z) > t / 2.0) and _no_mar(Vector2(p.x, p.z))
 	if DisplayServer.get_name() != "headless":
 		if m.border == "muro":
 			_decorar_muros(t)
@@ -76,6 +78,7 @@ func montar(m: Dictionary, t_visual: Tema = null, clima_pedido := {}) -> void:
 		else:
 			_piso_grama(t)
 		_aguas()
+	LotePecas.excluir = Callable()
 	_som_do_chao()
 	atualizar_modulos()
 	cozer_navegacao()
@@ -317,8 +320,11 @@ func _decorar_muros(t: float) -> void:
 	var alto := LotePecas.new()
 	var n := int(ceil(t / 4.0))
 	var passo := t / n
-	# Muros: módulos de 4 m nos quatro lados, com variação, estandartes e tochas.
+	# Muros: módulos de 4 m nos quatro lados, com variação, estandartes e tochas. Do lado do mar, nenhum muro.
+	var mar := _lados_mar()
 	for lado in 4:
+		if mar.has([Vector2(0, -1), Vector2(-1, 0), Vector2(0, 1), Vector2(1, 0)][lado]):
+			continue
 		var giro := 90.0 * lado
 		var b := Basis(Vector3.UP, deg_to_rad(giro))
 		for k in n:
@@ -359,6 +365,18 @@ func _decorar_muros(t: float) -> void:
 	add_child(_serra(t * 2.7, t * 1.0, Color(0.48, 0.52, 0.62), 9))
 
 
+func _no_mar(p: Vector2) -> bool:
+	for a in mapa.get("water", []):
+		if Agua.tipo(a) == "sea" and Agua.dentro(a, p, mapa.size_m):
+			return true
+	return false
+
+
+## Lados da arena que dão para o mar (vetores no plano XZ).
+func _lados_mar() -> Array:
+	return mapa.get("water", []).filter(func(a): return Agua.tipo(a) == "sea").map(func(a): return Agua.LADOS.get(a.get("side", "sul"), Vector2(0, 1)))
+
+
 ## Ponto a `longe` metros além do muro quadrado, na direção `a`.
 func _fora_do_muro(a: float, t: float, longe: float) -> Vector3:
 	var d := Vector3(cos(a), 0, sin(a))
@@ -370,7 +388,9 @@ func _chao_de_fora(t: float, cor: Color) -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(t, t) * 6.0
 	mi.mesh = pm
-	mi.position.y = -0.3
+	# Com relevo, o chão em volta já vem da grama; este fica abaixo de qualquer terreno e de qualquer água
+	# (a −0,3 m ele brigava na tela com lagos no mesmo nível).
+	mi.position.y = -0.3 if relevo == null else Relevo.MIN - 0.5
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = cor
@@ -383,7 +403,10 @@ func _decorar_muros_metal(t: float) -> void:
 	var lote := LotePecas.new()
 	var n := int(ceil(t / 4.0))
 	var passo := t / n
+	var mar := _lados_mar()
 	for lado in 4:
+		if mar.has([Vector2(0, -1), Vector2(-1, 0), Vector2(0, 1), Vector2(1, 0)][lado]):
+			continue
 		var giro := 90.0 * lado
 		var b := Basis(Vector3.UP, deg_to_rad(giro))
 		for k in n:
@@ -451,15 +474,23 @@ func _piso_grama(t: float) -> void:
 	mat.set_shader_parameter("mascara", ImageTexture.create_from_image(img))
 	mat.set_shader_parameter("tamanho", t)
 	var chao: Dictionary = mapa.get("ground", {})
-	for par in [["grama_a", "grass_a"], ["grama_b", "grass_b"], ["terra", "soil"]]:
+	for par in [["grama_a", "grass_a"], ["grama_b", "grass_b"], ["terra", "soil"], ["areia", "sand"], ["pedra", "stone"]]:
 		if chao.has(par[1]):
 			mat.set_shader_parameter(par[0], Color(chao[par[1]]))
 	var verde: float = chao.get("grass", 1.0)
-	mi.material_override = mat
+	if relevo:
+		var mt := mat.duplicate() as ShaderMaterial      # só a malha do relevo traz a pintura
+		mt.set_shader_parameter("com_tinta", true)
+		mi.material_override = mt
+	else:
+		mi.material_override = mat
 	add_child(mi)
 	if relevo:
 		_chao = mi
-		for k in 4:  # chão plano em volta da grade
+		var mar := _lados_mar()
+		for k in 4:  # chão plano em volta da grade (menos do lado do mar)
+			if mar.has([Vector2(0, -1), Vector2(-1, 0), Vector2(0, 1), Vector2(1, 0)][k]):
+				continue
 			var fora := MeshInstance3D.new()
 			var pf := PlaneMesh.new()
 			pf.size = Vector2(t * 2.4, t * 0.7)
@@ -473,7 +504,7 @@ func _piso_grama(t: float) -> void:
 	for i in int(t * t * 0.16 * verde):
 		var p := Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5)) * t
 		var m := mascara[clampi(int((p.y / t + 0.5) * res), 0, res - 1) * res + clampi(int((p.x / t + 0.5) * res), 0, res - 1)]
-		if m < 0.25 and ruido.get_noise_2d(p.x * 0.6, p.y * 0.6) > -0.25:
+		if m < 0.25 and ruido.get_noise_2d(p.x * 0.6, p.y * 0.6) > -0.25 and not (relevo and relevo.tinta_em(p) > 0) and Agua.em(mapa, p).is_empty():
 			capim.peca("res://assets/electus/natureza/capim.glb", Vector3(p.x, altura(p), p.y), _rng.randf() * 360.0, Vector3.ONE * _rng.randf_range(0.6, 1.25))
 	var mc := ShaderMaterial.new()
 	mc.shader = preload("res://scripts/visual/capim.gdshader")
@@ -488,7 +519,7 @@ func _piso_grama(t: float) -> void:
 		var p := Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5)) * (t - 4.0)
 		var m := mascara[clampi(int((p.y / t + 0.5) * res), 0, res - 1) * res + clampi(int((p.x / t + 0.5) * res), 0, res - 1)]
 		var campo := ruido.get_noise_2d(p.x * 0.45 + 300.0, p.y * 0.45)
-		if m > 0.2:
+		if m > 0.2 or relevo and relevo.tinta_em(p) > 0 or not Agua.em(mapa, p).is_empty():
 			continue
 		var tipo := ""
 		if campo > 0.16:
@@ -513,7 +544,9 @@ func _som_do_chao() -> void:
 	if clima and clima.atual.get("snow", 0.0) > 0.3:
 		piso = "passo_neve"
 	Sons.piso = piso
-	Sons.aguas = mapa.get("water", []).map(func(a): return [Vector2(a.center_xz[0], a.center_xz[1]), float(a.radius_m)])
+	Sons.tinta = relevo if relevo and relevo.tinta.count(0) < relevo.tinta.size() else null
+	Sons.aguas = mapa.get("water", [])
+	Sons.aguas_lado = mapa.size_m
 	# Pisos de cima, terraços, blocos e escadas soam como construção, não como o chão do mapa.
 	Sons.piso_alto = {"futurista": "passo_metal", "contemporaneo": "passo_pedra"}.get(tema.pele, "passo_madeira")
 	Sons.estruturas = []
@@ -539,15 +572,14 @@ func _som_do_chao() -> void:
 
 ## Lagos rasos, que se atravessa a pé: um disco de água; a margem é o próprio relevo.
 func _aguas() -> void:
+	var alturas: ImageTexture = null
+	if relevo and not mapa.get("water", []).is_empty():
+		var img := Image.create_from_data(relevo.n, relevo.n, false, Image.FORMAT_RF, relevo.h.to_byte_array())
+		alturas = ImageTexture.create_from_image(img)
 	for a in mapa.get("water", []):
 		var mi := MeshInstance3D.new()
-		var disco := CylinderMesh.new()
-		disco.top_radius = a.radius_m
-		disco.bottom_radius = a.radius_m
-		disco.height = 0.02
-		disco.radial_segments = 48
-		mi.mesh = disco
-		mi.position = Vector3(a.center_xz[0], a.level_m, a.center_xz[1])
+		mi.mesh = malha_agua(a, mapa.size_m)
+		mi.position = Vector3(a.center_xz[0], a.level_m, a.center_xz[1]) if Agua.tipo(a) == "lake" else Vector3(0, a.level_m, 0)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://scripts/visual/agua.gdshader")
@@ -556,8 +588,61 @@ func _aguas() -> void:
 			mat.set_shader_parameter("funda", _linear(Color(chao.water).darkened(0.5)))
 			mat.set_shader_parameter("rasa", _linear(Color(chao.water)))
 			mat.set_shader_parameter("brilho", chao.get("glow", 0.0))
+		if alturas:
+			mat.set_shader_parameter("alturas", alturas)
+			mat.set_shader_parameter("tem_alturas", true)
+			mat.set_shader_parameter("alt_origem", relevo.origem)
+			mat.set_shader_parameter("alt_lado", (relevo.n - 1) * relevo.passo)
+			mat.set_shader_parameter("alt_n", float(relevo.n))
 		mi.material_override = mat
 		add_child(mi)
+
+
+## Superfície da água: disco no lago, faixa com pontas redondas no rio, plano até o horizonte no mar.
+static func malha_agua(a: Dictionary, lado_m: float) -> Mesh:
+	match Agua.tipo(a):
+		"river":
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			st.set_normal(Vector3.UP)
+			var l := Agua.linha(a)
+			var r := float(a.radius_m)
+			var q := func(p: Vector2) -> void: st.add_vertex(Vector3(p.x, 0, p.y))
+			for i in l.size() - 1:
+				var d := (l[i + 1] - l[i]).normalized()
+				var n := Vector2(-d.y, d.x) * r
+				for v in [l[i] + n, l[i + 1] + n, l[i] - n, l[i + 1] + n, l[i + 1] - n, l[i] - n]:
+					q.call(v)
+			for c in l:   # juntas e pontas redondas
+				for k in 24:
+					var a0 := TAU * k / 24.0
+					var a1 := TAU * (k + 1) / 24.0
+					q.call(c)
+					q.call(c + Vector2(cos(a1), sin(a1)) * r)
+					q.call(c + Vector2(cos(a0), sin(a0)) * r)
+			return st.commit()
+		"sea":
+			var n: Vector2 = Agua.LADOS.get(a.get("side", "sul"), Vector2(0, 1))
+			var pm := PlaneMesh.new()
+			var fundo := lado_m * 3.0
+			var largura := lado_m * 6.0
+			pm.size = Vector2(largura if n.x == 0 else fundo, fundo if n.x == 0 else largura)
+			var inicio := lado_m / 2.0 - float(a.radius_m)
+			pm.center_offset = Vector3(n.x, 0, n.y) * (inicio + fundo / 2.0)
+			return pm
+		_:
+			# disco só com a face de cima (o cilindro achatado, com tampa embaixo, estragava a leitura da profundidade)
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			st.set_normal(Vector3.UP)
+			var r := float(a.radius_m)
+			for k in 48:
+				var a0 := TAU * k / 48.0
+				var a1 := TAU * (k + 1) / 48.0
+				st.add_vertex(Vector3.ZERO)
+				st.add_vertex(Vector3(cos(a1), 0, sin(a1)) * r)
+				st.add_vertex(Vector3(cos(a0), 0, sin(a0)) * r)
+			return st.commit()
 
 
 ## Cerca de rochedos no limite e serras ao longe.
@@ -590,9 +675,12 @@ func _serra(raio: float, altura: float, cor: Color, semente: int) -> MeshInstanc
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := 90
+	var mar := _lados_mar()
 	var pico := func(i: int) -> Vector3:
 		var a := TAU * (i % n) / n
 		var h := (0.35 + 0.65 * absf(ruido.get_noise_2d(cos(a) * 2.2, sin(a) * 2.2)) * 2.0) * altura
+		for d in mar:      # do lado do mar a serra afunda: fica o horizonte aberto
+			h = lerpf(h, -3.0, smoothstep(0.2, 0.7, Vector2(cos(a), sin(a)).dot(d)))
 		return Vector3(cos(a) * raio, h, sin(a) * raio)
 	var pe := func(i: int, r: float) -> Vector3:
 		var a := TAU * (i % n) / n

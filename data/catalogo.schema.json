@@ -1323,6 +1323,15 @@
                 },
                 "minItems": 4,
                 "maxItems": 22801
+              },
+              "paint": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "maxItems": 22801
               }
             },
             "additionalProperties": false
@@ -1360,12 +1369,42 @@
                 "radius_m": {
                   "type": "number",
                   "minimum": 2,
-                  "maximum": 60
+                  "maximum": 150
                 },
                 "level_m": {
                   "type": "number",
                   "minimum": -6,
                   "maximum": 10
+                },
+                "kind": {
+                  "enum": [
+                    "lake",
+                    "river",
+                    "sea"
+                  ]
+                },
+                "path_xz": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 60,
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -300,
+                      "maximum": 300
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "side": {
+                  "enum": [
+                    "norte",
+                    "sul",
+                    "leste",
+                    "oeste"
+                  ]
                 }
               }
             }
@@ -1420,6 +1459,11 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1
+              },
+              "hour": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 24
               }
             }
           },
@@ -1498,6 +1542,14 @@
                     "pattern": "^#[0-9a-f]{6}$"
                   }
                 }
+              },
+              "sand": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "stone": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
               }
             }
           }

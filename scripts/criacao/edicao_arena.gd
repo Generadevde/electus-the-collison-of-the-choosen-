@@ -12,6 +12,13 @@ var sel := {}                ## {"tipo": "modulo"|"inicio"|"loot", "i": índice}
 var encaixe := true
 var camera := {}             ## posição da câmera do editor, para voltar depois do teste
 var salvo := true
+var remontar := false        ## tamanho, água, piso ou cores mudaram: o editor refaz a arena inteira
+
+const ESTRUTURA := ["size_m", "water", "ground", "floor", "border"]
+const CORES_PADRAO := {"grass_a": "#4d6e24", "grass_b": "#6e8733", "soil": "#94734d", "foliage": "#ffffff", "grass": 1.0,
+	"water": "#2f6f86", "sand": "#dbc48f", "stone": "#85827d"}
+const CORES := [["Grama", "grass_a"], ["Grama clara", "grass_b"], ["Terra", "soil"], ["Areia", "sand"], ["Pedra", "stone"],
+	["Água", "water"], ["Folhagem", "foliage"]]
 var _antes: Array = []
 var _depois: Array = []
 
@@ -38,18 +45,104 @@ static func de_doc(d: Dictionary) -> EdicaoArena:
 
 
 func _foto() -> Dictionary:
-	var f := {"h": relevo.h.duplicate()}
-	for k in ["modules", "spawns", "loot_points", "weather"]:
-		f[k] = mapa[k].duplicate(true)
+	var f := {"h": relevo.h.duplicate(), "tinta": relevo.tinta.duplicate(), "n": relevo.n, "origem": relevo.origem}
+	for k in ["modules", "spawns", "loot_points", "weather"] + ESTRUTURA:
+		f[k] = mapa[k].duplicate(true) if mapa.get(k) is Array or mapa.get(k) is Dictionary else mapa.get(k)
 	return f
 
 
 func _por_foto(f: Dictionary) -> void:
+	for k in ESTRUTURA:
+		if mapa.get(k) != f[k]:
+			remontar = true
 	relevo.h = f.h.duplicate()
-	for k in ["modules", "spawns", "loot_points", "weather"]:
-		mapa[k] = f[k].duplicate(true)
+	relevo.tinta = f.tinta.duplicate()
+	relevo.n = f.n
+	relevo.origem = f.origem
+	for k in ["modules", "spawns", "loot_points", "weather"] + ESTRUTURA:
+		if f[k] == null:
+			mapa.erase(k)
+		else:
+			mapa[k] = f[k].duplicate(true) if f[k] is Array or f[k] is Dictionary else f[k]
 	sel = {}
 	salvo = false
+
+
+## Tamanho da arena (lado em metros). O relevo cresce ou encolhe pelo centro; o que ficou fora some
+## (módulos) ou vem para dentro (inícios e loot). Devolve quantos módulos saíram.
+func redimensionar(lado_m: int) -> int:
+	lado_m = clampi(lado_m, 30, 150)
+	if lado_m == int(mapa.size_m):
+		return 0
+	marcar()
+	mapa.size_m = lado_m
+	relevo.redimensionar(int(lado_m / relevo.passo) + 1)
+	var lim := lado_m / 2.0 - 1.0
+	var antes: int = mapa.modules.size()
+	mapa.modules = mapa.modules.filter(func(m): return absf(m.pos_xz[0]) <= lim and absf(m.pos_xz[1]) <= lim)
+	for i in mapa.spawns.size():
+		mapa.spawns[i] = ajustar(Vector2(mapa.spawns[i][0], mapa.spawns[i][1]))
+	for l in mapa.loot_points:
+		l.pos_xz = ajustar(Vector2(l.pos_xz[0], l.pos_xz[1]))
+	for a in mapa.get("water", []):
+		if Agua.tipo(a) == "sea":
+			a.center_xz = _borda(a.side)
+	sel = {}
+	remontar = true
+	return antes - mapa.modules.size()
+
+
+func _borda(lado: String) -> Array:
+	var n: Vector2 = Agua.LADOS[lado] * mapa.size_m / 2.0
+	return [n.x, n.y]
+
+
+## Água nova (lago, rio ou mar). Escava o fundo para a água ficar abaixo do chão, com margem suave.
+func adicionar_agua(a: Dictionary) -> void:
+	marcar()
+	if Agua.tipo(a) == "sea":
+		a.center_xz = _borda(a.get("side", "sul"))
+	if not mapa.has("water"):
+		mapa.water = []
+	mapa.water.append(a)
+	var t: float = mapa.size_m
+	for z in range(1, relevo.n - 1):
+		for x in range(1, relevo.n - 1):
+			var f := Agua.fundo(a, relevo.origem + Vector2(x, z) * relevo.passo, t)
+			var i := z * relevo.n + x
+			if f < relevo.h[i]:
+				relevo.h[i] = clampf(f, Relevo.MIN, Relevo.MAX)
+	remontar = true
+
+
+## Tira a água que cobre o ponto (o fundo escavado fica; o desfazer volta tudo).
+func apagar_agua_em(p: Vector2) -> bool:
+	for i in mapa.get("water", []).size():
+		if Agua.dentro(mapa.water[i], p, mapa.size_m):
+			marcar()
+			mapa.water.remove_at(i)
+			remontar = true
+			return true
+	return false
+
+
+## Cor de um material do chão (grama, terra, areia, pedra, água, folhagem). Cria as cores do mapa se não houver.
+func definir_cor(campo: String, cor: Color) -> void:
+	marcar()
+	if not mapa.has("ground"):
+		mapa.ground = CORES_PADRAO.duplicate()
+	mapa.ground[campo] = "#" + cor.to_html(false)
+	remontar = true
+
+
+func cor(campo: String) -> Color:
+	return Color(mapa.get("ground", CORES_PADRAO).get(campo, CORES_PADRAO[campo]))
+
+
+func definir_piso(campo: String, valor: String) -> void:
+	marcar()
+	mapa[campo] = valor
+	remontar = true
 
 
 ## Chamar antes de cada mudança (uma vez por arrasto ou pincelada).

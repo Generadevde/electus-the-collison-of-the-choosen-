@@ -52,8 +52,18 @@ static func pintar(m: Dictionary) -> ImageTexture:
 			var q := Vector2(linha[i + 1][0], linha[i + 1][1])
 			for k in int(p.distance_to(q)) + 1:
 				_circulo(img, p.move_toward(q, k), 1.8, terra, m.size_m)
+	var cor_agua := Color(0.16, 0.34, 0.42)
 	for a in m.get("water", []):
-		_circulo(img, Vector2(a.center_xz[0], a.center_xz[1]), a.radius_m * 0.75, Color(0.16, 0.34, 0.42), m.size_m)
+		match Agua.tipo(a):
+			"lake":
+				_circulo(img, Vector2(a.center_xz[0], a.center_xz[1]), a.radius_m * 0.75, cor_agua, m.size_m)
+			_:
+				# rio e mar: pinta cada pixel coberto (só aqui, uma vez por mapa)
+				var t: float = m.size_m
+				for y in n:
+					for x in n:
+						if Agua.dentro(a, Vector2((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5) * t, t):
+							img.set_pixel(x, y, cor_agua)
 	for c in m.cover:
 		_retangulo(img, Vector2(c.center_xz[0], c.center_xz[1]), Vector2(c.size_xyz[0], c.size_xyz[2]), 0.0, Color(0.7, 0.68, 0.64), m.size_m)
 	for k in m.modules:

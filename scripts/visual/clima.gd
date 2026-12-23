@@ -51,7 +51,26 @@ static func controles(cat: Catalogo, w: Dictionary, mudou: Callable) -> Array:
 		r.append(Estilo.deslizador(c[0], 0.2 if c[1] == "light" else 0.0, c[2], 0.05, v[c[1]], func(x):
 			w[c[1]] = snappedf(x, 0.01)
 			mudou.call()))
+	r.append(Estilo.deslizador("Hora", 0.0, 24.0, 0.25, v.get("hour", 14.0), func(x):
+		w.hour = snappedf(x, 0.25)
+		mudou.call(), "%.1f h"))
 	return r
+
+
+## Altura do sol (−1 a 1) na hora do dia: nasce às 6 h, a pino ao meio-dia, se põe às 18 h.
+static func sol_da_hora(h: float) -> float:
+	return sin((h - 6.0) / 12.0 * PI)
+
+
+## Quanto de noite a hora traz (0 de dia, 1 depois do anoitecer).
+static func noite_da_hora(h: float) -> float:
+	return 1.0 - smoothstep(-0.25, 0.05, sol_da_hora(h))
+
+
+## Luz dourada do nascer e do pôr do sol (0 a 1).
+static func dourado_da_hora(h: float) -> float:
+	var e := sol_da_hora(h)
+	return smoothstep(-0.22, 0.0, e) * (1.0 - smoothstep(0.05, 0.4, e))
 
 
 func montar(cat: Catalogo, valores: Dictionary, luz: DirectionalLight3D, env: Environment, ceu: ShaderMaterial, cinema: Cinema, tema: Tema) -> void:
@@ -96,6 +115,9 @@ static func _so_campos(v: Dictionary) -> Dictionary:
 	var r := {}
 	for c in CAMPOS:
 		r[c[1]] = float(v[c[1]])
+	if v.has("hour"):
+		r.hour = float(v.hour)
+		r.night = maxf(r.night, noite_da_hora(r.hour))      # a noite da hora vale para a visão de todos
 	return r
 
 
@@ -117,7 +139,9 @@ func _physics_process(delta: float) -> void:
 	_passo = 0.2
 	if atual != _alvo:
 		for k in _alvo:
-			atual[k] = move_toward(atual[k], _alvo[k], 0.2 / 12.0)
+			atual[k] = move_toward(atual.get(k, _alvo[k]), _alvo[k], 0.2 / 12.0 * (24.0 if k == "hour" else 1.0))
+		if not _alvo.has("hour"):
+			atual.erase("hour")
 		_aplicar()
 
 
@@ -152,6 +176,18 @@ func _aplicar() -> void:
 	_luz.shadow_opacity = 1.0 - a.clouds * 0.55
 	_env.ambient_light_color = Color(_paleta.ambient).lerp(Color(0.52, 0.58, 0.74), a.night)
 	_env.fog_light_color = f.call("fog", 0.7).lerp(Color(0.10, 0.13, 0.22), a.night * 0.6)
+	if a.has("hour"):
+		# sol que anda: leste ao amanhecer, alto ao meio-dia, oeste ao entardecer; luz dourada nas pontas do dia
+		var e: float = sol_da_hora(a.hour)
+		var dourado: float = dourado_da_hora(a.hour) * (1.0 - a.clouds * 0.7)
+		var quente := Color(1.0, 0.56, 0.30)
+		_luz.rotation_degrees = Vector3(-maxf(rad_to_deg(asin(clampf(e, -1.0, 1.0))), 8.0), 90.0 - (a.hour - 6.0) / 12.0 * 180.0, 0.0)
+		_luz.light_color = _luz.light_color.lerp(quente, dourado * 0.85)
+		_ceu.set_shader_parameter("horizonte", (_ceu.get_shader_parameter("horizonte") as Color).lerp(Color(1.0, 0.52, 0.32), dourado * 0.8))
+		_ceu.set_shader_parameter("topo", (_ceu.get_shader_parameter("topo") as Color).lerp(Color(0.36, 0.34, 0.58), dourado * 0.5))
+		_env.ambient_light_color = _env.ambient_light_color.lerp(Color(0.85, 0.62, 0.55), dourado * 0.4)
+		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.95, 0.62, 0.48), dourado * 0.5)
+		_ceu.set_shader_parameter("disco", (1.0 - a.clouds) * (1.0 - a.night * 0.9) * (1.0 + dourado))
 	_env.fog_density = 0.0015 + pow(a.fog, 1.7) * 0.05 + maxf(a.rain, a.snow) * 0.004
 	_env.fog_sky_affect = clampf(a.fog * 1.3, 0.0, 1.0)
 	_iluminar()

@@ -101,10 +101,15 @@ func test_efeitos_sonoros() -> void:
 		certo(usados.has(n), "alguma arma usa " + n)
 	igual(Sons.momento("tiro_fuzil"), "disparo", "tiros seguem o som do jogador para disparo")
 	igual(Sons.momento("corte"), "impacto", "acertos seguem o som do jogador para impacto")
-	Sons.aguas = [[Vector2(5, 5), 3.0]]
+	Sons.aguas = [{"center_xz": [5, 5], "radius_m": 3.0, "level_m": 0.1}]
 	Sons.piso = "passo_grama"
 	igual(Sons.passo_em(Vector3(5, 0, 6)), "passo_agua", "dentro do lago o passo é de água")
 	igual(Sons.passo_em(Vector3(20, 0, 6)), "passo_grama", "fora, o do chão")
+	igual(Sons.passo_em(Vector3(5, 2, 6)), "passo_grama", "acima da água (numa ponte), o do chão")
+	Sons.aguas = [{"center_xz": [0, 25], "radius_m": 10.0, "level_m": 0.0, "kind": "sea", "side": "sul"}]
+	Sons.aguas_lado = 50.0
+	igual(Sons.passo_em(Vector3(0, -0.5, 20)), "passo_agua", "no mar, perto do lado sul")
+	igual(Sons.passo_em(Vector3(0, -0.5, 10)), "passo_grama", "fora do mar")
 	Sons.aguas = []
 	# Em cima de um piso de casa girado 90°, de 4 × 4 m a 4 m de altura, o passo é de construção.
 	Sons.estruturas = [[Vector2(10, 10), PI / 2, 2.0, 2.0, 3.6, 4.6]]

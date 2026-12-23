@@ -192,3 +192,8 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 ### 22/12/2026 — Marco 7, sessão 3: controles
 - Tab: placar e mochila na partida (mochila também no mundo). Configurações → Teclas para trocar qualquer tecla de jogo, com troca automática quando a tecla já tinha dono. Câmera livre do C para o L (o C era também a habilidade do traje).
 - Testes: `teste_controles` (5 testes, 22 verificações, 0 falhas), inclusive o painel do Tab numa partida aberta. Suíte da sessão 2: 160 testes, 1 falha (teste do caixote, corrigido para mirar no caixote).
+
+### 22/12/2026 — Marco 7, sessão 4: editor de cenário
+- Tamanho da arena, cores dos materiais, pintura do chão, lago/rio/mar com fundo escavado e praia, hora do dia com pôr do sol, miniaturas das arenas. Água nova (profundidade pelo relevo, espuma). Conferido em imagens do editor ao meio-dia e às 18 h.
+- Testes: `teste_cenario` (7) e os de arena, editor, áudio e clima — 27 testes, 1649 verificações, 0 falhas.
+- Pedido novo do autor: arenas gigantes com 100 bots (sessão 4b, antes da Enseada).

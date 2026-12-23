@@ -5,6 +5,7 @@ extends RefCounted
 const BLOCO := 40.0
 static var _malhas := {}  ## caminho -> Array de [Mesh, Transform3D]
 var tom := Color.WHITE    ## multiplica a cor das peças (vegetação de cada bioma)
+static var excluir: Callable   ## se valer e disser true para a posição, a peça não entra (ex.: cenário fora do muro caindo no mar)
 static var _tingidas := {}
 var _itens := {}          ## [caminho, bloco] -> Array[Transform3D]
 var _de := {}             ## [caminho, bloco] -> dono de cada transformação (-1: ninguém)
@@ -56,6 +57,8 @@ static func _tingir(m: Mesh, cor: Color) -> Mesh:
 
 ## Atalho: posição, giro em graus no Y e escala.
 func peca(caminho: String, pos: Vector3, giro := 0.0, escala := Vector3.ONE) -> void:
+	if excluir.is_valid() and excluir.call(pos):
+		return
 	por(caminho, Transform3D(Basis(Vector3.UP, deg_to_rad(giro)).scaled_local(escala), pos))
 
 

@@ -99,7 +99,9 @@ const COMUNS := ["voz_esforco", "voz_folego", "passo", "roupa", "sopro", "esquiv
 static var piso := "passo_terra"    ## som de passo do chão da arena
 static var estruturas: Array = []   ## [centro, giro, meia largura, meio fundo, y de baixo, y de cima] de pisos, terraços e escadas
 static var piso_alto := "passo_madeira"   ## som de quem pisa numa dessas
-static var aguas: Array = []        ## [centro, raio] dos lagos rasos da arena
+static var aguas: Array = []        ## águas da arena (registros do mapa: lago, rio, mar)
+static var aguas_lado := 50.0      ## tamanho do mapa, para o mar
+static var tinta: Relevo           ## chão pintado no editor (terra, areia, pedra, neve), ou null
 static var _vozes := 0
 static var contar := false          ## para conferir: anota em `tocados` cada som que toca
 static var tocados := {}
@@ -195,13 +197,17 @@ static func momento(nome: String) -> String:
 static func passo_em(pos: Vector3) -> String:
 	var p := Vector2(pos.x, pos.z)
 	for a in aguas:
-		if p.distance_to(a[0]) < a[1]:
+		if Agua.dentro(a, p, aguas_lado) and pos.y < float(a.level_m) + 0.4:
 			return "passo_agua"
 	for s in estruturas:
 		if pos.y > s[4] and pos.y < s[5]:
 			var q: Vector2 = (p - s[0]).rotated(s[1])
 			if absf(q.x) <= s[2] and absf(q.y) <= s[3]:
 				return piso_alto
+	if tinta:
+		var t := tinta.tinta_em(p)
+		if t > 0:
+			return ["", "passo_terra", "passo_areia", "passo_pedra", "passo_neve"][t]
 	return piso
 
 

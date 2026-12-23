@@ -1,7 +1,7 @@
 extends Node3D
 ## Editor de arena (referência 08): paleta à esquerda, ferramentas no topo, Salvar e Testar embaixo.
 
-const CATEGORIAS := [["⛰   Terreno", "terreno"], ["▦   Estruturas", "estrutura"], ["▣   Objetos", "cobertura"], ["♣   Natureza", "natureza"],
+const CATEGORIAS := [["▭   Arena e materiais", "arena"], ["⛰   Terreno", "terreno"], ["✎   Pintar o chão", "pintar"], ["≈   Água", "agua"], ["▦   Estruturas", "estrutura"], ["▣   Objetos", "cobertura"], ["♣   Natureza", "natureza"],
 	["✦   Decoração", "decoracao"], ["◆   Loot", "loot"], ["⚑   Inícios", "inicio"], ["☁   Clima", "clima"]]
 const PINCEIS := [["Elevar", "elevar"], ["Rebaixar", "rebaixar"], ["Suavizar", "suavizar"], ["Nivelar", "nivelar"]]
 
@@ -19,6 +19,8 @@ var _raio := 4.0
 var _forca := 0.35
 var _alvo := 0.0
 var _pintando := false
+var _raio_agua := 6.0
+var _rio: PackedVector2Array = []     ## pontos do rio sendo traçado (arrastando)
 var _arrastando := false
 var _marcas: Node3D
 var _cursor: MeshInstance3D
@@ -186,6 +188,43 @@ func _abrir(cat: String) -> void:
 					l.add_theme_constant_override("separation", 6)
 					l.get_child(0).custom_minimum_size.x = 92
 					l.get_child(1).custom_minimum_size.x = 90
+		"arena":
+			_ajustes.add_child(Estilo.deslizador("Tamanho", 30, 150, 10, ed.mapa.size_m, func(x):
+				var saiu := ed.redimensionar(int(x))
+				_mudou()
+				if saiu > 0:
+					avisar("%d peças ficaram fora e saíram (Ctrl+Z desfaz)" % saiu, true), "%.0f m"))
+			_ajustes.add_child(Estilo.escolha("Borda", [["Muro", "muro"], ["Montanhas", "montanha"]], ed.mapa.border, func(x): ed.definir_piso("border", x); _mudou()))
+			_ajustes.add_child(Estilo.rotulo("Materiais (cores)", 18, Color(0.65, 0.72, 0.74)))
+			for c in EdicaoArena.CORES:
+				var l := HBoxContainer.new()
+				var r := Estilo.rotulo(c[0], 18)
+				r.custom_minimum_size.x = 130
+				l.add_child(r)
+				var cp := ColorPickerButton.new()
+				cp.color = ed.cor(c[1])
+				cp.edit_alpha = false
+				cp.custom_minimum_size = Vector2(120, 34)
+				cp.popup_closed.connect(func(): ed.definir_cor(c[1], cp.color); _mudou())
+				l.add_child(cp)
+				_ajustes.add_child(l)
+			_ajustes.add_child(Estilo.botao("Cores padrão", func(): ed.marcar(); ed.mapa.erase("ground"); ed.remontar = true; _mudou(); _abrir.call_deferred("arena")))
+		"pintar":
+			for k in Relevo.TINTAS.size():
+				var b := _opcao(Relevo.TINTAS[k], g, func(x): _pincel = "tinta:%d" % k if x else "")
+				if k > 0:
+					b.icon = _amostra(ed.cor(["", "soil", "sand", "stone", ""][k]) if k < 4 else Color(0.88, 0.91, 0.96))
+			_ajustes.add_child(Estilo.deslizador("Raio", 1.0, 12, 0.5, _raio, func(x): _raio = x, "%.1f m"))
+		"agua":
+			_opcao("Lago (clique)", g, func(x): _por = "agua:lake" if x else "")
+			_opcao("Rio (arraste)", g, func(x): _por = "agua:river" if x else "")
+			_opcao("Apagar água", g, func(x): _por = "agua:apagar" if x else "")
+			_ajustes.add_child(Estilo.deslizador("Raio / largura", 1.5, 40, 0.5, _raio_agua, func(x): _raio_agua = x, "%.1f m"))
+			var mar := HBoxContainer.new()
+			for lado in ["norte", "sul", "leste", "oeste"]:
+				mar.add_child(Estilo.botao("Mar " + lado, func(): ed.adicionar_agua({"kind": "sea", "side": lado, "center_xz": [0, 0], "radius_m": snappedf(_raio_agua, 0.5), "level_m": -0.4}); _praia(lado); _mudou(), 0))
+			_ajustes.add_child(mar)
+			_ajustes.add_child(Estilo.rotulo("O mar ocupa a faixa do lado escolhido (largura = raio) e segue até o horizonte. O fundo é escavado sozinho.", 15, Color(0.65, 0.72, 0.74)))
 		"loot":
 			for t in Dados.catalogo.lista("loot_tables"):
 				_opcao(String(t.id).trim_prefix("loot.").capitalize(), g, func(x): _por = t.id if x else "")
@@ -215,6 +254,23 @@ func _abrir(cat: String) -> void:
 					b.icon = _miniaturas.get(m.id)
 
 
+## Areia na beira do mar novo, onde o chão ainda não foi pintado.
+func _praia(lado: String) -> void:
+	var a: Dictionary = ed.mapa.water[-1]
+	for z in ed.relevo.n:
+		for x in ed.relevo.n:
+			var i: int = z * ed.relevo.n + x
+			var m := Agua.margem(a, ed.relevo.origem + Vector2(x, z) * ed.relevo.passo, ed.mapa.size_m)
+			if m < 5.0 and ed.relevo.tinta[i] == 0:
+				ed.relevo.tinta[i] = 2
+
+
+func _amostra(c: Color) -> ImageTexture:
+	var img := Image.create(28, 28, false, Image.FORMAT_RGB8)
+	img.fill(c)
+	return ImageTexture.create_from_image(img)
+
+
 func _ver_clima() -> void:
 	arena.clima.definir(Clima.resolver(Dados.catalogo, ed.mapa), true)
 
@@ -225,7 +281,7 @@ func _opcao(txt: String, g: ButtonGroup, acao: Callable) -> Button:
 	b.toggle_mode = true
 	b.button_group = g
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(140, 112 if _categoria not in ["terreno", "loot", "inicio", "clima"] else 46)
+	b.custom_minimum_size = Vector2(140, 112 if _categoria not in ["terreno", "loot", "inicio", "clima", "pintar", "agua", "arena"] else 46)
 	b.add_theme_font_size_override("font_size", 14)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -294,11 +350,16 @@ func _process(delta: float) -> void:
 	_cursor.visible = p != Vector3.INF and (_pincel != "" or _por != "") and get_viewport().gui_get_hovered_control() == null
 	if _cursor.visible:
 		_cursor.position = p + Vector3.UP * 0.1
-		_cursor.scale = Vector3.ONE * (_raio if _pincel != "" else 1.0)
-	if _pintando and p != Vector3.INF:
+		_cursor.scale = Vector3.ONE * (_raio if _pincel != "" else _raio_agua if _por.begins_with("agua:") else 1.0)
+	if _pintando and p != Vector3.INF and _pincel.begins_with("tinta:"):
+		if ed.relevo.pintar(Vector2(p.x, p.z), _raio, int(_pincel.trim_prefix("tinta:"))):
+			arena.atualizar_malha_relevo()
+	elif _pintando and p != Vector3.INF:
 		var f := _forca * delta * (6.0 if _pincel in ["elevar", "rebaixar"] else 8.0)
 		if ed.relevo.pincelar(Vector2(p.x, p.z), _raio, f, _pincel, _alvo):
 			arena.atualizar_malha_relevo()
+	if not _rio.is_empty() and p != Vector3.INF and Vector2(p.x, p.z).distance_to(_rio[_rio.size() - 1]) > 3.0 and _rio.size() < 60:
+		_rio.append(Vector2(p.x, p.z))
 
 
 ## Ponto do relevo sob o ponteiro; caminha pelo raio e refina. INF se não houver.
@@ -349,6 +410,18 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _clique(baixo: bool, tela: Vector2) -> void:
 	if not baixo:
+		if not _rio.is_empty():
+			var pts := _rio
+			_rio = PackedVector2Array()
+			if pts.size() >= 2:
+				var nivel := INF
+				for q in pts:
+					nivel = minf(nivel, ed.relevo.altura(q))
+				ed.adicionar_agua({"kind": "river", "center_xz": [snappedf(pts[0].x, 0.01), snappedf(pts[0].y, 0.01)], "radius_m": snappedf(_raio_agua, 0.5),
+					"level_m": snappedf(nivel - 0.3, 0.01), "path_xz": Array(pts).map(func(q): return [snappedf(q.x, 0.01), snappedf(q.y, 0.01)])})
+				_mudou()
+			else:
+				avisar("Arraste para traçar o rio", true)
 		if _pintando:
 			_pintando = false
 			arena.atualizar_colisao_relevo()
@@ -363,6 +436,16 @@ func _clique(baixo: bool, tela: Vector2) -> void:
 	if _pincel != "":
 		ed.marcar()
 		_pintando = true
+	elif _por == "agua:lake":
+		ed.adicionar_agua({"kind": "lake", "center_xz": ed.ajustar(xz), "radius_m": snappedf(_raio_agua, 0.5), "level_m": snappedf(ed.relevo.altura(xz) - 0.3, 0.01)})
+		_mudou()
+		return
+	elif _por == "agua:river":
+		_rio = PackedVector2Array([xz])
+		return
+	elif _por == "agua:apagar":
+		_mudou(ed.apagar_agua_em(xz))
+		return
 	elif _por == "inicio":
 		ed.adicionar_inicio(xz)
 	elif _por.begins_with("loot."):
@@ -413,6 +496,11 @@ func _tecla(ev: InputEventKey) -> void:
 
 
 func _mudou(sim := true) -> void:
+	if sim and ed.remontar:
+		ed.remontar = false
+		ed.mapa.terrain = ed.relevo.para_dados()
+		arena.montar(ed.mapa)
+		arena.relevo = ed.relevo
 	if sim:
 		arena.atualizar_malha_relevo()
 		arena.atualizar_colisao_relevo()

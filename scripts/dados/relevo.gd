@@ -9,6 +9,9 @@ var n := 51
 var passo := 1.0
 var origem := Vector2(-25, -25)
 var h := PackedFloat32Array()
+var tinta := PackedByteArray()   ## pintura do chão por amostra: 0 nada, 1 terra, 2 areia, 3 pedra, 4 neve
+
+const TINTAS := ["Apagar", "Terra", "Areia", "Pedra", "Neve"]
 
 
 static func plano(lado := 51, passo_m := 1.0) -> Relevo:
@@ -17,6 +20,7 @@ static func plano(lado := 51, passo_m := 1.0) -> Relevo:
 	r.passo = passo_m
 	r.origem = Vector2.ONE * -(lado - 1) * passo_m / 2.0
 	r.h.resize(lado * lado)
+	r.tinta.resize(lado * lado)
 	return r
 
 
@@ -26,11 +30,54 @@ static func de_dados(d: Dictionary) -> Relevo:
 	r.passo = d.step_m
 	r.origem = Vector2(d.origin_xz[0], d.origin_xz[1])
 	r.h = PackedFloat32Array(d.heights)
+	r.tinta.resize(r.n * r.n)
+	var pt: Array = d.get("paint", [])
+	for i in mini(pt.size(), r.tinta.size()):
+		r.tinta[i] = int(pt[i])
 	return r
 
 
 func para_dados() -> Dictionary:
-	return {"origin_xz": [origem.x, origem.y], "step_m": passo, "size": n, "heights": Array(h).map(func(x): return snappedf(x, 0.001))}
+	var d := {"origin_xz": [origem.x, origem.y], "step_m": passo, "size": n, "heights": Array(h).map(func(x): return snappedf(x, 0.001))}
+	if tinta.count(0) < tinta.size():
+		d.paint = Array(tinta)
+	return d
+
+
+## Pincel de pintura: põe a tinta `valor` nas amostras dentro do raio. Devolve se algo mudou.
+func pintar(centro: Vector2, raio: float, valor: int) -> bool:
+	var mudou := false
+	for z in n:
+		for x in n:
+			if (origem + Vector2(x, z) * passo).distance_to(centro) < raio and tinta[z * n + x] != valor:
+				tinta[z * n + x] = valor
+				mudou = true
+	return mudou
+
+
+func tinta_em(p: Vector2) -> int:
+	var g := ((p - origem) / passo).round()
+	return tinta[clampi(int(g.y), 0, n - 1) * n + clampi(int(g.x), 0, n - 1)]
+
+
+## Nova grade de `lado` amostras, com o mesmo passo e o mesmo centro. O que cabe é mantido; o resto fica plano.
+func redimensionar(lado: int) -> void:
+	var nh := PackedFloat32Array()
+	var nt := PackedByteArray()
+	nh.resize(lado * lado)
+	nt.resize(lado * lado)
+	var desloc := (n - lado) / 2
+	for z in lado:
+		for x in lado:
+			var ox := x + desloc
+			var oz := z + desloc
+			if ox > 0 and oz > 0 and ox < n - 1 and oz < n - 1 and x > 0 and z > 0 and x < lado - 1 and z < lado - 1:
+				nh[z * lado + x] = h[oz * n + ox]
+				nt[z * lado + x] = tinta[oz * n + ox]
+	n = lado
+	h = nh
+	tinta = nt
+	origem = Vector2.ONE * -(lado - 1) * passo / 2.0
 
 
 func amostra(x: int, z: int) -> float:
@@ -88,13 +135,18 @@ func malha() -> ArrayMesh:
 	var v := PackedVector3Array()
 	var nor := PackedVector3Array()
 	var uv := PackedVector2Array()
+	var cor := PackedColorArray()
 	var idx := PackedInt32Array()
+	if tinta.size() != n * n:
+		tinta.resize(n * n)
 	for z in n:
 		for x in n:
 			var p := origem + Vector2(x, z) * passo
 			v.append(Vector3(p.x, amostra(x, z), p.y))
 			nor.append(Vector3(amostra(x - 1, z) - amostra(x + 1, z), 2.0 * passo, amostra(x, z - 1) - amostra(x, z + 1)).normalized())
 			uv.append(Vector2(x, z) / (n - 1))
+			var t := tinta[z * n + x]
+			cor.append(Color(float(t == 1), float(t == 2), float(t == 3), float(t == 4)))
 	for z in n - 1:
 		for x in n - 1:
 			var i := z * n + x
@@ -104,6 +156,7 @@ func malha() -> ArrayMesh:
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_NORMAL] = nor
 	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_COLOR] = cor
 	arr[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
