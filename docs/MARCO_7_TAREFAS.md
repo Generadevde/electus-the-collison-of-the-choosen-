@@ -31,9 +31,9 @@ registrados, com o valor antigo, em `PONTOS_EM_ABERTO.md`.
 - [x] Miniatura das arenas na lista; editor de materiais
 
 **Sessão 4b — Arenas gigantes com 100 bots** (pedido do autor em 22/12/2026)
-- [ ] Arena gigante (e opção de até 99 bots no menu)
-- [ ] Bots e visual mais leves de longe para aguentar 100 (medir quadros por segundo)
-- [ ] Testes
+- [x] Arena gigante (e opção de até 99 bots no menu)
+- [x] Bots e visual mais leves de longe para aguentar 100 (medir quadros por segundo)
+- [x] Testes
 
 **Sessão 5 — Mapa Enseada**
 - [ ] Mar com ondas, espuma e transparência na beira; praia, pedras, píer, coqueiros ao vento

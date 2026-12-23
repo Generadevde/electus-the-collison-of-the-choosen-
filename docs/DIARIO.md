@@ -197,3 +197,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Tamanho da arena, cores dos materiais, pintura do chão, lago/rio/mar com fundo escavado e praia, hora do dia com pôr do sol, miniaturas das arenas. Água nova (profundidade pelo relevo, espuma). Conferido em imagens do editor ao meio-dia e às 18 h.
 - Testes: `teste_cenario` (7) e os de arena, editor, áudio e clima — 27 testes, 1649 verificações, 0 falhas.
 - Pedido novo do autor: arenas gigantes com 100 bots (sessão 4b, antes da Enseada).
+
+### 22/12/2026 — Marco 7, sessão 4b: arenas gigantes com 100 bots
+- Modo Gigante (100) na Vastidão; até 99 bots no menu em mapas de 500 m ou mais; editor com arenas de até 600 m. Bots e visual mais leves de longe (caminhos com teto por passo, perseguição direta, animação espaçada, corte de desenho a 140 m).
+- Medido exportado: Gigante mediana 18,3 ms / p95 34; 24 na Vastidão melhorou para p95 14,5. Números e o que falta em PONTOS_EM_ABERTO.
+- Testes: `teste_gigante` (100 bots), `teste_cenario` com arenas de 600 m; suíte completa: 174 testes, 2 falhas da malha de navegação mais grossa (desfeita); os 31 testes afetados de novo sem falhas.
+

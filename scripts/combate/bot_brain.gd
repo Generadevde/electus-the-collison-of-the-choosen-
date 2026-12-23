@@ -700,8 +700,26 @@ func _ir_para(p: Vector3) -> void:
 	_pedidos[1] += 1
 	_destino = p
 	_prox_caminho = _relogio + (0.2 if dist < 10.0 else 0.7 if dist < 40.0 else 1.4)
-	_caminho = NavigationServer3D.map_get_path(corpo.get_world_3d().navigation_map, corpo.global_position, p, true)
+	_caminho = _consultar_caminho(p)
 	_ponto = 0
+
+
+## Caminho até `p`. A busca para depois de alguns polígonos (mapa gigante): aí vem o trecho até o ponto mais perto do
+## destino que ela achou, e o bot pede o resto quando chegar lá ou na próxima decisão.
+static var _consulta: NavigationPathQueryParameters3D
+static var _resultado: NavigationPathQueryResult3D
+
+
+func _consultar_caminho(p: Vector3) -> PackedVector3Array:
+	if _consulta == null:
+		_consulta = NavigationPathQueryParameters3D.new()
+		_resultado = NavigationPathQueryResult3D.new()
+	_consulta.map = corpo.get_world_3d().navigation_map
+	_consulta.start_position = corpo.global_position
+	_consulta.target_position = p
+	_consulta.path_search_max_polygons = combate.bot_path_polygons
+	NavigationServer3D.query_path(_consulta, _resultado)
+	return _resultado.path
 
 
 func _direcao_caminho() -> Vector3:

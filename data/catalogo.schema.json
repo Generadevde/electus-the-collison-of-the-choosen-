@@ -84,7 +84,8 @@
         "heavy_guard_factor",
         "heavy_stamina",
         "bot_direct_m",
-        "bot_paths_per_step"
+        "bot_paths_per_step",
+        "bot_path_polygons"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -324,6 +325,10 @@
         "bot_paths_per_step": {
           "type": "integer",
           "minimum": 1
+        },
+        "bot_path_polygons": {
+          "type": "integer",
+          "minimum": 50
         }
       },
       "additionalProperties": false

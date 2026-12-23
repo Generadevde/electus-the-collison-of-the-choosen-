@@ -54,7 +54,8 @@
   "heavy_guard_factor": 1.5,
   "heavy_stamina": 18,
   "bot_direct_m": 12,
-  "bot_paths_per_step": 8
+  "bot_paths_per_step": 8,
+  "bot_path_polygons": 600
  },
  "weapons": [
   {

@@ -34,6 +34,10 @@ var _info_arma := {}
 var _ponta: Marker3D
 var _base: Marker3D
 var _malhas: Array[MeshInstance3D] = []
+const ANIM_CHEIA_M2 := 900.0     ## até 30 m da câmera, animação a cada quadro
+const ANIM_MEIA_M2 := 2500.0     ## até 50 m, a cada 2; além, a cada 3
+var _anim_acum := 0.0
+var _anim_vez := randi() % 6       ## espalha os quadros de animação entre os personagens
 const DESENHO_MAX_M := 140.0
 var _brilho: StandardMaterial3D
 var _brilho_arma: StandardMaterial3D
@@ -166,6 +170,21 @@ static func _material_brilho() -> StandardMaterial3D:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	return m
+
+
+## Congelado, a animação para. Longe da câmera (e não sendo o jogador), avança só a cada 2 quadros, ou 3 além de
+## 50 m, com o tempo acumulado: o movimento é o mesmo, só menos amostrado (com 100 em cena, pesa bastante).
+func _animar(congelado: bool, dist2: float, delta: float) -> void:
+	var passo := 1 if corpo.controlador is PlayerInput or dist2 < ANIM_CHEIA_M2 else 2 if dist2 < ANIM_MEIA_M2 else 3
+	var manual := congelado or passo > 1
+	_arvore.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if manual else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if congelado or passo == 1:
+		_anim_acum = 0.0
+		return
+	_anim_acum += delta
+	if (Engine.get_process_frames() + _anim_vez) % passo == 0:
+		_arvore.advance(_anim_acum)
+		_anim_acum = 0.0
 
 
 func _montar_arvore(esq: Skeleton3D) -> void:
@@ -355,7 +374,8 @@ func atualizar(delta: float) -> void:
 		_fase_ant = e.fase
 	# Fora da tela ou muito longe, não gasta animação. O combate não depende disto.
 	var cam := get_viewport().get_camera_3d()
-	var perto: bool = cam == null or cam.global_position.distance_squared_to(corpo.global_position) < 8100.0
+	var dist2: float = 0.0 if cam == null else cam.global_position.distance_squared_to(corpo.global_position)
+	var perto: bool = dist2 < 8100.0
 	if e.vivo():
 		_arvore.active = perto and (_visivel.is_on_screen() or corpo.controlador is PlayerInput)
 		# Os ajustes de pose também param: sem eles o esqueleto não é recalculado a cada quadro (pesa com muitos bots).
@@ -413,7 +433,7 @@ func atualizar(delta: float) -> void:
 	_sons_de_estado(e, delta)
 	_mostrar_no_corpo("gelo", e.congelado_s > 0.0 and e.paralisado_cor == "" and e.vivo())
 	_mostrar_no_corpo("paralisia", e.congelado_s > 0.0 and e.paralisado_cor != "" and e.vivo())
-	_arvore.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if e.congelado_s > 0.0 and e.vivo() else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	_animar(e.congelado_s > 0.0 and e.vivo(), dist2, delta)
 	_mostrar_aura(e)
 	_mostrar_no_corpo("natureza", e.preso_s > 0.0 and e.vivo())
 	_mirar_no_chao(e)

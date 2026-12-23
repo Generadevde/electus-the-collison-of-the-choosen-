@@ -250,3 +250,21 @@ Pedido do autor: "combate mais fluido, mais rápido", "magias usar mais longe", 
 - **Hora do dia** (`weather.hour`, deslizador "Hora" no clima): o sol anda de leste a oeste; luz dourada no nascer e no pôr do sol; depois das 19 h é noite, e a noite da hora encurta a visão de todos, como a noite do clima.
 - **Água desenhada de novo**: profundidade lida das alturas do terreno — clara e transparente no raso, escura no fundo, espuma na margem. O chão de fora do muro, a −0,3 m, brigava na tela com lagos no mesmo nível; com relevo ele agora fica abaixo de tudo.
 - **Miniaturas** vistas de cima (o desenho do minimapa) na escolha do mapa e na lista de Criações.
+
+## Marco 7 — arenas gigantes com 100 bots (sessão 4b)
+- **Onde**: modo novo **Gigante (100)** — Vastidão (600 m), todos contra todos, zona e saque. No Battle Royale, escolhendo a Vastidão (ou uma criação de 500 m ou mais), o menu oferece 23, 31, 49, 74 ou 99 bots; mapas de 300 m aceitam 23; os outros continuam até 15. O esquema aceita até 100 participantes. No editor, a arena vai até **600 m** (o relevo passa a ter amostras a cada 2 m acima de 150 m e a cada 4 m acima de 300 m; o que estava desenhado é reamostrado).
+- **O que foi aliviado** (sem mudar regra de combate):
+  - bot com o alvo à vista, a menos de 12 m e no mesmo nível vai reto, sem pedir caminho (`combat.bot_direct_m`);
+  - no máximo 8 pedidos de caminho por passo de física e 1,5 ms; quem passar usa o caminho que já tinha (`combat.bot_paths_per_step`); a busca para em 600 polígonos (`combat.bot_path_polygons`) e o resto é pedido depois;
+  - caminho refeito a cada 0,2 / 0,7 / 1,4 s conforme o destino está a menos de 10, 40 ou mais metros;
+  - bot explorando sem ninguém conhecido decide a cada 2× o tempo da dificuldade (volta ao normal assim que vê ou ouve alguém) — é a única mudança no comportamento, e só no "passeio";
+  - (tentado e desfeito: malha de navegação com células de 0,5 m nos mapas grandes — ganho pequeno e deixava pontos de loot da Vale e de arenas de 600 m inalcançáveis.)
+  - visual: personagem além de 140 m não é desenhado; ajustes de pose desligam junto com a animação (além de 90 m ou fora da tela); entre 30 e 50 m a animação avança a cada 2 quadros e além de 50 m a cada 3; item no chão só gira perto da câmera.
+- **Medido na versão exportada** (1600 × 900, 40 s, só bots, câmera seguindo um bot):
+  - Gigante (100, início espalhado): mediana 18,3 ms (~55 qps), p95 34 ms; com magias e tempestade, mediana 19,2 e p95 42.
+  - 100 na Vastidão com início predefinido (`--br=100 --mapa=vastidao`): mediana 9,7 ms, p95 16,5 (~60 qps) — a câmera fica longe da multidão.
+  - Vastidão com 24, magias e tempestade: mediana 8,4 ms, p95 14,5 (antes 16,2–17,7).
+  - Sem tela (só a lógica), 100 bots: o passo do combate custa 8–9 ms; ~4 ms vão para pensar (decisão, percepção, caminho) e ~2,7 para mover (`move_and_slide`). O resto do passo de física é do motor.
+- **Não chega a 60 qps cravados com 100 lutando perto da câmera** neste notebook: o p95 fica em 30–40 ms (quedas para ~30 qps nas brigas grandes). O que ainda daria para tentar, se o autor achar que vale: pensar dos bots longe da câmera a cada 2 passos; menos sombra para personagens distantes; trocar o corpo dos bots muito longe por uma forma simples. Fica para o autor decidir jogando.
+- `teste_gigante`: 100 bots, 40 s de jogo (~28 s reais sem tela) — a maioria anda, há dano e quedas, ninguém sai do mapa.
+
