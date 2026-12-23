@@ -199,6 +199,7 @@ func test_caixote_quebra_muro_nao_e_rodada_restaura() -> void:
 		var c: Combatente = m.resolver.participantes[0]
 		var i: int = m.arena.mapa.modules.size() - 1
 		c.olhar_para(Vector3.FORWARD)
+		c.controlador.proxima.olhar = Vector3.FORWARD      # Marco 7: o golpe segue a mira durante o preparo
 		var vida_antes: float = m.arena.objetos.vida.get(i, 0.0)
 		for n in 5:
 			c.estado.atacar(Vector3.FORWARD)

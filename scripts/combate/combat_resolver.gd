@@ -130,15 +130,18 @@ func _bater_em_objetos(c: Combatente) -> void:
 		b = [e.golpes, []]
 		_batidos[e.uid] = b
 	var arma := e.arma_atual()
+	var so_um := not Regras.em_area(arma)
 	for i in objetos.em_volta(c.torso(), arma.reach_m):
 		if b[1].has(i):
 			continue
+		if so_um and (e.atingiu_alguem() or not b[1].is_empty()):
+			return      # alvo único: já acertou alguém ou alguma coisa neste golpe
 		var p := objetos.ponto(i, c.torso())
 		if Regras.no_alcance(c.global_position, e.dir_golpe, p, arma.reach_m, arma.arc_deg) and objetos.exposto(i, c.torso()):
 			b[1].append(i)
 			Efeitos.faisca_parede(self, p)
 			Sons.tocar_em(self, p, "impacto", -4.0)
-			objetos.ferir(i, arma.damage, e.dir_golpe)
+			objetos.ferir(i, arma.damage * (e.combate.heavy_damage_factor if e.pesado else 1.0), e.dir_golpe)
 
 
 ## Aplica a operação da magia. Devolve os impactos de dano, que seguem o mesmo caminho dos golpes.
@@ -336,6 +339,8 @@ func _mover_projeteis(delta: float, lista: Array[Combatente]) -> Array:
 		if atingido >= 0:
 			var b := lista[atingido]
 			var guardado := _guardado(b, b.global_position - p.velocidade, p.arma.get("magia", {}))
+			if guardado and not p.arma.has("magia") and not b.estado.aparar(p.arma.damage, false):
+				guardado = false      # sem fôlego para aparar o tiro: a guarda quebra
 			impactos.append({"atacante": lista.find(p.dono), "alvo": atingido, "guardado": guardado, "arma": p.arma.id, "reg": {} if p.arma.has("magia") else p.arma,
 				"dano": Regras.dano_final(p.arma.damage * b.estado.fator_dano_recebido(), guardado, b.estado.guarda().damage_factor)})
 		if atingido >= 0 and p.arma.has("magia"):

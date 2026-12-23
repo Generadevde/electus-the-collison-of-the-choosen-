@@ -27,6 +27,7 @@ var _caminho := PackedVector3Array()
 var _ponto := 0
 var _prox_caminho := 0.0
 var _quer_atacar := false
+var _carregar := false      ## segura o golpe corpo a corpo até sair pesado (para quebrar guarda)
 var _parado_em_alcance := false
 var _explorar := Vector3.INF
 var _lado := 1.0
@@ -189,9 +190,16 @@ func ler_intencao() -> Intencao:
 		if ang < 15.0 and corpo.estado.livre():
 			i.atacar = true
 			_quer_atacar = false
+			# contra quem está na guarda, às vezes carrega o golpe pesado (mesma tecla segurada do jogador)
+			_carregar = not corpo.estado.a_distancia() and alvo.estado.fase == EstadoCombate.Fase.GUARDA and rng.randf() < dif.guard_chance * 0.8
 			_segurar_ate = _relogio + 0.7
 			var e := deg_to_rad(dif.aim_error_deg)
 			_erro = Vector3(rng.randfn(0, e), rng.randfn(0, e * 0.5), rng.randfn(0, e))
+	if _carregar:
+		if corpo.estado.fase == EstadoCombate.Fase.PREPARO or i.atacar:
+			i.atacando = true
+		else:
+			_carregar = false
 	return i
 
 

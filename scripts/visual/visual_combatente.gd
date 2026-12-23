@@ -58,6 +58,8 @@ var _olhos: PoseArma           ## gesto de magia e cabeça escondida na primeira
 var _sem_energia := 0
 var _domo: MeshInstance3D
 var _forca_domo := 0.0
+var _carregava := false
+var _quebras := 0
 var _cor_domo := ""
 var _aura: Node3D
 var _cor_aura := ""
@@ -331,7 +333,7 @@ func _trocar_arma(arma: Dictionary) -> void:
 	_base.position.y = _info_arma.base
 	_arma.add_child(_base)
 	if arma.kind == "melee":
-		_setor_golpe = malha_setor(arma.reach_m, arma.arc_deg)
+		_setor_golpe = malha_setor(arma.reach_m, arco_da_marca(arma))
 	_mat_setor.set_shader_parameter("alcance", float(arma.reach_m))
 
 
@@ -344,7 +346,7 @@ func atualizar(delta: float) -> void:
 		Sons.tocar(corpo, "modo")
 		_arma_modo = e.modo[e.espaco]
 		if arma.kind == "melee":
-			_setor_golpe = malha_setor(arma.reach_m, arma.arc_deg)
+			_setor_golpe = malha_setor(arma.reach_m, arco_da_marca(arma))
 		_mat_setor.set_shader_parameter("alcance", float(arma.reach_m))
 	if e.fase != _fase_ant:
 		_mudou_fase(_fase_ant, e, arma)
@@ -431,7 +433,26 @@ func atualizar(delta: float) -> void:
 	# Leitura do golpe: arma acende no preparo, marca no chão, rastro na janela ativa.
 	var p := e.progresso_fase()
 	var cor := Color(0, 0, 0, 0)
+	# Golpe pesado: segurando o botão, o braço para no alto e a arma vai ficando branca; ao soltar, o golpe sai.
+	var carregando := e.carregando()
+	if carregando != _carregava:
+		_carregava = carregando
+		if _golpe != "" and not _de_fogo():
+			_arvore.set("parameters/acao_escala/scale", 0.02 if carregando else 1.0)
+		if carregando:
+			Sons.tocar(corpo, "escudo_recarga", -8.0)
+	if e.fase == EstadoCombate.Fase.ATIVA and e.pesado and antes_fase_pesado(e):
+		Efeitos.luz(corpo, corpo.torso() + e.dir_golpe, Color(1.0, 0.9, 0.7), 5.0, 2.5, 0.15)
+	if e.guardas_quebradas != _quebras:
+		_quebras = e.guardas_quebradas
+		Sons.tocar(corpo, "guarda_quebra")
+		Efeitos.choque(self, corpo.torso(), 1.2)
+		_voz("voz_esforco_forte", 0.5)
 	match e.fase:
+		EstadoCombate.Fase.PREPARO when carregando:
+			var q: float = clampf((e.tempo_fase - e.arma_atual().windup_s) / maxf(e.combate.heavy_charge_s, 0.01), 0.0, 1.0)
+			cor = Color(1.0, 0.5 + 0.5 * q, 0.1 + 0.9 * q, 0.7 + 0.3 * q)
+			_marcar_chao(e, Color(1.0, 0.3 + 0.5 * q, 0.1 + 0.8 * q), 1.0)
 		EstadoCombate.Fase.PREPARO:
 			cor = Color(1.0, 0.5, 0.1, 0.15 + 0.55 * p)
 			if not e.a_distancia():
@@ -505,7 +526,7 @@ func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:
 				_voz("voz_esforco_forte" if arma.windup_s > 0.45 else "voz_esforco", 0.75 if arma.windup_s > 0.45 else 0.4)
 		EstadoCombate.Fase.RECUPERACAO:
 			var g: Array = Aparencia.GOLPES[_golpe]
-			_arvore.set("parameters/acao_escala/scale", (g[2] - g[1]) / maxf(arma.recovery_s, 0.01))
+			_arvore.set("parameters/acao_escala/scale", (g[2] - g[1]) / maxf(e.recuperacao(arma), 0.01))
 		EstadoCombate.Fase.ESQUIVA:
 			var d := corpo.global_transform.basis.inverse() * e.dir_esquiva
 			var nome := "Dodge_Forward" if d.z < 0.0 else "Dodge_Backward"
@@ -768,6 +789,17 @@ func _marcar_magia(m: Dictionary, p: float) -> void:
 	_mat_setor.set_shader_parameter("progresso", p)
 
 
+var _clarao_golpe := -1
+
+
+## O clarão do golpe pesado sai uma vez por golpe.
+func antes_fase_pesado(e: EstadoCombate) -> bool:
+	if _clarao_golpe == e.golpes:
+		return false
+	_clarao_golpe = e.golpes
+	return true
+
+
 func _marcar_chao(e: EstadoCombate, c: Color, p: float) -> void:
 	_setor.mesh = _setor_golpe
 	_mat_setor.set_shader_parameter("alcance", float(e.arma_atual().reach_m))
@@ -803,6 +835,11 @@ func reagir(dano: int, guardado: bool, arma := {}) -> void:
 
 
 ## Setor plano no chão (alcance e arco), apontando para -Z.
+## A marca no chão mostra o que o golpe pega: o leque inteiro na arma de área; uma faixa estreita na de alvo único.
+static func arco_da_marca(arma: Dictionary) -> float:
+	return float(arma.arc_deg) if Regras.em_area(arma) else minf(float(arma.arc_deg), 16.0)
+
+
 static func malha_setor(raio: float, arco_graus: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)

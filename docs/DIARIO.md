@@ -183,3 +183,8 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Pedido do autor (combate "travado"): pular, correr e agachar, aceleração curta, tolerância na beirada e pulo guardado (`combatente.gd`, `estado_combate.gd`, `intencao.gd`, `player_input.gd`, `entrada.gd`); bots correm e pulam pela mesma `Intencao` (`bot_brain.gd`); animações de pulo e aterrissagem, corrida mais rápida nas pernas e agachar por código (`scripts/visual/agachar.gd`). Valores novos em `combat` no catálogo e no esquema.
 - Testes: `tests/teste_movimento.gd` (5 testes, 39 verificações). Suíte completa: 153 testes; as duas falhas (esquiva e Pulso andavam além da distância por causa da frenagem) foram corrigidas e as três suítes afetadas passaram de novo.
 - Plano do Marco 7 em `docs/MARCO_7_TAREFAS.md`.
+
+### 22/12/2026 — Marco 7, sessão 2: combate mais rápido, alvo único, golpe pesado e fôlego
+- Recuperação do corpo a corpo × 0,65, andar no golpe 0,65, esquiva a cada 0,75 s; o golpe pode ser virado no preparo. Magias alcançam bem mais longe (projétil 60 m, área 30 m, chuva 38 m…).
+- Campo `hits` (área ou alvo único) nas armas, classes, forja e editor; a de alvo único acerta só o mais centrado. Segurar o clique carrega o golpe pesado; fôlego (barra amarela) para correr, esquivar, golpe pesado e aparar; sem fôlego a guarda quebra e atordoa.
+- Testes: novo `teste_folego` (6), `teste_combate` com `test_alvo_unico`; suíte completa em `bash tools/testar.sh`. Valores antigos em PONTOS_EM_ABERTO.

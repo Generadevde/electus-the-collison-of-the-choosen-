@@ -236,6 +236,8 @@ static func arma(it: Dictionary, cat: Dictionary) -> Dictionary:
 		"color": marca(it.parts[f.main]).colors.luz, "build": {"family": it.family, "theme": it.theme, "parts": it.parts.duplicate()}}
 	var poder := clampf(m.get("poder", 1.0), 0.9, 1.12)
 	if f.group == "corpo":
+		if base.has("hits"):
+			a.hits = base.hits      # área ou alvo único, como a arma de base da família
 		var t0: float = base.windup_s + base.active_s + base.recovery_s
 		var t := t0 * clampf(m.get("ritmo", 1.0), 0.55, 1.6)
 		a.reach_m = snappedf(clampf(base.reach_m * m.get("alcance", 1.0), f.reach[0], f.reach[1]), 0.01)
@@ -429,7 +431,7 @@ static func ficha(it: Dictionary, cat: Dictionary) -> PackedStringArray:
 	if e_arma(it):
 		var a := arma(it, cat)
 		if a.kind == "melee":
-			l.append("Dano %d  ·  golpe a cada %.2f s  ·  alcance %.1f m  ·  arco %.0f°" % [a.damage, _ciclo(a), a.reach_m, a.arc_deg])
+			l.append("Dano %d  ·  golpe a cada %.2f s  ·  alcance %.1f m  ·  arco %.0f°  ·  %s" % [a.damage, _ciclo(a), a.reach_m, a.arc_deg, "acerta todos na área" if Regras.em_area(a) else "acerta um alvo"])
 			if a.has("guard"):
 				l.append("Guarda: deixa passar %.0f%% do dano" % (a.guard.damage_factor * 100.0))
 		else:

@@ -143,6 +143,8 @@ func _tudo() -> void:
 		b.pressed.connect(func(): ed.arma.model = m; ed.salvo = false; _mostrar())
 		_modelos.add_child(b)
 	_atributos.add_child(Estilo.marcar("Modo livre (sem limites)", ed.arma.get("balance") == "livre", func(x): ed.modo_livre(x); _tudo.call_deferred()))
+	if ed.arma.get("kind", "melee") == "melee":
+		_atributos.add_child(Estilo.marcar("Acerta todos na área (desligado: um alvo só)", Regras.em_area(ed.arma), func(x): ed.arma.hits = "area" if x else "single"; ed.salvo = false; _mostrar()))
 	for c in EdicaoArma.CAMPOS:
 		var f := ed.faixa(c[0])
 		if f[0] != f[1]:

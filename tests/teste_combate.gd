@@ -58,10 +58,32 @@ func test_sem_linha_de_visao() -> void:
 
 
 func test_um_acerto_por_alvo_por_execucao() -> void:
-	var ps := _dupla(1.5)
+	# arma de área (martelo, espaço 1): os dois alvos no arco, um acerto em cada
+	var ps := _dupla(1.5, 1)
 	ps.append(participante(F * 1.4 + Vector3(0.5, 0, 0), T))
+	certo(Regras.em_area(ps[0].estado.arma_atual()), "o martelo é de área")
 	var imps := golpe(ps)
 	igual(imps.size(), 2, "dois alvos, um acerto em cada")
+	igual(imps.map(func(x): return x.alvo).filter(func(x): return x == 1).size(), 1, "nenhum alvo acertado duas vezes")
+
+
+## Marco 7: espada, adaga e afins acertam um alvo só por golpe — o mais centrado; empatando, o mais perto.
+func test_alvo_unico() -> void:
+	var ps := _dupla(1.5)
+	certo(not Regras.em_area(ps[0].estado.arma_atual()), "a espada é de alvo único")
+	ps.append(participante(F * 1.4 + Vector3(0.5, 0, 0), T))
+	var imps := golpe(ps)
+	igual(imps.size(), 1, "dois no arco, só um acerto")
+	igual(imps[0].alvo if not imps.is_empty() else -1, 1, "acerta o que está bem à frente, não o do lado")
+	# o do lado sozinho no arco: aí é ele que leva
+	ps = [participante(Vector3.ZERO, F), participante(F * 1.4 + Vector3(0.5, 0, 0), T)]
+	igual(golpe(ps).size(), 1, "sozinho no arco, leva o golpe")
+	# todo martelo, machado e marreta do catálogo é de área; espadas, adagas, punhos e escudos, de alvo único
+	for w in catalogo().lista("weapons"):
+		if w.kind != "melee":
+			continue
+		var pesada: bool = ["martelo", "marreta", "machado"].any(func(x): return String(w.id).contains(x))
+		igual(Regras.em_area(w), pesada, "área ou alvo único: " + String(w.id))
 
 
 func test_comandos_recusados_durante_o_golpe() -> void:
@@ -79,7 +101,13 @@ func test_comandos_recusados_durante_o_golpe() -> void:
 
 
 func test_tempos_do_golpe() -> void:
-	for caso in [[0, 45], [1, 81]]:
+	# Marco 1: espada 0,3 + 0,1 + 0,35 s = 45 passos; martelo 81. No Marco 7 a recuperação do corpo a corpo ficou mais
+	# curta (combat.recovery_factor, pedido do autor); o preparo e a janela ativa são os mesmos.
+	var cb: Dictionary = catalogo().dados.combat
+	var esp := catalogo().arma("weapon.espada")
+	var mar := catalogo().arma("weapon.martelo")
+	igual([esp.windup_s, esp.active_s, esp.recovery_s], [0.3, 0.1, 0.35], "tempos da espada no catálogo")
+	for caso in [[0, roundi((esp.windup_s + esp.active_s + esp.recovery_s * cb.recovery_factor) * 60.0)], [1, roundi((mar.windup_s + mar.active_s + mar.recovery_s * cb.recovery_factor) * 60.0)]]:
 		var ps := _dupla(9.0, caso[0])
 		var n := 0
 		passo(ps, {0: intencao({"atacar": true})})
@@ -118,7 +146,8 @@ func test_recarga_da_esquiva() -> void:
 		passo(ps, {0: intencao({"esquivar": true, "mover": F})})
 		if antes != EstadoCombate.Fase.ESQUIVA and ps[0].estado.fase == EstadoCombate.Fase.ESQUIVA:
 			inicios.append(n)
-	igual(inicios, [0, 60, 120], "1 s entre inícios")
+	var n := roundi(catalogo().dados.combat.dodge_cooldown_s * 60.0)      # 1 s no Marco 1; 0,75 s no Marco 7
+	igual(inicios, [0, n, 2 * n], "recarga da esquiva entre inícios")
 
 
 func test_catalogo_nao_muda_em_combate() -> void:

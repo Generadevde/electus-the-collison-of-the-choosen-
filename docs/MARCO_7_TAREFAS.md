@@ -14,13 +14,13 @@ registrados, com o valor antigo, em `PONTOS_EM_ABERTO.md`.
 - [x] Testes de movimento
 
 **Sessão 2 — Combate mais rápido e fluido**
-- [ ] Golpes, recuperação, esquiva e andar durante o golpe mais rápidos (valores antigos registrados)
-- [ ] Corpo a corpo ajusta a direção no começo do preparo
-- [ ] Alcance das magias maior
-- [ ] Dano em área ou num alvo só, por arma (e nas armas da forja), com a marca no chão mostrando qual
-- [ ] Ataque pesado ao segurar o botão esquerdo
-- [ ] Fôlego: correr, esquivar e defender gastam; guarda quebra quando o fôlego acaba
-- [ ] Testes
+- [x] Golpes, recuperação, esquiva e andar durante o golpe mais rápidos (valores antigos registrados)
+- [x] Corpo a corpo ajusta a direção no começo do preparo
+- [x] Alcance das magias maior
+- [x] Dano em área ou num alvo só, por arma (e nas armas da forja), com a marca no chão mostrando qual
+- [x] Ataque pesado ao segurar o botão esquerdo
+- [x] Fôlego: correr, esquivar e defender gastam; guarda quebra quando o fôlego acaba
+- [x] Testes
 
 **Sessão 3 — Controles**
 - [ ] Tab: placar da partida e mochila

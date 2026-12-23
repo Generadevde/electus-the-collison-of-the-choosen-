@@ -70,14 +70,16 @@ func coletar_intencao() -> Intencao:
 
 ## Gira o corpo (travado durante o golpe) e move com colisão.
 func mover(delta: float) -> void:
-	# No corpo a corpo a direção trava no início; com arma de projétil dá para ajustar a mira no preparo.
-	var girando := not estado.em_golpe() or (estado.a_distancia() and estado.fase == EstadoCombate.Fase.PREPARO)
+	# No preparo ainda dá para ajustar a direção (corpo a corpo e tiro); na janela ativa e na recuperação ela trava.
+	var girando := not estado.em_golpe() or estado.fase == EstadoCombate.Fase.PREPARO
 	if estado.vivo() and girando and estado.fase != EstadoCombate.Fase.ESQUIVA:
 		var alvo := Regras.horizontal(intencao.olhar)
 		if alvo.length_squared() > 0.0001:
 			var ang := frente.signed_angle_to(alvo.normalized(), Vector3.UP)
 			var passo := deg_to_rad(GIRO_MAX_GRAUS) * delta
 			olhar_para(frente.rotated(Vector3.UP, clampf(ang, -passo, passo)))
+			if estado.fase == EstadoCombate.Fase.PREPARO:
+				estado.dir_golpe = frente      # o golpe sai para onde o corpo virou durante o preparo
 	_postura()
 	var v := estado.velocidade_desejada(intencao.mover)
 	var no_chao := is_on_floor()
@@ -132,8 +134,9 @@ func _postura() -> void:
 		if quer_baixo or _cabe_em_pe():
 			_agachar(quer_baixo)
 	var m := Regras.horizontal(intencao.mover)
+	var folego_ok: bool = estado.folego > (0.0 if estado.correndo else estado.combate.sprint_min_stamina)      # sem fôlego, para de correr
 	estado.correndo = intencao.correr and estado.vivo() and estado.fase == EstadoCombate.Fase.LIVRE and not estado.agachado \
-		and not estado.planando and m.length() > 0.3 and m.normalized().dot(frente) > 0.5
+		and not estado.planando and m.length() > 0.3 and m.normalized().dot(frente) > 0.5 and folego_ok and estado.atordoado_s <= 0.0
 
 
 func _agachar(sim: bool) -> void:

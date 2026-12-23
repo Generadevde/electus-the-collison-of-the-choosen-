@@ -224,3 +224,16 @@ Decidido sem perguntar, para o autor rever jogando:
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)
+
+## Marco 7 — combate mais rápido, alvo único e fôlego (sessão 2)
+
+Pedido do autor: "combate mais fluido, mais rápido", "magias usar mais longe", "tem arma que dá dano em área e tem arma que dá dano singular só". Números antigos guardados aqui para voltar atrás se ficar ruim.
+
+- **Mais rápido.** `recovery_factor` 0,65 encurta a recuperação do corpo a corpo (espada 0,35 → 0,23 s; ciclo 45 → 38 passos). O **preparo não mudou**: é o aviso para quem defende, e a leitura do golpe é o que o Marco 1 testa. Armas de tiro mantêm o ritmo (a recuperação delas é a cadência). `attack_move_factor` 0,4 → 0,65, `use_move_factor` 0,4 → 0,55, `dodge_cooldown_s` 1,0 → 0,75.
+- **Mirar no preparo.** No corpo a corpo a direção não trava mais no início: durante o preparo o corpo vira (com o limite de giro de sempre) e o golpe sai para onde virou. Na janela ativa e na recuperação trava.
+- **Alcance das magias** (formas da receita; as 32 magias feitas por receita se recalculam): projétil 40 → 60, cone 5–8 → 7–11, área 18 → 30, parede 12 → 20, avanço 4–8,5 → 5,5–11, feixe 12–18 → 18–26, chuva 24 → 38, armadilha 8 → 14, invocação 16 → 22, torreta 13–17 → 18–24, colocar torreta/torre 6 → 10. Orbe (números próprios) 40 → 60. O editor de magia já ia até 60 m.
+- **Área ou alvo único** (`hits` nas armas e classes). Área: martelo, marretas e machados (os dos chefes também). Alvo único: espada, adaga, punhos, escudo, taco etc. A de alvo único acerta só um por golpe, o mais centrado (empate: o mais perto), e para no primeiro objeto destrutível. A forja copia da arma de base da família. Marca no chão: leque inteiro na de área, faixa estreita (16°) na de alvo único. Sem o campo, conta como área quem tem arco ≥ 120°.
+- **Golpe pesado.** Segurar o clique no corpo a corpo: depois do preparo o braço para no alto e a arma vai ficando branca; com `heavy_charge_s` 0,45 s a mais sai o pesado (dano × 1,7, gasta 18 de fôlego, pesa × 1,5 na guarda). Soltar antes sai normal na hora. Bots carregam às vezes contra quem está na guarda (chance = guard_chance × 0,8).
+- **Fôlego** (100, volta 30/s depois de 0,7 s sem gastar). Correr gasta 14/s (precisa de 15 para começar), esquivar 22, golpe pesado 18, aparar golpe ou tiro na guarda gasta o dano. Sem fôlego para aparar, a guarda quebra: o golpe entra inteiro e quem defendia fica 1,1 s atordoado (anda devagar, não ataca, não esquiva, não pula). Barra amarela fina no HUD, abaixo da proteção; fica vermelha no atordoamento. Magias não gastam fôlego na guarda (já têm a quebra de guarda própria de alguns elementos).
+- Testes do Marco 1 ajustados por causa disso, sem afrouxar: `test_tempos_do_golpe` agora deriva os passos do fator e confere que preparo e janela ativa são os do Marco 1; `test_recarga_da_esquiva` lê a recarga do catálogo; `test_um_acerto_por_alvo_por_execucao` usa o martelo (área) e o novo `test_alvo_unico` cobre a espada.
+- **Para o autor conferir jogando:** se 0,65 de recuperação deixou a espada rápida demais contra o martelo; se o fôlego acaba rápido correndo; se a quebra de guarda pune demais.

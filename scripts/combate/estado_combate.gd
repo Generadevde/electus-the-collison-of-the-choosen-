@@ -69,6 +69,12 @@ var correndo := false            ## corrida (Shift): só andando para a frente, 
 var agachado := false            ## mais baixo e mais lento
 var pulou := false               ## saiu do chão neste passo
 var pulos := 0                   ## total de pulos, para o visual não perder nenhum
+var folego := 100.0              ## correr, esquivar, golpe pesado e aparar golpes na guarda gastam; volta parado
+var _sem_gastar := 0.0
+var atordoado_s := 0.0           ## guarda quebrada: um instante sem poder agir
+var guardas_quebradas := 0       ## total, para o visual e o som
+var segurando_ataque := false    ## mantém o botão de atacar: o golpe corpo a corpo carrega
+var pesado := false              ## o golpe em andamento saiu carregado
 var seguidos := 0                ## acertos, para a passiva do quarto golpe
 var embalo := 0.0                ## % de pressa ganha com acertos
 var embalo_s := 0.0
@@ -106,6 +112,7 @@ func _init(ator: Dictionary, catalogo: Catalogo) -> void:
 	vida = vida_max
 	velocidade = float(ator.speed_mps)
 	combate = catalogo.dados.combat
+	folego = float(combate.get("stamina_max", 100.0))
 	protecao = int(ator.get("armor", 0))
 	protecao_max = int(ator.get("armor_max", 100))
 	firme = ator.get("steady", false)
@@ -214,7 +221,33 @@ func vivo() -> bool:
 
 
 func livre() -> bool:
-	return fase == Fase.LIVRE and not planando and congelado_s <= 0.0 and avanco_s <= 0.0 and canal_s <= 0.0
+	return fase == Fase.LIVRE and not planando and congelado_s <= 0.0 and avanco_s <= 0.0 and canal_s <= 0.0 and atordoado_s <= 0.0
+
+
+func gastar_folego(q: float) -> void:
+	folego = maxf(folego - q, 0.0)
+	_sem_gastar = 0.0
+
+
+## O golpe está segurado além do preparo, juntando força.
+func carregando() -> bool:
+	return fase == Fase.PREPARO and not a_distancia() and tempo_fase > arma_atual().windup_s
+
+
+## Aparar na guarda gasta fôlego, conforme o dano (o pesado gasta mais). Sem fôlego, a guarda quebra: o golpe entra
+## inteiro e quem defendia fica atordoado um instante. Devolve true se a guarda aguentou.
+func aparar(dano: float, golpe_pesado: bool) -> bool:
+	var custo: float = dano * combate.guard_stamina_factor * (combate.heavy_guard_factor if golpe_pesado else 1.0)
+	if folego >= custo:
+		gastar_folego(custo)
+		return true
+	folego = 0.0
+	_sem_gastar = 0.0
+	atordoado_s = combate.guard_break_s
+	fase = Fase.LIVRE
+	tempo_fase = 0.0
+	guardas_quebradas += 1
+	return false
 
 
 func em_golpe() -> bool:
@@ -430,6 +463,9 @@ func empurrar(dir: Vector3, metros: float, interrompe: bool) -> void:
 
 
 func reviver() -> void:
+	folego = combate.stamina_max
+	atordoado_s = 0.0
+	pesado = false
 	escudo = 0
 	escudo_s = 0.0
 	empurrao_s = 0.0
@@ -471,7 +507,10 @@ func reviver() -> void:
 ## `frente`: direção atual do corpo, usada para travar o golpe.
 func aplicar(intencao: Intencao, frente: Vector3) -> void:
 	segurando = intencao.segurar
+	segurando_ataque = intencao.atacando
 	if not vivo() or planando or congelado_s > 0.0:
+		return
+	if atordoado_s > 0.0:
 		return
 	if fase == Fase.GUARDA and not intencao.guardar:
 		fase = Fase.LIVRE
@@ -507,6 +546,7 @@ func atacar(frente: Vector3) -> bool:
 		return false
 	fase = Fase.PREPARO
 	tempo_fase = 0.0
+	pesado = false
 	dir_golpe = Regras.horizontal(frente).normalized()
 	_atingidos.clear()
 	golpes += 1
@@ -569,6 +609,10 @@ func esquivar(direcao: Vector3) -> bool:
 	if desde_esquiva < combate.dodge_cooldown_s * traje.get("esquiva", 1.0) - 0.0001:
 		ultima_recusa = "esquiva em recarga"
 		return false
+	if folego < combate.dodge_stamina:
+		ultima_recusa = "sem fôlego"
+		return false
+	gastar_folego(combate.dodge_stamina)
 	fase = Fase.ESQUIVA
 	tempo_fase = 0.0
 	desde_esquiva = 0.0
@@ -595,6 +639,12 @@ func avancar(delta: float) -> bool:
 	_imune_gelo_s = maxf(_imune_gelo_s - delta, 0.0)
 	_imune_raiz_s = maxf(_imune_raiz_s - delta, 0.0)
 	_raiz = maxf(_raiz - delta * 0.25, 0.0)
+	atordoado_s = maxf(atordoado_s - delta, 0.0)
+	if correndo:
+		gastar_folego(combate.sprint_stamina_ps * delta)
+	_sem_gastar += delta
+	if _sem_gastar >= combate.stamina_delay_s:
+		folego = minf(folego + combate.stamina_regen * delta, combate.stamina_max)
 	if not magias.is_empty():
 		var gasto := gasto_passivas()
 		energia = clampf(energia + (combate.energy_regen + traje.get("regen", 0.0) + arma_atual().get("energy_regen", 0.0) if gasto == 0.0 else -gasto) * delta, 0.0, energia_max())
@@ -617,8 +667,14 @@ func avancar(delta: float) -> bool:
 	const EPS := 0.0001
 	match fase:
 		Fase.PREPARO:
-			if tempo_fase >= arma.windup_s - EPS:
-				tempo_fase -= arma.windup_s
+			var alem: float = tempo_fase - arma.windup_s
+			# segurando o botão, o golpe corpo a corpo fica armado até carregar (ataque pesado) ou até soltar
+			var segura: bool = segurando_ataque and not a_distancia() and alem < combate.heavy_charge_s - EPS and folego >= combate.heavy_stamina
+			if alem >= -EPS and not segura:
+				pesado = not a_distancia() and alem >= combate.heavy_charge_s - EPS
+				if pesado:
+					gastar_folego(combate.heavy_stamina)
+				tempo_fase = alem if alem < delta + EPS else 0.0
 				fase = Fase.ATIVA
 				comecou_ativa = true
 				_tiros_dados = 0
@@ -629,7 +685,7 @@ func avancar(delta: float) -> bool:
 				tempo_fase -= arma.active_s
 				fase = Fase.RECUPERACAO
 		Fase.RECUPERACAO:
-			if tempo_fase >= arma.recovery_s - EPS:
+			if tempo_fase >= recuperacao(arma) - EPS:
 				fase = Fase.LIVRE
 				tempo_fase = 0.0
 		Fase.USO:
@@ -688,6 +744,8 @@ func velocidade_desejada(mover: Vector3) -> Vector3:
 		mover = mover.limit_length(1.0) * lento_fator
 	if planando and vivo():
 		return mover.limit_length(1.0) * combate.drop_glide_mps
+	if atordoado_s > 0.0 and vivo():
+		return mover.limit_length(1.0) * velocidade * 0.35
 	if empurrao_s > 0.0 and vivo():
 		return empurrao
 	if canal_s > 0.0 and vivo():
@@ -711,7 +769,7 @@ func velocidade_desejada(mover: Vector3) -> Vector3:
 
 ## Pode sair do chão agora: livre ou na guarda, sem estar preso, congelado, planando ou em avanço.
 func pode_pular() -> bool:
-	return vivo() and (fase == Fase.LIVRE or fase == Fase.GUARDA) and not planando and congelado_s <= 0.0 and preso_s <= 0.0 \
+	return vivo() and atordoado_s <= 0.0 and (fase == Fase.LIVRE or fase == Fase.GUARDA) and not planando and congelado_s <= 0.0 and preso_s <= 0.0 \
 		and avanco_s <= 0.0 and canal_s <= 0.0
 
 
@@ -722,11 +780,21 @@ func progresso_fase() -> float:
 	match fase:
 		Fase.PREPARO: dur = arma.windup_s
 		Fase.ATIVA: dur = arma.active_s
-		Fase.RECUPERACAO: dur = arma.recovery_s
+		Fase.RECUPERACAO: dur = recuperacao(arma)
 		Fase.ESQUIVA: dur = combate.dodge_s
 		Fase.USO: dur = utils[util_em_uso].reg.use_s
 		Fase.CONJURA: dur = magias[conjurando].cast_s
 	return clampf(tempo_fase / maxf(dur, 0.001), 0.0, 1.0)
+
+
+## Recuperação depois do golpe: no corpo a corpo, encurtada pelo fator do catálogo (combate mais rápido sem encurtar o
+## preparo, que é o aviso para quem defende). Nas armas de tiro é o ritmo da arma e fica como está.
+func recuperacao(arma: Dictionary) -> float:
+	return arma.recovery_s * (1.0 if arma.get("kind", "melee") == "projectile" else combate.recovery_factor)
+
+
+func atingiu_alguem() -> bool:
+	return not _atingidos.is_empty()
 
 
 func ja_atingiu(alvo_uid: int) -> bool:

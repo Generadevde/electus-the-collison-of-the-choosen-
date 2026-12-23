@@ -8,6 +8,7 @@ var _raiz: Control
 var _vida: ProgressBar
 var _vida_txt: Label
 var _prot: ProgressBar
+var _folego: ProgressBar      ## fôlego: correr, esquivar, golpe pesado e aparar na guarda
 var _prot_txt: Label
 var _prot_linha: Control
 var _armas: Array = []
@@ -120,6 +121,14 @@ func _montar_vida() -> void:
 			_prot = b
 			_prot_txt = t
 			_prot_linha = linha
+	var lf := HBoxContainer.new()
+	lf.add_theme_constant_override("separation", 12)
+	var icf := Estilo.rotulo("≋", 18, Color(1.0, 0.85, 0.35))
+	icf.custom_minimum_size.x = 26
+	lf.add_child(icf)
+	_folego = Estilo.barra(Color(0.95, 0.78, 0.25), Vector2(230, 7))
+	lf.add_child(_folego)
+	v.add_child(lf)
 	_ancorar(Estilo.painel([v]), Control.PRESET_BOTTOM_LEFT)
 
 
@@ -437,7 +446,7 @@ func pausar(sim: bool) -> void:
 	if not partida.config.mundo:
 		v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
 	v.add_child(Estilo.botao("Abrir o mapa do mundo" if partida.titulo != "" else "Desistir da luta (conta como derrota)" if partida.config.mundo and not partida.terminou else _nome_volta("Sair para o menu"), _ir_menu))
-	var teclas := Estilo.rotulo("WASD andar · Shift correr · Espaço pular · Ctrl agachar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa (PgUp PgDn aproxima) · + − zoom da câmera · P primeira pessoa\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
+	var teclas := Estilo.rotulo("WASD andar · Shift correr · Espaço pular · Ctrl agachar · segure o clique: golpe pesado · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa (PgUp PgDn aproxima) · + − zoom da câmera · P primeira pessoa\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
 	_pausa = Estilo.painel([v])
@@ -513,6 +522,9 @@ func _process(delta: float) -> void:
 	_prot.max_value = maxf(e.protecao_max, 1)
 	_prot.value = lerpf(_prot.value, e.protecao, 1.0 - exp(-14.0 * delta))
 	_prot_txt.text = "%d / %d" % [e.protecao, e.protecao_max]
+	_folego.max_value = e.combate.stamina_max
+	_folego.value = e.folego
+	_folego.modulate = Color(1, 0.35, 0.3) if e.atordoado_s > 0.0 else Color.WHITE
 	var am := e.arma_atual()
 	_nome_arma.text = am.name
 	_nome_arma.modulate = Color(Forja.raridade(am.rarity).color) if am.has("rarity") else Color.WHITE

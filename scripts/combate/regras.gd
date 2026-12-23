@@ -56,6 +56,10 @@ static func impactos_do_passo(participantes: Array, visao: Callable, _combate: D
 		if a.fase != EstadoCombate.Fase.ATIVA or a.a_distancia():
 			continue
 		var arma := a.arma_atual()
+		var so_um := not em_area(arma)
+		if so_um and a.atingiu_alguem():
+			continue      # alvo único: esta execução já acertou alguém
+		var escolhido := {}
 		for j in participantes.size():
 			if i == j:
 				continue
@@ -71,12 +75,40 @@ static func impactos_do_passo(participantes: Array, visao: Callable, _combate: D
 			if not visao.call(pa, pb, i, j):
 				continue
 			var guardado := esta_guardado(b, pb, participantes[j].frente, pa)
+			var bruto: float = arma.damage * (a.combate.heavy_damage_factor if a.pesado else 1.0)
+			var quebrou := false
+			if guardado and not so_um:
+				quebrou = not b.aparar(bruto, a.pesado)
+				guardado = not quebrou
+			var imp := {
+				"atacante": i, "alvo": j, "guardado": guardado, "arma": arma.id, "reg": arma, "pesado": a.pesado, "quebrou": quebrou,
+				"dano": dano_final(bruto * b.fator_dano_recebido(), guardado, b.guarda().damage_factor),
+			}
+			if so_um:
+				# fica com o mais centrado no golpe; empatando, o mais perto
+				var nota := angulo_para(pa, a.dir_golpe, pb) + distancia_h(pa, pb) * 2.0
+				if escolhido.is_empty() or nota < float(escolhido.nota):
+					escolhido = {"nota": nota, "imp": imp, "uid": b.uid}
+				continue
 			a.marcar_atingido(b.uid)
-			impactos.append({
-				"atacante": i, "alvo": j, "guardado": guardado, "arma": arma.id, "reg": arma,
-				"dano": dano_final(arma.damage * b.fator_dano_recebido(), guardado, b.guarda().damage_factor),
-			})
+			impactos.append(imp)
+		if not escolhido.is_empty():
+			var ei: Dictionary = escolhido.imp
+			var be: EstadoCombate = participantes[ei.alvo].estado
+			if ei.guardado and not be.aparar(float(arma.damage) * (a.combate.heavy_damage_factor if a.pesado else 1.0), a.pesado):
+				ei.guardado = false      # guarda quebrada: o golpe entra inteiro
+				ei.quebrou = true
+				ei.dano = dano_final(float(arma.damage) * (a.combate.heavy_damage_factor if a.pesado else 1.0) * be.fator_dano_recebido(), false, 1.0)
+			a.marcar_atingido(int(escolhido.uid))
+			impactos.append(ei)
 	return impactos
+
+
+## A arma acerta todos na área do golpe (martelo, machado) ou só um alvo (espada, adaga). Sem o campo, pelo arco.
+static func em_area(arma: Dictionary) -> bool:
+	if arma.has("hits"):
+		return String(arma.hits) == "area"
+	return float(arma.get("arc_deg", 90.0)) >= 120.0
 
 
 static func esta_guardado(alvo: EstadoCombate, pos: Vector3, frente: Vector3, origem: Vector3) -> bool:
