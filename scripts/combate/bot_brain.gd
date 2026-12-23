@@ -41,6 +41,7 @@ var _fugir_da_area := false
 var _apanhar := false
 var _item_alvo := 0
 var _esquivar := false
+var _pular := false          ## pula no próximo passo (empacou, ou foge de um tiro)
 var _recuo_ate := 0.0
 var _pos_ref := Vector3.ZERO
 var _t_ref := 0.0
@@ -166,6 +167,11 @@ func ler_intencao() -> Intencao:
 	var tiro: Dictionary = corpo.estado.magias[corpo.estado.conjurando] if corpo.estado.conjurando >= 0 else corpo.estado.arma_atual()
 	if tiro.has("projectile") and alvo_ok and ve_alvo:
 		i.mira = _mirar(tiro.projectile)
+	# corre quando o destino ainda está longe (mesma regra do jogador: só para a frente e fora do golpe)
+	i.correr = _destino != Vector3.INF and not _parado_em_alcance and Regras.distancia_h(corpo.global_position, _destino) > combate.bot_sprint_m
+	if _pular:
+		_pular = false
+		i.pular = true
 	if _esquivar:
 		_esquivar = false
 		i.esquivar = true
@@ -569,7 +575,15 @@ func _perceber_ameaca() -> void:
 		if Regras.distancia_h(corpo.global_position, alvo.global_position) < e.magias[e.conjurando].pulse.radius_m + 0.5 and rng.randf() < dif.guard_chance * 0.5:
 			_recuo_ate = _relogio + 0.9
 		return
-	if e.fase != EstadoCombate.Fase.PREPARO or e.a_distancia():
+	if e.fase == EstadoCombate.Fase.PREPARO and e.a_distancia():
+		# tiro vindo: às vezes pula para sair da linha (uma decisão por tiro)
+		var tiro := e.uid * 100000 + e.golpes
+		if tiro != _ignorar_ameaca:
+			_ignorar_ameaca = tiro
+			if Regras.angulo_para(alvo.global_position, alvo.frente, corpo.global_position) < 12.0 and rng.randf() < combate.bot_jump_dodge_chance * dif.guard_chance:
+				_pular = true
+		return
+	if e.fase != EstadoCombate.Fase.PREPARO:
 		return
 	var golpe := e.uid * 100000 + e.golpes
 	if golpe == _ignorar_ameaca:
@@ -638,6 +652,7 @@ func _destravar() -> bool:
 	_t_ref = _relogio
 	var queria: bool = not _parado_em_alcance and not _caminho.is_empty() and _ponto < _caminho.size() and corpo.estado.livre()
 	if queria and andou < 0.4:
+		_pular = true      # empacou: tenta passar por cima antes de dar a volta
 		_desvio = Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU)
 		_desvio_ate = _relogio + 0.5
 		_destino = Vector3.INF

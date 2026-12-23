@@ -58,7 +58,18 @@
         "sight_loss_fog",
         "sight_loss_rain",
         "sight_loss_night",
-        "object_push_damage"
+        "object_push_damage",
+        "jump_mps",
+        "sprint_factor",
+        "crouch_factor",
+        "crouch_height_factor",
+        "accel_mps2",
+        "decel_mps2",
+        "air_accel_mps2",
+        "coyote_s",
+        "jump_buffer_s",
+        "bot_sprint_m",
+        "bot_jump_dodge_chance"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -190,6 +201,53 @@
           "type": "number",
           "minimum": 0,
           "maximum": 50
+        },
+        "jump_mps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sprint_factor": {
+          "type": "number",
+          "minimum": 1
+        },
+        "crouch_factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "crouch_height_factor": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1
+        },
+        "accel_mps2": {
+          "type": "number",
+          "minimum": 1
+        },
+        "decel_mps2": {
+          "type": "number",
+          "minimum": 1
+        },
+        "air_accel_mps2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coyote_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "jump_buffer_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bot_sprint_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bot_jump_dodge_chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "additionalProperties": false

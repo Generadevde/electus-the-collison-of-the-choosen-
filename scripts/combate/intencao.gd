@@ -21,10 +21,15 @@ var trocar_modo := false       ## muda o modo de uso da arma
 var recarregar := false
 var ativa := -1                ## habilidade lendária: 0 da arma, 1 do que está vestido
 
+var pular := false             ## apertou pular neste passo
+var correr := false            ## mantém a corrida
+var agachar := false           ## mantém agachado
+
 
 func limpar_gatilhos() -> void:
 	atacar = false
 	esquivar = false
+	pular = false
 	trocar = -1
 	apanhar = false
 	descartar = false

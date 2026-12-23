@@ -65,6 +65,10 @@ var itens_traje: Array = []
 var ativa_traje := ""
 var ativas_s := {}               ## habilidade ativa -> segundos até poder usar de novo
 var ativa_saiu := ""             ## habilidade usada neste passo; o CombatResolver aplica
+var correndo := false            ## corrida (Shift): só andando para a frente, fora do golpe e da guarda
+var agachado := false            ## mais baixo e mais lento
+var pulou := false               ## saiu do chão neste passo
+var pulos := 0                   ## total de pulos, para o visual não perder nenhum
 var seguidos := 0                ## acertos, para a passiva do quarto golpe
 var embalo := 0.0                ## % de pressa ganha com acertos
 var embalo_s := 0.0
@@ -694,10 +698,21 @@ func velocidade_desejada(mover: Vector3) -> Vector3:
 		Fase.ESQUIVA:
 			return dir_esquiva * (combate.dodge_m / combate.dodge_s)
 		Fase.PREPARO, Fase.ATIVA, Fase.RECUPERACAO:
-			return mover.limit_length(1.0) * velocidade * combate.attack_move_factor
+			return mover.limit_length(1.0) * velocidade * combate.attack_move_factor * (combate.crouch_factor if agachado else 1.0)
 		Fase.USO, Fase.CONJURA:
 			return mover.limit_length(1.0) * velocidade * combate.use_move_factor
-	return mover.limit_length(1.0) * velocidade
+	var fator := 1.0
+	if agachado:
+		fator = combate.crouch_factor
+	elif correndo:
+		fator = combate.sprint_factor
+	return mover.limit_length(1.0) * velocidade * fator
+
+
+## Pode sair do chão agora: livre ou na guarda, sem estar preso, congelado, planando ou em avanço.
+func pode_pular() -> bool:
+	return vivo() and (fase == Fase.LIVRE or fase == Fase.GUARDA) and not planando and congelado_s <= 0.0 and preso_s <= 0.0 \
+		and avanco_s <= 0.0 and canal_s <= 0.0
 
 
 ## Fração da fase atual (0 a 1), para animação.

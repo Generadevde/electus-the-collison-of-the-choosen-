@@ -5,6 +5,7 @@ const TECLAS := {
 	"mover_frente": [KEY_W], "mover_tras": [KEY_S],
 	"mover_esquerda": [KEY_A], "mover_direita": [KEY_D],
 	"esquivar": [KEY_ALT],
+	"pular": [KEY_SPACE], "correr": [KEY_SHIFT], "agachar": [KEY_CTRL],
 	"arma_1": [KEY_1], "arma_2": [KEY_2],
 	"util_1": [KEY_3], "util_2": [KEY_4],
 	"trocar_modo": [KEY_Z], "recarregar": [KEY_R], "ativa_arma": [KEY_V], "ativa_traje": [KEY_C], "apanhar": [KEY_E], "descartar": [KEY_X],

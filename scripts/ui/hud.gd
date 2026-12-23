@@ -437,7 +437,7 @@ func pausar(sim: bool) -> void:
 	if not partida.config.mundo:
 		v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
 	v.add_child(Estilo.botao("Abrir o mapa do mundo" if partida.titulo != "" else "Desistir da luta (conta como derrota)" if partida.config.mundo and not partida.terminou else _nome_volta("Sair para o menu"), _ir_menu))
-	var teclas := Estilo.rotulo("WASD andar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa (PgUp PgDn aproxima) · + − zoom da câmera · P primeira pessoa\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
+	var teclas := Estilo.rotulo("WASD andar · Shift correr · Espaço pular · Ctrl agachar · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa (PgUp PgDn aproxima) · + − zoom da câmera · P primeira pessoa\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
 	_pausa = Estilo.painel([v])

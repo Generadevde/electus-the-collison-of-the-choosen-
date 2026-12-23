@@ -177,3 +177,9 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - `player_input.gd`: zoom com + e −, primeira pessoa (P ou aproximando ao máximo), guardado em `Preferencias`. `pose_arma.gd`: segundo modificador que esconde a cabeça e ergue a mão ao lançar magia. Som `mensagem` nos avisos.
 - Testes: `tests/teste_camera.gd` (zoom e troca de pessoa); suíte completa, janela e partida antes do commit.
 
+
+## 22/12/2026 — Marco 7, sessão 1: movimento
+
+- Pedido do autor (combate "travado"): pular, correr e agachar, aceleração curta, tolerância na beirada e pulo guardado (`combatente.gd`, `estado_combate.gd`, `intencao.gd`, `player_input.gd`, `entrada.gd`); bots correm e pulam pela mesma `Intencao` (`bot_brain.gd`); animações de pulo e aterrissagem, corrida mais rápida nas pernas e agachar por código (`scripts/visual/agachar.gd`). Valores novos em `combat` no catálogo e no esquema.
+- Testes: `tests/teste_movimento.gd` (5 testes, 39 verificações). Suíte completa: 153 testes; as duas falhas (esquiva e Pulso andavam além da distância por causa da frenagem) foram corrigidas e as três suítes afetadas passaram de novo.
+- Plano do Marco 7 em `docs/MARCO_7_TAREFAS.md`.

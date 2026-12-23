@@ -28,7 +28,18 @@
   "sight_loss_fog": 0.55,
   "sight_loss_rain": 0.15,
   "sight_loss_night": 0.2,
-  "object_push_damage": 8
+  "object_push_damage": 8,
+  "jump_mps": 7.0,
+  "sprint_factor": 1.55,
+  "crouch_factor": 0.45,
+  "crouch_height_factor": 0.62,
+  "accel_mps2": 45.0,
+  "decel_mps2": 55.0,
+  "air_accel_mps2": 12.0,
+  "coyote_s": 0.12,
+  "jump_buffer_s": 0.15,
+  "bot_sprint_m": 9.0,
+  "bot_jump_dodge_chance": 0.35
  },
  "weapons": [
   {

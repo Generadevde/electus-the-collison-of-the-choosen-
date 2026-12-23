@@ -214,6 +214,13 @@ Decidido sem perguntar, para o autor rever jogando:
 - Decisão minha: + e − eram o zoom do minimapa; ele passou para PgUp e PgDn.
 - Para o autor ver jogando: na primeira pessoa a esquiva rola a câmera junto com a cabeça (amaciei, mas pode enjoar); golpes de arma branca aparecem pouco quando a arma está baixa; e a sombra do personagem fica sem cabeça.
 
+### Marco 7 — movimento (22/12/2026)
+
+- Pedido do autor: o combate parecia "travado", sem correr nem pular. Entraram **pular (Espaço)**, **correr (Shift)** e **agachar (Ctrl)**, como no design; a esquiva continua no Alt.
+- Números novos no catálogo (`combat`), escolhidos por mim para o autor ajustar jogando: pulo a 7 m/s (sobe uns 1,2 m, 0,7 s no ar); corrida 1,55× (5 → 7,75 m/s); agachado anda a 0,45× e fica com 62% da altura (o tronco, onde os tiros miram, desce junto); aceleração 45 m/s², frenagem 55 m/s², no ar 12 m/s²; tolerância de 0,12 s depois de sair da beirada; pulo apertado até 0,15 s antes de tocar o chão ainda vale. Bots: correm com o destino a mais de 9 m e pulam um tiro com chance 0,35 × a chance de guarda da dificuldade.
+- Decisões minhas: só corre andando para a frente, fora do golpe e da guarda; só pula livre ou na guarda (no meio do golpe, não); agachado não levanta embaixo de um teto baixo; o modelo não tem animação de agachar, então ela é feita por código (quadril desce, pés ficam no chão, joelhos à frente). Ao acabar uma esquiva, um empurrão ou um avanço, a velocidade volta na hora à do andar, para a distância deles continuar exata (2,5 m da esquiva, 4 m do Pulso).
+- Para o autor ver jogando: altura do pulo, se a corrida deixa os mapas pequenos, e se a aceleração ficou macia ou pesada.
+
 ## Anotações de jogo
 
 (O autor e o Claude Code acrescentam aqui, com data.)

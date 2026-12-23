@@ -22,6 +22,10 @@ var _arma: Node3D
 var _arma_id := ""
 var _arma_modo := 0
 var _pose: PoseArma         ## mãos na arma, por cima da animação
+var _agachada: PoseAgachada
+var _pulos := 0
+var _no_ar := 0.0
+var _no_ar_anim := false
 var _solta := 0.0           ## segundos com as mãos ocupadas em outra coisa
 var _disparos_vistos := 0
 var _tiro_soou := false
@@ -96,6 +100,8 @@ func montar(c: Combatente) -> void:
 		if _tocador.has_animation(nome):
 			_tocador.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 	_montar_arvore(esqueleto)
+	_agachada = PoseAgachada.new()      # antes das mãos na arma: as mãos seguem o corpo abaixado
+	esqueleto.add_child(_agachada)
 	_pose = PoseArma.new()
 	_pose.influence = 0.0
 	esqueleto.add_child(_pose)
@@ -169,6 +175,7 @@ func _montar_arvore(esq: Skeleton3D) -> void:
 		loco.add_blend_point(no, p[1], -1, p[0])
 	_raiz = AnimationNodeBlendTree.new()
 	_raiz.add_node("loco", loco)
+	_raiz.add_node("loco_escala", AnimationNodeTimeScale.new())      # corrida: as pernas mais rápidas
 	_raiz.add_node("guarda_anim", _no_anim("Blocking"))
 	var mistura := AnimationNodeBlend2.new()
 	_raiz.add_node("guarda", mistura)
@@ -179,7 +186,8 @@ func _montar_arvore(esq: Skeleton3D) -> void:
 	tiro.fadein_time = 0.06
 	tiro.fadeout_time = 0.14
 	_raiz.add_node("acao", tiro)
-	_raiz.connect_node("guarda", 0, "loco")
+	_raiz.connect_node("loco_escala", 0, "loco")
+	_raiz.connect_node("guarda", 0, "loco_escala")
 	_raiz.connect_node("guarda", 1, "guarda_anim")
 	_raiz.connect_node("acao_escala", 0, "acao_anim")
 	_raiz.connect_node("acao", 0, "guarda")
@@ -357,6 +365,10 @@ func atualizar(delta: float) -> void:
 	var alvo := Vector2(local.x, -local.z) / maxf(e.velocidade, 0.1)
 	_loco = _loco.lerp(alvo.limit_length(1.0), 1.0 - exp(-12.0 * delta))
 	_arvore.set("parameters/loco/blend_position", _loco)
+	var rapidez := Regras.horizontal(corpo.velocity).length() / maxf(e.velocidade, 0.1)
+	_arvore.set("parameters/loco_escala/scale", clampf(rapidez, 1.0, 1.7) * (0.75 if e.agachado else 1.0))
+	_agachada.peso = move_toward(_agachada.peso, 1.0 if e.agachado and e.vivo() else 0.0, delta * 7.0)
+	_pulo_e_queda(e, delta)
 	var guardando := e.fase == EstadoCombate.Fase.GUARDA
 	_guarda = move_toward(_guarda, 1.0 if guardando else 0.0, delta * 9.0)
 	_arvore.set("parameters/guarda/blend_amount", _guarda)
@@ -444,6 +456,32 @@ func atualizar(delta: float) -> void:
 		if _piscar <= 0.0:
 			for m in _malhas:
 				m.material_overlay = null
+
+
+## Pulo: impulso, no ar e aterrissagem (só quando não há golpe tocando por cima).
+func _pulo_e_queda(e: EstadoCombate, delta: float) -> void:
+	var livre_anim := not e.em_golpe() and e.conjurando < 0 and _golpe == ""
+	if e.pulos != _pulos:
+		_pulos = e.pulos
+		_no_ar_anim = false
+		if livre_anim:
+			tocar("Jump_Start", 1.5)
+		Sons.tocar(corpo, "pulo", -6.0, 1.0 / sqrt(e.escala))
+	var no_ar := e.vivo() and not e.planando and not corpo.is_on_floor()
+	if no_ar:
+		_no_ar += delta
+		if _no_ar > 0.38 and not _no_ar_anim and livre_anim:
+			_no_ar_anim = true
+			tocar("Jump_Idle", 1.0)
+	else:
+		if _no_ar > 0.3 and e.vivo():
+			if livre_anim:
+				tocar("Jump_Land", 2.0)
+			Sons.tocar(corpo, "queda", -8.0 if _no_ar < 0.8 else -3.0)
+			if _no_ar > 0.8:
+				Efeitos.poeira(corpo)
+		_no_ar = 0.0
+		_no_ar_anim = false
 
 
 func _mudou_fase(antes: int, e: EstadoCombate, arma: Dictionary) -> void:

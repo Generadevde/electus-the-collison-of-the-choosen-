@@ -22,6 +22,11 @@ var controles_ativos := true
 var meio_mapa := INF           ## limite usado na queda, acima das paredes da arena
 var visual: VisualCombatente
 var percepcao: Percepcao
+var _capsula: CapsuleShape3D
+var _forma: CollisionShape3D
+var _desde_chao := 0.0         ## segundos fora do chão (tolerância na borda para pular)
+var _pulo_guardado := 0.0      ## pulo pedido um instante antes de tocar o chão ainda vale
+var _era_direto := false       ## no passo anterior o movimento foi imposto (esquiva, empurrão…)
 
 
 func configurar(est: EstadoCombate, modelo_visual: String) -> void:
@@ -37,6 +42,8 @@ func configurar(est: EstadoCombate, modelo_visual: String) -> void:
 	forma.shape = cap
 	forma.position.y = altura() / 2.0
 	add_child(forma)
+	_capsula = cap
+	_forma = forma
 	if com_visual:
 		visual = VisualCombatente.new()
 		visual.name = "Visual"
@@ -71,12 +78,40 @@ func mover(delta: float) -> void:
 			var ang := frente.signed_angle_to(alvo.normalized(), Vector3.UP)
 			var passo := deg_to_rad(GIRO_MAX_GRAUS) * delta
 			olhar_para(frente.rotated(Vector3.UP, clampf(ang, -passo, passo)))
+	_postura()
 	var v := estado.velocidade_desejada(intencao.mover)
-	velocity.x = v.x
-	velocity.z = v.z
+	var no_chao := is_on_floor()
+	_desde_chao = 0.0 if no_chao else _desde_chao + delta
+	_pulo_guardado = estado.combate.jump_buffer_s if intencao.pular else maxf(_pulo_guardado - delta, 0.0)
+	# aceleração curta: sai do parado e freia em uma fração de segundo; no ar, só um pouco de controle.
+	# Esquiva, avanço, empurrão, gelo e raízes valem na hora (a distância da esquiva continua exata).
+	var direto := not estado.vivo() or estado.fase == EstadoCombate.Fase.ESQUIVA or estado.avanco_s > 0.0 or estado.empurrao_s > 0.0 \
+		or estado.congelado_s > 0.0 or estado.preso_s > 0.0 or estado.planando
+	if direto or _era_direto:      # ao sair da esquiva ou do empurrão, não desliza além da distância dele
+		velocity.x = v.x
+		velocity.z = v.z
+	else:
+		var atual := Vector2(velocity.x, velocity.z)
+		var alvo := Vector2(v.x, v.z)
+		var acel: float = estado.combate.accel_mps2 if alvo.length_squared() > 0.0001 and alvo.dot(atual) >= 0.0 else estado.combate.decel_mps2
+		if not no_chao:
+			acel = estado.combate.air_accel_mps2
+		atual = atual.move_toward(alvo, acel * delta)
+		velocity.x = atual.x
+		velocity.z = atual.y
+	_era_direto = direto
+	estado.pulou = false
 	if estado.planando:
 		velocity.y = -estado.combate.drop_fall_mps
-	elif is_on_floor():
+	elif _pulo_guardado > 0.0 and _desde_chao <= estado.combate.coyote_s and estado.pode_pular():
+		velocity.y = estado.combate.jump_mps * sqrt(estado.escala)
+		_pulo_guardado = 0.0
+		_desde_chao = 1.0
+		estado.pulou = true
+		estado.pulos += 1
+		if estado.agachado:
+			_agachar(false)
+	elif no_chao:
 		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVIDADE * delta
@@ -90,9 +125,40 @@ func mover(delta: float) -> void:
 				visual.pousar()
 
 
+## Corrida e agachamento conforme a intenção e o que o corpo pode fazer agora.
+func _postura() -> void:
+	var quer_baixo := intencao.agachar and estado.vivo() and not estado.planando and is_on_floor()
+	if quer_baixo != estado.agachado:
+		if quer_baixo or _cabe_em_pe():
+			_agachar(quer_baixo)
+	var m := Regras.horizontal(intencao.mover)
+	estado.correndo = intencao.correr and estado.vivo() and estado.fase == EstadoCombate.Fase.LIVRE and not estado.agachado \
+		and not estado.planando and m.length() > 0.3 and m.normalized().dot(frente) > 0.5
+
+
+func _agachar(sim: bool) -> void:
+	estado.agachado = sim
+	if _capsula:
+		_capsula.height = maxf(altura(), estado.raio * 2.0 + 0.01)
+		_forma.position.y = _capsula.height / 2.0
+
+
+## Há espaço acima para ficar em pé (não levanta embaixo de uma mesa).
+func _cabe_em_pe() -> bool:
+	if not is_inside_tree():
+		return true
+	var de := global_position + Vector3.UP * altura()
+	var ate := global_position + Vector3.UP * (ALTURA * estado.escala + 0.05)
+	var q := PhysicsRayQueryParameters3D.create(de, ate, 1, [get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
 ## Volta ao jogo no mesmo corpo (treinamento e modos com retorno).
 func reviver(pos: Vector3) -> void:
 	estado.reviver()
+	if estado.agachado:
+		_agachar(false)
+	estado.correndo = false
 	global_position = pos
 	velocity = Vector3.ZERO
 	collision_layer = 2
@@ -101,11 +167,11 @@ func reviver(pos: Vector3) -> void:
 
 
 func altura() -> float:
-	return ALTURA * estado.escala
+	return ALTURA * estado.escala * (estado.combate.crouch_height_factor if estado.agachado else 1.0)
 
 
 func torso() -> Vector3:
-	return global_position + Vector3.UP * estado.combate.torso_height_m * estado.escala
+	return global_position + Vector3.UP * estado.combate.torso_height_m * estado.escala * (estado.combate.crouch_height_factor if estado.agachado else 1.0)
 
 
 func ao_apanhar() -> void:

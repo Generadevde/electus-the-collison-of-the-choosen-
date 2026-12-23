@@ -16,6 +16,7 @@ var camera: Camera3D
 var _tremor := 0.0
 var _atacar := false
 var _esquivar := false
+var _pular := false
 var _trocar := -1
 var _apanhar := false
 var _descartar := false
@@ -87,6 +88,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_atacar = true
 	if ev.is_action_pressed("esquivar"):
 		_esquivar = true
+	if ev.is_action_pressed("pular"):
+		_pular = true
 	if ev.is_action_pressed("zoom_mais") or ev.is_action_pressed("zoom_menos"):
 		zoom(ev.is_action_pressed("zoom_mais"))
 	if ev.is_action_pressed("primeira_pessoa"):
@@ -194,6 +197,9 @@ func ler_intencao() -> Intencao:
 	i.guardar = Input.is_action_pressed("guardar") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	i.atacar = _atacar
 	i.esquivar = _esquivar
+	i.pular = _pular
+	i.correr = Input.is_action_pressed("correr")
+	i.agachar = Input.is_action_pressed("agachar")
 	i.trocar = _trocar
 	i.mira = _ponto_mira
 	i.apanhar = _apanhar
@@ -208,5 +214,6 @@ func ler_intencao() -> Intencao:
 	_usar = -1
 	_atacar = false
 	_esquivar = false
+	_pular = false
 	_trocar = -1
 	return i
