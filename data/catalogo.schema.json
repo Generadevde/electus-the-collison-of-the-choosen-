@@ -82,7 +82,9 @@
         "heavy_charge_s",
         "heavy_damage_factor",
         "heavy_guard_factor",
-        "heavy_stamina"
+        "heavy_stamina",
+        "bot_direct_m",
+        "bot_paths_per_step"
       ],
       "properties": {
         "guard_arc_deg": {
@@ -314,6 +316,14 @@
         "heavy_stamina": {
           "type": "number",
           "minimum": 0
+        },
+        "bot_direct_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bot_paths_per_step": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "additionalProperties": false
@@ -2536,7 +2546,7 @@
           "participants": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 24
+            "maximum": 100
           },
           "teams": {
             "type": "integer",

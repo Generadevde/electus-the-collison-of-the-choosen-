@@ -61,9 +61,16 @@ func test_tamanho_da_arena() -> void:
 	certo(e.remontar, "pede para refazer a arena")
 	certo(e.desfazer(), "desfaz")
 	igual([e.mapa.size_m, e.relevo.n, e.mapa.modules.size()], [50, 51, 2], "voltou tudo")
-	e.redimensionar(500)
-	igual(e.mapa.size_m, 150, "no máximo 150 m (limite do relevo)")
-	igual(e.fechar(), PackedStringArray(), "arena grande válida")
+	e.relevo.h[25 * 51 + 25] = 3.0      # um morro no centro
+	e.relevo.tinta[25 * 51 + 25] = 3
+	e.redimensionar(1000)
+	igual(e.mapa.size_m, 600, "no máximo 600 m")
+	igual([e.relevo.passo, e.relevo.n], [4.0, 151], "grade de 4 m, 151 amostras")
+	certo(e.relevo.altura(Vector2.ZERO) > 0.5, "o morro do centro continua lá")
+	igual(e.fechar(), PackedStringArray(), "arena gigante válida no esquema")
+	e.redimensionar(240)
+	igual([e.relevo.passo, e.relevo.n], [2.0, 121], "240 m: grade de 2 m")
+	igual(EdicaoArena.passo_para(150), 1.0, "até 150 m, 1 m")
 
 
 func test_agua_no_editor() -> void:
@@ -127,3 +134,10 @@ func test_miniatura() -> void:
 	var agua := img.get_pixel(img.get_width() / 2, 4)
 	var seco := img.get_pixel(img.get_width() / 2, img.get_height() - 4)
 	certo(agua.b > agua.r and agua != seco, "o mar aparece na miniatura")
+
+
+func test_modo_gigante_com_100() -> void:
+	var m: Dictionary = catalogo().item("mode.gigante")
+	igual([int(m.participants), m.map], [100, "map.vastidao"], "modo Gigante: 100 na Vastidão")
+	certo(catalogo().item("map.vastidao").size_m >= 500, "a Vastidão é gigante")
+	igual(catalogo().erros, PackedStringArray(), "catálogo válido com 100 participantes")

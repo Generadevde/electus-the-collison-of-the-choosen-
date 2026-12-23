@@ -26,6 +26,7 @@ var _destino := Vector3.INF
 var _caminho := PackedVector3Array()
 var _ponto := 0
 var _prox_caminho := 0.0
+static var _pedidos := [-1, 0, 0]   ## [passo de física, pedidos de caminho feitos nele, hora do primeiro] (todos os bots)
 var _quer_atacar := false
 var _carregar := false      ## segura o golpe corpo a corpo até sair pesado (para quebrar guarda)
 var _parado_em_alcance := false
@@ -121,7 +122,10 @@ func ler_intencao() -> Intencao:
 	if corpo.estado.planando:
 		return _planar()
 	if _relogio >= _prox_decisao:
-		_prox_decisao = _relogio + dif.decision_s
+		# Explorando sem ninguém conhecido por perto, decide com metade da frequência (só poupa processamento:
+		# ao ver ou ouvir alguém volta ao ritmo da dificuldade; a ameaça de golpe usa a mesma decisão de sempre).
+		var sozinho := estado_txt == "explorar" and percepcao.conhecidos.is_empty()
+		_prox_decisao = _relogio + dif.decision_s * (2.0 if sozinho else 1.0)
 		_decidir()
 	var i := Intencao.new()
 	i.olhar = corpo.frente
@@ -676,8 +680,26 @@ func _ir_para(p: Vector3) -> void:
 		return
 	if _relogio < _prox_caminho and not _caminho.is_empty() and p.distance_to(_destino) < 4.0:
 		return
+	var dist := Regras.distancia_h(corpo.global_position, p)
+	# Alvo à vista, perto e no mesmo nível: vai reto, sem pedir caminho (é o caso mais comum numa luta cheia).
+	if ve_alvo and is_instance_valid(alvo) and p.distance_to(alvo.global_position) < 1.0 and dist < combate.bot_direct_m \
+			and absf(p.y - corpo.global_position.y) < 0.8:
+		_destino = p
+		_caminho = PackedVector3Array([p])
+		_ponto = 0
+		return
+	# Teto de pedidos de caminho por passo de física: quem passar espera o próximo passo com o caminho que tinha.
+	var quadro := Engine.get_physics_frames()
+	if _pedidos[0] != quadro:
+		_pedidos[0] = quadro
+		_pedidos[1] = 0
+	if (_pedidos[1] >= combate.bot_paths_per_step or Time.get_ticks_usec() - _pedidos[2] > 1500) and _pedidos[1] > 0 and not _caminho.is_empty():
+		return      # teto de pedidos (e de 1,5 ms) neste passo: fica com o caminho que tinha
+	if _pedidos[1] == 0:
+		_pedidos[2] = Time.get_ticks_usec()
+	_pedidos[1] += 1
 	_destino = p
-	_prox_caminho = _relogio + (0.2 if Regras.distancia_h(corpo.global_position, p) < 10.0 else 0.7)
+	_prox_caminho = _relogio + (0.2 if dist < 10.0 else 0.7 if dist < 40.0 else 1.4)
 	_caminho = NavigationServer3D.map_get_path(corpo.get_world_3d().navigation_map, corpo.global_position, p, true)
 	_ponto = 0
 

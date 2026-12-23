@@ -52,7 +52,9 @@
   "heavy_charge_s": 0.45,
   "heavy_damage_factor": 1.7,
   "heavy_guard_factor": 1.5,
-  "heavy_stamina": 18
+  "heavy_stamina": 18,
+  "bot_direct_m": 12,
+  "bot_paths_per_step": 8
  },
  "weapons": [
   {
@@ -36614,6 +36616,26 @@
    "map": "map.vale",
    "actor": "actor.sobrevivente",
    "participants": 16,
+   "teams": 0,
+   "rounds_to_win": 0,
+   "time_s": 0,
+   "respawn_s": 0,
+   "victory": "last",
+   "score_to_win": 0,
+   "weapons": [],
+   "loot": true,
+   "items": [],
+   "zone": "zone.padrao",
+   "spells": true,
+   "start": "aleatorio"
+  },
+  {
+   "id": "mode.gigante",
+   "name": "Gigante (100)",
+   "text": "Cem na Vastidão, todos contra todos. A zona aperta até sobrar um.",
+   "map": "map.vastidao",
+   "actor": "actor.sobrevivente",
+   "participants": 100,
    "teams": 0,
    "rounds_to_win": 0,
    "time_s": 0,

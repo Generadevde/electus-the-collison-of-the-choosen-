@@ -189,7 +189,7 @@ func _abrir(cat: String) -> void:
 					l.get_child(0).custom_minimum_size.x = 92
 					l.get_child(1).custom_minimum_size.x = 90
 		"arena":
-			_ajustes.add_child(Estilo.deslizador("Tamanho", 30, 150, 10, ed.mapa.size_m, func(x):
+			_ajustes.add_child(Estilo.deslizador("Tamanho", 30, EdicaoArena.LADO_MAX, 10, ed.mapa.size_m, func(x):
 				var saiu := ed.redimensionar(int(x))
 				_mudou()
 				if saiu > 0:
@@ -368,7 +368,7 @@ func _chao(tela: Vector2) -> Vector3:
 	var d := cam.project_ray_normal(tela)
 	var ant := 0.0
 	var t := 0.0
-	while t < 200.0:
+	while t < maxf(200.0, _dist * 4.0):
 		var p := o + d * t
 		if p.y <= ed.relevo.altura(Vector2(p.x, p.z)):
 			for i in 8:
@@ -401,7 +401,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_dist = maxf(_dist * 0.9, 6.0)
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_dist = minf(_dist * 1.1, 80.0)
+			_dist = minf(_dist * 1.1, maxf(80.0, ed.mapa.size_m * 0.8))
 		elif ev.button_index == MOUSE_BUTTON_LEFT:
 			_clique(ev.pressed, ev.position)
 	elif ev is InputEventKey and ev.pressed and not ev.echo:

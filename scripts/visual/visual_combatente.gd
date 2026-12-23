@@ -34,6 +34,7 @@ var _info_arma := {}
 var _ponta: Marker3D
 var _base: Marker3D
 var _malhas: Array[MeshInstance3D] = []
+const DESENHO_MAX_M := 140.0
 var _brilho: StandardMaterial3D
 var _brilho_arma: StandardMaterial3D
 var _setor: MeshInstance3D
@@ -113,6 +114,7 @@ func montar(c: Combatente) -> void:
 	for m in _modelo.find_children("*", "MeshInstance3D", true, false):
 		if m.visible:
 			_malhas.append(m)
+			m.visibility_range_end = DESENHO_MAX_M      # de muito longe (e na névoa) não se desenha
 	_brilho = _material_brilho()
 	_brilho_arma = _material_brilho()
 	_setor = MeshInstance3D.new()
@@ -356,6 +358,10 @@ func atualizar(delta: float) -> void:
 	var perto: bool = cam == null or cam.global_position.distance_squared_to(corpo.global_position) < 8100.0
 	if e.vivo():
 		_arvore.active = perto and (_visivel.is_on_screen() or corpo.controlador is PlayerInput)
+		# Os ajustes de pose também param: sem eles o esqueleto não é recalculado a cada quadro (pesa com muitos bots).
+		_pose.active = _arvore.active
+		_agachada.active = _arvore.active
+		_olhos.active = _arvore.active
 		if not _arvore.active:
 			_setor.visible = false
 			_rastro.atualizar(Vector3.ZERO, Vector3.ZERO, false, delta)

@@ -175,11 +175,17 @@ func nova_partida() -> void:
 		r.start = "aleatorio"
 	var ondas: bool = r.has("waves")
 	var numeros := [1, 3, 5, 7, 9, 11, 15].filter(func(n): return n + 1 >= r.teams) if not ondas else [0, 1, 2, 3]
-	# 24 participantes só onde foi medido a mais de 60 quadros por segundo.
-	if r.map == "map.vastidao" and not ondas:
+	# Arenas grandes aceitam mais gente: 24 no Vale e criações de 300 m; até 100 nas de 500 m ou mais (Vastidão),
+	# onde foi medido (Marco 7). Nas pequenas, no máximo 16.
+	var lado: float = _tamanho_do_mapa(r.map)
+	if lado >= 500.0 and not ondas:
+		numeros.append_array([23, 31, 49, 74, 99])
+	elif lado >= 300.0 and not ondas:
 		numeros.append(23)
 	elif r.participants > 16:
 		r.participants = 16
+	if r.participants > (100 if lado >= 500.0 else 24 if lado >= 300.0 else 16):
+		r.participants = 24 if lado >= 300.0 else 16
 	if not numeros.has(int(r.participants) - 1):
 		numeros.append(int(r.participants) - 1)
 	numeros.sort()
@@ -824,3 +830,9 @@ func miniatura_mapa(id: String, lado: int, criacao := "") -> Control:
 		_miniaturas[chave] = Minimapa.pintar(m) if not m.is_empty() else null
 	tr.texture = _miniaturas[chave]
 	return tr
+
+
+func _tamanho_do_mapa(id: String) -> float:
+	if _cfg.get("arenas", {}).has(id):
+		return float(Criacoes.abrir(_cfg.arenas[id]).item(id).get("size_m", 50))
+	return float(Dados.catalogo.item(id).get("size_m", 50))

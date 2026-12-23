@@ -60,6 +60,29 @@ func tinta_em(p: Vector2) -> int:
 	return tinta[clampi(int(g.y), 0, n - 1) * n + clampi(int(g.x), 0, n - 1)]
 
 
+## Grade nova cobrindo `lado_m` metros com o passo pedido, centrada. Alturas e pintura vêm da grade antiga por
+## amostragem (fora dela, chão plano sem pintura); a borda fica em zero para emendar com o chão de fora.
+func reamostrar(lado_m: float, novo_passo: float) -> void:
+	var lado := int(ceil(lado_m / novo_passo)) + 1
+	var nh := PackedFloat32Array()
+	var nt := PackedByteArray()
+	nh.resize(lado * lado)
+	nt.resize(lado * lado)
+	var o := Vector2.ONE * -(lado - 1) * novo_passo / 2.0
+	var fim := origem + Vector2.ONE * (n - 1) * passo
+	for z in range(1, lado - 1):
+		for x in range(1, lado - 1):
+			var p := o + Vector2(x, z) * novo_passo
+			if p.x > origem.x and p.y > origem.y and p.x < fim.x and p.y < fim.y:
+				nh[z * lado + x] = altura(p)
+				nt[z * lado + x] = tinta_em(p)
+	n = lado
+	passo = novo_passo
+	origem = o
+	h = nh
+	tinta = nt
+
+
 ## Nova grade de `lado` amostras, com o mesmo passo e o mesmo centro. O que cabe é mantido; o resto fica plano.
 func redimensionar(lado: int) -> void:
 	var nh := PackedFloat32Array()

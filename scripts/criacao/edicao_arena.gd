@@ -71,12 +71,16 @@ func _por_foto(f: Dictionary) -> void:
 ## Tamanho da arena (lado em metros). O relevo cresce ou encolhe pelo centro; o que ficou fora some
 ## (módulos) ou vem para dentro (inícios e loot). Devolve quantos módulos saíram.
 func redimensionar(lado_m: int) -> int:
-	lado_m = clampi(lado_m, 30, 150)
+	lado_m = clampi(lado_m, 30, LADO_MAX)
 	if lado_m == int(mapa.size_m):
 		return 0
 	marcar()
 	mapa.size_m = lado_m
-	relevo.redimensionar(int(lado_m / relevo.passo) + 1)
+	var passo := passo_para(lado_m)
+	if passo == relevo.passo and is_equal_approx(fmod(lado_m, passo), 0.0):
+		relevo.redimensionar(int(lado_m / passo) + 1)
+	else:
+		relevo.reamostrar(lado_m, passo)
 	var lim := lado_m / 2.0 - 1.0
 	var antes: int = mapa.modules.size()
 	mapa.modules = mapa.modules.filter(func(m): return absf(m.pos_xz[0]) <= lim and absf(m.pos_xz[1]) <= lim)
@@ -90,6 +94,14 @@ func redimensionar(lado_m: int) -> int:
 	sel = {}
 	remontar = true
 	return antes - mapa.modules.size()
+
+
+const LADO_MAX := 600      ## arena gigante: com grade de 4 m, 151 amostras por lado (o limite do relevo)
+
+
+## Espaço entre amostras do relevo para caber em 151 por lado: 1 m até 150 m, 2 m até 300 m, 4 m até 600 m.
+static func passo_para(lado_m: float) -> float:
+	return 1.0 if lado_m <= 150.0 else 2.0 if lado_m <= 300.0 else 4.0
 
 
 func _borda(lado: String) -> Array:

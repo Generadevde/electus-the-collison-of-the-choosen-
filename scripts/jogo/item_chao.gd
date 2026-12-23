@@ -5,8 +5,12 @@ extends Node3D
 var _giro: Node3D
 
 
+var _quadros := 0
+
+
 func montar(reg: Dictionary) -> void:
 	if DisplayServer.get_name() == "headless":
+		set_process(false)
 		return
 	_giro = Node3D.new()
 	_giro.position.y = 0.75
@@ -39,5 +43,13 @@ func montar(reg: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	if _giro:
+	# Só gira perto da câmera (de longe o modelo nem é desenhado); confere a distância de vez em quando.
+	if _giro == null:
+		set_process(false)
+		return
+	_quadros += 1
+	if _quadros % 20 == 0:
+		var cam := get_viewport().get_camera_3d()
+		_giro.visible = cam == null or cam.global_position.distance_squared_to(global_position) < 3025.0
+	if _giro.visible:
 		_giro.rotation.y += delta * 1.2
