@@ -743,8 +743,60 @@ func configuracoes() -> void:
 		Estilo.deslizador("Combate", 0.0, 1.0, 0.05, Preferencias.obter("vol_combate"), func(x): Preferencias.definir("vol_combate", x)),
 		Estilo.deslizador("Interface", 0.0, 1.0, 0.05, Preferencias.obter("vol_interface"), func(x): Preferencias.definir("vol_interface", x)),
 		Estilo.botao("♫   Meus sons e músicas", meus_sons),
+		Estilo.botao("⌨   Teclas", teclas),
 		Estilo.deslizador("Mouse", 0.2, 3.0, 0.05, Preferencias.obter("sensibilidade"), func(x): Preferencias.definir("sensibilidade", x)),
 		Estilo.marcar("Minimapa", Preferencias.obter("minimapa"), func(x): Preferencias.definir("minimapa", x)),
 		Estilo.marcar("Efeitos de cinema", Preferencias.obter("cinema"), func(x): Preferencias.definir("cinema", x)),
 		Estilo.marcar("Tela cheia", Preferencias.obter("tela_cheia"), func(x): Preferencias.definir("tela_cheia", x)),
 		Estilo.marcar("Sincronia vertical", Preferencias.obter("vsync"), func(x): Preferencias.definir("vsync", x))])
+
+
+var _esperando_tecla := ""      ## ação que vai receber a próxima tecla apertada
+
+
+## Troca de teclas: clica na ação e aperta a tecla nova. Se outra ação usava essa tecla, as duas trocam.
+func teclas() -> void:
+	_esperando_tecla = ""
+	var trocas: Dictionary = Preferencias.obter("teclas")
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 4)
+	for t in Entrada.TROCAVEIS:
+		var n := Estilo.rotulo(t[1], 18)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_child(n)
+		var ks: Array = Entrada.teclas_de(t[0], trocas)
+		var b := Estilo.botao(Entrada.nome_tecla(ks[0]) if ks and ks[0] != KEY_NONE else "—", func(): _esperar_tecla(t[0]), 150)
+		b.name = t[0]
+		g.add_child(b)
+	var rolar := ScrollContainer.new()
+	rolar.custom_minimum_size = Vector2(0, 560)
+	rolar.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolar.add_child(g)
+	var dica := Estilo.rotulo("Clique numa ação e aperte a tecla nova. Esc cancela.", 16, Color(0.65, 0.72, 0.74))
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	linha.add_child(Estilo.botao("Teclas padrão", func(): Preferencias.definir("teclas", {}); teclas()))
+	linha.add_child(Estilo.botao("Voltar", configuracoes))
+	_abrir_painel("Teclas", [dica, rolar, linha])
+
+
+func _esperar_tecla(acao: String) -> void:
+	_esperando_tecla = acao
+	var b := _painel.find_child(acao, true, false) as Button
+	if b:
+		b.text = "aperte…"
+
+
+func _input(ev: InputEvent) -> void:
+	if _esperando_tecla == "" or not (ev is InputEventKey) or not ev.pressed or ev.echo:
+		return
+	get_viewport().set_input_as_handled()
+	var acao := _esperando_tecla
+	_esperando_tecla = ""
+	var k: int = (ev as InputEventKey).physical_keycode
+	if k != KEY_ESCAPE and k != KEY_ENTER and k != KEY_KP_ENTER:
+		Preferencias.definir("teclas", Entrada.trocar(Preferencias.obter("teclas"), acao, k))
+	teclas()

@@ -446,12 +446,22 @@ func pausar(sim: bool) -> void:
 	if not partida.config.mundo:
 		v.add_child(Estilo.botao("Recomeçar", func(): pausar(false); partida.iniciar_rodada()))
 	v.add_child(Estilo.botao("Abrir o mapa do mundo" if partida.titulo != "" else "Desistir da luta (conta como derrota)" if partida.config.mundo and not partida.terminou else _nome_volta("Sair para o menu"), _ir_menu))
-	var teclas := Estilo.rotulo("WASD andar · Shift correr · Espaço pular · Ctrl agachar · segure o clique: golpe pesado · botão esquerdo atacar · direito guardar ou mirar · Alt esquivar\nQ F G magias · 1 2 armas · 3 4 utilitários · E apanhar ou falar · X largar · I mochila (no mundo) · M minimapa (PgUp PgDn aproxima) · + − zoom da câmera · P primeira pessoa\nObservando: clique troca · C câmera livre · B assumir ou devolver um bot", 16, Color(0.65, 0.72, 0.74))
+	var teclas := Estilo.rotulo(texto_teclas(), 16, Color(0.65, 0.72, 0.74))
 	teclas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(teclas)
 	_pausa = Estilo.painel([v])
 	_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
 	_ancorar(_pausa, Control.PRESET_CENTER)
+
+
+## Ajuda das teclas, com as teclas que o jogador escolheu nas Configurações.
+static func texto_teclas() -> String:
+	var n := func(a: String) -> String: return Entrada.nome(a)
+	return "%s%s%s%s andar · %s correr · %s pular · %s agachar · %s esquivar · botão esquerdo atacar (segure: golpe pesado) · direito guardar ou mirar\n%s %s %s magias · %s %s armas · %s %s utilitários · %s apanhar ou falar · %s largar · %s placar e mochila · %s minimapa (PgUp PgDn aproxima) · + − zoom · %s primeira pessoa\nObservando: clique troca · %s câmera livre · %s assumir ou devolver um bot" % [
+		n.call("mover_frente"), n.call("mover_esquerda"), n.call("mover_tras"), n.call("mover_direita"), n.call("correr"), n.call("pular"),
+		n.call("agachar"), n.call("esquivar"), n.call("magia_1"), n.call("magia_2"), n.call("magia_3"), n.call("arma_1"), n.call("arma_2"),
+		n.call("util_1"), n.call("util_2"), n.call("apanhar"), n.call("descartar"), n.call("placar"), n.call("mapa"), n.call("primeira_pessoa"),
+		n.call("camera_livre"), n.call("assumir")]
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -494,9 +504,71 @@ func _escurecer(delta: float) -> void:
 	(_trevas.material as ShaderMaterial).set_shader_parameter("forca", f)
 
 
+var _tab: Control
+var _tab_em := 0.0
+
+
+## Tab segurado: placar da partida e o que o jogador leva (armas, utilitários, magias, traje).
+func _placar_tab(delta: float) -> void:
+	var quer := Input.is_action_pressed("placar") and not get_tree().paused and not partida.terminou
+	if not quer:
+		if _tab:
+			_tab.queue_free()
+			_tab = null
+		return
+	_tab_em -= delta
+	if _tab and _tab_em > 0.0:
+		return
+	_tab_em = 0.5
+	if _tab:
+		_tab.queue_free()
+	_tab = painel_tab()
+	_ancorar(_tab, Control.PRESET_CENTER)
+
+
+func painel_tab() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var t := Estilo.rotulo("Placar  ·  %s" % tempo_txt(partida.duracao), 26)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	v.add_child(_tabela())
+	var c: Combatente = partida.jogador if is_instance_valid(partida.jogador) else partida.espectador.alvo if partida.espectador else null
+	if c:
+		v.add_child(HSeparator.new())
+		v.add_child(Estilo.rotulo("Mochila de " + c.estado.nome, 22, Estilo.DESTAQUE))
+		for l in mochila_linhas(c.estado):
+			v.add_child(Estilo.rotulo(l, 18))
+	return Estilo.painel([v])
+
+
+## O que o combatente leva, em linhas de texto.
+static func mochila_linhas(e: EstadoCombate) -> PackedStringArray:
+	var r := PackedStringArray()
+	var armas := []
+	for i in e.armas.size():
+		if not e.armas[i].is_empty():
+			var a: Dictionary = e.armas[i]
+			var extra := "  (%d no pente)" % e.pente[i] if a.has("mag") else ""
+			armas.append("%d: %s%s%s" % [i + 1, a.name, extra, "  ← na mão" if i == e.espaco else ""])
+	r.append("Armas — " + (", ".join(armas) if armas else "nenhuma"))
+	var us := []
+	for i in e.utils.size():
+		if not e.utils[i].is_empty():
+			us.append("%s × %d" % [e.utils[i].reg.name, e.utils[i].get("qtd", 1)])
+	r.append("Utilitários — " + (", ".join(us) if us else "nenhum"))
+	if not e.magias.is_empty():
+		r.append("Magias — " + ", ".join(e.magias.map(func(m): return m.name)))
+	if not e.itens_traje.is_empty():
+		r.append("Traje — " + ", ".join(e.itens_traje.map(func(x): return x.get("name", "?"))))
+	r.append("Vida %d/%d  ·  proteção %d  ·  fôlego %d" % [e.vida, e.vida_max, e.protecao, roundi(e.folego)])
+	return r
+
+
 func _process(delta: float) -> void:
 	if partida == null:
 		return
+	_placar_tab(delta)
 	_escurecer(delta)
 	_forca_dano = move_toward(_forca_dano, 0.0, delta * 2.5)
 	(_dano.material as ShaderMaterial).set_shader_parameter("forca", _forca_dano)
@@ -509,7 +581,7 @@ func _process(delta: float) -> void:
 	if c == null:
 		return
 	if _obs.visible:
-		_obs_txt.text = "%s\nclique troca  ·  C câmera livre%s%s" % ["Câmera livre (WASD, Espaço, Ctrl)" if partida.espectador.livre else "Observando " + c.estado.nome, "  ·  B assumir" if partida.config.assumir else "", "  ·  Enter: nova partida" if partida.jogador else ""]
+		_obs_txt.text = "%s\nclique troca  ·  %s câmera livre%s%s" % [Entrada.nome("camera_livre"), "Câmera livre (WASD, Espaço, Ctrl)" if partida.espectador.livre else "Observando " + c.estado.nome, "  ·  %s assumir" % Entrada.nome("assumir") if partida.config.assumir else "", "  ·  Enter: nova partida" if partida.jogador else ""]
 	var falta := partida.volta_em(c)
 	if falta >= 0.0 and not partida.terminou:
 		_obs.visible = true

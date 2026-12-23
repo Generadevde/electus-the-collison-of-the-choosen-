@@ -188,3 +188,7 @@ Três ou quatro linhas por sessão: data, o que mudou, o que ficou pendente.
 - Recuperação do corpo a corpo × 0,65, andar no golpe 0,65, esquiva a cada 0,75 s; o golpe pode ser virado no preparo. Magias alcançam bem mais longe (projétil 60 m, área 30 m, chuva 38 m…).
 - Campo `hits` (área ou alvo único) nas armas, classes, forja e editor; a de alvo único acerta só o mais centrado. Segurar o clique carrega o golpe pesado; fôlego (barra amarela) para correr, esquivar, golpe pesado e aparar; sem fôlego a guarda quebra e atordoa.
 - Testes: novo `teste_folego` (6), `teste_combate` com `test_alvo_unico`; suíte completa em `bash tools/testar.sh`. Valores antigos em PONTOS_EM_ABERTO.
+
+### 22/12/2026 — Marco 7, sessão 3: controles
+- Tab: placar e mochila na partida (mochila também no mundo). Configurações → Teclas para trocar qualquer tecla de jogo, com troca automática quando a tecla já tinha dono. Câmera livre do C para o L (o C era também a habilidade do traje).
+- Testes: `teste_controles` (5 testes, 22 verificações, 0 falhas), inclusive o painel do Tab numa partida aberta. Suíte da sessão 2: 160 testes, 1 falha (teste do caixote, corrigido para mirar no caixote).

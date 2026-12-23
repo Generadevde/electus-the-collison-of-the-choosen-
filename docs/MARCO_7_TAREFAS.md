@@ -23,8 +23,8 @@ registrados, com o valor antigo, em `PONTOS_EM_ABERTO.md`.
 - [x] Testes
 
 **Sessão 3 — Controles**
-- [ ] Tab: placar da partida e mochila
-- [ ] Trocar as teclas nas opções; fim do conflito da tecla C (traje × câmera livre)
+- [x] Tab: placar da partida e mochila
+- [x] Trocar as teclas nas opções; fim do conflito da tecla C (traje × câmera livre)
 
 **Sessão 4 — Editor de cenário**
 - [ ] Tamanho da arena; pintar o chão; água (lago, rio, mar); hora do dia

@@ -340,7 +340,7 @@ func _process(_d: float) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if _mundo.visible:
-		if ev.is_action_pressed("soltar_mouse") and _mundo.pode_fechar:
+		if (ev.is_action_pressed("soltar_mouse") or ev.is_action_pressed("placar")) and _mundo.pode_fechar:
 			get_viewport().set_input_as_handled()
 			_fechar()
 		return
@@ -350,7 +350,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		var p := mais_perto()
 		if not p.is_empty():
 			p.acao.call()
-	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_I:
+	elif ev is InputEventKey and ev.pressed and not ev.echo and (ev.physical_keycode == KEY_I or ev.is_action("placar")):
 		_abrir(_mundo.mochila)
 
 
